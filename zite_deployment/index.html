@@ -3,30 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AgentHandel Standard (SACP) — Swedish Agent Commerce Protocol</title>
-<meta name="description" content="Draft standard for AI agents to discover Nordic e-commerce catalogs, quote shipping, and hand off Swish or BankID. The merchant stays merchant of record.">
+<title>AgentHandel (SACP) — online API trade standard for AI agents</title>
+<meta name="description" content="Online API trade standard so an AI agent can buy on its own. Draft 1.0.0, not an ISO standard. The merchant stays merchant of record. Swish and BankID are a checkout handoff, not a card charge.">
 <meta name="author" content="LineSpotting AB">
 <link rel="canonical" href="https://sacp.linespotting.com/">
 <link rel="alternate" hreflang="en" href="https://sacp.linespotting.com/">
 <link rel="alternate" hreflang="sv" href="https://sacp.linespotting.com/sv/">
 <link rel="alternate" hreflang="x-default" href="https://sacp.linespotting.com/">
 <link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
-<meta property="og:title" content="AgentHandel Standard (SACP) — Swedish Agent Commerce Protocol">
-<meta property="og:description" content="Draft standard for AI agents to discover Nordic e-commerce catalogs, quote shipping, and hand off Swish or BankID. The merchant stays merchant of record.">
+<meta property="og:title" content="AgentHandel (SACP) — online API trade standard for AI agents">
+<meta property="og:description" content="Online API trade standard so an AI agent can buy on its own. Draft 1.0.0, not an ISO standard. The merchant stays merchant of record. Swish and BankID are a checkout handoff, not a card charge.">
 <meta property="og:image" content="https://sacp.linespotting.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="AgentHandel Standard, Swedish Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
+<meta property="og:image:alt" content="AgentHandel Standard. An online API trade standard so an AI agent can buy on its own. Draft. No prices.">
 <meta property="og:url" content="https://sacp.linespotting.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AgentHandel Standard">
 <meta property="og:locale" content="en_GB">
 <meta property="og:locale:alternate" content="sv_SE">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="AgentHandel Standard (SACP) — Swedish Agent Commerce Protocol">
-<meta name="twitter:description" content="Draft standard for AI agents to discover Nordic e-commerce catalogs, quote shipping, and hand off Swish or BankID. The merchant stays merchant of record.">
+<meta name="twitter:title" content="AgentHandel (SACP) — online API trade standard for AI agents">
+<meta name="twitter:description" content="Online API trade standard so an AI agent can buy on its own. Draft 1.0.0, not an ISO standard. The merchant stays merchant of record. Swish and BankID are a checkout handoff, not a card charge.">
 <meta name="twitter:image" content="https://sacp.linespotting.com/og.png">
-<meta name="twitter:image:alt" content="AgentHandel Standard, Swedish Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
+<meta name="twitter:image:alt" content="AgentHandel Standard. An online API trade standard so an AI agent can buy on its own. Draft. No prices.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
@@ -35,7 +35,7 @@
 <meta name="theme-color" content="#163A5F">
 <link rel="stylesheet" href="/css/site.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://sacp.linespotting.com/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://sacp.linespotting.com/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://sacp.linespotting.com/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://sacp.linespotting.com/#article","headline":"AgentHandel Standard","name":"Swedish Agent Commerce Protocol","description":"Draft standard for AI agents to discover Nordic e-commerce catalogs, quote shipping, and hand off Swish or BankID. The merchant stays merchant of record.","url":"https://sacp.linespotting.com/","inLanguage":"en","datePublished":"2026-12-02","dateModified":"2026-12-02","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://sacp.linespotting.com/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://sacp.linespotting.com/#website"}}]}
+{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://sacp.linespotting.com/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://sacp.linespotting.com/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://sacp.linespotting.com/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://sacp.linespotting.com/#article","headline":"AgentHandel Standard","name":"Swedish Agent Commerce Protocol","description":"Online API trade standard so an AI agent can buy on its own. Draft 1.0.0, not an ISO standard. The merchant stays merchant of record. Swish and BankID are a checkout handoff, not a card charge.","url":"https://sacp.linespotting.com/","inLanguage":"en","datePublished":"2026-12-02","dateModified":"2026-12-02","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://sacp.linespotting.com/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://sacp.linespotting.com/#website"}}]}
 </script>
 </head>
 <body>
@@ -65,11 +65,11 @@
   <main id="main">
     <p class="kicker">Swedish Agent Commerce Protocol</p>
     <h1>AgentHandel Standard</h1>
-    <p class="sv" lang="sv">Öppen standard för att göra svensk och nordisk e-handel läsbar för AI-agenter.</p>
-    <p class="lede">Open standard and reference implementation for making e-commerce sites AI-agent ready in Sweden and the Nordics.</p>
+    <p class="sv" lang="sv">En online-API-handelsstandard så att en AI-agent kan köpa på egen hand.</p>
+    <p class="lede">AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. The agent calls the shop API. A person does not have to browse the store.</p>
     <div class="goal">
       <strong>Goal.</strong>
-      Enable AI agents to reliably discover products, check stock, price, and shipping, and hand off payment authorization (Swish, BankID) while keeping the merchant of record and the human in the loop for sensitive actions.
+      The agent finds the product, checks stock, price, and shipping, and receives a checkout handoff for Swish or BankID. Draft 1.0.0, December 2026. Not an ISO standard. The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card.
     </div>
     <h2>Status</h2>
     <ul class="clean">

@@ -1,8 +1,8 @@
 # AgentHandel Standard / SACP (Swedish Agent Commerce Protocol)
 
-Open standard and reference implementation for making e-commerce sites AI-agent ready in Sweden and the Nordics.
+AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. The agent calls the shop API. A person does not have to browse the store.
 
-**Goal**: Enable AI agents to reliably discover products, check stock/price/shipping, and hand off payment authorization (Swish, BankID) while keeping the merchant of record and human in the loop for sensitive actions.
+**Goal**: The agent finds the product, checks stock, price, and shipping, and receives a checkout handoff for Swish or BankID. Draft 1.0.0. Not an ISO standard. The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card.
 
 ## Status
 - Research complete: no existing ISO standard covers agentic commerce protocols.

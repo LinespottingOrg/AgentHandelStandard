@@ -1,6 +1,6 @@
 # AgentHandel Standard (SACP)
 
-> Draft open standard (Swedish Agent Commerce Protocol) for AI agents to discover Nordic e-commerce catalogs, quote shipping, and hand off payment authorization (Swish, BankID) while the merchant stays merchant of record and a human approves the purchase. Draft 1.0.0, December 2026. Not an ISO standard.
+> AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. The agent calls the shop API to find a product, quote shipping, and receive a checkout handoff (Swish, BankID). Draft 1.0.0, December 2026. Not an ISO standard. The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card.
 
 Published by LineSpotting AB. Contact: info@linespotting.com
 Version: 1.0.0-draft. License: Apache-2.0.

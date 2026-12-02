@@ -3,7 +3,7 @@
   "version": "1.0.0-draft",
   "name": "AgentHandel Standard",
   "role": "specification",
-  "description": "Swedish Agent Commerce Protocol. This host publishes the draft standard, not a merchant catalog.",
+  "description": "Online API trade standard so an AI agent can buy on its own. Draft 1.0.0, not an ISO standard. This host publishes the specification, not a merchant catalog. Checkout is a handoff URL. It does not create an order and it does not charge a card.",
   "specification": {
     "html": "https://sacp.linespotting.com/",
     "html_sv": "https://sacp.linespotting.com/sv/",

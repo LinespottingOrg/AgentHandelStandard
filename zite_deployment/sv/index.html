@@ -3,30 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AgentHandel Standard (SACP) — svensk agenthandelsstandard</title>
-<meta name="description" content="Utkast till standard så att AI-agenter kan upptäcka nordiska e-handelskataloger, få fraktvillkor och lämna över betalning via Swish eller BankID. Butiken förblir merchant of record.">
+<title>AgentHandel (SACP) — online-API-handelsstandard för AI-agenter</title>
+<meta name="description" content="Online-API-handelsstandard så att en AI-agent kan köpa på egen hand. Utkast 1.0.0, inte en ISO-standard. Butiken förblir merchant of record. Swish och BankID är en kassa-handoff, inte en kortbetalning.">
 <meta name="author" content="LineSpotting AB">
 <link rel="canonical" href="https://sacp.linespotting.com/sv/">
 <link rel="alternate" hreflang="en" href="https://sacp.linespotting.com/">
 <link rel="alternate" hreflang="sv" href="https://sacp.linespotting.com/sv/">
 <link rel="alternate" hreflang="x-default" href="https://sacp.linespotting.com/">
 <link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
-<meta property="og:title" content="AgentHandel Standard (SACP) — svensk agenthandelsstandard">
-<meta property="og:description" content="Utkast till standard så att AI-agenter kan upptäcka nordiska e-handelskataloger, få fraktvillkor och lämna över betalning via Swish eller BankID. Butiken förblir merchant of record.">
+<meta property="og:title" content="AgentHandel (SACP) — online-API-handelsstandard för AI-agenter">
+<meta property="og:description" content="Online-API-handelsstandard så att en AI-agent kan köpa på egen hand. Utkast 1.0.0, inte en ISO-standard. Butiken förblir merchant of record. Swish och BankID är en kassa-handoff, inte en kortbetalning.">
 <meta property="og:image" content="https://sacp.linespotting.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="AgentHandel Standard, svensk agenthandelsstandard. Utkast från LineSpotting AB. Katalog, frakt och betalningsöverlämning. Inga priser.">
+<meta property="og:image:alt" content="AgentHandel Standard. En online-API-handelsstandard så att en AI-agent kan köpa på egen hand. Utkast. Inga priser.">
 <meta property="og:url" content="https://sacp.linespotting.com/sv/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AgentHandel Standard">
 <meta property="og:locale" content="sv_SE">
 <meta property="og:locale:alternate" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="AgentHandel Standard (SACP) — svensk agenthandelsstandard">
-<meta name="twitter:description" content="Utkast till standard så att AI-agenter kan upptäcka nordiska e-handelskataloger, få fraktvillkor och lämna över betalning via Swish eller BankID. Butiken förblir merchant of record.">
+<meta name="twitter:title" content="AgentHandel (SACP) — online-API-handelsstandard för AI-agenter">
+<meta name="twitter:description" content="Online-API-handelsstandard så att en AI-agent kan köpa på egen hand. Utkast 1.0.0, inte en ISO-standard. Butiken förblir merchant of record. Swish och BankID är en kassa-handoff, inte en kortbetalning.">
 <meta name="twitter:image" content="https://sacp.linespotting.com/og.png">
-<meta name="twitter:image:alt" content="AgentHandel Standard, svensk agenthandelsstandard. Utkast från LineSpotting AB. Katalog, frakt och betalningsöverlämning. Inga priser.">
+<meta name="twitter:image:alt" content="AgentHandel Standard. En online-API-handelsstandard så att en AI-agent kan köpa på egen hand. Utkast. Inga priser.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
@@ -35,7 +35,7 @@
 <meta name="theme-color" content="#163A5F">
 <link rel="stylesheet" href="/css/site.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://sacp.linespotting.com/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://sacp.linespotting.com/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://sacp.linespotting.com/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://sacp.linespotting.com/sv/#article","headline":"AgentHandel Standard","name":"Swedish Agent Commerce Protocol","description":"Utkast till standard så att AI-agenter kan upptäcka nordiska e-handelskataloger, få fraktvillkor och lämna över betalning via Swish eller BankID. Butiken förblir merchant of record.","url":"https://sacp.linespotting.com/sv/","inLanguage":"sv","datePublished":"2026-12-02","dateModified":"2026-12-02","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://sacp.linespotting.com/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://sacp.linespotting.com/#website"}}]}
+{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://sacp.linespotting.com/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://sacp.linespotting.com/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://sacp.linespotting.com/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://sacp.linespotting.com/sv/#article","headline":"AgentHandel Standard","name":"Swedish Agent Commerce Protocol","description":"Online-API-handelsstandard så att en AI-agent kan köpa på egen hand. Utkast 1.0.0, inte en ISO-standard. Butiken förblir merchant of record. Swish och BankID är en kassa-handoff, inte en kortbetalning.","url":"https://sacp.linespotting.com/sv/","inLanguage":"sv","datePublished":"2026-12-02","dateModified":"2026-12-02","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://sacp.linespotting.com/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://sacp.linespotting.com/#website"}}]}
 </script>
 </head>
 <body>
@@ -65,11 +65,11 @@
   <main id="main">
     <p class="kicker">Swedish Agent Commerce Protocol</p>
     <h1>AgentHandel Standard</h1>
-    <p class="lede">Öppen standard och referensimplementation för att göra e-handelssajter redo för AI-agenter i Sverige och Norden.</p>
-    <p class="sv" lang="en">Open standard for making Swedish and Nordic e-commerce readable to AI agents.</p>
+    <p class="lede">AgentHandel (SACP) är en online-API-handelsstandard så att en AI-agent kan köpa på egen hand. Agenten anropar butikens API. En person behöver inte bläddra i butiken.</p>
+    <p class="sv" lang="en">An online API trade standard so an AI agent can buy on its own.</p>
     <div class="goal">
       <strong>Mål.</strong>
-      Göra det möjligt för AI-agenter att tillförlitligt upptäcka produkter, kontrollera lager, pris och frakt, och lämna över betalningsauktorisering (Swish, BankID) samtidigt som butiken förblir merchant of record och en människa godkänner känsliga steg.
+      Agenten hittar varan, kontrollerar lager, pris och frakt, och tar emot en kassa-handoff för Swish eller BankID. Utkast 1.0.0, december 2026. Inte en ISO-standard. Butiken förblir merchant of record. Referensprogrammen returnerar en kassa-URL. De skapar ingen order och drar inget kort.
     </div>
     <h2>Status</h2>
     <ul class="clean">

@@ -1,6 +1,6 @@
 # Answer engines
 
-AEO here means Answer Engine Optimization: a machine-readable `/llms.txt`, a page of quotable answers, FAQPage JSON-LD, and crawler permission. It is a draft extension. It does not change the canonical discovery example.
+AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. AEO here means Answer Engine Optimization: a machine-readable `/llms.txt`, a page of quotable answers, FAQPage JSON-LD, and crawler permission. It is a draft extension. It does not change the canonical discovery example.
 
 Det här är ett utkast för svarsmotorer, inte en ISO-standard.
 
@@ -33,6 +33,10 @@ They are free Apache-2.0 drafts, not submitted to a plugin directory, and not a 
 - [Shopify](https://github.com/LinespottingOrg/AgentHandelStandard/tree/main/plugins/shopify/agenthandel)
 
 ## Questions
+
+### What is AgentHandel?
+
+AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. The agent calls the shop API and receives a checkout handoff. Draft 1.0.0, December 2026. Not an ISO standard. The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card.
 
 ### What does AEO mean here?
 

@@ -1,7 +1,7 @@
 {
   "name": "AgentHandel Standard",
   "short_name": "AgentHandel",
-  "description": "Swedish Agent Commerce Protocol \u2014 draft standard for AI-agent ready e-commerce in Sweden and the Nordics.",
+  "description": "Online API trade standard so an AI agent can buy on its own. Draft 1.0.0, not an ISO standard.",
   "icons": [
     {
       "src": "/android-chrome-192x192.png",
