@@ -41,7 +41,7 @@ These are shop platforms, counted on Swedish sites in 2026, not five named compa
 4. Abicart, hosted Swedish shops. Five percent in the WMTips count of 36,993 Swedish websites on 26 October 2026.
 5. Magento, PHP. 4.2 percent in that same WMTips count.
 
-WMTips on 26 October 2026: WooCommerce 38.1 percent, Shopify 17.6 percent, Abicart 5 percent, Magento 4.2 percent, then Wix eCommerce 3.3 percent. MyLeadFox on 5 November 2026, about 69,900 Swedish stores: WooCommerce 33.2 percent, custom 25.1 percent, Shopify 19.1 percent. Wix is a hosted builder. This draft does not claim a plugin for Wix, Abicart, or Magento.
+WMTips on 26 October 2026: WooCommerce 38.1 percent, Shopify 17.6 percent, Abicart 5 percent, Magento 4.2 percent, then Wix eCommerce 3.3 percent. MyLeadFox on 5 November 2026, about 69,900 Swedish stores: WooCommerce 33.2 percent, custom 25.1 percent, Shopify 19.1 percent. Closed plugins for Wix and Magento are sold on the plugins page. This draft does not claim a plugin for Abicart.
 
 ## Open API
 
@@ -55,7 +55,7 @@ The OpenAPI skeleton has no response schemas. Responses are descriptions only.
 
 ## Plugins
 
-The WordPress and Shopify plugins are closed software. Each one costs 5 USD and is sold only on this site. This site does not publish the source. A download is issued only after payment. They return a checkout URL. They do not create an order and they do not charge a card.
+The ten shop plugins are closed software. Each one costs 5 USD and is sold only on this site. This site does not publish the source. A download is issued only after payment. They return a checkout URL. They do not create an order and they do not charge a card.
 
 ## Questions
 
@@ -85,7 +85,7 @@ No. The OpenAPI skeleton has no response schemas. Responses are descriptions onl
 
 ### Are the plugins part of this public draft?
 
-No. The WordPress and Shopify plugins are closed software. Each one costs 5 USD and is sold only on this site. This site does not publish the source. A download is issued only after payment.
+No. The ten shop plugins are closed software. Each one costs 5 USD and is sold only on this site. This site does not publish the source. A download is issued only after payment.
 
 ### Which shop platforms need this standard?
 

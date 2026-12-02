@@ -78,7 +78,7 @@ The longer protocol notes are at [/related-standards/protocols/](/related-standa
 
 ## Plugins
 
-The WordPress and Shopify plugins are closed software. Each one costs 5 USD and is sold only on this site. They are not in this public repository. They return a checkout URL. They do not create an order and they do not charge a card. See [Plugins](/plugins/).
+The ten shop plugins are closed software. Each one costs 5 USD and is sold only on this site. They are not in this public repository. They return a checkout URL. They do not create an order and they do not charge a card. See [Plugins](/plugins/).
 
 ## Questions
 

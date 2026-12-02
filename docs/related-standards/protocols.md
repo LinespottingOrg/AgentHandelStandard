@@ -13,7 +13,7 @@ This December 2026 draft names discovery, catalog, shipping quote, and checkout 
 
 The NWIP scope is discovery, a catalog, a shipping quote, and a checkout handoff. The catalog fields it names are price, stock, attributes, and GTIN. It also names capability negotiation and extension mechanisms. It does not prescribe a payment network, an AI model architecture, or a merchant back end.
 
-The merchant remains merchant of record. High-assurance payment stays human-in-the-loop. The architecture says the WordPress / WooCommerce plugin and the Shopify reference server are draft bindings. Reference plugins return a store checkout URL. They do not create an order and they do not charge a card.
+The merchant remains merchant of record. High-assurance payment stays human-in-the-loop. The reference plugins sold on this site are draft bindings. Reference plugins return a store checkout URL. They do not create an order and they do not charge a card.
 
 ### What is in scope?
 
@@ -200,7 +200,7 @@ Discovery, a catalog, a shipping quote, and a checkout handoff. The catalog cove
 
 ### Do the reference plugins create an order or charge a card?
 
-No. They do not create an order and they do not charge a card. The architecture says that about the WordPress / WooCommerce plugin and the Shopify reference server.
+No. They do not create an order and they do not charge a card. That is true of every reference plugin sold on this site.
 
 ### Do the reference plugins return a store checkout URL?
 

@@ -146,7 +146,7 @@ function page(title, description, main, path = "/verification/", label = "Verifi
       "x-content-type-options": "nosniff",
       "x-frame-options": "DENY",
       "referrer-policy": "strict-origin-when-cross-origin",
-      "content-security-policy": "default-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; script-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+      "content-security-policy": "default-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; script-src 'self'; base-uri 'self'; form-action 'self' https://checkout.stripe.com; frame-ancestors 'none'",
     },
   });
 }
@@ -439,6 +439,46 @@ const PLUGIN_FILES = {
     key: "shopify/1.0.0.zip",
     download: "agenthandel-shopify-1.0.0.zip",
   },
+  wix: {
+    name: "AgentHandel Wix plugin",
+    key: "wix/1.0.0.zip",
+    download: "agenthandel-wix-1.0.0.zip",
+  },
+  squarespace: {
+    name: "AgentHandel Squarespace plugin",
+    key: "squarespace/1.0.0.zip",
+    download: "agenthandel-squarespace-1.0.0.zip",
+  },
+  prestashop: {
+    name: "AgentHandel PrestaShop plugin",
+    key: "prestashop/1.0.0.zip",
+    download: "agenthandel-prestashop-1.0.0.zip",
+  },
+  bitrix: {
+    name: "AgentHandel 1C-Bitrix plugin",
+    key: "bitrix/1.0.0.zip",
+    download: "agenthandel-bitrix-1.0.0.zip",
+  },
+  magento: {
+    name: "AgentHandel Magento plugin",
+    key: "magento/1.0.0.zip",
+    download: "agenthandel-magento-1.0.0.zip",
+  },
+  opencart: {
+    name: "AgentHandel OpenCart plugin",
+    key: "opencart/1.0.0.zip",
+    download: "agenthandel-opencart-1.0.0.zip",
+  },
+  tiendanube: {
+    name: "AgentHandel Tiendanube plugin",
+    key: "tiendanube/1.0.0.zip",
+    download: "agenthandel-tiendanube-1.0.0.zip",
+  },
+  bigcommerce: {
+    name: "AgentHandel BigCommerce plugin",
+    key: "bigcommerce/1.0.0.zip",
+    download: "agenthandel-bigcommerce-1.0.0.zip",
+  },
 };
 
 function pluginProduct(value) {
@@ -497,7 +537,7 @@ async function handlePlugins(request, env, url) {
     const form = await request.formData();
     const product = pluginProduct(form.get("product"));
     const email = String(form.get("email") || "").trim();
-    if (!product) return pluginMessage("Plugin", "Choose the WordPress plugin or the Shopify plugin.");
+    if (!product) return pluginMessage("Plugin", "Choose one of the ten shop plugins on this site.");
     const fields = new URLSearchParams();
     fields.set("mode", "payment");
     fields.set("line_items[0][quantity]", "1");
