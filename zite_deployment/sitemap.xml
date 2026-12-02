@@ -85,4 +85,10 @@
     <xhtml:link rel="alternate" hreflang="sv" href="https://sacp.linespotting.com/sv/tos/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://sacp.linespotting.com/tos/"/>
   </url>
+  <url><loc>https://sacp.linespotting.com/aeo/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://sacp.linespotting.com/plugins/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://sacp.linespotting.com/related-standards/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://sacp.linespotting.com/related-standards/aeo/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://sacp.linespotting.com/related-standards/seo/</loc><lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://sacp.linespotting.com/related-standards/protocols/</loc><lastmod>2026-12-02</lastmod></url>
 </urlset>

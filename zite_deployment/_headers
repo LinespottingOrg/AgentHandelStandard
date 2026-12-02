@@ -115,3 +115,6 @@
 /llms.txt
   Cache-Control: public, max-age=300, must-revalidate
 
+/downloads/*
+  Content-Type: application/zip
+  X-Content-Type-Options: nosniff

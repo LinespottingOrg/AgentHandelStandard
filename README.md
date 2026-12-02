@@ -5,11 +5,10 @@ Open standard and reference implementation for making e-commerce sites AI-agent 
 **Goal**: Enable AI agents to reliably discover products, check stock/price/shipping, and hand off payment authorization (Swish, BankID) while keeping the merchant of record and human in the loop for sensitive actions.
 
 ## Status
-
 - Research complete: no existing ISO standard covers agentic commerce protocols.
 - Proposed as a New Work Item to ISO/TC 321 via SIS (draft in this repository; not yet submitted).
-- Reference implementation planned as a WordPress/WooCommerce plugin.
-- Licensed under the [Apache License 2.0](LICENSE). Version `1.0.0-draft`.
+- Free reference plugins for WordPress/WooCommerce and Shopify. Draft bindings, not a store ranking.
+- Licensed under the [Apache License 2.0](LICENSE). Version `1.0.0-draft`. Not an ISO standard.
 
 ## Documents
 
@@ -17,6 +16,8 @@ Open standard and reference implementation for making e-commerce sites AI-agent 
 - [20-Year Architecture](docs/architecture.md)
 - [OpenAPI Skeleton](openapi/sacp-v1.yaml)
 - [Discovery Document Example](discovery/example-well-known-sacp.json)
+- [AEO](docs/aeo.md)
+- [Related standards](docs/related-standards/README.md)
 
 ## Hosted documentation
 

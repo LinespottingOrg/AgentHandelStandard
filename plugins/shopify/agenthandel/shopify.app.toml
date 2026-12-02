@@ -1,0 +1,13 @@
+# Scaffold only. The merchant creates a custom app and fills .env.
+# client_id stays empty in this reference.
+
+name = "AgentHandel"
+client_id = ""
+application_url = "https://example.com"
+embedded = false
+
+[access_scopes]
+scopes = "read_products,read_shipping"
+
+[auth]
+redirect_urls = [ "https://example.com/callback" ]

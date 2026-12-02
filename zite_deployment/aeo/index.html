@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Answer engines — AgentHandel Standard</title>
+<meta name="description" content="Answer engines for the AgentHandel draft: llms.txt, quotable answers, FAQ markup, and crawler permission. A draft extension, not an ISO standard.">
+<link rel="canonical" href="https://sacp.linespotting.com/aeo/">
+<meta property="og:title" content="Answer engines — AgentHandel Standard">
+<meta property="og:description" content="Answer engines for the AgentHandel draft: llms.txt, quotable answers, FAQ markup, and crawler permission. A draft extension, not an ISO standard.">
+<meta property="og:image" content="https://sacp.linespotting.com/og.png">
+<meta property="og:url" content="https://sacp.linespotting.com/aeo/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgentHandel Standard">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Answer engines — AgentHandel Standard">
+<meta name="twitter:description" content="Answer engines for the AgentHandel draft: llms.txt, quotable answers, FAQ markup, and crawler permission. A draft extension, not an ISO standard.">
+<meta name="twitter:image" content="https://sacp.linespotting.com/og.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#163A5F">
+<link rel="stylesheet" href="/css/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What does AEO mean here?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "AEO here means Answer Engine Optimization: a machine-readable /llms.txt, a page of quotable answers, FAQPage JSON-LD, and crawler permission. It is a draft extension. It does not change the canonical discovery example."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is AgentHandel an ISO standard?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. AgentHandel Standard is draft 1.0.0, December 2026. It is not an ISO standard."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does this extension change the canonical discovery example?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The optional file discovery/aeo-extension.example.json does not replace discovery/example-well-known-sacp.json."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are the three discovery names unified?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The three discovery names are not unified. The architecture names /.well-known/sacp.json and /.well-known/agent-commerce. The OpenAPI skeleton uses GET /.well-known/sacp."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does the OpenAPI skeleton have response schemas?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The OpenAPI skeleton has no response schemas. Responses are descriptions only."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What do the free reference plugins do?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Free reference plugins exist for WordPress/WooCommerce and Shopify. They return a checkout URL. They do not create an order. They do not charge a card. They are not a download ranking."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Where are the INSTALLATION steps?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Install steps for the reference plugins are on /plugins/. This page does not repeat that guide."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Who stays merchant of record?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The merchant stays merchant of record. Payment authorization stays a handoff to a person. The example payment_handoff values are swish and bankid."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Where is crawler permission recorded?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Crawler permission is the public /robots.txt. It allows the listed crawlers to read this draft. The machine-readable overview is /llms.txt."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does the optional AEO extension add?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It adds extensions.aeo beside future_rails, with llms_txt set to /llms.txt and faq set to /aeo/. Version stays 1.0.0-draft. Endpoints stay the same as the canonical example. payment_handoff stays swish and bankid."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
+  <span class="draft">SACP · 1.0.0-draft</span>
+</header>
+<div class="sheet">
+  <nav aria-label="Documents">
+    <p>Documents</p>
+    <a href="/">Overview</a>
+    <a href="/architecture/">Architecture</a>
+    <a href="/nwip/">NWIP</a>
+    <a href="/spec/">API skeleton</a>
+    <a href="/discovery/">Discovery</a>
+    <a href="/aeo/" aria-current="page">AEO</a>
+    <a href="/plugins/">Plugins</a>
+    <a href="/related-standards/">Related Standards</a>
+  </nav>
+  <main id="main">
+    <p class="kicker">Document 05</p>
+    <h1>Answer engines</h1>
+    <p class="lede">AEO here means Answer Engine Optimization: a machine-readable /llms.txt, a page of quotable answers, FAQPage JSON-LD, and crawler permission. It is a draft extension. It does not change the canonical discovery example.</p>
+    <p class="sv" lang="sv">Det här är ett utkast för svarsmotorer, inte en ISO-standard.</p>
+    <ul class="clean">
+      <li><a href="/llms.txt">/llms.txt</a></li>
+      <li><a href="/related-standards/">/related-standards/</a></li>
+      <li><a href="/related-standards/aeo/">/related-standards/aeo/</a></li>
+      <li><a href="/plugins/">/plugins/</a></li>
+      <li><a href="/discovery/">/discovery/</a></li>
+      <li><a href="/spec/">/spec/</a></li>
+    </ul>
+    <h2>What is not settled</h2>
+    <p>The three discovery names are not unified. The architecture names <code>/.well-known/sacp.json</code> and <code>/.well-known/agent-commerce</code>. The OpenAPI skeleton uses <code>GET /.well-known/sacp</code>.</p>
+    <p>The OpenAPI skeleton has no response schemas. Responses are descriptions only.</p>
+    <h2>Free reference plugins</h2>
+    <p>Free reference plugins exist for WordPress/WooCommerce and Shopify. They return a checkout URL. They do not create an order. They do not charge a card. They are not a download ranking.</p>
+    <h2>Questions</h2>
+    <h3>What does AEO mean here?</h3>
+    <p>AEO here means Answer Engine Optimization: a machine-readable /llms.txt, a page of quotable answers, FAQPage JSON-LD, and crawler permission. It is a draft extension. It does not change the canonical discovery example.</p>
+    <h3>Is AgentHandel an ISO standard?</h3>
+    <p>No. AgentHandel Standard is draft 1.0.0, December 2026. It is not an ISO standard.</p>
+    <h3>Does this extension change the canonical discovery example?</h3>
+    <p>No. The optional file discovery/aeo-extension.example.json does not replace discovery/example-well-known-sacp.json.</p>
+    <h3>Are the three discovery names unified?</h3>
+    <p>No. The three discovery names are not unified. The architecture names /.well-known/sacp.json and /.well-known/agent-commerce. The OpenAPI skeleton uses GET /.well-known/sacp.</p>
+    <h3>Does the OpenAPI skeleton have response schemas?</h3>
+    <p>No. The OpenAPI skeleton has no response schemas. Responses are descriptions only.</p>
+    <h3>What do the free reference plugins do?</h3>
+    <p>Free reference plugins exist for WordPress/WooCommerce and Shopify. They return a checkout URL. They do not create an order. They do not charge a card. They are not a download ranking.</p>
+    <h3><a href="/plugins/">Where are the <strong>INSTALLATION</strong> steps?</a></h3>
+    <p>Install steps for the reference plugins are on /plugins/. This page does not repeat that guide.</p>
+    <h3>Who stays merchant of record?</h3>
+    <p>The merchant stays merchant of record. Payment authorization stays a handoff to a person. The example payment_handoff values are swish and bankid.</p>
+    <h3>Where is crawler permission recorded?</h3>
+    <p>Crawler permission is the public /robots.txt. It allows the listed crawlers to read this draft. The machine-readable overview is /llms.txt.</p>
+    <h3>What does the optional AEO extension add?</h3>
+    <p>It adds extensions.aeo beside future_rails, with llms_txt set to /llms.txt and faq set to /aeo/. Version stays 1.0.0-draft. Endpoints stay the same as the canonical example. payment_handoff stays swish and bankid.</p>
+    <p class="note">Rendered from <code>docs/aeo.md</code> in LinespottingOrg/AgentHandelStandard. The optional extension example does not replace <code>discovery/example-well-known-sacp.json</code>.</p>
+  </main>
+</div>
+<footer>
+  <span>LineSpotting AB · December 2026</span>
+  <a href="/tos/">Terms</a>
+  <a href="https://linespotting.com/privacy-policy/">Privacy</a>
+  <a href="https://github.com/LinespottingOrg/AgentHandelStandard">GitHub</a>
+</footer>
+</body>
+</html>

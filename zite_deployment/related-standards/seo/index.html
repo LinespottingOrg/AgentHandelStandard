@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEO standards — AgentHandel Standard</title>
+<meta name="description" content="SEO for the AgentHandel draft: sitemaps, robots.txt, canonical URLs, preview tags, and structured data. A December 2026 draft, not a ranking claim.">
+<link rel="canonical" href="https://sacp.linespotting.com/related-standards/seo/">
+<meta property="og:title" content="SEO standards — AgentHandel Standard">
+<meta property="og:description" content="SEO for the AgentHandel draft: sitemaps, robots.txt, canonical URLs, preview tags, and structured data. A December 2026 draft, not a ranking claim.">
+<meta property="og:image" content="https://sacp.linespotting.com/og.png">
+<meta property="og:url" content="https://sacp.linespotting.com/related-standards/seo/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgentHandel Standard">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SEO standards — AgentHandel Standard">
+<meta name="twitter:description" content="SEO for the AgentHandel draft: sitemaps, robots.txt, canonical URLs, preview tags, and structured data. A December 2026 draft, not a ranking claim.">
+<meta name="twitter:image" content="https://sacp.linespotting.com/og.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#163A5F">
+<link rel="stylesheet" href="/css/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is SEO the same thing as AEO?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "SEO is not AEO. This page is about sitemaps, crawler rules, canonical URLs, previews, and page structure for ordinary web search. Answer engines are the other subpage, at /related-standards/aeo/."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does this page promise a search ranking?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. This December 2026 draft does not claim a rank, a score, or a place in any result list."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is the AgentHandel draft an ISO standard?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. It is a December 2026 draft. It is not an adopted ISO standard."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do the reference plugins create orders or charge cards?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The reference plugins do not create an order and they do not charge a card."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which privacy policy URL does this site use?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The only privacy policy URL is https://linespotting.com/privacy-policy/."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can public text on this standard site state a price?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Public text on this standard site does not state a price. A store may still show its own price on its own checkout. Do not copy a price into titles, descriptions, or previews on this site."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should a merchant repeat keywords to rank?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Do not stuff keywords into titles, headings, or body text. Write a heading, then a first sentence that says what the heading means."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does an XML sitemap raise a store above other stores?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. A sitemap lists URLs. It is not a ranking instruction. The optional priority tag compares URLs only on the same site, and the protocol says a high value on every URL is not likely to help. This draft does not set that tag."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does robots.txt hide a page from people?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. RFC 9309 says these rules are not access authorization. This docs site allows general crawlers and the named answer-engine crawlers in /robots.txt."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which host is canonical for this draft?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The canonical host is https://sacp.linespotting.com/ until agenthandelstandard.se resolves. This page does not claim that the .se name is live."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does the Swedish line on the home page require hreflang?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The site is English, with one Swedish line on the home page. That line is not a translated edition, so this draft does not invent hreflang alternates."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should a store publish Product and Offer JSON because the protocol mentions products?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Product and Offer exist in schema.org, but this draft does not define an OpenAPI response schema, so this page does not invent product JSON."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is IndexNow wired up on this static site?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. IndexNow is an optional ping protocol. It is not wired here."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are Core Web Vitals a score this site publishes?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. LCP, INP, and CLS are Google field metrics, not an ISO standard. This docs site does not publish a score it has not measured."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do Open Graph tags or a large-image card prove a ranking gain?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. They are preview tags for how a shared link can look. This draft does not claim they change rank."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
+  <span class="draft">SACP · 1.0.0-draft</span>
+</header>
+<div class="sheet">
+  <nav aria-label="Documents">
+    <p>Documents</p>
+    <a href="/">Overview</a>
+    <a href="/architecture/">Architecture</a>
+    <a href="/nwip/">NWIP</a>
+    <a href="/spec/">API skeleton</a>
+    <a href="/discovery/">Discovery</a>
+    <a href="/aeo/">AEO</a>
+    <a href="/plugins/">Plugins</a>
+    <a href="/related-standards/" aria-current="page">Related Standards</a>
+  </nav>
+  <main id="main">
+    <p class="kicker">Related Standards</p>
+    <h1>SEO standards</h1>
+    <p class="lede">SEO standards, on this page, means the public crawl and preview practices this December 2026 draft site actually uses. It is not an adopted ISO standard, and it does not promise a ranking.</p>
+    <ul class="clean">
+      <li><a href="/related-standards/">Related Standards</a></li>
+      <li><a href="/related-standards/aeo/">AEO</a></li>
+      <li><a href="/related-standards/seo/" aria-current="page">SEO</a></li>
+      <li><a href="/related-standards/protocols/">Protocols</a></li>
+    </ul>
+    <p>Read this if you publish the draft docs site, or if you run a store that may later speak the draft. Do not stuff keywords into titles or body text. A first sentence that answers its heading is the practice this page follows. SEO is not AEO. Answer engines are the other subpage in this set.</p>
+
+    <h2>XML sitemaps</h2>
+    <h3>What it is</h3>
+    <p>An XML sitemap is a UTF-8 list of the URLs you want crawlers to know about. The protocol at sitemaps.org wraps them in a <code>urlset</code> element in the namespace <code>http://www.sitemaps.org/schemas/sitemap/0.9</code>. Each <code>url</code> needs a <code>loc</code>. That address must use a scheme such as https and must be shorter than 2,048 characters. <code>lastmod</code>, <code>changefreq</code>, and <code>priority</code> are optional, and support for them varies by engine.</p>
+    <p><code>changefreq</code> is a hint, not a command. The protocol says crawlers may visit a page less often than an hourly hint, and more often than a yearly hint. <code>priority</code> runs from 0.0 to 1.0. The stated default is 0.5. That number is not a price, and it does not compare your pages with other sites. The protocol says the value is not likely to influence where a URL sits in results against other sites, and that giving every URL a high priority is not likely to help. One sitemap file holds at most 50,000 URLs and at most 50MB (52,428,800 bytes). URLs in the file must use the same host and the same scheme as the sitemap itself. A larger set uses a sitemap index. You can also point at the file with a <code>Sitemap:</code> line in robots.txt.</p>
+    <h3>What to publish</h3>
+    <p>Publish one sitemap at the root of the host you want crawled, list only real https URLs on that host, and name the file from robots.txt. Omit <code>priority</code> unless you truly mean a relative hint inside your own site. Do not invent URLs, and do not treat the file as a rank control.</p>
+    <h3>What this draft does</h3>
+    <p>This site publishes <a href="/sitemap.xml">/sitemap.xml</a>. The file is a 0.9 urlset. It lists six <code>loc</code> values and no optional tags: the home page, architecture, NWIP, the API skeleton, discovery, and terms, all on <code>https://sacp.linespotting.com/</code>. <a href="/robots.txt">/robots.txt</a> points at that sitemap. The file is far under the 50,000-URL and 50MB limits. Adding a document, including this page, does not by itself rewrite the sitemap.</p>
+    <h3>Mini FAQ</h3>
+    <h4>Does leaving out priority hurt this site?</h4>
+    <p>No. Omitted priority falls to the protocol default of 0.5, and that default still does not rank this host against other hosts. This draft leaves the tag out on purpose.</p>
+    <h4>Should a store sitemap include every checkout step?</h4>
+    <p>List stable public URLs a crawler should be able to fetch. Do not list URLs you do not want requested, and do not use the sitemap as a lock. The draft API skeleton is not a sitemap.</p>
+
+    <h2>robots.txt</h2>
+    <h3>What it is</h3>
+    <p>robots.txt is the Robots Exclusion Protocol, RFC 9309, published in September 2022 as an Internet standards-track document. A crawler looks for <code>/robots.txt</code> at the top of the host, as UTF-8 text/plain. Groups start with one or more <code>User-agent</code> lines and then <code>Allow</code> or <code>Disallow</code> rules. The product token is matched without case sensitivity. If no group matches the crawler, the crawler must follow the <code>*</code> group when that group exists. The longest matching path wins. If an allow and a disallow are equal, the allow should be used. A <code>Sitemap</code> line is an extra record. The RFC says parsing it must not end a group. These rules are not access authorization. A path you name is public to anyone who can read the file.</p>
+    <p>The RFC also sets operational bounds. A crawler should follow at least five redirects to find the file. A client error in the 400–499 range means the crawler may treat the file as unavailable and then access resources. A server error in the 500–599 range means the crawler must assume a complete disallow while the file is unreachable. Crawlers should not use a cached copy for more than 24 hours unless the file is unreachable. The RFC gives 30 days as an example of a long outage after which a crawler may treat the file as unavailable. A parser limit must be at least 500 kibibytes. None of that is a secrecy control.</p>
+    <h3>What to publish</h3>
+    <p>Publish a small file that says what you mean. Allow the crawlers you want, including answer-engine crawlers if you want them to read the docs. Do not list secret paths in a disallow rule and then call that security. Do not rely on an error status as a lock.</p>
+    <h3>What this draft does</h3>
+    <p>This docs site allows general crawlers and named answer-engine crawlers. The file is <a href="/robots.txt">/robots.txt</a>. The <code>*</code> group is <code>Allow: /</code>. The same allow is repeated for these product tokens: GPTBot, OAI-SearchBot, ChatGPT-User, PerplexityBot, ClaudeBot, anthropic-ai, Google-Extended, and Applebot-Extended. A named crawler that is not in that list still falls through to <code>*</code>, which also allows <code>/</code>. The file ends with the sitemap line. It does not disallow a path.</p>
+    <h3>Mini FAQ</h3>
+    <h4>Why name crawlers if the star group already allows everything?</h4>
+    <p>The named groups make the permission explicit for those product tokens. Under RFC 9309 a matching group is the group that crawler follows. Here each of those groups allows the whole site, which is the same outcome as the star group.</p>
+    <h4>Can a merchant block a crawler with this draft?</h4>
+    <p>The draft does not require a store to copy this allow list. A store that wants a different policy writes its own robots.txt. Blocking a token is still not authorization, and this page does not claim a rank either way.</p>
+
+    <h2>Canonical links</h2>
+    <h3>What it is</h3>
+    <p>RFC 6596, an informational document from April 2012, defines the <code>canonical</code> link relation. It names the preferred IRI when more than one IRI returns the same content, or when the target is a superset of the page. The target may be the page itself, and it may use another host or another scheme. Authors should declare one canonical, not a chain, and should not point at an error page. Search engines may index the target and fold signals onto it. The RFC does not promise a rank.</p>
+    <h3>What to publish</h3>
+    <p>On each real HTML document, publish one <code>link rel="canonical"</code> to the preferred https URL of that same document. Use a host you actually serve. Do not point a draft page at a name that does not resolve.</p>
+    <h3>What this draft does</h3>
+    <p>The canonical host is <code>https://sacp.linespotting.com/</code> until agenthandelstandard.se resolves. This page does not claim that the .se name is live. Document pages on this host publish a self-referential canonical. This page canonical is <code>https://sacp.linespotting.com/related-standards/seo/</code>. The Open Graph <code>og:url</code> uses the same address.</p>
+    <h3>Mini FAQ</h3>
+    <h4>Should I switch the canonical to the .se name now?</h4>
+    <p>No. Keep <code>https://sacp.linespotting.com/</code> until that other name resolves. A canonical must identify content people can fetch.</p>
+    <h4>Does a canonical merge two different articles?</h4>
+    <p>No. RFC 6596 says the target must be the same content or a superset. Do not point a shipping page at a catalog page to chase one URL.</p>
+
+    <h2>hreflang</h2>
+    <h3>What it is</h3>
+    <p>hreflang tells Google about real language or region editions of a page. Google documents three equivalent methods: a link element, an HTTP <code>Link</code> header, or xhtml links in a sitemap. Each edition must list itself and the others, and the links need to be reciprocal or Google may ignore them. The language code is ISO 639-1. An optional region is ISO 3166-1 alpha-2. A country code alone is not valid. <code>x-default</code> is a fallback when you already have alternates. Google says it does not use hreflang, and does not use the HTML <code>lang</code> attribute, to detect the language of a page.</p>
+    <h3>What to publish</h3>
+    <p>Publish hreflang only when a second URL carries a real translation or a real regional edition. Do not invent a Swedish copy of a page so that a tag has somewhere to point. A single translated sentence is not an edition.</p>
+    <h3>What this draft does</h3>
+    <p>The site is English. The home page has one Swedish line, marked <code>lang="sv"</code> on that paragraph: an open-standard sentence for Swedish and Nordic commerce. The answer-engines document also has one Swedish sentence. Neither line is a translated site. This draft does not publish hreflang alternates, does not publish <code>x-default</code>, and does not invent translations.</p>
+    <h3>Mini FAQ</h3>
+    <h4>Should the html element be lang sv because the subject is Swedish commerce?</h4>
+    <p>No. The pages are written in English, so the document language stays <code>en</code>. The Swedish sentence keeps its own <code>lang</code>.</p>
+    <h4>Will Google treat the English page as Swedish because of that one line?</h4>
+    <p>Google says it detects language with its own algorithms, not with hreflang and not with the lang attribute. This draft does not claim a language classification beyond the markup it actually ships.</p>
+
+    <h2>Open Graph and large-image cards</h2>
+    <h3>What it is</h3>
+    <p>The Open Graph protocol at ogp.me turns a page into an object in a social graph. Every object needs <code>og:title</code>, <code>og:type</code>, <code>og:image</code>, and <code>og:url</code>. <code>og:description</code> and <code>og:site_name</code> are optional and generally recommended. If you omit <code>og:locale</code>, the protocol default is <code>en_US</code>. <code>og:image:width</code> and <code>og:image:height</code> are optional structured properties, not a required size. A Twitter large-image card is a preview tag. This site sets <code>twitter:card</code> to <code>summary_large_image</code> together with a title, a description, and an image. These tags describe how a shared link can look. This draft cannot prove that they change rank.</p>
+    <h3>What to publish</h3>
+    <p>Publish the four required Open Graph properties with absolute https URLs, plus a short description that matches the page. Use one card type. Do not put a price, an email address, or a phone number in the title or the description. Do not point <code>og:url</code> at a different URL than the canonical.</p>
+    <h3>What this draft does</h3>
+    <p>Document pages send <code>og:title</code>, <code>og:type</code>, <code>og:image</code>, <code>og:url</code>, <code>og:description</code>, and <code>og:site_name</code>. The image is <code>https://sacp.linespotting.com/og.png</code>. The home page uses type <code>website</code> and also declares image width 1200 and height 630. Those two numbers are a declaration on the home page, not a size this page remeasured, and not an Open Graph minimum. Document pages such as architecture, and this page, use type <code>article</code> and do not repeat the width and height tags. This draft does not set <code>og:locale</code> or <code>og:locale:alternate</code>, because there is no second locale edition. It does not set <code>twitter:site</code>, because it does not attach a social account. The card remains a preview, not a rank claim.</p>
+    <h3>Mini FAQ</h3>
+    <h4>Is og:type article a claim that a journal published this draft?</h4>
+    <p>No. In Open Graph, <code>article</code> is a global object type for an article-like page. It is not an ISO publication and not a ranking label.</p>
+    <h4>Should a store copy these preview tags onto a product URL?</h4>
+    <p>Use the store's own title, description, image, and canonical URL. Do not copy this draft's description onto a product, and do not put a price into the preview text of this standard site.</p>
+
+    <h2>Schema.org types</h2>
+    <h3>What it is</h3>
+    <p>Schema.org is a public vocabulary, not an ISO standard and not a rank guarantee. <code>WebPage</code> is a web page. Schema.org says every page is implicitly a WebPage, and that an explicit type is wise when you state properties. <code>TechArticle</code> is a technical article, such as a how-to or a specification, and it sits under Article. <code>Organization</code> is an organization such as a corporation. <code>Product</code> is any offered product or service. <code>Offer</code> is an offer to transfer rights in an item or to provide a service. <code>FAQPage</code> is a WebPage of frequently asked questions. This page uses that last type for the questions at the bottom, and only for those questions.</p>
+    <h3>What to publish</h3>
+    <p>Mark a technical document as <code>TechArticle</code> when that is what it is, and name the publisher you actually are. On a store, use <code>Product</code> and <code>Offer</code> only for a real item and a real offer the store controls. Do not invent a product object, a price, or a review to decorate a protocol page. Do not copy another site's markup.</p>
+    <h3>What this draft does</h3>
+    <p>The home page is a <code>TechArticle</code> named AgentHandel Standard, in language <code>en</code>, dated 2026-12-02, with author and publisher <code>Organization</code> LineSpotting AB. It does not state a price, a telephone number, or an email address. This page is a <code>FAQPage</code>. The OpenAPI skeleton describes catalog search, a product path, shipping quotes, and checkout handoff. Its success responses are descriptions only. It does not define a response schema, so this draft does not invent product JSON. The reference plugins do not create an order and they do not charge a card. See <a href="/plugins/">Plugins</a>.</p>
+    <h3>Mini FAQ</h3>
+    <h4>Is FAQPage a promise that a search engine will show the questions?</h4>
+    <p>No. FAQPage says the page is a list of questions and answers. It does not promise a rich result and it does not promise a rank.</p>
+    <h4>May I add Offer JSON on my store without adding it to this protocol?</h4>
+    <p>Yes, on the store, if the offer is real and the store is the merchant of record. That JSON is the store's, not a response body this draft defines. Keep prices off the public text of this standard site.</p>
+
+    <h2>Core Web Vitals</h2>
+    <h3>What it is</h3>
+    <p>Core Web Vitals are Google field metrics for real-world loading, responsiveness, and visual stability. They are not an ISO standard. Google's search documentation names three of them and states a good-experience target for each. Largest Contentful Paint (LCP) should occur within the first 2.5 seconds of the page starting to load. Interaction to Next Paint (INP) should be less than 200 milliseconds. Cumulative Layout Shift (CLS) should be less than 0.1. Google says it recommends good values for success with Search, and that this aligns with what its core ranking systems seek to reward. That is Google's statement. It is not a rank this draft can assign, and it is not a scoreboard.</p>
+    <h3>What to publish</h3>
+    <p>Measure field data for the host you operate if you want to know these numbers. Publish a score only after you have measured it. Do not paste a laboratory screenshot and call it a field result. Do not invent a target the page did not state.</p>
+    <h3>What this draft does</h3>
+    <p>This docs site does not publish a score it has not measured. There is no LCP, INP, or CLS figure on this page, because none was measured for this draft. Shipping readable HTML is not a substitute for that measurement.</p>
+    <h3>Mini FAQ</h3>
+    <h4>Is a good LCP required before a store may use the draft?</h4>
+    <p>No. The draft does not gate the protocol on a Web Vitals number. A fast page is still a good thing for a person using it.</p>
+    <h4>Will you add a score later without measuring?</h4>
+    <p>No. A later page may quote a measurement only after that measurement exists. Until then the honest statement is that this site has not published a score.</p>
+
+    <h2>IndexNow</h2>
+    <h3>What it is</h3>
+    <p>IndexNow, at indexnow.org, is a ping so a participating engine can learn that a URL was added, updated, or deleted. The project describes it as instant notice and says that, without it, discovery can take days to weeks. That is the project's claim, not a measurement of this host. The documentation shows a GET to <code>https://&lt;searchengine&gt;/indexnow</code> with the changed URL and a key, or a POST of up to 10,000 URLs. The documentation says the key should have a minimum of 8 and a maximum of 128 hexadecimal characters, and that it may contain only letters, digits, and dashes. You prove control of the host by hosting the key in a UTF-8 text file. HTTP 200 means the engine received the submission, not that it indexed the URL. HTTP 202 means the URL was received and key validation is pending. HTTP 400, 403, 422, and 429 mean a bad format, a bad key, a host or key mismatch, or too many requests. Participating engines share submitted URLs with the other participants. The home page of the project names Microsoft Bing, Naver, Seznam.cz, Yandex, and Yep.</p>
+    <h3>What to publish</h3>
+    <p>Use IndexNow only if you will keep a key file on the host and ping when a URL really changes. Do not ping URLs you do not control. A static file that never sends a request is not an IndexNow client. Do not treat a 200 response as a rank.</p>
+    <h3>What this draft does</h3>
+    <p>IndexNow is an optional ping protocol. It is not wired on this static draft. The repository has no IndexNow key file and no ping. Crawlers that want the URL list still have <a href="/sitemap.xml">/sitemap.xml</a>.</p>
+    <h3>Mini FAQ</h3>
+    <h4>Should I add a key file just so the docs look complete?</h4>
+    <p>No. A key file without a real submission process only advertises a secret-shaped string. This draft leaves it out.</p>
+    <h4>Does the sitemap ping in the old sitemap protocol replace IndexNow?</h4>
+    <p>No. The sitemap protocol has its own way to tell an engine where the file is. This site uses the robots.txt sitemap line. It does not send an IndexNow ping.</p>
+
+    <h2>Headings and titles</h2>
+    <h3>What it is</h3>
+    <p>A descriptive title and a clean heading outline are ordinary HTML practice, not a numbered standard and not a rank factor this draft can prove. One <code>h1</code> names the page. <code>h2</code> marks the topics. Lower headings stay inside that topic. The <code>title</code> element names the document for tabs and for previews. The first sentence under a heading should answer the heading. Repeating a keyword in every heading is stuffing, and this page tells you not to do that.</p>
+    <h3>What to publish</h3>
+    <p>Write the title a person would use to recognize the page, then one h1, then headings that follow the argument. Do not hide keywords in the title. Do not skip from a page title to a pile of unrelated h2 lines.</p>
+    <h3>What this draft does</h3>
+    <p>This document's title is "SEO standards — AgentHandel Standard". The h1 is "SEO standards". Each practice on this page is an h2. The four parts under it are h3 lines. The two questions in each section are h4 lines. The page-level questions are h3 lines under one h2, and they are the only questions copied into the FAQPage script.</p>
+    <h3>Mini FAQ</h3>
+    <h4>Is there an ISO heading score I should hit?</h4>
+    <p>No. This page does not cite a heading standard number, because the practice is HTML structure, not an ISO deliverable.</p>
+    <h4>May I paste the same title on every store page?</h4>
+    <p>No. Each page needs a title that describes that page. A repeated keyword is not a description.</p>
+
+    <h2>HTTPS and HSTS</h2>
+    <h3>What it is</h3>
+    <p>HTTPS and the Strict-Transport-Security header are transport protections, not a ranking method.</p>
+    <h3>What to publish</h3>
+    <p>Serve the site on HTTPS, and send HSTS only for names that should stay on HTTPS.</p>
+    <h3>What this draft does</h3>
+    <p>This host sends Strict-Transport-Security with max-age 31536000, includeSubDomains, and preload.</p>
+    <h3>Mini FAQ</h3>
+    <h4>Does that header raise the draft in search results?</h4>
+    <p>No. It tells a browser to keep using HTTPS. This page does not treat it as a rank signal.</p>
+    <h4>Does the preload token mean browsers already ship this host on a preload list?</h4>
+    <p>No. The header includes the directive. This page does not claim a preload-list membership.</p>
+
+    <h2>Mobile viewport</h2>
+    <h3>What it is</h3>
+    <p>The viewport meta tag tells the browser to lay the page out for the device width instead of a shrunk desktop page.</p>
+    <h3>What to publish</h3>
+    <p>Put one viewport meta tag in the head of each HTML document.</p>
+    <h3>What this draft does</h3>
+    <p>This site, including this page, sets the viewport meta tag to width=device-width and initial-scale=1.</p>
+    <h3>Mini FAQ</h3>
+    <h4>Is the viewport tag an SEO standard with a number?</h4>
+    <p>No. It is a layout tag this site already ships. It is not an ISO SEO clause.</p>
+    <h4>Should a store omit it on desktop-only pages?</h4>
+    <p>No. People open store pages on small screens. One viewport tag is enough. Do not add a second tag that fights the first.</p>
+
+    <h2>Favicon and web manifest</h2>
+    <h3>What it is</h3>
+    <p>A favicon and a web manifest name the icons a browser can use for the site.</p>
+    <h3>What to publish</h3>
+    <p>Link a real icon set and a manifest from the head, using the site's own name.</p>
+    <h3>What this draft does</h3>
+    <p>This site ships <code>/favicon.ico</code>, 32-pixel and 16-pixel PNG icons, an Apple touch icon, <code>/android-chrome-192x192.png</code>, and <code>/site.webmanifest</code>, which names AgentHandel Standard and starts at the home page.</p>
+    <h3>Mini FAQ</h3>
+    <h4>Do these icons change ranking?</h4>
+    <p>This draft does not claim that they do. They identify the site in browser chrome.</p>
+    <h4>Should the manifest list a store?</h4>
+    <p>No. This manifest is for the draft docs site. A store ships its own name and its own icons.</p>
+
+    <h2>Mini FAQ</h2>
+    <h3>Is SEO the same thing as AEO?</h3>
+    <p>SEO is not AEO. This page is about sitemaps, crawler rules, canonical URLs, previews, and page structure for ordinary web search. Answer engines are the other subpage, at <a href="/related-standards/aeo/">/related-standards/aeo/</a>.</p>
+    <h3>Does this page promise a search ranking?</h3>
+    <p>No. This December 2026 draft does not claim a rank, a score, or a place in any result list.</p>
+    <h3>Is the AgentHandel draft an ISO standard?</h3>
+    <p>No. It is a December 2026 draft. It is not an adopted ISO standard.</p>
+    <h3>Do the reference plugins create orders or charge cards?</h3>
+    <p>No. The reference plugins do not create an order and they do not charge a card.</p>
+    <h3>Which privacy policy URL does this site use?</h3>
+    <p>The only privacy policy URL is <a href="https://linespotting.com/privacy-policy/">https://linespotting.com/privacy-policy/</a>.</p>
+    <h3>Can public text on this standard site state a price?</h3>
+    <p>No. Public text on this standard site does not state a price. A store may still show its own price on its own checkout. Do not copy a price into titles, descriptions, or previews on this site.</p>
+    <h3>Should a merchant repeat keywords to rank?</h3>
+    <p>No. Do not stuff keywords into titles, headings, or body text. Write a heading, then a first sentence that says what the heading means.</p>
+    <h3>Does an XML sitemap raise a store above other stores?</h3>
+    <p>No. A sitemap lists URLs. It is not a ranking instruction. The optional priority tag compares URLs only on the same site, and the protocol says a high value on every URL is not likely to help. This draft does not set that tag.</p>
+    <h3>Does robots.txt hide a page from people?</h3>
+    <p>No. RFC 9309 says these rules are not access authorization. This docs site allows general crawlers and the named answer-engine crawlers in /robots.txt.</p>
+    <h3>Which host is canonical for this draft?</h3>
+    <p>The canonical host is https://sacp.linespotting.com/ until agenthandelstandard.se resolves. This page does not claim that the .se name is live.</p>
+    <h3>Does the Swedish line on the home page require hreflang?</h3>
+    <p>No. The site is English, with one Swedish line on the home page. That line is not a translated edition, so this draft does not invent hreflang alternates.</p>
+    <h3>Should a store publish Product and Offer JSON because the protocol mentions products?</h3>
+    <p>No. Product and Offer exist in schema.org, but this draft does not define an OpenAPI response schema, so this page does not invent product JSON.</p>
+    <h3>Is IndexNow wired up on this static site?</h3>
+    <p>No. IndexNow is an optional ping protocol. It is not wired here.</p>
+    <h3>Are Core Web Vitals a score this site publishes?</h3>
+    <p>No. LCP, INP, and CLS are Google field metrics, not an ISO standard. This docs site does not publish a score it has not measured.</p>
+    <h3>Do Open Graph tags or a large-image card prove a ranking gain?</h3>
+    <p>No. They are preview tags for how a shared link can look. This draft does not claim they change rank.</p>
+
+    <h2>Sources</h2>
+    <p>Numbers on this page come from these public pages, opened while the page was written, or from files in this draft. Spec text is summarized, not copied.</p>
+    <ul class="clean">
+      <li><a href="https://www.sitemaps.org/protocol.html">https://www.sitemaps.org/protocol.html</a></li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc9309">https://www.rfc-editor.org/rfc/rfc9309</a></li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc6596">https://www.rfc-editor.org/rfc/rfc6596</a></li>
+      <li><a href="https://developers.google.com/search/docs/specialty/international/localized-versions">https://developers.google.com/search/docs/specialty/international/localized-versions</a></li>
+      <li><a href="https://ogp.me/">https://ogp.me/</a></li>
+      <li><a href="https://schema.org/WebPage">https://schema.org/WebPage</a></li>
+      <li><a href="https://schema.org/TechArticle">https://schema.org/TechArticle</a></li>
+      <li><a href="https://schema.org/Organization">https://schema.org/Organization</a></li>
+      <li><a href="https://schema.org/Product">https://schema.org/Product</a></li>
+      <li><a href="https://schema.org/Offer">https://schema.org/Offer</a></li>
+      <li><a href="https://schema.org/FAQPage">https://schema.org/FAQPage</a></li>
+      <li><a href="https://developers.google.com/search/docs/appearance/core-web-vitals">https://developers.google.com/search/docs/appearance/core-web-vitals</a></li>
+      <li><a href="https://www.indexnow.org/">https://www.indexnow.org/</a></li>
+      <li><a href="https://www.indexnow.org/documentation">https://www.indexnow.org/documentation</a></li>
+    </ul>
+    <p class="note">Rendered from <code>docs/related-standards/seo.md</code> in LinespottingOrg/AgentHandelStandard. December 2026 draft. Not an adopted ISO standard.</p>
+  </main>
+</div>
+<footer>
+  <span>LineSpotting AB · December 2026</span>
+  <a href="/tos/">Terms</a>
+  <a href="https://linespotting.com/privacy-policy/">Privacy</a>
+  <a href="https://github.com/LinespottingOrg/AgentHandelStandard">GitHub</a>
+</footer>
+</body>
+</html>

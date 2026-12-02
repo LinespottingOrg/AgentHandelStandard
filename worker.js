@@ -37,6 +37,9 @@ const SPEC_DISCOVERY = {
     discovery_example:
       "https://sacp.linespotting.com/files/example-well-known-sacp.json",
     llms: "https://sacp.linespotting.com/llms.txt",
+    aeo: "https://sacp.linespotting.com/aeo/",
+    plugins: "https://sacp.linespotting.com/plugins/",
+    related_standards: "https://sacp.linespotting.com/related-standards/",
     repository: "https://github.com/LinespottingOrg/AgentHandelStandard",
   },
   publisher: {
@@ -74,7 +77,6 @@ export default {
       url.hostname = "agenthandelstandard.se";
       return Response.redirect(url.toString(), 301);
     }
-
     if (WELL_KNOWN.has(url.pathname)) {
       if (request.method === "OPTIONS") {
         return new Response(null, { status: 204, headers: JSON_HEADERS });
@@ -89,6 +91,15 @@ export default {
       return new Response(body, { status: 200, headers: JSON_HEADERS });
     }
 
-    return env.ASSETS.fetch(request);
+    const response = await env.ASSETS.fetch(request);
+    const headers = new Headers(response.headers);
+    if (!headers.has("Link")) {
+      headers.set("Link", '</llms.txt>; rel="describedby"');
+    }
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
   },
 };

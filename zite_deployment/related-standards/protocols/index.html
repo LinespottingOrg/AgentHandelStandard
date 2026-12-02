@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protocol standards — AgentHandel Standard</title>
+<meta name="description" content="Protocol and discovery facts for the December 2026 AgentHandel draft: three well-known names, the API skeleton, and why this is not an ISO standard.">
+<link rel="canonical" href="https://sacp.linespotting.com/related-standards/protocols/">
+<meta property="og:title" content="Protocol standards — AgentHandel Standard">
+<meta property="og:description" content="Protocol and discovery facts for the December 2026 AgentHandel draft: three well-known names, the API skeleton, and why this is not an ISO standard.">
+<meta property="og:image" content="https://sacp.linespotting.com/og.png">
+<meta property="og:url" content="https://sacp.linespotting.com/related-standards/protocols/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgentHandel Standard">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Protocol standards — AgentHandel Standard">
+<meta name="twitter:description" content="Protocol and discovery facts for the December 2026 AgentHandel draft: three well-known names, the API skeleton, and why this is not an ISO standard.">
+<meta name="twitter:image" content="https://sacp.linespotting.com/og.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#163A5F">
+<link rel="stylesheet" href="/css/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is AgentHandel Standard an adopted ISO standard?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. This is a December 2026 draft from LineSpotting AB. The NWIP is a proposal via SIS. ISO has not published this document."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does this draft specify?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Discovery, a catalog, a shipping quote, and a checkout handoff. The catalog covers price, stock, attributes, and GTIN. The merchant remains merchant of record. Payment stays human-in-the-loop."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do the reference plugins create an order or charge a card?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. They do not create an order and they do not charge a card. The architecture says that about the WordPress / WooCommerce plugin and the Shopify reference server."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do the reference plugins return a store checkout URL?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. The reference plugins return a store checkout URL. They still do not create an order and they do not charge a card. That URL is not a field in the discovery example and not a response schema in the OpenAPI skeleton."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are the three discovery names one path?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. They are not unified. The architecture says /.well-known/sacp.json or /.well-known/agent-commerce. The OpenAPI skeleton says GET /.well-known/sacp."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What keys does the canonical discovery example set?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "protocol is sacp, version is 1.0.0-draft, and name is AgentHandel Standard. capabilities are catalog.search, catalog.product, shipping.quote, and checkout.handoff. endpoints are catalog_search, shipping_quote, and checkout_prepare under /wp-json/agent-commerce/v1/. payment_handoff is swish and bankid. extensions.future_rails is ekrona, digital_euro, and cards."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does the discovery example include a product endpoint?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The example omits catalog_product. The OpenAPI skeleton still has GET /catalog/product/{id}. The skeleton gives that operation no response schema."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is RFC 8615?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "RFC 8615 is Well-Known Uniform Resource Identifiers (URIs), an IETF Proposed Standard by M. Nottingham, May 2019. It defines the /.well-known/ prefix. It does not define this draft. The suffixes sacp, sacp.json, and agent-commerce were not in the IANA Well-Known URIs registry fetched on 2 December 2026."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which HTTP operations are in the skeleton?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "GET /.well-known/sacp, POST /catalog/search, GET /catalog/product/{id}, POST /shipping/quote, and POST /checkout/prepare. The server URL in the file is https://example.com/wp-json/agent-commerce/v1. That is the whole list."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What request bodies does the skeleton define?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Catalog search is an object with query as a string and max_price as a number. Shipping quote and checkout prepare are objects with no properties. No operation defines a response body. Each 200 response is a description only."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is MCP an ISO standard?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The architecture names MCP as a concrete binding next to REST. The NWIP lists MCP as an existing open industry protocol, not a formal ISO standard. The Model Context Protocol site describes MCP as an open-source standard for connecting AI applications to external systems."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Where is the WordPress MCP surface?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The WordPress reference exposes a JSON-RPC tools surface at /wp-json/agent-commerce/v1/mcp. That path is not written in the architecture note, the NWIP, the discovery example, or the OpenAPI skeleton."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does this draft publish ACP, UCP, or AP2 message formats?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. The NWIP calls ACP, UCP, and AP2 existing open industry protocols, not formal ISO standards. The draft files do not include their message formats. The architecture says the draft maps to ACP and UCP where possible and does not duplicate existing ISO work in TC 321 or TC 154."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Has ISO published this NWIP?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. ISO/TC 321 is the committee titled Transaction assurance in E-commerce, and its public roster includes Working Group 5, AI application. This NWIP is a December 2026 proposal for SIS to route. It is not an ISO publication."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
+  <span class="draft">SACP · 1.0.0-draft</span>
+</header>
+<div class="sheet">
+  <nav aria-label="Documents">
+    <p>Documents</p>
+    <a href="/">Overview</a>
+    <a href="/architecture/">Architecture</a>
+    <a href="/nwip/">NWIP</a>
+    <a href="/spec/">API skeleton</a>
+    <a href="/discovery/">Discovery</a>
+    <a href="/aeo/">AEO</a>
+    <a href="/plugins/">Plugins</a>
+    <a href="/related-standards/" aria-current="page">Related Standards</a>
+  </nav>
+  <main id="main">
+    <p class="kicker">Related Standards</p>
+    <h1>Protocol standards</h1>
+    <p class="lede">This December 2026 draft names discovery, catalog, shipping quote, and checkout handoff. It is not an adopted ISO standard.</p>
+    <ul class="clean">
+      <li><a href="/related-standards/">/related-standards/</a></li>
+      <li><a href="/related-standards/aeo/">/related-standards/aeo/</a></li>
+      <li><a href="/related-standards/seo/">/related-standards/seo/</a></li>
+      <li><a href="/related-standards/protocols/" aria-current="page">/related-standards/protocols/</a></li>
+    </ul>
+
+    <h2>What this draft specifies</h2>
+    <p>The NWIP scope is discovery, a catalog, a shipping quote, and a checkout handoff. The catalog fields it names are price, stock, attributes, and GTIN. It also names capability negotiation and extension mechanisms. It does not prescribe a payment network, an AI model architecture, or a merchant back end.</p>
+    <p>The merchant remains merchant of record. High-assurance payment stays human-in-the-loop. The architecture says the WordPress / WooCommerce plugin and the Shopify reference server are draft bindings. Reference plugins return a store checkout URL. They do not create an order and they do not charge a card.</p>
+    <h3>What is in scope?</h3>
+    <p>Discovery, catalog, shipping quote, and checkout handoff. Price, stock, attributes, and GTIN are the catalog fields the NWIP names.</p>
+    <h3>Who takes the payment?</h3>
+    <p>The merchant remains merchant of record. A person stays in the loop. Reference plugins return a store checkout URL. They do not create an order and they do not charge a card.</p>
+
+    <h2>Three discovery names</h2>
+    <p>The three discovery names are not unified.</p>
+    <ul class="clean">
+      <li>Architecture: <code>/.well-known/sacp.json</code> or <code>/.well-known/agent-commerce</code>.</li>
+      <li>OpenAPI skeleton: <code>GET /.well-known/sacp</code>.</li>
+    </ul>
+    <p>Those are three different strings. The draft does not pick one.</p>
+    <h3>Which three names exist?</h3>
+    <p>The architecture names <code>/.well-known/sacp.json</code> or <code>/.well-known/agent-commerce</code>. The OpenAPI file names <code>GET /.well-known/sacp</code>. They are not unified.</p>
+    <h3>Does the skeleton put discovery at the site root?</h3>
+    <p>No. The path key is <code>/.well-known/sacp</code> and the server URL is <code>https://example.com/wp-json/agent-commerce/v1</code>. This draft does not reconcile that pair with the architecture names.</p>
+
+    <h2>Canonical discovery example</h2>
+    <p>The example file is <a href="/files/example-well-known-sacp.json">example-well-known-sacp.json</a>. These are the keys it actually sets. No response schemas are added here.</p>
+    <table>
+      <thead><tr><th>Key</th><th>Value in the example</th></tr></thead>
+      <tbody>
+        <tr><td><code>protocol</code></td><td>sacp</td></tr>
+        <tr><td><code>version</code></td><td>1.0.0-draft</td></tr>
+        <tr><td><code>name</code></td><td>AgentHandel Standard</td></tr>
+        <tr><td><code>capabilities</code></td><td>catalog.search, catalog.product, shipping.quote, checkout.handoff</td></tr>
+        <tr><td><code>endpoints.catalog_search</code></td><td><code>/wp-json/agent-commerce/v1/catalog/search</code></td></tr>
+        <tr><td><code>endpoints.shipping_quote</code></td><td><code>/wp-json/agent-commerce/v1/shipping/quote</code></td></tr>
+        <tr><td><code>endpoints.checkout_prepare</code></td><td><code>/wp-json/agent-commerce/v1/checkout/prepare</code></td></tr>
+        <tr><td><code>payment_handoff</code></td><td>swish, bankid</td></tr>
+        <tr><td><code>extensions.future_rails</code></td><td>ekrona, digital_euro, cards</td></tr>
+      </tbody>
+    </table>
+    <p>The example omits <code>catalog_product</code> even though the skeleton has <code>GET /catalog/product/{id}</code>. The OpenAPI file has no response bodies.</p>
+    <h3>Which endpoint keys are present?</h3>
+    <p><code>catalog_search</code>, <code>shipping_quote</code>, and <code>checkout_prepare</code>. All three sit under <code>/wp-json/agent-commerce/v1/</code>.</p>
+    <h3>What is missing?</h3>
+    <p><code>catalog_product</code>. The capability <code>catalog.product</code> is present, but there is no endpoint key for it. The skeleton still has <code>GET /catalog/product/{id}</code>.</p>
+
+    <h2>RFC 8615</h2>
+    <p><a href="https://www.rfc-editor.org/info/rfc8615">RFC 8615</a> is titled Well-Known Uniform Resource Identifiers (URIs). It is an IETF Proposed Standard by M. Nottingham, May 2019. It defines the path prefix <code>/.well-known/</code> for selected URI schemes, and it obsoletes RFC 5785. A well-known URI has that prefix at the start of the path. <code>/foo/.well-known/example</code> is not a well-known URI.</p>
+    <p>The architecture names are site-root forms. The skeleton lists the server URL and the path <code>/.well-known/sacp</code> as separate fields. Joining them does not put <code>/.well-known/</code> at the start of the path. This draft does not register a suffix. A fetch of the <a href="https://www.iana.org/assignments/well-known-uris/">IANA Well-Known URIs registry</a> on 2 December 2026, whose page said it was last updated 2026-10-26, did not list <code>sacp</code>, <code>sacp.json</code>, or <code>agent-commerce</code>.</p>
+    <h3>What is the RFC title?</h3>
+    <p>Well-Known Uniform Resource Identifiers (URIs). RFC 8615, May 2019, M. Nottingham, IETF Proposed Standard.</p>
+    <h3>Are these suffixes registered?</h3>
+    <p>Not in the IANA Well-Known URIs registry fetched on 2 December 2026. The missing suffixes are sacp, sacp.json, and agent-commerce.</p>
+
+    <h2>OpenAPI 3.1</h2>
+    <p>The skeleton file declares <code>openapi: 3.1.0</code>. That version string is the <a href="https://spec.openapis.org/oas/v3.1.0">OpenAPI Specification v3.1.0</a>, a language-agnostic description of HTTP APIs. Read the rendered skeleton at <a href="/spec/">/spec/</a> and the file at <a href="/files/sacp-v1.yaml">/files/sacp-v1.yaml</a>. This page does not invent schemas.</p>
+    <p>The file info title is AgentHandel Standard / SACP API, version 1.0.0-draft. Its description says catalog search, shipping quotes, and payment handoff. The server URL is <code>https://example.com/wp-json/agent-commerce/v1</code>. Success responses are descriptions only. There is no response content and no response schema.</p>
+    <h3>Which OpenAPI version does the file declare?</h3>
+    <p><code>openapi: 3.1.0</code>. The human page is <a href="/spec/">/spec/</a> and the file is <a href="/files/sacp-v1.yaml">/files/sacp-v1.yaml</a>.</p>
+    <h3>Are response schemas in the file?</h3>
+    <p>No. The file has no response bodies. Each success response is a description only.</p>
+
+    <h2>MCP</h2>
+    <p>The architecture names concrete bindings (REST, MCP). The NWIP also names MCP, in the same list as ACP, UCP, and AP2: existing open industry protocols, not formal ISO standards. MCP is not an ISO standard. The <a href="https://modelcontextprotocol.io/">Model Context Protocol</a> site describes MCP as an open-source standard for connecting AI applications to external systems, including data sources, tools, and workflows.</p>
+    <p>The WordPress reference exposes a JSON-RPC tools surface at <code>/wp-json/agent-commerce/v1/mcp</code>. That path is not written in the architecture note, the NWIP, the discovery example, or the OpenAPI skeleton.</p>
+    <h3>Where does the draft name MCP?</h3>
+    <p>In the architecture phrase concrete bindings (REST, MCP), and in the NWIP list of existing open industry protocols. MCP is not an ISO standard.</p>
+    <h3>What URL does this page record for WordPress?</h3>
+    <p>The WordPress reference exposes a JSON-RPC tools surface at <code>/wp-json/agent-commerce/v1/mcp</code>. That path is not in the four source files named on this page.</p>
+
+    <h2>ACP, UCP, and AP2</h2>
+    <p>The NWIP calls ACP, UCP, and AP2 existing open industry protocols, not formal ISO standards, and says they lack Nordic-specific considerations such as BankID, Swish, VAT, and local logistics. The architecture says this draft maps cleanly to ACP and UCP where possible, adds Nordic-specific handoff patterns, and does not duplicate existing ISO work in TC 321 or TC 154. The NWIP does not say, in those words, that this draft does not copy them. Their message formats are not in the draft files, so this page does not invent them.</p>
+    <h3>What does the NWIP call ACP, UCP, and AP2?</h3>
+    <p>Existing open industry protocols, not formal ISO standards. It also says they lack Nordic-specific considerations such as BankID, Swish, VAT, and local logistics.</p>
+    <h3>Does this page define their messages?</h3>
+    <p>No. The draft files do not contain ACP, UCP, or AP2 message formats, so this page does not invent them.</p>
+
+    <h2>ISO/TC 321</h2>
+    <p>The NWIP is a proposal via SIS. It is not published by ISO. LineSpotting AB prepared it in December 2026 and points the next step at <a href="https://www.sis.se/delta-och-paverka/">SIS</a>, which would assess national interest and route toward ISO/TC 321. The proposal text is on <a href="/nwip/">/nwip/</a>.</p>
+    <p><a href="https://www.iso.org/committee/7145156.html">ISO/TC 321</a> exists. Its title is Transaction assurance in E-commerce. The public roster includes Working Group 5, AI application, which is the working group the NWIP names. That fact does not make this draft an ISO work item or an adopted standard.</p>
+    <h3>Is the NWIP an ISO standard?</h3>
+    <p>No. It is a proposal prepared by LineSpotting AB in December 2026 for submission via SIS. Read it at <a href="/nwip/">/nwip/</a>.</p>
+    <h3>Does TC 321 exist?</h3>
+    <p>Yes. ISO/TC 321 is Transaction assurance in E-commerce. Its public page lists Working Group 5, AI application. That does not make this draft an ISO work item.</p>
+
+    <h2>HTTP methods in the skeleton</h2>
+    <p>These are the only operations in <a href="/files/sacp-v1.yaml">sacp-v1.yaml</a>. The server URL is <code>https://example.com/wp-json/agent-commerce/v1</code>.</p>
+    <article class="op">
+      <h3><span class="verb">GET</span> <span class="path">/.well-known/sacp</span></h3>
+      <p>Discovery document. Response 200 description: capability document. No request body. No response schema.</p>
+    </article>
+    <article class="op">
+      <h3><span class="verb">POST</span> <span class="path">/catalog/search</span></h3>
+      <p>The request body is required. The schema is an object with <code>query</code> as a string and <code>max_price</code> as a number. The file does not mark those two properties required. Response 200 description: matching products. No response schema.</p>
+    </article>
+    <article class="op">
+      <h3><span class="verb">GET</span> <span class="path">/catalog/product/{id}</span></h3>
+      <p><code>id</code> is a required path string. Response 200 description: product. No response schema.</p>
+    </article>
+    <article class="op">
+      <h3><span class="verb">POST</span> <span class="path">/shipping/quote</span></h3>
+      <p>The request body is required. The schema is an object with no properties. Response 200 description: shipping options. No response schema.</p>
+    </article>
+    <article class="op">
+      <h3><span class="verb">POST</span> <span class="path">/checkout/prepare</span></h3>
+      <p>The request body is required. The schema is an object with no properties. Response 200 description: payment handoff payload (Swish, BankID, etc.). No response schema.</p>
+    </article>
+    <p>Shipping and checkout bodies are empty objects in the skeleton. That is all the skeleton defines. It defines no response bodies.</p>
+    <h3>What methods are defined?</h3>
+    <p>GET discovery, POST catalog/search, GET catalog/product/{id}, POST shipping/quote, and POST checkout/prepare.</p>
+    <h3>What is the search body?</h3>
+    <p>An object with query as a string and max_price as a number. Shipping and checkout bodies are objects with no properties. That is all the skeleton defines for those requests. It defines no response bodies.</p>
+
+    <h2>Extension points</h2>
+    <p>The architecture names these extension points. The skeleton does not declare <code>additionalProperties</code>.</p>
+    <ul class="clean">
+      <li>Versioned endpoints (<code>/v1/</code>, <code>/v2/</code>)</li>
+      <li>Capability flags in the discovery document</li>
+      <li>JSON Schema with <code>additionalProperties</code> and extension namespaces</li>
+      <li>Payment handler registry (pluggable)</li>
+      <li>Profile mechanism for regional variants (Swedish, Nordic, EU)</li>
+    </ul>
+    <p>The discovery example names future rails <code>ekrona</code>, <code>digital_euro</code>, and <code>cards</code>. The NWIP separately names e-krona, digital euro, and stablecoins as later extensibility. Do not read any of those names as rails that exist in the plugin.</p>
+    <h3>Which extension points are named?</h3>
+    <p>Versioned endpoints, capability flags, additionalProperties with extension namespaces, a payment handler registry, and regional profiles.</p>
+    <h3>Do ekrona, the digital euro, or cards exist in the plugin?</h3>
+    <p>No claim of that kind is made here. The discovery example only names ekrona, digital_euro, and cards under extensions.future_rails.</p>
+
+    <h2>Mini FAQ</h2>
+    <h3>Is AgentHandel Standard an adopted ISO standard?</h3>
+    <p>No. This is a December 2026 draft from LineSpotting AB. The NWIP is a proposal via SIS. ISO has not published this document.</p>
+    <h3>What does this draft specify?</h3>
+    <p>Discovery, a catalog, a shipping quote, and a checkout handoff. The catalog covers price, stock, attributes, and GTIN. The merchant remains merchant of record. Payment stays human-in-the-loop.</p>
+    <h3>Do the reference plugins create an order or charge a card?</h3>
+    <p>No. They do not create an order and they do not charge a card. The architecture says that about the WordPress / WooCommerce plugin and the Shopify reference server.</p>
+    <h3>Do the reference plugins return a store checkout URL?</h3>
+    <p>Yes. The reference plugins return a store checkout URL. They still do not create an order and they do not charge a card. That URL is not a field in the discovery example and not a response schema in the OpenAPI skeleton.</p>
+    <h3>Are the three discovery names one path?</h3>
+    <p>No. They are not unified. The architecture says /.well-known/sacp.json or /.well-known/agent-commerce. The OpenAPI skeleton says GET /.well-known/sacp.</p>
+    <h3>What keys does the canonical discovery example set?</h3>
+    <p>protocol is sacp, version is 1.0.0-draft, and name is AgentHandel Standard. capabilities are catalog.search, catalog.product, shipping.quote, and checkout.handoff. endpoints are catalog_search, shipping_quote, and checkout_prepare under /wp-json/agent-commerce/v1/. payment_handoff is swish and bankid. extensions.future_rails is ekrona, digital_euro, and cards.</p>
+    <h3>Does the discovery example include a product endpoint?</h3>
+    <p>No. The example omits catalog_product. The OpenAPI skeleton still has GET /catalog/product/{id}. The skeleton gives that operation no response schema.</p>
+    <h3>What is RFC 8615?</h3>
+    <p>RFC 8615 is Well-Known Uniform Resource Identifiers (URIs), an IETF Proposed Standard by M. Nottingham, May 2019. It defines the /.well-known/ prefix. It does not define this draft. The suffixes sacp, sacp.json, and agent-commerce were not in the IANA Well-Known URIs registry fetched on 2 December 2026.</p>
+    <h3>Which HTTP operations are in the skeleton?</h3>
+    <p>GET /.well-known/sacp, POST /catalog/search, GET /catalog/product/{id}, POST /shipping/quote, and POST /checkout/prepare. The server URL in the file is https://example.com/wp-json/agent-commerce/v1. That is the whole list.</p>
+    <h3>What request bodies does the skeleton define?</h3>
+    <p>Catalog search is an object with query as a string and max_price as a number. Shipping quote and checkout prepare are objects with no properties. No operation defines a response body. Each 200 response is a description only.</p>
+    <h3>Is MCP an ISO standard?</h3>
+    <p>No. The architecture names MCP as a concrete binding next to REST. The NWIP lists MCP as an existing open industry protocol, not a formal ISO standard. The Model Context Protocol site describes MCP as an open-source standard for connecting AI applications to external systems.</p>
+    <h3>Where is the WordPress MCP surface?</h3>
+    <p>The WordPress reference exposes a JSON-RPC tools surface at /wp-json/agent-commerce/v1/mcp. That path is not written in the architecture note, the NWIP, the discovery example, or the OpenAPI skeleton.</p>
+    <h3>Does this draft publish ACP, UCP, or AP2 message formats?</h3>
+    <p>No. The NWIP calls ACP, UCP, and AP2 existing open industry protocols, not formal ISO standards. The draft files do not include their message formats. The architecture says the draft maps to ACP and UCP where possible and does not duplicate existing ISO work in TC 321 or TC 154.</p>
+    <h3>Has ISO published this NWIP?</h3>
+    <p>No. ISO/TC 321 is the committee titled Transaction assurance in E-commerce, and its public roster includes Working Group 5, AI application. This NWIP is a December 2026 proposal for SIS to route. It is not an ISO publication.</p>
+
+    <p class="note">December 2026 draft. Not an adopted ISO standard. Drawn from docs/architecture.md, docs/nwip-proposal.md, discovery/example-well-known-sacp.json, and openapi/sacp-v1.yaml, plus the RFC, IANA, OpenAPI, MCP, and ISO pages linked above.</p>
+  </main>
+</div>
+<footer>
+  <span>LineSpotting AB · December 2026</span>
+  <a href="/tos/">Terms</a>
+  <a href="https://linespotting.com/privacy-policy/">Privacy</a>
+  <a href="https://github.com/LinespottingOrg/AgentHandelStandard">GitHub</a>
+</footer>
+</body>
+</html>
