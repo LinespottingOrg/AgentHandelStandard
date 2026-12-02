@@ -55,7 +55,7 @@ The OpenAPI skeleton has no response schemas. Responses are descriptions only.
 
 ## Plugins
 
-The WordPress and Shopify plugins are closed software and will be sold later. This site does not publish the source, it does not offer a download, and it does not state a price. They return a checkout URL. They do not create an order and they do not charge a card.
+The WordPress and Shopify plugins are closed software. Each one costs 5 USD and is sold only on this site. This site does not publish the source. A download is issued only after payment. They return a checkout URL. They do not create an order and they do not charge a card.
 
 ## Questions
 
@@ -85,7 +85,7 @@ No. The OpenAPI skeleton has no response schemas. Responses are descriptions onl
 
 ### Are the plugins part of this public draft?
 
-No. The WordPress and Shopify plugins are closed software and will be sold later. This site does not publish the source, it does not offer a download, and it does not state a price.
+No. The WordPress and Shopify plugins are closed software. Each one costs 5 USD and is sold only on this site. This site does not publish the source. A download is issued only after payment.
 
 ### Which shop platforms need this standard?
 
@@ -93,7 +93,7 @@ WooCommerce (PHP), custom storefronts (the site's own language), Shopify (Liquid
 
 ### What is open on this site?
 
-The draft pages, /llms.txt, /robots.txt, the OpenAPI skeleton, and the discovery example are open. The draft is Apache-2.0. The plugins are closed and will be sold later.
+The draft pages, /llms.txt, /robots.txt, the OpenAPI skeleton, and the discovery example are open. The draft is Apache-2.0. The plugins are closed and cost 5 USD each on this site.
 
 ### What does the Verification Mark cost?
 

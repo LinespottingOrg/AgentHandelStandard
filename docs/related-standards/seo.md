@@ -148,7 +148,7 @@ Mark a technical document as `TechArticle` when that is what it is, and name the
 
 ### What this draft does
 
-The home page is a `TechArticle` named AgentHandel Standard, in language `en`, dated 2026-12-02, with author and publisher `Organization` LineSpotting AB. It does not state a price, a telephone number, or an email address. This page is a `FAQPage`. The OpenAPI skeleton describes catalog search, a product path, shipping quotes, and checkout handoff. Its success responses are descriptions only. It does not define a response schema, so this draft does not invent product JSON. The reference plugins do not create an order and they do not charge a card. See Plugins.
+The home page is a `TechArticle` named AgentHandel Standard, in language `en`, dated 2026-12-02, with author and publisher `Organization` LineSpotting AB. It does not state a telephone number or an email address. The plugin price and the mark price are stated on their own pages. This page is a `FAQPage`. The OpenAPI skeleton describes catalog search, a product path, shipping quotes, and checkout handoff. Its success responses are descriptions only. It does not define a response schema, so this draft does not invent product JSON. The reference plugins do not create an order and they do not charge a card. See Plugins.
 
 ### Mini FAQ
 
@@ -328,7 +328,7 @@ The only privacy policy URL is https://linespotting.com/privacy-policy/.
 
 ### Can public text on this standard site state a price?
 
-No. Public text on this standard site does not state a price. A store may still show its own price on its own checkout. Do not copy a price into titles, descriptions, or previews on this site.
+The draft text does not state a price. The plugins page states 5 USD for each plugin. The verification page states 5 USD for the mark. Those pages are the shop.
 
 ### Should a merchant repeat keywords to rank?
 

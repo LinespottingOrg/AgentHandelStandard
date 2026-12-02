@@ -28,4 +28,4 @@ Designed for longevity (2026–2046+) with room for e-krona, new AI capabilities
 Maps cleanly to ACP and UCP where possible while adding Nordic-specific handoff patterns. Does not duplicate existing ISO work in TC 321 or TC 154.
 
 ## Reference Implementation
-WordPress / WooCommerce and Shopify plugins exist as closed software. They are not in this public repository. They do not create an order and they do not charge a card.
+WordPress / WooCommerce and Shopify plugins exist as closed software. Each one costs 5 USD and is sold only on this site. They are not in this public repository. They do not create an order and they do not charge a card.

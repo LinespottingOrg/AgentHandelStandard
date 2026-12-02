@@ -102,7 +102,7 @@ function newCertificateId() {
   return "AH-" + hex;
 }
 
-function page(title, description, main, path = "/verification/") {
+function page(title, description, main, path = "/verification/", label = "Verification mark") {
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -117,15 +117,15 @@ function page(title, description, main, path = "/verification/") {
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
-  <span class="draft">Verification mark</span>
+  <span class="draft">${esc(label)}</span>
 </header>
 <div class="sheet">
   <nav aria-label="Documents">
     <p>Documents</p>
     <a href="/">Overview</a>
-    <a href="/verification/" aria-current="page">Verification mark</a>
+    <a href="/verification/"${path.startsWith("/verification") ? ' aria-current="page"' : ""}>Verification mark</a>
+    <a href="/plugins/"${path.startsWith("/plugins") ? ' aria-current="page"' : ""}>Plugins</a>
     <a href="/aeo/">AEO</a>
-    <a href="/plugins/">Plugins</a>
   </nav>
   <main id="main">
     ${main}
@@ -159,7 +159,7 @@ function verificationPage(error) {
     `<p class="kicker">Certificate</p>
     <h1>Verification mark</h1>
     <p class="lede">The AgentHandel Verification Mark costs 5 USD. LineSpotting AB issues it only on this site. A certificate is valid only while this site lists that certificate id. A copied image is not a certificate.</p>
-    <p>It is not an ISO certification. The open standard stays free to read. The plugins stay closed and will be sold later. This mark is a separate paid certificate.</p>
+    <p>It is not an ISO certification. The open standard stays free to read. The plugins stay closed. Each plugin costs 5 USD on the plugins page. This mark is a separate paid certificate.</p>
     ${notice}
     <form class="buy" method="post" action="/api/verification/checkout">
       <label>Shop name <input name="shop_name" required maxlength="80" autocomplete="organization"></label>
@@ -364,7 +364,12 @@ async function handleVerification(request, env, url) {
       return new Response("invalid payload", { status: 400 });
     }
     if (event.type === "checkout.session.completed") {
-      await issueFromSession(env, event.data && event.data.object);
+      const object = event.data && event.data.object;
+      if (object && object.metadata && object.metadata.kind === "plugin") {
+        await issuePluginOrder(env, object);
+      } else {
+        await issueFromSession(env, object);
+      }
     }
     return new Response("ok", { status: 200 });
   }
@@ -423,6 +428,148 @@ async function handleVerification(request, env, url) {
   return null;
 }
 
+const PLUGIN_FILES = {
+  wordpress: {
+    name: "AgentHandel WordPress plugin",
+    key: "wordpress/1.0.0.zip",
+    download: "agenthandel-wordpress-1.0.0.zip",
+  },
+  shopify: {
+    name: "AgentHandel Shopify plugin",
+    key: "shopify/1.0.0.zip",
+    download: "agenthandel-shopify-1.0.0.zip",
+  },
+};
+
+function pluginProduct(value) {
+  return PLUGIN_FILES[String(value || "")] || null;
+}
+
+async function issuePluginOrder(env, session) {
+  if (!session || session.payment_status !== "paid" || !env.CERTIFICATES) return null;
+  if (!/^cs_[A-Za-z0-9_]+$/.test(session.id || "")) return null;
+  const product = pluginProduct(session.metadata && session.metadata.product);
+  if (!product || !session.metadata || session.metadata.kind !== "plugin") return null;
+  const db = env.CERTIFICATES;
+  const existing = await db.prepare(
+    "SELECT id FROM plugin_orders WHERE stripe_session_id = ?"
+  ).bind(session.id).first();
+  if (existing && existing.id) return existing.id;
+  const id = "PL-" + newCertificateId().slice(3);
+  const issued = new Date().toISOString().slice(0, 10);
+  try {
+    await db.prepare(
+      "INSERT INTO plugin_orders (id, stripe_session_id, product, issued, status) VALUES (?, ?, ?, ?, 'valid')"
+    ).bind(id, session.id, session.metadata.product, issued).run();
+  } catch {
+    const again = await db.prepare(
+      "SELECT id FROM plugin_orders WHERE stripe_session_id = ?"
+    ).bind(session.id).first();
+    return again && again.id ? again.id : null;
+  }
+  return id;
+}
+
+async function readPluginOrder(env, id) {
+  if (!env.CERTIFICATES || !/^PL-[0-9a-f]{16}$/.test(id)) return null;
+  const row = await env.CERTIFICATES.prepare(
+    "SELECT id, product, issued, status FROM plugin_orders WHERE id = ?"
+  ).bind(id).first();
+  if (!row || row.status !== "valid" || row.id !== id) return null;
+  const product = pluginProduct(row.product);
+  if (!product) return null;
+  return { ...row, file: product };
+}
+
+function pluginMessage(title, text) {
+  return page(
+    title,
+    text,
+    `<h1>${esc(title)}</h1><p class="lede">${esc(text)}</p><p><a href="/plugins/">Back to plugins</a></p>`,
+    "/plugins/",
+    "Plugins"
+  );
+}
+
+async function handlePlugins(request, env, url) {
+  const path = url.pathname;
+  if (path === "/api/plugins/checkout" && request.method === "POST") {
+    const form = await request.formData();
+    const product = pluginProduct(form.get("product"));
+    const email = String(form.get("email") || "").trim();
+    if (!product) return pluginMessage("Plugin", "Choose the WordPress plugin or the Shopify plugin.");
+    const fields = new URLSearchParams();
+    fields.set("mode", "payment");
+    fields.set("line_items[0][quantity]", "1");
+    fields.set("line_items[0][price_data][currency]", "usd");
+    fields.set("line_items[0][price_data][unit_amount]", "500");
+    fields.set("line_items[0][price_data][product_data][name]", product.name);
+    fields.set("line_items[0][price_data][product_data][description]", "Closed plugin sold only by sacp.linespotting.com");
+    fields.set("metadata[kind]", "plugin");
+    fields.set("metadata[product]", form.get("product"));
+    fields.set("cancel_url", AUTHORITY + "/plugins/");
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fields.set("customer_email", email);
+    const body = fields.toString() + "&success_url=" + encodeURI(AUTHORITY + "/plugins/complete?session_id={CHECKOUT_SESSION_ID}");
+    const session = await stripeRequest(env, "checkout/sessions", body);
+    if (!session || !session.url) return pluginMessage("Plugin", "Payment could not start. Nothing was charged.");
+    return Response.redirect(session.url, 303);
+  }
+  if (path === "/plugins/complete") {
+    const sessionId = url.searchParams.get("session_id") || "";
+    if (!/^cs_[A-Za-z0-9_]+$/.test(sessionId)) {
+      return pluginMessage("Plugin", "This return did not include a payment.");
+    }
+    const session = await stripeRequest(env, "checkout/sessions/" + sessionId, null, "GET");
+    const id = await issuePluginOrder(env, session);
+    if (!id) return pluginMessage("Plugin", "Payment is not complete. Nothing was issued.");
+    return Response.redirect(AUTHORITY + "/plugins/order/" + id, 303);
+  }
+  const orderMatch = path.match(/^\/plugins\/order\/(PL-[0-9a-f]{16})$/);
+  if (orderMatch) {
+    const order = await readPluginOrder(env, orderMatch[1]);
+    if (!order) return pluginMessage("Plugin order", "This order is not listed.");
+    const fileUrl = "/download/" + order.id + "/" + order.file.download;
+    return page(
+      order.file.name,
+      order.file.name + " costs 5 USD and is sold only on this site.",
+      `<p class="kicker">Paid</p>
+      <h1>${esc(order.file.name)}</h1>
+      <p class="lede">This order is valid. The download is issued only on this site.</p>
+      <ul class="clean">
+        <li>Order: <code>${esc(order.id)}</code></li>
+        <li>Issued: ${esc(order.issued)}</li>
+        <li>Price paid: 5 USD</li>
+      </ul>
+      <p><a href="${esc(fileUrl)}">Download ${esc(order.file.download)}</a></p>
+      <p>The file is closed software. The open standard stays free to read. Keep this link. It is the download.</p>`,
+      "/plugins/order/" + order.id,
+      "Plugins"
+    );
+  }
+  const downloadMatch = path.match(/^\/download\/(PL-[0-9a-f]{16})\/([A-Za-z0-9._-]+)$/);
+  if (downloadMatch) {
+    const order = await readPluginOrder(env, downloadMatch[1]);
+    if (!order || downloadMatch[2] !== order.file.download || !env.PLUGINS) {
+      return new Response("Not found", { status: 404, headers: { "x-content-type-options": "nosniff", "x-robots-tag": "noindex" } });
+    }
+    const object = await env.PLUGINS.get(order.file.key);
+    if (!object) {
+      return new Response("Not found", { status: 404, headers: { "x-content-type-options": "nosniff", "x-robots-tag": "noindex" } });
+    }
+    return new Response(object.body, {
+      status: 200,
+      headers: {
+        "content-type": "application/zip",
+        "content-disposition": 'attachment; filename="' + order.file.download + '"',
+        "cache-control": "private, no-store",
+        "x-content-type-options": "nosniff",
+        "x-robots-tag": "noindex",
+      },
+    });
+  }
+  return null;
+}
+
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
   "access-control-allow-origin": "*",
@@ -458,6 +605,9 @@ export default {
 
     const verification = await handleVerification(request, env, url);
     if (verification) return verification;
+
+    const pluginSale = await handlePlugins(request, env, url);
+    if (pluginSale) return pluginSale;
 
     const response = await env.ASSETS.fetch(request);
     const headers = new Headers(response.headers);

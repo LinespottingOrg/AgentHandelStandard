@@ -45,7 +45,7 @@ Machine-readable check: https://sacp.linespotting.com/api/verify/{id}
 
 ## Plugins
 
-The WordPress and Shopify plugins are closed software and will be sold later. This site does not publish the source, it does not offer a download, and it does not state a price. They return a checkout URL. They do not create an order and they do not charge a card.
+The WordPress plugin and the Shopify plugin each cost 5 USD. LineSpotting AB sells them only at https://sacp.linespotting.com/plugins/ . The source is not published. A download is issued only after payment. They return a checkout URL. They do not create an order and they do not charge a card.
 
 ## Machine-readable
 
