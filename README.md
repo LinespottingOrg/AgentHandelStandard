@@ -12,6 +12,7 @@ AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its
 
 ## Documents
 
+- [The automated future](docs/article.md)
 - [NWIP Proposal for SIS](docs/nwip-proposal.md)
 - [20-Year Architecture](docs/architecture.md)
 - [OpenAPI Skeleton](openapi/sacp-v1.yaml)

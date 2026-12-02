@@ -123,6 +123,7 @@ function page(title, description, main, path = "/verification/", label = "Verifi
   <nav aria-label="Documents">
     <p>Documents</p>
     <a href="/">Overview</a>
+    <a href="/article/">The automated future</a>
     <a href="/verification/"${path.startsWith("/verification") ? ' aria-current="page"' : ""}>Verification mark</a>
     <a href="/plugins/"${path.startsWith("/plugins") ? ' aria-current="page"' : ""}>Plugins</a>
     <a href="/aeo/">AEO</a>

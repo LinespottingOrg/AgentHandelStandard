@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The automated future — AgentHandel Standard</title>
+<meta name="description" content="The automated future is a shop an AI agent can buy from. AgentHandel is the December 2026 draft. Not an ISO standard.">
+<meta name="author" content="LineSpotting AB">
+<link rel="canonical" href="https://sacp.linespotting.com/article/">
+<link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
+<meta property="og:title" content="The automated future — AgentHandel Standard">
+<meta property="og:description" content="The automated future is a shop an AI agent can buy from. AgentHandel is the December 2026 draft. Not an ISO standard.">
+<meta property="og:image" content="https://sacp.linespotting.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AgentHandel Standard. An online API trade standard so an AI agent can buy on its own. Draft. No prices.">
+<meta property="og:url" content="https://sacp.linespotting.com/article/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgentHandel Standard">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The automated future — AgentHandel Standard">
+<meta name="twitter:description" content="The automated future is a shop an AI agent can buy from. AgentHandel is the December 2026 draft. Not an ISO standard.">
+<meta name="twitter:image" content="https://sacp.linespotting.com/og.png">
+<meta name="twitter:image:alt" content="AgentHandel Standard. An online API trade standard so an AI agent can buy on its own. Draft. No prices.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#163A5F">
+<link rel="stylesheet" href="/css/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://sacp.linespotting.com/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://sacp.linespotting.com/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://sacp.linespotting.com/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"Article","@id":"https://sacp.linespotting.com/article/#article","headline":"The automated future","name":"The automated future","description":"The automated future is a shop an AI agent can buy from. AgentHandel is the December 2026 draft. Not an ISO standard.","url":"https://sacp.linespotting.com/article/","inLanguage":"en","datePublished":"2026-12-02","dateModified":"2026-12-02","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://sacp.linespotting.com/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://sacp.linespotting.com/#website"}}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
+  <span class="draft">SACP · 1.0.0-draft</span>
+</header>
+<div class="sheet">
+  <nav aria-label="Documents">
+    <p>Documents</p>
+    <a href="/">Overview</a>
+    <a href="/article/" aria-current="page">The automated future</a>
+    <a href="/architecture/">Architecture</a>
+    <a href="/nwip/">NWIP</a>
+    <a href="/spec/">API skeleton</a>
+    <a href="/discovery/">Discovery</a>
+    <a href="/aeo/">AEO</a>
+    <a href="/plugins/">Plugins</a>
+    <a href="/verification/">Verification mark</a>
+    <a href="/related-standards/">Related Standards</a>
+  </nav>
+  <main id="main">
+    <p class="kicker">Article · December 2026</p>
+    <h1>The automated future</h1>
+    <p class="lede">Buying is becoming a job for software. An AI agent will call the shop, read the offer, and hand a person a checkout. AgentHandel is the draft for that call.</p>
+    <p>The shop counter is moving. A person used to open a page, search, compare, and pay. That sequence is work an agent can do. The agent does not need a new storefront. It needs the shop to answer a small set of calls the same way every time.</p>
+    <h2>The call</h2>
+    <p>AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. Draft 1.0.0, December 2026. The agent finds a product, checks price and stock, asks for a shipping quote, and receives a checkout URL. A person still pays. The merchant stays merchant of record.</p>
+    <p>The calls named in this draft are discovery, catalog search, one product, a shipping quote, and checkout prepare. Checkout prepare returns a handoff. It does not create an order and it does not charge a card. Swish and BankID are names for that handoff. The person completes payment with the merchant.</p>
+    <h2>What stays with the merchant</h2>
+    <p>The shop still owns the goods, the price, the stock, and the customer. The agent is a buyer. It is not the seller. A reference plugin returns the checkout URL. It does not take the payment.</p>
+    <p>The open draft is free to read. Closed plugins are sold on the <a href="/plugins/">plugins</a> page. A <a href="/verification/">verification mark</a> is issued only on this site, and it is valid only while this site lists its id. The mark is not an ISO audit. A copied image is not a certificate.</p>
+    <h2>Why one standard</h2>
+    <p>Each shop speaks its own private API today. An agent that learns one dialect cannot be trusted on the next shop. A shared set of calls means the agent can buy where the shop has published the draft. The pages of the shop can stay as they are. The API is the part the agent needs.</p>
+    <h2>This is a draft</h2>
+    <p>This document is not an ISO standard. A New Work Item proposal for SIS and ISO/TC 321 is written in this repository. It has not been submitted, and ISO has not adopted it. Three discovery names are still in use, and they are not unified. The OpenAPI skeleton names the calls and does not define a response schema. English is the language of the rules.</p>
+    <h2>The future this draft is for</h2>
+    <p>The automated future is not a new website. It is a shop that a program can buy from, with a person still at the payment. A shop that publishes the calls can be in that future. A shop that only publishes a page leaves the agent outside.</p>
+    <p>Read next: <a href="/architecture/">Architecture</a>, <a href="/spec/">API skeleton</a>, <a href="/discovery/">Discovery</a>.</p>
+    <p class="note">Privacy: <a href="https://linespotting.com/privacy-policy/">https://linespotting.com/privacy-policy/</a></p>
+  </main>
+</div>
+<footer>
+  <span>LineSpotting AB · December 2026</span>
+  <nav aria-label="Legal">
+    <a href="/tos/">Terms</a>
+    <a href="https://linespotting.com/privacy-policy/">Privacy</a>
+    <a href="https://github.com/LinespottingOrg/AgentHandelStandard">GitHub</a>
+  </nav>
+</footer>
+</body>
+</html>

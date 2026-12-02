@@ -13,6 +13,7 @@ Answer-engine support is a draft extension: /llms.txt, quotable answers, FAQPage
 ## Docs
 
 - [Overview](https://sacp.linespotting.com/)
+- [The automated future](https://sacp.linespotting.com/article/): The article. A shop an agent can buy from. Draft, not an ISO standard.
 - [Overview (Svenska)](https://sacp.linespotting.com/sv/)
 - [Answer engines](https://sacp.linespotting.com/aeo/): Quotable answers and the meaning of AEO on this site.
 - [Plugins](https://sacp.linespotting.com/plugins/): Closed software. Not part of this public draft.
