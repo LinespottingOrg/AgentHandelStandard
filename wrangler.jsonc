@@ -1,0 +1,12 @@
+{
+  "name": "2026-12-02-sacp-linespotting",
+  "compatibility_date": "2026-12-02",
+  "assets": {
+    "directory": "./zite_deployment",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "sacp.linespotting.com", "custom_domain": true }
+  ]
+}
