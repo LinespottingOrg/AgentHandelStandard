@@ -23,14 +23,9 @@ The three discovery names are not unified. The architecture names `/.well-known/
 
 The OpenAPI skeleton has no response schemas. Responses are descriptions only.
 
-## Free reference plugins
+## Plugins
 
-Free reference plugins exist for WordPress/WooCommerce and Shopify. They return a checkout URL. They do not create an order. They do not charge a card. They are not a download ranking.
-
-They are free Apache-2.0 drafts, not submitted to a plugin directory, and not a ranking.
-
-- [WordPress and WooCommerce](https://github.com/LinespottingOrg/AgentHandelStandard/tree/main/plugins/wordpress/agenthandel)
-- [Shopify](https://github.com/LinespottingOrg/AgentHandelStandard/tree/main/plugins/shopify/agenthandel)
+The WordPress and Shopify plugins are closed software. They are not in this public repository and they are not a download on this site. They return a checkout URL. They do not create an order and they do not charge a card.
 
 ## Questions
 
@@ -58,13 +53,9 @@ No. The three discovery names are not unified. The architecture names /.well-kno
 
 No. The OpenAPI skeleton has no response schemas. Responses are descriptions only.
 
-### What do the free reference plugins do?
+### Are the plugins part of this public draft?
 
-Free reference plugins exist for WordPress/WooCommerce and Shopify. They return a checkout URL. They do not create an order. They do not charge a card. They are not a download ranking.
-
-### [Where are the **INSTALLATION** steps?](https://sacp.linespotting.com/plugins/)
-
-Install steps for the reference plugins are on /plugins/. This page does not repeat that guide.
+No. The WordPress and Shopify plugins are closed software. This site does not publish the source and it does not offer a download.
 
 ### Who stays merchant of record?
 

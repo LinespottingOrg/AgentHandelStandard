@@ -7,8 +7,8 @@ AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its
 ## Status
 - Research complete: no existing ISO standard covers agentic commerce protocols.
 - Proposed as a New Work Item to ISO/TC 321 via SIS (draft in this repository; not yet submitted).
-- Free reference plugins for WordPress/WooCommerce and Shopify. Draft bindings, not a store ranking.
-- Licensed under the [Apache License 2.0](LICENSE). Version `1.0.0-draft`. Not an ISO standard.
+- The WordPress and Shopify plugins are closed software. They are not in this repository.
+- This draft is licensed under the [Apache License 2.0](LICENSE). Version `1.0.0-draft`. Not an ISO standard. The plugins are not.
 
 ## Documents
 

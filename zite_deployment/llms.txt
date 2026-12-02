@@ -15,7 +15,7 @@ Answer-engine support is a draft extension: /llms.txt, quotable answers, FAQPage
 - [Overview](https://sacp.linespotting.com/)
 - [Overview (Svenska)](https://sacp.linespotting.com/sv/)
 - [Answer engines](https://sacp.linespotting.com/aeo/): Quotable answers and the meaning of AEO on this site.
-- [Plugins](https://sacp.linespotting.com/plugins/): Free reference plugins and their install steps.
+- [Plugins](https://sacp.linespotting.com/plugins/): Closed software. Not part of this public draft.
 - [Related standards](https://sacp.linespotting.com/related-standards/): Specs this draft sits beside.
 - [Related standards: AEO](https://sacp.linespotting.com/related-standards/aeo/)
 - [Related standards: SEO](https://sacp.linespotting.com/related-standards/seo/)
@@ -26,12 +26,9 @@ Answer-engine support is a draft extension: /llms.txt, quotable answers, FAQPage
 - [Discovery document (HTML)](https://sacp.linespotting.com/discovery/)
 - [Terms](https://sacp.linespotting.com/tos/)
 
-## Free reference plugins
+## Plugins
 
-Free Apache-2.0 drafts. Not submitted to a plugin directory, and not a ranking. They return a checkout URL. They do not create an order and they do not charge a card.
-
-- [WordPress and WooCommerce](https://github.com/LinespottingOrg/AgentHandelStandard/tree/main/plugins/wordpress/agenthandel)
-- [Shopify](https://github.com/LinespottingOrg/AgentHandelStandard/tree/main/plugins/shopify/agenthandel)
+The WordPress and Shopify plugins are closed software. They are not in this public repository and they are not a download on this site. They return a checkout URL. They do not create an order and they do not charge a card.
 
 ## Machine-readable
 

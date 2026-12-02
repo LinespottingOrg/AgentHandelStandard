@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Free plugins — AgentHandel Standard</title>
-<meta name="description" content="Free WordPress and Shopify draft references for AgentHandel. They do not create an order and they do not charge a card.">
+<title>Plugins — AgentHandel Standard</title>
+<meta name="description" content="The WordPress and Shopify plugins are closed software. They are not part of this public draft. They do not create an order and they do not charge a card.">
 <link rel="canonical" href="https://sacp.linespotting.com/plugins/">
-<meta property="og:title" content="Free plugins — AgentHandel Standard">
-<meta property="og:description" content="Free WordPress and Shopify draft references for AgentHandel. They do not create an order and they do not charge a card.">
+<meta property="og:title" content="Plugins — AgentHandel Standard">
+<meta property="og:description" content="The WordPress and Shopify plugins are closed software. They are not part of this public draft. They do not create an order and they do not charge a card.">
 <meta property="og:image" content="https://sacp.linespotting.com/og.png">
 <meta property="og:url" content="https://sacp.linespotting.com/plugins/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="AgentHandel Standard">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Free plugins — AgentHandel Standard">
-<meta name="twitter:description" content="Free WordPress and Shopify draft references for AgentHandel. They do not create an order and they do not charge a card.">
+<meta name="twitter:title" content="Plugins — AgentHandel Standard">
+<meta name="twitter:description" content="The WordPress and Shopify plugins are closed software. They are not part of this public draft. They do not create an order and they do not charge a card.">
 <meta name="twitter:image" content="https://sacp.linespotting.com/og.png">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -23,7 +23,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#163A5F">
 <link rel="stylesheet" href="/css/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"INSTALLATION","acceptedAnswer":{"@type":"Answer","text":"INSTALLATION. The plugin folder must end up in wp-content/plugins/agenthandel. Pretty permalinks must be saved once so the well-known rewrites register. Apache and nginx need to pass /.well-known/ and /llms.txt to index.php. WooCommerce must be active before catalog routes return products.\nShared steps on every system: install PHP 8 and WordPress, copy the plugin directory, activate, visit Settings, Permalinks, and save.\nWordPress admin upload: open Plugins, Add New, Upload Plugin, install a zip whose top folder is agenthandel, then activate.\nWP-CLI from the WordPress directory: wp plugin activate woocommerce\nThen: wp plugin activate agenthandel\nThen: wp rewrite flush\nDocker Compose copy, run beside the agenthandel folder: docker compose cp agenthandel wordpress:/var/www/html/wp-content/plugins/agenthandel\nDocker Compose activate: docker compose exec wordpress wp plugin activate agenthandel --allow-root\nDocker Compose flush: docker compose exec wordpress wp rewrite flush --allow-root\nReplace wordpress with the Compose service name. WP-CLI must be on the PATH in that container.\nDebian, Ubuntu, and Linux Mint: sudo apt-get install -y php-cli unzip\nFedora, RHEL, AlmaLinux, and Rocky Linux: sudo dnf install -y php-cli unzip\nopenSUSE: sudo zypper install php8 unzip\nArch Linux and Manjaro: sudo pacman -S --needed php unzip\nAlpine, with the community repository enabled: apk add php unzip\nThe distro PHP package must be PHP 8. If the package name on that release differs, install the PHP 8 package it provides, then use the shared steps.\nWindows: copy the folder to wp-content/plugins/agenthandel. From the WordPress directory in PowerShell, when WP-CLI is installed: wp plugin activate agenthandel\nmacOS with Homebrew: brew install php\nThen use the shared steps."}},{"@type":"Question","name":"Does this plugin create an order or charge a card?","acceptedAnswer":{"@type":"Answer","text":"No. Checkout prepare returns a checkout URL and add-to-cart URLs. It does not create an order and it does not charge a card. It never calls wc_create_order, never charges a card, and never calls a Swish or BankID API. payment_handoff is the names swish and bankid only."}},{"@type":"Question","name":"Which discovery names does this binding answer?","acceptedAnswer":{"@type":"Answer","text":"The draft lists three names and this binding answers all three with one document. It does not change the spec. The names are /.well-known/sacp.json, /.well-known/agent-commerce, and /.well-known/sacp. The same JSON is served at GET /wp-json/agent-commerce/v1/discovery. The binding adds endpoints.catalog_product because the OpenAPI skeleton has the route and the example omits it."}},{"@type":"Question","name":"Does the draft define a response schema?","acceptedAnswer":{"@type":"Answer","text":"No. The draft defines no response schema. id and name are binding fields because a row needs them. Product fields in this binding are id, name, price, stock, attributes, and gtin. Shipping options are name and price only. A shipping amount is an empty string when the method has no numeric flat cost. This binding does not invent a rate."}},{"@type":"Question","name":"Where does the GTIN come from?","acceptedAnswer":{"@type":"Answer","text":"Only from WC_Product::get_global_unique_id or the meta key _global_unique_id. The value is an empty string when both are missing. The SKU is never copied into gtin."}},{"@type":"Question","name":"What if WooCommerce is not active?","acceptedAnswer":{"@type":"Answer","text":"Discovery still returns HTTP 200. Catalog search returns an empty products array with HTTP 200. Shipping quotes return an empty options array. Catalog routes return products only after WooCommerce is active."}},{"@type":"Question","name":"Are these plugins a directory listing or a ranking?","acceptedAnswer":{"@type":"Answer","text":"No. Both are free draft references. They are not a ranking and they are not submitted to a directory. They are not submitted to WordPress.org and they are not submitted to the Shopify App Store. This page does not claim a download ranking."}},{"@type":"Question","name":"Does the Shopify reference claim Swish?","acceptedAnswer":{"@type":"Answer","text":"No. Shopify does not claim Swish. Install details live in that folder's README. The Shopify reference does not create an order and it does not charge a card."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are the plugins part of this public draft?","acceptedAnswer":{"@type":"Answer","text":"No. The WordPress and Shopify plugins are closed software from LineSpotting AB. This site does not publish the source and it does not offer a download."}},{"@type":"Question","name":"Do the plugins create an order or charge a card?","acceptedAnswer":{"@type":"Answer","text":"No. They return a checkout URL. They do not create an order and they do not charge a card."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -45,64 +45,14 @@
   </nav>
   <main id="main">
     <p class="kicker">Document 06</p>
-    <h1>Free plugins</h1>
-    <p class="lede">Two free draft references. Not a ranking, and not submitted to a directory.</p>
-    <p>Both references do not create an order and do not charge a card. They are not submitted to WordPress.org and they are not submitted to the Shopify App Store. This page does not claim a download ranking.</p>
-
-    <h2>WordPress and WooCommerce</h2>
-    <p>The WordPress binding exposes catalog search, one product, a shipping quote, and a checkout handoff. Checkout prepare returns a URL. It does not create an order.</p>
-    <p>Source tree:</p>
-    <p><a href="https://github.com/LinespottingOrg/AgentHandelStandard/tree/main/plugins/wordpress/agenthandel">https://github.com/LinespottingOrg/AgentHandelStandard/tree/main/plugins/wordpress/agenthandel</a></p>
-    <p>Free zip: <a href="/downloads/agenthandel-wordpress-1.0.0.zip">/downloads/agenthandel-wordpress-1.0.0.zip</a></p>
-
-    <h2>Shopify</h2>
-    <p>The Shopify reference is a free draft binding in the same repository. Shopify does not claim Swish. It does not create an order and it does not charge a card. Install details live in that folder's README.</p>
-    <p>Source tree:</p>
-    <p><a href="https://github.com/LinespottingOrg/AgentHandelStandard/tree/main/plugins/shopify/agenthandel">https://github.com/LinespottingOrg/AgentHandelStandard/tree/main/plugins/shopify/agenthandel</a></p>
-
-    <h2><strong>INSTALLATION</strong></h2>
-    <p><strong>INSTALLATION</strong>. The plugin folder must end up in wp-content/plugins/agenthandel. Pretty permalinks must be saved once so the well-known rewrites register. Apache and nginx need to pass /.well-known/ and /llms.txt to index.php. WooCommerce must be active before catalog routes return products.</p>
-    <p>Shared steps on every system: install PHP 8 and WordPress, copy the plugin directory, activate, visit Settings, Permalinks, and save.</p>
-    <p>WordPress admin upload: open Plugins, Add New, Upload Plugin, install a zip whose top folder is agenthandel, then activate.</p>
-    <p>WP-CLI from the WordPress directory: <code>wp plugin activate woocommerce</code></p>
-    <p>Then: <code>wp plugin activate agenthandel</code></p>
-    <p>Then: <code>wp rewrite flush</code></p>
-    <p>Docker Compose copy, run beside the agenthandel folder: <code>docker compose cp agenthandel wordpress:/var/www/html/wp-content/plugins/agenthandel</code></p>
-    <p>Docker Compose activate: <code>docker compose exec wordpress wp plugin activate agenthandel --allow-root</code></p>
-    <p>Docker Compose flush: <code>docker compose exec wordpress wp rewrite flush --allow-root</code></p>
-    <p>Replace wordpress with the Compose service name. WP-CLI must be on the PATH in that container.</p>
-    <p>Debian, Ubuntu, and Linux Mint: <code>sudo apt-get install -y php-cli unzip</code></p>
-    <p>Fedora, RHEL, AlmaLinux, and Rocky Linux: <code>sudo dnf install -y php-cli unzip</code></p>
-    <p>openSUSE: <code>sudo zypper install php8 unzip</code></p>
-    <p>Arch Linux and Manjaro: <code>sudo pacman -S --needed php unzip</code></p>
-    <p>Alpine, with the community repository enabled: <code>apk add php unzip</code></p>
-    <p>The distro PHP package must be PHP 8. If the package name on that release differs, install the PHP 8 package it provides, then use the shared steps.</p>
-    <p>Windows: copy the folder to wp-content/plugins/agenthandel. From the WordPress directory in PowerShell, when WP-CLI is installed: <code>wp plugin activate agenthandel</code></p>
-    <p>macOS with Homebrew: <code>brew install php</code></p>
-    <p>Then use the shared steps.</p>
-
-    <h2>Does this plugin create an order or charge a card?</h2>
-    <p>No. Checkout prepare returns a checkout URL and add-to-cart URLs. It does not create an order and it does not charge a card. It never calls wc_create_order, never charges a card, and never calls a Swish or BankID API. payment_handoff is the names swish and bankid only.</p>
-
-    <h2>Which discovery names does this binding answer?</h2>
-    <p>The draft lists three names and this binding answers all three with one document. It does not change the spec. The names are /.well-known/sacp.json, /.well-known/agent-commerce, and /.well-known/sacp. The same JSON is served at GET /wp-json/agent-commerce/v1/discovery. The binding adds endpoints.catalog_product because the OpenAPI skeleton has the route and the example omits it.</p>
-
-    <h2>Does the draft define a response schema?</h2>
-    <p>No. The draft defines no response schema. id and name are binding fields because a row needs them. Product fields in this binding are id, name, price, stock, attributes, and gtin. Shipping options are name and price only. A shipping amount is an empty string when the method has no numeric flat cost. This binding does not invent a rate.</p>
-
-    <h2>Where does the GTIN come from?</h2>
-    <p>Only from WC_Product::get_global_unique_id or the meta key _global_unique_id. The value is an empty string when both are missing. The SKU is never copied into gtin.</p>
-
-    <h2>What if WooCommerce is not active?</h2>
-    <p>Discovery still returns HTTP 200. Catalog search returns an empty products array with HTTP 200. Shipping quotes return an empty options array. Catalog routes return products only after WooCommerce is active.</p>
-
-    <h2>Are these plugins a directory listing or a ranking?</h2>
-    <p>No. Both are free draft references. They are not a ranking and they are not submitted to a directory. They are not submitted to WordPress.org and they are not submitted to the Shopify App Store. This page does not claim a download ranking.</p>
-
-    <h2>Does the Shopify reference claim Swish?</h2>
-    <p>No. Shopify does not claim Swish. Install details live in that folder's README. The Shopify reference does not create an order and it does not charge a card.</p>
-
-    <p class="note">License Apache-2.0. Draft binding only. Privacy: <a href="https://linespotting.com/privacy-policy/">https://linespotting.com/privacy-policy/</a></p>
+    <h1>Plugins</h1>
+    <p class="lede">The WordPress and Shopify plugins are closed software. They are not published in this repository and they are not a download on this site.</p>
+    <p>They return a checkout URL. They do not create an order and they do not charge a card. This public draft stays under the Apache License 2.0. The plugins do not.</p>
+    <h2>Are the plugins part of this public draft?</h2>
+    <p>No. The WordPress and Shopify plugins are closed software from LineSpotting AB. This site does not publish the source and it does not offer a download.</p>
+    <h2>Do the plugins create an order or charge a card?</h2>
+    <p>No. They return a checkout URL. They do not create an order and they do not charge a card.</p>
+    <p class="note">Privacy: <a href="https://linespotting.com/privacy-policy/">https://linespotting.com/privacy-policy/</a></p>
   </main>
 </div>
 <footer>

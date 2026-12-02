@@ -78,7 +78,7 @@ The longer protocol notes are at [/related-standards/protocols/](/related-standa
 
 ## Plugins
 
-The reference plugins for WordPress and WooCommerce, and the Shopify reference server, are draft bindings. They return a checkout URL. They do not create an order and they do not charge a card. Being free is not a download ranking. See [Plugins](/plugins/).
+The WordPress and Shopify plugins are closed software. They are not in this public repository. They return a checkout URL. They do not create an order and they do not charge a card. See [Plugins](/plugins/).
 
 ## Questions
 
@@ -102,9 +102,9 @@ No. AgentHandel / SACP is a December 2026 draft. It is not an adopted ISO standa
 
 The llms.txt file for this site is at /llms.txt. The proposal published at llmstxt.org describes that filename. It is a proposal, not an RFC.
 
-### Do the free plugins take payment?
+### Do the plugins take payment?
 
-No. The reference plugins return a checkout URL. They do not create an order and they do not charge a card.
+No. They return a checkout URL. They do not create an order and they do not charge a card.
 
 ### What is the privacy policy URL?
 
@@ -114,9 +114,9 @@ The only privacy policy URL is https://linespotting.com/privacy-policy/.
 
 The merchant remains the merchant of record. This draft does not make the agent, or LineSpotting AB, the seller of the merchant's goods.
 
-### Are the free plugins a download ranking?
+### Are the plugins a public download?
 
-No. The free reference plugins are a draft binding. They are not a download ranking and they are not a store ranking.
+No. The plugins are closed software. This site does not publish the source and it does not offer a download.
 
 ### Which discovery names does this draft use?
 
