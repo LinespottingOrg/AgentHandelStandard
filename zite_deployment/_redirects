@@ -2,3 +2,4 @@
 /privacypolicy/  https://linespotting.com/privacy-policy/   301
 /privacy         https://linespotting.com/privacy-policy/   301
 /privacy/        https://linespotting.com/privacy-policy/   301
+https://www.agenthandelstandard.se/*  https://agenthandelstandard.se/:splat  301
