@@ -10,12 +10,42 @@ The HTML page marks that Swedish sentence with `lang="sv"`.
 
 ## Links
 
+- [/](https://sacp.linespotting.com/)
+- [/sv/](https://sacp.linespotting.com/sv/)
 - [/llms.txt](https://sacp.linespotting.com/llms.txt)
+- [/robots.txt](https://sacp.linespotting.com/robots.txt)
+- [/architecture/](https://sacp.linespotting.com/architecture/)
+- [/nwip/](https://sacp.linespotting.com/nwip/)
+- [/spec/](https://sacp.linespotting.com/spec/)
+- [/openapi/sacp-v1.yaml](https://sacp.linespotting.com/openapi/sacp-v1.yaml)
+- [/discovery/](https://sacp.linespotting.com/discovery/)
+- [/.well-known/sacp.json](https://sacp.linespotting.com/.well-known/sacp.json)
 - [/related-standards/](https://sacp.linespotting.com/related-standards/)
 - [/related-standards/aeo/](https://sacp.linespotting.com/related-standards/aeo/)
+- [/related-standards/seo/](https://sacp.linespotting.com/related-standards/seo/)
+- [/related-standards/protocols/](https://sacp.linespotting.com/related-standards/protocols/)
+- [/tos/](https://sacp.linespotting.com/tos/)
 - [/plugins/](https://sacp.linespotting.com/plugins/)
-- [/discovery/](https://sacp.linespotting.com/discovery/)
-- [/spec/](https://sacp.linespotting.com/spec/)
+
+## Open material
+
+The open material is this draft. It is the pages, the OpenAPI skeleton, the discovery example, /llms.txt, and /robots.txt. The draft is Apache-2.0. It is not an ISO standard. The plugins are not part of the open material.
+
+## Which shops need this?
+
+These are shop platforms, counted on Swedish sites in 2026, not five named company websites. WooCommerce is PHP. Custom storefronts use the language that site is already written in. Shopify uses Liquid, or JavaScript when the storefront is headless. Abicart is a hosted Swedish shop. Magento is PHP. The open standard is the HTTP API any of those shops can publish.
+
+1. WooCommerce, PHP. Largest share in both public counts below.
+2. Custom storefronts, the site's own language. About a quarter of Swedish stores in the MyLeadFox count.
+3. Shopify, Liquid or JavaScript. Second in the WMTips count and third in the MyLeadFox count.
+4. Abicart, hosted Swedish shops. Five percent in the WMTips count of 36,993 Swedish websites on 26 October 2026.
+5. Magento, PHP. 4.2 percent in that same WMTips count.
+
+WMTips on 26 October 2026: WooCommerce 38.1 percent, Shopify 17.6 percent, Abicart 5 percent, Magento 4.2 percent, then Wix eCommerce 3.3 percent. MyLeadFox on 5 November 2026, about 69,900 Swedish stores: WooCommerce 33.2 percent, custom 25.1 percent, Shopify 19.1 percent. Wix is a hosted builder. This draft does not claim a plugin for Wix, Abicart, or Magento.
+
+## Open API
+
+The OpenAPI skeleton names GET /.well-known/sacp, POST /catalog/search, GET /catalog/product/{id}, POST /shipping/quote, and POST /checkout/prepare. Checkout is a handoff. It does not define a response schema. It does not create an order and it does not charge a card.
 
 ## What is not settled
 
@@ -25,7 +55,7 @@ The OpenAPI skeleton has no response schemas. Responses are descriptions only.
 
 ## Plugins
 
-The WordPress and Shopify plugins are closed software. They are not in this public repository and they are not a download on this site. They return a checkout URL. They do not create an order and they do not charge a card.
+The WordPress and Shopify plugins are closed software and will be sold later. This site does not publish the source, it does not offer a download, and it does not state a price. They return a checkout URL. They do not create an order and they do not charge a card.
 
 ## Questions
 
@@ -55,7 +85,15 @@ No. The OpenAPI skeleton has no response schemas. Responses are descriptions onl
 
 ### Are the plugins part of this public draft?
 
-No. The WordPress and Shopify plugins are closed software. This site does not publish the source and it does not offer a download.
+No. The WordPress and Shopify plugins are closed software and will be sold later. This site does not publish the source, it does not offer a download, and it does not state a price.
+
+### Which shop platforms need this standard?
+
+WooCommerce (PHP), custom storefronts (the site's own language), Shopify (Liquid or JavaScript), Abicart (hosted Swedish shops), and Magento (PHP). Those are the five groups in public 2026 counts of Swedish shops. The open standard is the HTTP API. It is not five named company websites.
+
+### What is open on this site?
+
+The draft pages, /llms.txt, /robots.txt, the OpenAPI skeleton, and the discovery example are open. The draft is Apache-2.0. The plugins are closed and will be sold later.
 
 ### Who stays merchant of record?
 

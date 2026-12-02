@@ -23,7 +23,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#163A5F">
 <link rel="stylesheet" href="/css/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is AgentHandel?","acceptedAnswer":{"@type":"Answer","text":"AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. The agent calls the shop API and receives a checkout handoff. Draft 1.0.0, December 2026. Not an ISO standard. The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card."}},{"@type":"Question","name":"What does AEO mean here?","acceptedAnswer":{"@type":"Answer","text":"AEO here means Answer Engine Optimization: a machine-readable /llms.txt, a page of quotable answers, FAQPage JSON-LD, and crawler permission. It is a draft extension. It does not change the canonical discovery example."}},{"@type":"Question","name":"Is AgentHandel an ISO standard?","acceptedAnswer":{"@type":"Answer","text":"No. AgentHandel Standard is draft 1.0.0, December 2026. It is not an ISO standard."}},{"@type":"Question","name":"Does this extension change the canonical discovery example?","acceptedAnswer":{"@type":"Answer","text":"No. The optional file discovery/aeo-extension.example.json does not replace discovery/example-well-known-sacp.json."}},{"@type":"Question","name":"Are the three discovery names unified?","acceptedAnswer":{"@type":"Answer","text":"No. The three discovery names are not unified. The architecture names /.well-known/sacp.json and /.well-known/agent-commerce. The OpenAPI skeleton uses GET /.well-known/sacp."}},{"@type":"Question","name":"Does the OpenAPI skeleton have response schemas?","acceptedAnswer":{"@type":"Answer","text":"No. The OpenAPI skeleton has no response schemas. Responses are descriptions only."}},{"@type":"Question","name":"Who stays merchant of record?","acceptedAnswer":{"@type":"Answer","text":"The merchant stays merchant of record. Payment authorization stays a handoff to a person. The example payment_handoff values are swish and bankid."}},{"@type":"Question","name":"Where is crawler permission recorded?","acceptedAnswer":{"@type":"Answer","text":"Crawler permission is the public /robots.txt. It allows the listed crawlers to read this draft. The machine-readable overview is /llms.txt."}},{"@type":"Question","name":"What does the optional AEO extension add?","acceptedAnswer":{"@type":"Answer","text":"It adds extensions.aeo beside future_rails, with llms_txt set to /llms.txt and faq set to /aeo/. Version stays 1.0.0-draft. Endpoints stay the same as the canonical example. payment_handoff stays swish and bankid."}},{"@type":"Question","name":"Are the plugins part of this public draft?","acceptedAnswer":{"@type":"Answer","text":"No. The WordPress and Shopify plugins are closed software. This site does not publish the source and it does not offer a download."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is AgentHandel?","acceptedAnswer":{"@type":"Answer","text":"AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. The agent calls the shop API and receives a checkout handoff. Draft 1.0.0, December 2026. Not an ISO standard. The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card."}},{"@type":"Question","name":"What does AEO mean here?","acceptedAnswer":{"@type":"Answer","text":"AEO here means Answer Engine Optimization: a machine-readable /llms.txt, a page of quotable answers, FAQPage JSON-LD, and crawler permission. It is a draft extension. It does not change the canonical discovery example."}},{"@type":"Question","name":"Is AgentHandel an ISO standard?","acceptedAnswer":{"@type":"Answer","text":"No. AgentHandel Standard is draft 1.0.0, December 2026. It is not an ISO standard."}},{"@type":"Question","name":"Does this extension change the canonical discovery example?","acceptedAnswer":{"@type":"Answer","text":"No. The optional file discovery/aeo-extension.example.json does not replace discovery/example-well-known-sacp.json."}},{"@type":"Question","name":"Are the three discovery names unified?","acceptedAnswer":{"@type":"Answer","text":"No. The three discovery names are not unified. The architecture names /.well-known/sacp.json and /.well-known/agent-commerce. The OpenAPI skeleton uses GET /.well-known/sacp."}},{"@type":"Question","name":"Does the OpenAPI skeleton have response schemas?","acceptedAnswer":{"@type":"Answer","text":"No. The OpenAPI skeleton has no response schemas. Responses are descriptions only."}},{"@type":"Question","name":"Who stays merchant of record?","acceptedAnswer":{"@type":"Answer","text":"The merchant stays merchant of record. Payment authorization stays a handoff to a person. The example payment_handoff values are swish and bankid."}},{"@type":"Question","name":"Where is crawler permission recorded?","acceptedAnswer":{"@type":"Answer","text":"Crawler permission is the public /robots.txt. It allows the listed crawlers to read this draft. The machine-readable overview is /llms.txt."}},{"@type":"Question","name":"What does the optional AEO extension add?","acceptedAnswer":{"@type":"Answer","text":"It adds extensions.aeo beside future_rails, with llms_txt set to /llms.txt and faq set to /aeo/. Version stays 1.0.0-draft. Endpoints stay the same as the canonical example. payment_handoff stays swish and bankid."}},{"@type":"Question","name":"Are the plugins part of this public draft?","acceptedAnswer":{"@type":"Answer","text":"No. The WordPress and Shopify plugins are closed software and will be sold later. This site does not publish the source, it does not offer a download, and it does not state a price."}},{"@type":"Question","name":"Which shop platforms need this standard?","acceptedAnswer":{"@type":"Answer","text":"WooCommerce (PHP), custom storefronts (the site's own language), Shopify (Liquid or JavaScript), Abicart (hosted Swedish shops), and Magento (PHP). Those are the five groups in public 2026 counts of Swedish shops. The open standard is the HTTP API. It is not five named company websites."}},{"@type":"Question","name":"What is open on this site?","acceptedAnswer":{"@type":"Answer","text":"The draft pages, /llms.txt, /robots.txt, the OpenAPI skeleton, and the discovery example are open. The draft is Apache-2.0. The plugins are closed and will be sold later."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -49,18 +49,42 @@
     <p class="lede">AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. AEO on this page means Answer Engine Optimization: a machine-readable /llms.txt, a page of quotable answers, FAQPage JSON-LD, and crawler permission. It is a draft extension. It does not change the canonical discovery example.</p>
     <p class="sv" lang="sv">Det här är ett utkast för svarsmotorer, inte en ISO-standard.</p>
     <ul class="clean">
+      <li><a href="/">/</a></li>
+      <li><a href="/sv/">/sv/</a></li>
       <li><a href="/llms.txt">/llms.txt</a></li>
+      <li><a href="/robots.txt">/robots.txt</a></li>
+      <li><a href="/architecture/">/architecture/</a></li>
+      <li><a href="/nwip/">/nwip/</a></li>
+      <li><a href="/spec/">/spec/</a></li>
+      <li><a href="/openapi/sacp-v1.yaml">/openapi/sacp-v1.yaml</a></li>
+      <li><a href="/discovery/">/discovery/</a></li>
+      <li><a href="/.well-known/sacp.json">/.well-known/sacp.json</a></li>
       <li><a href="/related-standards/">/related-standards/</a></li>
       <li><a href="/related-standards/aeo/">/related-standards/aeo/</a></li>
+      <li><a href="/related-standards/seo/">/related-standards/seo/</a></li>
+      <li><a href="/related-standards/protocols/">/related-standards/protocols/</a></li>
+      <li><a href="/tos/">/tos/</a></li>
       <li><a href="/plugins/">/plugins/</a></li>
-      <li><a href="/discovery/">/discovery/</a></li>
-      <li><a href="/spec/">/spec/</a></li>
     </ul>
+    <h2>Open material</h2>
+    <p>The open material is this draft. It is the pages, the OpenAPI skeleton, the discovery example, /llms.txt, and /robots.txt. The draft is Apache-2.0. It is not an ISO standard. The plugins are not part of the open material.</p>
+    <h2>Which shops need this?</h2>
+    <p>These are shop platforms, counted on Swedish sites in 2026, not five named company websites. WooCommerce is PHP. Custom storefronts use the language that site is already written in. Shopify uses Liquid, or JavaScript when the storefront is headless. Abicart is a hosted Swedish shop. Magento is PHP. The open standard is the HTTP API any of those shops can publish.</p>
+    <ol>
+      <li>WooCommerce, PHP. Largest share in both public counts below.</li>
+      <li>Custom storefronts, the site's own language. About a quarter of Swedish stores in the MyLeadFox count.</li>
+      <li>Shopify, Liquid or JavaScript. Second in the WMTips count and third in the MyLeadFox count.</li>
+      <li>Abicart, hosted Swedish shops. Five percent in the WMTips count of 36,993 Swedish websites on 26 October 2026.</li>
+      <li>Magento, PHP. 4.2 percent in that same WMTips count.</li>
+    </ol>
+    <p>WMTips on 26 October 2026: WooCommerce 38.1 percent, Shopify 17.6 percent, Abicart 5 percent, Magento 4.2 percent, then Wix eCommerce 3.3 percent. MyLeadFox on 5 November 2026, about 69,900 Swedish stores: WooCommerce 33.2 percent, custom 25.1 percent, Shopify 19.1 percent. Wix is a hosted builder. This draft does not claim a plugin for Wix, Abicart, or Magento.</p>
+    <h2>Open API</h2>
+    <p>The OpenAPI skeleton names GET /.well-known/sacp, POST /catalog/search, GET /catalog/product/{id}, POST /shipping/quote, and POST /checkout/prepare. Checkout is a handoff. It does not define a response schema. It does not create an order and it does not charge a card.</p>
     <h2>What is not settled</h2>
     <p>The three discovery names are not unified. The architecture names <code>/.well-known/sacp.json</code> and <code>/.well-known/agent-commerce</code>. The OpenAPI skeleton uses <code>GET /.well-known/sacp</code>.</p>
     <p>The OpenAPI skeleton has no response schemas. Responses are descriptions only.</p>
     <h2>Plugins</h2>
-    <p>The WordPress and Shopify plugins are closed software. They are not in this public repository and they are not a download on this site. They return a checkout URL. They do not create an order and they do not charge a card.</p>
+    <p>The WordPress and Shopify plugins are closed software and will be sold later. This site does not publish the source, it does not offer a download, and it does not state a price. They return a checkout URL. They do not create an order and they do not charge a card.</p>
     <h2>Questions</h2>
     <h3>What is AgentHandel?</h3>
     <p>AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. The agent calls the shop API and receives a checkout handoff. Draft 1.0.0, December 2026. Not an ISO standard. The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card.</p>
@@ -75,7 +99,11 @@
     <h3>Does the OpenAPI skeleton have response schemas?</h3>
     <p>No. The OpenAPI skeleton has no response schemas. Responses are descriptions only.</p>
     <h3>Are the plugins part of this public draft?</h3>
-    <p>No. The WordPress and Shopify plugins are closed software. This site does not publish the source and it does not offer a download.</p>
+    <p>No. The WordPress and Shopify plugins are closed software and will be sold later. This site does not publish the source, it does not offer a download, and it does not state a price.</p>
+    <h3>Which shop platforms need this standard?</h3>
+    <p>WooCommerce (PHP), custom storefronts (the site's own language), Shopify (Liquid or JavaScript), Abicart (hosted Swedish shops), and Magento (PHP). Those are the five groups in public 2026 counts of Swedish shops. The open standard is the HTTP API. It is not five named company websites.</p>
+    <h3>What is open on this site?</h3>
+    <p>The draft pages, /llms.txt, /robots.txt, the OpenAPI skeleton, and the discovery example are open. The draft is Apache-2.0. The plugins are closed and will be sold later.</p>
     <h3>Who stays merchant of record?</h3>
     <p>The merchant stays merchant of record. Payment authorization stays a handoff to a person. The example payment_handoff values are swish and bankid.</p>
     <h3>Where is crawler permission recorded?</h3>

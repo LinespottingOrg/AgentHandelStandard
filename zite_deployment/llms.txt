@@ -26,9 +26,19 @@ Answer-engine support is a draft extension: /llms.txt, quotable answers, FAQPage
 - [Discovery document (HTML)](https://sacp.linespotting.com/discovery/)
 - [Terms](https://sacp.linespotting.com/tos/)
 
+## Who the open standard is for
+
+Shop platforms counted on Swedish sites in 2026, not five named company websites. WooCommerce (PHP), custom storefronts (the site's own language), Shopify (Liquid or JavaScript), Abicart (hosted), and Magento (PHP). Sources: WMTips, 26 October 2026, 36,993 Swedish websites; MyLeadFox, 5 November 2026, about 69,900 Swedish stores. The open standard is the HTTP API.
+
+## Open material
+
+The draft pages, /llms.txt, /robots.txt, the OpenAPI skeleton, and the discovery example are open. The draft is Apache-2.0. It is not an ISO standard.
+
+Open API names, with no response schema: GET /.well-known/sacp, POST /catalog/search, GET /catalog/product/{id}, POST /shipping/quote, POST /checkout/prepare. Checkout is a handoff. It does not create an order and it does not charge a card.
+
 ## Plugins
 
-The WordPress and Shopify plugins are closed software. They are not in this public repository and they are not a download on this site. They return a checkout URL. They do not create an order and they do not charge a card.
+The WordPress and Shopify plugins are closed software and will be sold later. This site does not publish the source, it does not offer a download, and it does not state a price. They return a checkout URL. They do not create an order and they do not charge a card.
 
 ## Machine-readable
 
