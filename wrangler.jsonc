@@ -9,8 +9,15 @@
     "not_found_handling": "404-page",
     // Only invoke the Worker first on well-known paths so ordinary HTML,
     // CSS and images stay free unlimited static-asset requests.
-    "run_worker_first": ["/.well-known/*"]
+    "run_worker_first": ["/.well-known/*", "/verification", "/verification/*", "/verify", "/verify/*", "/mark/*", "/api/*"]
   },
+  "d1_databases": [
+    {
+      "binding": "CERTIFICATES",
+      "database_name": "2026-12-02-agenthandel-certificates",
+      "database_id": "cb706b68-91a4-4503-96d7-3821bb88721b"
+    }
+  ],
   "routes": [
     { "pattern": "sacp.linespotting.com", "custom_domain": true },
     { "pattern": "agenthandelstandard.se", "custom_domain": true },

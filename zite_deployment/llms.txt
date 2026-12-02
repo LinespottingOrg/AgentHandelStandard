@@ -36,6 +36,13 @@ The draft pages, /llms.txt, /robots.txt, the OpenAPI skeleton, and the discovery
 
 Open API names, with no response schema: GET /.well-known/sacp, POST /catalog/search, GET /catalog/product/{id}, POST /shipping/quote, POST /checkout/prepare. Checkout is a handoff. It does not create an order and it does not charge a card.
 
+## Verification mark
+
+The AgentHandel Verification Mark costs 5 USD. LineSpotting AB issues it only at https://sacp.linespotting.com/verification/ . A certificate is valid only while https://sacp.linespotting.com/verify/{id} lists that id. A copied image is not a certificate. It is not an ISO certification. The open standard stays free to read. The plugins stay closed.
+
+Check: https://sacp.linespotting.com/verify/{id}
+Machine-readable check: https://sacp.linespotting.com/api/verify/{id}
+
 ## Plugins
 
 The WordPress and Shopify plugins are closed software and will be sold later. This site does not publish the source, it does not offer a download, and it does not state a price. They return a checkout URL. They do not create an order and they do not charge a card.

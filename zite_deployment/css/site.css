@@ -314,6 +314,27 @@ footer a { color: var(--ink-soft); }
   footer { padding-left: 0.9rem; }
 }
 
+form.buy { display: grid; gap: 0.8rem; max-width: 32rem; margin: 1.2rem 0 1.6rem; }
+form.buy label { display: grid; gap: 0.25rem; font-weight: 650; }
+form.buy input {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.4rem 0.7rem;
+  font: inherit;
+  background: #fff;
+}
+form.buy button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--blue);
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
 @media print {
   body { background: #fff; }
   .top, nav, footer, .skip { display: none; }

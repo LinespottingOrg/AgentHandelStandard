@@ -95,6 +95,10 @@ WooCommerce (PHP), custom storefronts (the site's own language), Shopify (Liquid
 
 The draft pages, /llms.txt, /robots.txt, the OpenAPI skeleton, and the discovery example are open. The draft is Apache-2.0. The plugins are closed and will be sold later.
 
+### What does the Verification Mark cost?
+
+The AgentHandel Verification Mark costs 5 USD. LineSpotting AB issues it only on this site. A certificate is valid only while this site lists that certificate id. A copied image is not a certificate. It is not an ISO certification.
+
 ### Who stays merchant of record?
 
 The merchant stays merchant of record. Payment authorization stays a handoff to a person. The example payment_handoff values are swish and bankid.

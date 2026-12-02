@@ -19,9 +19,11 @@
  * and redeploy.
  *
  * Static page views are served from Assets (free and unlimited) with
- * headers from zite_deployment/_headers. This Worker only runs first
- * for /.well-known/* (see wrangler.jsonc) and for requests that do not
+ * headers from zite_deployment/_headers. The Worker runs first for
+ * /.well-known/*, the verification routes, and requests that do not
  * match an asset, including the www hostname redirect.
+ * Certificates live in D1 binding CERTIFICATES. A mark is valid only
+ * while that database lists the id.
  */
 const SPEC_DISCOVERY = {
   protocol: "sacp",
@@ -39,6 +41,7 @@ const SPEC_DISCOVERY = {
     llms: "https://sacp.linespotting.com/llms.txt",
     aeo: "https://sacp.linespotting.com/aeo/",
     plugins: "https://sacp.linespotting.com/plugins/",
+    verification: "https://sacp.linespotting.com/verification/",
     related_standards: "https://sacp.linespotting.com/related-standards/",
     repository: "https://github.com/LinespottingOrg/AgentHandelStandard",
   },
@@ -57,6 +60,368 @@ const WELL_KNOWN = new Set([
   "/.well-known/sacp",
   "/.well-known/agent-commerce",
 ]);
+
+const AUTHORITY = "https://sacp.linespotting.com";
+
+function esc(value) {
+  return String(value).replace(/[&<>"]/g, (ch) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+  }[ch]));
+}
+
+function shopName(value) {
+  const name = String(value || "").replace(/[\u0000-\u001f]/g, "").trim();
+  if (name.length < 2 || name.length > 80) return null;
+  return name;
+}
+
+function shopUrl(value) {
+  let url;
+  try {
+    url = new URL(String(value || ""));
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:") return null;
+  if (!url.hostname || !url.hostname.includes(".")) return null;
+  if (url.username || url.password) return null;
+  url.hash = "";
+  url.search = "";
+  let href = url.toString();
+  if (url.pathname === "/" && href.endsWith("/")) href = href.slice(0, -1);
+  if (href.length > 300) return null;
+  return href;
+}
+
+function newCertificateId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  const hex = [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return "AH-" + hex;
+}
+
+function page(title, description, main, path = "/verification/") {
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<link rel="canonical" href="${AUTHORITY}${path}">
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
+  <span class="draft">Verification mark</span>
+</header>
+<div class="sheet">
+  <nav aria-label="Documents">
+    <p>Documents</p>
+    <a href="/">Overview</a>
+    <a href="/verification/" aria-current="page">Verification mark</a>
+    <a href="/aeo/">AEO</a>
+    <a href="/plugins/">Plugins</a>
+  </nav>
+  <main id="main">
+    ${main}
+  </main>
+</div>
+<footer>
+  <span>LineSpotting AB · December 2026</span>
+  <a href="/tos/">Terms</a>
+  <a href="https://linespotting.com/privacy-policy/">Privacy</a>
+</footer>
+</body>
+</html>`;
+  return new Response(html, {
+    status: 200,
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "no-store",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "content-security-policy": "default-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; script-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+    },
+  });
+}
+
+function verificationPage(error) {
+  const notice = error ? `<p class="note">${esc(error)}</p>` : "";
+  return page(
+    "Verification mark — 5 USD",
+    "The AgentHandel Verification Mark costs 5 USD and is issued only on this site. A certificate is valid only while this site lists its id.",
+    `<p class="kicker">Certificate</p>
+    <h1>Verification mark</h1>
+    <p class="lede">The AgentHandel Verification Mark costs 5 USD. LineSpotting AB issues it only on this site. A certificate is valid only while this site lists that certificate id. A copied image is not a certificate.</p>
+    <p>It is not an ISO certification. The open standard stays free to read. The plugins stay closed and will be sold later. This mark is a separate paid certificate.</p>
+    ${notice}
+    <form class="buy" method="post" action="/api/verification/checkout">
+      <label>Shop name <input name="shop_name" required maxlength="80" autocomplete="organization"></label>
+      <label>Shop URL <input name="shop_url" type="url" required placeholder="https://example.com" inputmode="url"></label>
+      <label>Receipt email, optional <input name="email" type="email" autocomplete="email"></label>
+      <button type="submit">Pay 5 USD</button>
+    </form>
+    <p>The receipt email goes to the card page. It is not printed on the certificate.</p>
+    <h2>How a certificate stays valid</h2>
+    <p>After payment, this site gives the shop a certificate id. The public check is <code>${AUTHORITY}/verify/</code> plus that id. The badge image is served from this site for a valid id only. Paying does not audit the shop API.</p>`
+  );
+}
+
+async function stripeRequest(env, path, params, method = "POST") {
+  const secret = env.STRIPE_SECRET_KEY;
+  if (!secret) return { error: { message: "not configured" } };
+  const response = await fetch("https://api.stripe.com/v1/" + path, {
+    method,
+    headers: {
+      Authorization: "Bearer " + secret,
+      "content-type": "application/x-www-form-urlencoded",
+    },
+    body: method === "GET" ? undefined : params,
+  });
+  return response.json();
+}
+
+async function issueFromSession(env, session) {
+  if (!session || session.payment_status !== "paid" || !env.CERTIFICATES) return null;
+  if (!/^cs_[A-Za-z0-9_]+$/.test(session.id || "")) return null;
+  const name = shopName(session.metadata && session.metadata.shop_name);
+  const site = shopUrl(session.metadata && session.metadata.shop_url);
+  if (!name || !site) return null;
+  const db = env.CERTIFICATES;
+  const existing = await db.prepare(
+    "SELECT id FROM certificates WHERE stripe_session_id = ?"
+  ).bind(session.id).first();
+  if (existing && existing.id) return existing.id;
+  const id = newCertificateId();
+  const issued = new Date().toISOString().slice(0, 10);
+  try {
+    await db.prepare(
+      "INSERT INTO certificates (id, stripe_session_id, shop_name, shop_url, issued, status) VALUES (?, ?, ?, ?, ?, 'valid')"
+    ).bind(id, session.id, name, site, issued).run();
+  } catch {
+    const again = await db.prepare(
+      "SELECT id FROM certificates WHERE stripe_session_id = ?"
+    ).bind(session.id).first();
+    return again && again.id ? again.id : null;
+  }
+  return id;
+}
+
+async function readCertificate(env, id) {
+  if (!env.CERTIFICATES || !/^AH-[0-9a-f]{16}$/.test(id)) return null;
+  const row = await env.CERTIFICATES.prepare(
+    "SELECT id, shop_name, shop_url, issued, status FROM certificates WHERE id = ?"
+  ).bind(id).first();
+  if (!row || row.status !== "valid" || row.id !== id) return null;
+  return row;
+}
+
+function publicRecord(record) {
+  return {
+    mark: "agenthandel-verification",
+    valid: true,
+    id: record.id,
+    shop_name: record.shop_name,
+    shop_url: record.shop_url,
+    issued: record.issued,
+    price_usd: 5,
+    authority: AUTHORITY,
+    verify: AUTHORITY + "/verify/" + record.id,
+  };
+}
+
+function markSvg(record) {
+  const label = record ? "Verified" : "Not verified";
+  const fullName = record ? String(record.shop_name) : "No certificate";
+  const shop = esc(fullName.length > 28 ? fullName.slice(0, 27) + "…" : fullName);
+  const id = record ? esc(record.id) : "";
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+  <rect width="240" height="240" rx="28" fill="#163A5F"/>
+  <circle cx="120" cy="92" r="46" fill="none" stroke="#c6a15b" stroke-width="6"/>
+  <path d="M100 92 l14 14 26-30" fill="none" stroke="#f7f4ee" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="120" y="162" text-anchor="middle" fill="#f7f4ee" font-family="Georgia, serif" font-size="18">AgentHandel</text>
+  <text x="120" y="184" text-anchor="middle" fill="#c6a15b" font-family="Segoe UI, sans-serif" font-size="13">${label}</text>
+  <text x="120" y="206" text-anchor="middle" fill="#f7f4ee" font-family="Segoe UI, sans-serif" font-size="11">${shop}</text>
+  <text x="120" y="224" text-anchor="middle" fill="#d9d0c2" font-family="Consolas, monospace" font-size="9">${id}</text>
+</svg>`;
+}
+
+function timingSafeEqual(left, right) {
+  if (left.length !== right.length) return false;
+  let diff = 0;
+  for (let i = 0; i < left.length; i++) diff |= left.charCodeAt(i) ^ right.charCodeAt(i);
+  return diff === 0;
+}
+
+async function stripeSignatureValid(secret, header, payload) {
+  if (!secret || !header || !payload) return false;
+  let timestamp = "";
+  const signatures = [];
+  for (const part of header.split(",")) {
+    const eq = part.indexOf("=");
+    if (eq < 1) continue;
+    const key = part.slice(0, eq);
+    const value = part.slice(eq + 1);
+    if (key === "t") timestamp = value;
+    if (key === "v1" && value) signatures.push(value);
+  }
+  if (!/^\d+$/.test(timestamp) || signatures.length === 0) return false;
+  const age = Math.abs(Date.now() / 1000 - Number(timestamp));
+  if (!Number.isFinite(age) || age > 300) return false;
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const mac = await crypto.subtle.sign(
+    "HMAC",
+    key,
+    new TextEncoder().encode(timestamp + "." + payload)
+  );
+  const hex = [...new Uint8Array(mac)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return signatures.some((signature) => timingSafeEqual(hex, signature));
+}
+
+async function handleVerification(request, env, url) {
+  const path = url.pathname;
+  if (path === "/verification" || path === "/verification/") {
+    return verificationPage("");
+  }
+  if (path === "/verify" || path === "/verify/") {
+    return page(
+      "Check a certificate",
+      "A certificate is valid only when this site lists its id.",
+      `<h1>Check a certificate</h1>
+      <p class="lede">A certificate is valid only when this site lists its id.</p>
+      <form class="buy" method="get" action="/verify/lookup">
+        <label>Certificate id <input name="id" required pattern="AH-[0-9a-f]{16}" placeholder="AH-"></label>
+        <button type="submit">Check</button>
+      </form>`,
+      "/verify/"
+    );
+  }
+  if (path === "/verify/lookup") {
+    const id = url.searchParams.get("id") || "";
+    return Response.redirect(AUTHORITY + "/verify/" + encodeURIComponent(id), 302);
+  }
+  if (path === "/api/verification/checkout" && request.method === "POST") {
+    const form = await request.formData();
+    const name = shopName(form.get("shop_name"));
+    const site = shopUrl(form.get("shop_url"));
+    const email = String(form.get("email") || "").trim();
+    if (!name || !site) {
+      return verificationPage("Enter a shop name and an https shop URL.");
+    }
+    const fields = new URLSearchParams();
+    fields.set("mode", "payment");
+    fields.set("line_items[0][quantity]", "1");
+    fields.set("line_items[0][price_data][currency]", "usd");
+    fields.set("line_items[0][price_data][unit_amount]", "500");
+    fields.set("line_items[0][price_data][product_data][name]", "AgentHandel Verification Mark");
+    fields.set("line_items[0][price_data][product_data][description]", "Certificate issued only by sacp.linespotting.com");
+    fields.set("metadata[shop_name]", name);
+    fields.set("metadata[shop_url]", site);
+    fields.set("cancel_url", AUTHORITY + "/verification/");
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fields.set("customer_email", email);
+    const body = fields.toString() + "&success_url=" + encodeURI(AUTHORITY + "/verify/complete?session_id={CHECKOUT_SESSION_ID}");
+    const session = await stripeRequest(env, "checkout/sessions", body);
+    if (!session || !session.url) {
+      return verificationPage("Payment could not start. Nothing was charged.");
+    }
+    return Response.redirect(session.url, 303);
+  }
+  if (path === "/verify/complete") {
+    const sessionId = url.searchParams.get("session_id") || "";
+    if (!/^cs_[A-Za-z0-9_]+$/.test(sessionId)) {
+      return verificationPage("This return did not include a payment.");
+    }
+    const session = await stripeRequest(env, "checkout/sessions/" + sessionId, null, "GET");
+    const id = await issueFromSession(env, session);
+    if (!id) return verificationPage("Payment is not complete. Nothing was issued.");
+    return Response.redirect(AUTHORITY + "/verify/" + id, 303);
+  }
+  if (path === "/api/stripe/webhook" && request.method === "POST") {
+    const payload = await request.text();
+    const ok = await stripeSignatureValid(
+      env.STRIPE_WEBHOOK_SECRET,
+      request.headers.get("stripe-signature"),
+      payload
+    );
+    if (!ok) return new Response("invalid signature", { status: 400 });
+    let event;
+    try {
+      event = JSON.parse(payload);
+    } catch {
+      return new Response("invalid payload", { status: 400 });
+    }
+    if (event.type === "checkout.session.completed") {
+      await issueFromSession(env, event.data && event.data.object);
+    }
+    return new Response("ok", { status: 200 });
+  }
+
+  const verifyMatch = path.match(/^\/(?:api\/)?verify\/(AH-[0-9a-f]{16})$/);
+  if (verifyMatch) {
+    const record = await readCertificate(env, verifyMatch[1]);
+    if (!record) {
+      const missing = { mark: "agenthandel-verification", valid: false, authority: AUTHORITY };
+      return new Response(JSON.stringify(missing), { status: 404, headers: JSON_HEADERS });
+    }
+    const body = publicRecord(record);
+    if (path.startsWith("/api/") || request.headers.get("accept") === "application/json") {
+      return new Response(JSON.stringify(body), { status: 200, headers: JSON_HEADERS });
+    }
+    const embed = `<a href="${AUTHORITY}/verify/${record.id}"><img src="${AUTHORITY}/mark/${record.id}.svg" width="240" height="240" alt="AgentHandel Verification Mark"></a>`;
+    return page(
+      "Certificate " + record.id,
+      record.shop_name + " holds an AgentHandel Verification Mark. It is valid only on this site.",
+      `<p class="kicker">Valid</p>
+      <h1>${esc(record.shop_name)}</h1>
+      <p class="lede">This certificate is valid. It is valid only on this site.</p>
+      <p><img src="/mark/${esc(record.id)}.svg" width="240" height="240" alt="AgentHandel Verification Mark"></p>
+      <ul class="clean">
+        <li>Id: <code>${esc(record.id)}</code></li>
+        <li>Shop: <a href="${esc(record.shop_url)}">${esc(record.shop_url)}</a></li>
+        <li>Issued: ${esc(record.issued)}</li>
+        <li>Price paid: 5 USD</li>
+        <li>Authority: ${AUTHORITY}</li>
+      </ul>
+      <h2>Embed</h2>
+      <p>Use this link. A saved copy of the image is not a certificate.</p>
+      <pre><code>${esc(embed)}</code></pre>`,
+      "/verify/" + record.id
+    );
+  }
+
+  const markMatch = path.match(/^\/mark\/(AH-[0-9a-f]{16})\.svg$/);
+  if (markMatch) {
+    const record = await readCertificate(env, markMatch[1]);
+    if (!record) {
+      return new Response(markSvg(null), {
+        status: 404,
+        headers: { "content-type": "image/svg+xml; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" },
+      });
+    }
+    return new Response(markSvg(record), {
+      status: 200,
+      headers: {
+        "content-type": "image/svg+xml; charset=utf-8",
+        "cache-control": "public, max-age=300",
+        "x-content-type-options": "nosniff",
+      },
+    });
+  }
+  return null;
+}
 
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
@@ -90,6 +455,9 @@ export default {
       const body = request.method === "HEAD" ? null : JSON.stringify(SPEC_DISCOVERY);
       return new Response(body, { status: 200, headers: JSON_HEADERS });
     }
+
+    const verification = await handleVerification(request, env, url);
+    if (verification) return verification;
 
     const response = await env.ASSETS.fetch(request);
     const headers = new Headers(response.headers);
