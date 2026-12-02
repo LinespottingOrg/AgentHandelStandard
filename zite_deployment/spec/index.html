@@ -4,19 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>API skeleton — AgentHandel Standard</title>
-<meta name="description" content="SACP 1.0.0-draft OpenAPI skeleton for agents: discovery, catalog search, product lookup, shipping quotes, and checkout handoff. The body schemas are still open.">
+<meta name="description" content="SACP 1.0.0-draft OpenAPI skeleton for agents: discovery, catalog search, product lookup, shipping quotes, and checkout handoff. Body schemas are still open.">
+<meta name="author" content="LineSpotting AB">
 <link rel="canonical" href="https://sacp.linespotting.com/spec/">
+<link rel="alternate" hreflang="en" href="https://sacp.linespotting.com/spec/">
+<link rel="alternate" hreflang="sv" href="https://sacp.linespotting.com/sv/spec/">
+<link rel="alternate" hreflang="x-default" href="https://sacp.linespotting.com/spec/">
+<link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
 <meta property="og:title" content="API skeleton — AgentHandel Standard">
-<meta property="og:description" content="SACP 1.0.0-draft OpenAPI skeleton for agents: discovery, catalog search, product lookup, shipping quotes, and checkout handoff. The body schemas are still open.">
+<meta property="og:description" content="SACP 1.0.0-draft OpenAPI skeleton for agents: discovery, catalog search, product lookup, shipping quotes, and checkout handoff. Body schemas are still open.">
 <meta property="og:image" content="https://sacp.linespotting.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AgentHandel Standard, Swedish Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
 <meta property="og:url" content="https://sacp.linespotting.com/spec/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="AgentHandel Standard">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="sv_SE">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="API skeleton — AgentHandel Standard">
-<meta name="twitter:description" content="SACP 1.0.0-draft OpenAPI skeleton for agents: discovery, catalog search, product lookup, shipping quotes, and checkout handoff. The body schemas are still open.">
+<meta name="twitter:description" content="SACP 1.0.0-draft OpenAPI skeleton for agents: discovery, catalog search, product lookup, shipping quotes, and checkout handoff. Body schemas are still open.">
 <meta name="twitter:image" content="https://sacp.linespotting.com/og.png">
-<link rel="alternate" type="application/yaml" href="/files/sacp-v1.yaml" title="OpenAPI skeleton">
+<meta name="twitter:image:alt" content="AgentHandel Standard, Swedish Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
+<link rel="alternate" type="application/yaml" href="https://sacp.linespotting.com/openapi/sacp-v1.yaml" title="OpenAPI skeleton">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
@@ -24,12 +35,21 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#163A5F">
 <link rel="stylesheet" href="/css/site.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://sacp.linespotting.com/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://sacp.linespotting.com/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://sacp.linespotting.com/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://sacp.linespotting.com/spec/#article","headline":"API skeleton","name":"SACP OpenAPI skeleton","description":"SACP 1.0.0-draft OpenAPI skeleton for agents: discovery, catalog search, product lookup, shipping quotes, and checkout handoff. Body schemas are still open.","url":"https://sacp.linespotting.com/spec/","inLanguage":"en","datePublished":"2026-12-02","dateModified":"2026-12-02","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://sacp.linespotting.com/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://sacp.linespotting.com/#website"}}]}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
-  <span class="draft">SACP · 1.0.0-draft</span>
+  <div class="top-meta">
+    <span class="draft">SACP · 1.0.0-draft</span>
+    <nav class="langs" aria-label="Language">
+      <a href="/spec/" lang="en" hreflang="en" aria-current="page">English</a>
+      <a href="/sv/spec/" lang="sv" hreflang="sv">Svenska</a>
+    </nav>
+  </div>
 </header>
 <div class="sheet">
   <nav aria-label="Documents">
@@ -45,17 +65,17 @@
     <h1>API skeleton</h1>
     <p class="lede">Catalog search, shipping quotes, and payment handoff for AI agents. Request and response bodies are not fully specified in this draft.</p>
     <p>Server template: <code>https://example.com/wp-json/agent-commerce/v1</code></p>
-    <p>File: <a href="/files/sacp-v1.yaml">sacp-v1.yaml</a></p>
+    <p>Stable machine-readable copy: <a href="/openapi/sacp-v1.yaml"><code>/openapi/sacp-v1.yaml</code></a> (also at <a href="/files/sacp-v1.yaml"><code>/files/sacp-v1.yaml</code></a>). Served as <code>application/yaml</code>.</p>
 
     <article class="op">
       <h2><span class="verb">GET</span> <span class="path">/.well-known/sacp</span></h2>
-      <p>Discovery document. Response 200: capability document.</p>
+      <p>Discovery document. Response 200: capability document. On this documentation host the same JSON is also at <a href="/.well-known/sacp.json"><code>/.well-known/sacp.json</code></a> and <a href="/.well-known/agent-commerce"><code>/.well-known/agent-commerce</code></a>.</p>
     </article>
     <article class="op">
       <h2><span class="verb">POST</span> <span class="path">/catalog/search</span></h2>
       <p>Search products. JSON body is required.</p>
       <table>
-        <thead><tr><th>Field</th><th>Type</th></tr></thead>
+        <thead><tr><th scope="col">Field</th><th scope="col">Type</th></tr></thead>
         <tbody>
           <tr><td><code>query</code></td><td>string</td></tr>
           <tr><td><code>max_price</code></td><td>number</td></tr>
@@ -81,9 +101,12 @@
 </div>
 <footer>
   <span>LineSpotting AB · December 2026</span>
-  <a href="/tos/">Terms</a>
-  <a href="https://linespotting.com/privacy-policy/">Privacy</a>
-  <a href="https://github.com/LinespottingOrg/AgentHandelStandard">GitHub</a>
+  <nav aria-label="Legal">
+    <a href="/tos/">Terms</a>
+    <a href="https://linespotting.com/privacy-policy/">Privacy</a>
+    <a href="https://github.com/LinespottingOrg/AgentHandelStandard">GitHub</a>
+    <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>
+  </nav>
 </footer>
 </body>
 </html>

@@ -1,3 +1,5 @@
+# AgentHandel Standard / SACP
+# Canonical host is https://sacp.linespotting.com until https://agenthandelstandard.se is delegated to Cloudflare.
 User-agent: *
 Allow: /
 

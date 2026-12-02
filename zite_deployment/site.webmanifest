@@ -1,12 +1,24 @@
 {
   "name": "AgentHandel Standard",
   "short_name": "AgentHandel",
+  "description": "Swedish Agent Commerce Protocol \u2014 draft standard for AI-agent ready e-commerce in Sweden and the Nordics.",
   "icons": [
-    { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+    {
+      "src": "/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
   ],
   "theme_color": "#163A5F",
   "background_color": "#F7F4EE",
   "display": "browser",
-  "start_url": "/"
+  "start_url": "/",
+  "scope": "/",
+  "lang": "en",
+  "id": "https://sacp.linespotting.com/"
 }

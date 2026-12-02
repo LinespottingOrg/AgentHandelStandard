@@ -1,0 +1,33 @@
+# AgentHandel Standard (SACP)
+
+> Draft open standard (Swedish Agent Commerce Protocol) for AI agents to discover Nordic e-commerce catalogs, quote shipping, and hand off payment authorization (Swish, BankID) while the merchant stays merchant of record and a human approves the purchase.
+
+Published by LineSpotting AB. Contact: info@linespotting.com
+Version: 1.0.0-draft. License: Apache-2.0.
+
+Live documentation host: https://sacp.linespotting.com
+Intended canonical host (registered; nameservers not yet delegated to Cloudflare): https://agenthandelstandard.se
+
+## Docs
+
+- [Overview](https://sacp.linespotting.com/)
+- [Overview (Svenska)](https://sacp.linespotting.com/sv/)
+- [New Work Item Proposal for SIS](https://sacp.linespotting.com/nwip/)
+- [20-year architecture](https://sacp.linespotting.com/architecture/)
+- [OpenAPI skeleton (HTML)](https://sacp.linespotting.com/spec/)
+- [Discovery document (HTML)](https://sacp.linespotting.com/discovery/)
+- [Terms](https://sacp.linespotting.com/tos/)
+
+## Machine-readable
+
+- [OpenAPI 3.1 skeleton](https://sacp.linespotting.com/openapi/sacp-v1.yaml): application/yaml
+- [Specification discovery](https://sacp.linespotting.com/.well-known/sacp.json)
+- [Discovery alias](https://sacp.linespotting.com/.well-known/agent-commerce)
+- [Discovery alias without suffix](https://sacp.linespotting.com/.well-known/sacp)
+- [Merchant discovery example](https://sacp.linespotting.com/files/example-well-known-sacp.json)
+- [This file](https://sacp.linespotting.com/llms.txt)
+
+## Source
+
+- https://github.com/LinespottingOrg/AgentHandelStandard
+- License: https://www.apache.org/licenses/LICENSE-2.0

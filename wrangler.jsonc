@@ -6,7 +6,10 @@
     "directory": "./zite_deployment",
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    // Only invoke the Worker first on well-known paths so ordinary HTML,
+    // CSS and images stay free unlimited static-asset requests.
+    "run_worker_first": ["/.well-known/*"]
   },
   "routes": [
     { "pattern": "sacp.linespotting.com", "custom_domain": true },

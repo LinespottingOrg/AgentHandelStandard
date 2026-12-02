@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentHandel Standard (SACP) — svensk agenthandelsstandard</title>
+<meta name="description" content="Utkast till standard så att AI-agenter kan upptäcka nordiska e-handelskataloger, få fraktvillkor och lämna över betalning via Swish eller BankID. Butiken förblir merchant of record.">
+<meta name="author" content="LineSpotting AB">
+<link rel="canonical" href="https://sacp.linespotting.com/sv/">
+<link rel="alternate" hreflang="en" href="https://sacp.linespotting.com/">
+<link rel="alternate" hreflang="sv" href="https://sacp.linespotting.com/sv/">
+<link rel="alternate" hreflang="x-default" href="https://sacp.linespotting.com/">
+<link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
+<meta property="og:title" content="AgentHandel Standard (SACP) — svensk agenthandelsstandard">
+<meta property="og:description" content="Utkast till standard så att AI-agenter kan upptäcka nordiska e-handelskataloger, få fraktvillkor och lämna över betalning via Swish eller BankID. Butiken förblir merchant of record.">
+<meta property="og:image" content="https://sacp.linespotting.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AgentHandel Standard, svensk agenthandelsstandard. Utkast från LineSpotting AB. Katalog, frakt och betalningsöverlämning. Inga priser.">
+<meta property="og:url" content="https://sacp.linespotting.com/sv/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AgentHandel Standard">
+<meta property="og:locale" content="sv_SE">
+<meta property="og:locale:alternate" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AgentHandel Standard (SACP) — svensk agenthandelsstandard">
+<meta name="twitter:description" content="Utkast till standard så att AI-agenter kan upptäcka nordiska e-handelskataloger, få fraktvillkor och lämna över betalning via Swish eller BankID. Butiken förblir merchant of record.">
+<meta name="twitter:image" content="https://sacp.linespotting.com/og.png">
+<meta name="twitter:image:alt" content="AgentHandel Standard, svensk agenthandelsstandard. Utkast från LineSpotting AB. Katalog, frakt och betalningsöverlämning. Inga priser.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#163A5F">
+<link rel="stylesheet" href="/css/site.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://sacp.linespotting.com/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://sacp.linespotting.com/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://sacp.linespotting.com/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://sacp.linespotting.com/sv/#article","headline":"AgentHandel Standard","name":"Swedish Agent Commerce Protocol","description":"Utkast till standard så att AI-agenter kan upptäcka nordiska e-handelskataloger, få fraktvillkor och lämna över betalning via Swish eller BankID. Butiken förblir merchant of record.","url":"https://sacp.linespotting.com/sv/","inLanguage":"sv","datePublished":"2026-12-02","dateModified":"2026-12-02","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://sacp.linespotting.com/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://sacp.linespotting.com/#website"}}]}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Hoppa till innehållet</a>
+<header class="top">
+  <a class="brand" href="/sv/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
+  <div class="top-meta">
+    <span class="draft">SACP · 1.0.0-draft</span>
+    <nav class="langs" aria-label="Språk">
+      <a href="/" lang="en" hreflang="en">English</a>
+      <a href="/sv/" lang="sv" hreflang="sv" aria-current="page">Svenska</a>
+    </nav>
+  </div>
+</header>
+<div class="sheet">
+  <nav aria-label="Dokument">
+    <p>Dokument</p>
+    <a href="/sv/" aria-current="page">Översikt</a>
+    <a href="/sv/architecture/">Arkitektur</a>
+    <a href="/sv/nwip/">NWIP</a>
+    <a href="/sv/spec/">API-skelett</a>
+    <a href="/sv/discovery/">Upptäckt</a>
+  </nav>
+  <main id="main">
+    <p class="kicker">Swedish Agent Commerce Protocol</p>
+    <h1>AgentHandel Standard</h1>
+    <p class="lede">Öppen standard och referensimplementation för att göra e-handelssajter redo för AI-agenter i Sverige och Norden.</p>
+    <p class="sv" lang="en">Open standard for making Swedish and Nordic e-commerce readable to AI agents.</p>
+    <div class="goal">
+      <strong>Mål.</strong>
+      Göra det möjligt för AI-agenter att tillförlitligt upptäcka produkter, kontrollera lager, pris och frakt, och lämna över betalningsauktorisering (Swish, BankID) samtidigt som butiken förblir merchant of record och en människa godkänner känsliga steg.
+    </div>
+    <h2>Status</h2>
+    <ul class="clean">
+      <li>Undersökning i kodlagret: ingen befintlig ISO-standard täcker protokoll för agentdriven handel.</li>
+      <li>Föreslås som ett nytt arbetsobjekt (New Work Item) till ISO/TC 321 via SIS.</li>
+      <li>Referensimplementation planeras som ett tillägg till WordPress / WooCommerce.</li>
+      <li>Licens: <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>. Version 1.0.0-draft. December 2026.</li>
+    </ul>
+    <h2>Läs utkastet</h2>
+    <ul class="cards">
+      <li><a href="/sv/nwip/"><small>01</small><strong>NWIP till SIS</strong><span>Föreslagen titel, omfattning och vägen in i ISO/TC 321.</span></a></li>
+      <li><a href="/sv/architecture/"><small>02</small><strong>20-årsarkitektur</strong><span>Lager, utbyggnadspunkter och det som måste förbli stabilt.</span></a></li>
+      <li><a href="/sv/spec/"><small>03</small><strong>OpenAPI-skelett</strong><span>Katalogsökning, fraktvillkor, checkout-överlämning.</span></a></li>
+      <li><a href="/sv/discovery/"><small>04</small><strong>Upptäcktsdokument</strong><span>Exempel på förmågefil under <code>/.well-known</code>.</span></a></li>
+    </ul>
+    <h2>Fem lager</h2>
+    <ol class="layers">
+      <li><b>Upptäckt</b><span>Förmågor och ändpunkter.</span></li>
+      <li><b>Katalog</b><span>Pris, lager, attribut, GTIN.</span></li>
+      <li><b>Frakt</b><span>Offert utifrån plats och kundvagn.</span></li>
+      <li><b>Överlämning</b><span>Swish, BankID, senare spår.</span></li>
+      <li><b>Utbyggnad</b><span>Nya betalningar och identitet.</span></li>
+    </ol>
+    <h2>För maskiner</h2>
+    <p>Agenter kan läsa den här värden utan att tolka HTML:</p>
+    <ul class="clean">
+      <li><a href="/.well-known/sacp.json"><code>/.well-known/sacp.json</code></a> — upptäcktsdokument för själva standarden</li>
+      <li><a href="/.well-known/agent-commerce"><code>/.well-known/agent-commerce</code></a> — samma dokument, alternativt namn</li>
+      <li><a href="/openapi/sacp-v1.yaml"><code>/openapi/sacp-v1.yaml</code></a> — OpenAPI 3.1-skelett (<code>application/yaml</code>)</li>
+      <li><a href="/llms.txt"><code>/llms.txt</code></a> — kort index för språkmodeller</li>
+    </ul>
+    <p class="note">Framtaget av LineSpotting AB. Källkod: <a href="https://github.com/LinespottingOrg/AgentHandelStandard">LinespottingOrg/AgentHandelStandard</a>. Kontakt: info@linespotting.com. Det avsedda publika värdnamnet är agenthandelstandard.se; det är registrerat och blir kanonisk värd när namnservrarna har delegerats.</p>
+  </main>
+</div>
+<footer>
+  <span>LineSpotting AB · December 2026</span>
+  <nav aria-label="Juridik">
+    <a href="/sv/tos/">Villkor</a>
+    <a href="https://linespotting.com/privacy-policy/">Integritet</a>
+    <a href="https://github.com/LinespottingOrg/AgentHandelStandard">GitHub</a>
+    <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>
+  </nav>
+</footer>
+</body>
+</html>

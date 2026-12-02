@@ -5,6 +5,7 @@
   "capabilities": ["catalog.search", "catalog.product", "shipping.quote", "checkout.handoff"],
   "endpoints": {
     "catalog_search": "/wp-json/agent-commerce/v1/catalog/search",
+    "catalog_product": "/wp-json/agent-commerce/v1/catalog/product/{id}",
     "shipping_quote": "/wp-json/agent-commerce/v1/shipping/quote",
     "checkout_prepare": "/wp-json/agent-commerce/v1/checkout/prepare"
   },

@@ -1,9 +1,88 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://sacp.linespotting.com/</loc></url>
-  <url><loc>https://sacp.linespotting.com/architecture/</loc></url>
-  <url><loc>https://sacp.linespotting.com/nwip/</loc></url>
-  <url><loc>https://sacp.linespotting.com/spec/</loc></url>
-  <url><loc>https://sacp.linespotting.com/discovery/</loc></url>
-  <url><loc>https://sacp.linespotting.com/tos/</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://sacp.linespotting.com/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sacp.linespotting.com/"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://sacp.linespotting.com/sv/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sacp.linespotting.com/"/>
+  </url>
+  <url>
+    <loc>https://sacp.linespotting.com/sv/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sacp.linespotting.com/"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://sacp.linespotting.com/sv/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sacp.linespotting.com/"/>
+  </url>
+  <url>
+    <loc>https://sacp.linespotting.com/architecture/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sacp.linespotting.com/architecture/"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://sacp.linespotting.com/sv/architecture/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sacp.linespotting.com/architecture/"/>
+  </url>
+  <url>
+    <loc>https://sacp.linespotting.com/sv/architecture/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sacp.linespotting.com/architecture/"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://sacp.linespotting.com/sv/architecture/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sacp.linespotting.com/architecture/"/>
+  </url>
+  <url>
+    <loc>https://sacp.linespotting.com/nwip/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sacp.linespotting.com/nwip/"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://sacp.linespotting.com/sv/nwip/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sacp.linespotting.com/nwip/"/>
+  </url>
+  <url>
+    <loc>https://sacp.linespotting.com/sv/nwip/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sacp.linespotting.com/nwip/"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://sacp.linespotting.com/sv/nwip/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sacp.linespotting.com/nwip/"/>
+  </url>
+  <url>
+    <loc>https://sacp.linespotting.com/spec/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sacp.linespotting.com/spec/"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://sacp.linespotting.com/sv/spec/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sacp.linespotting.com/spec/"/>
+  </url>
+  <url>
+    <loc>https://sacp.linespotting.com/sv/spec/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sacp.linespotting.com/spec/"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://sacp.linespotting.com/sv/spec/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sacp.linespotting.com/spec/"/>
+  </url>
+  <url>
+    <loc>https://sacp.linespotting.com/discovery/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sacp.linespotting.com/discovery/"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://sacp.linespotting.com/sv/discovery/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sacp.linespotting.com/discovery/"/>
+  </url>
+  <url>
+    <loc>https://sacp.linespotting.com/sv/discovery/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sacp.linespotting.com/discovery/"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://sacp.linespotting.com/sv/discovery/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sacp.linespotting.com/discovery/"/>
+  </url>
+  <url>
+    <loc>https://sacp.linespotting.com/tos/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sacp.linespotting.com/tos/"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://sacp.linespotting.com/sv/tos/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sacp.linespotting.com/tos/"/>
+  </url>
+  <url>
+    <loc>https://sacp.linespotting.com/sv/tos/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://sacp.linespotting.com/tos/"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://sacp.linespotting.com/sv/tos/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sacp.linespotting.com/tos/"/>
+  </url>
 </urlset>

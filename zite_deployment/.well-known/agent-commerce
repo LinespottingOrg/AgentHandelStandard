@@ -1,0 +1,23 @@
+{
+  "protocol": "sacp",
+  "version": "1.0.0-draft",
+  "name": "AgentHandel Standard",
+  "role": "specification",
+  "description": "Swedish Agent Commerce Protocol. This host publishes the draft standard, not a merchant catalog.",
+  "specification": {
+    "html": "https://sacp.linespotting.com/",
+    "html_sv": "https://sacp.linespotting.com/sv/",
+    "openapi": "https://sacp.linespotting.com/openapi/sacp-v1.yaml",
+    "discovery_example": "https://sacp.linespotting.com/files/example-well-known-sacp.json",
+    "llms": "https://sacp.linespotting.com/llms.txt",
+    "repository": "https://github.com/LinespottingOrg/AgentHandelStandard"
+  },
+  "publisher": {
+    "name": "LineSpotting AB",
+    "email": "info@linespotting.com",
+    "url": "https://linespotting.com"
+  },
+  "license": "Apache-2.0",
+  "contact": "info@linespotting.com",
+  "intended_host": "https://agenthandelstandard.se"
+}

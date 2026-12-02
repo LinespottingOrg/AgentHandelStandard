@@ -3,9 +3,58 @@
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
-  Content-Security-Policy: default-src 'self'; style-src 'self'; img-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
-  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; script-src 'self' 'sha256-CWG9kqAIYAygaoChFB7ep7EXqyV5G7vRmEcz9oS5beE=' 'sha256-o1ZxAl6yXGLUdtber2JX4bKs1vJhkhq12or9b5tmkDk=' 'sha256-korBuFCtdHwHl8sA9LTrAGDhTDnxHy2ftjVu7amhvyw=' 'sha256-IX1AQ51cOCIA/X2ZFMBSbPg6oUi7NO+0EX7oKV2L9ig=' 'sha256-YAu3Mc84FXBB2dvA6sq0Oqu0TCbofxVCk8Y6lBbIXHU=' 'sha256-B8NOxnBvt+n7EttLUYBRsgMrNu8gXW/N3uiasdStzC8=' 'sha256-5sJAAj80SL30b/VuGEMfZy9j23EqBhAKoR2rETJ5DB4=' 'sha256-qz2k66d4Nf0xbQqZqlTEFDTd8c5QNf/s54RCmAMiB6w=' 'sha256-gDNUxew2DucMLAFVIRg2UZjQZjuQiDqQaAHy0hJyywY=' 'sha256-zcJvycUZzujK+0R8DWfOpjf+iRMgd+xi0BS2q34E2nI=' 'sha256-zguaB9J1WWR4t3+v4OAzODbiZSip7x9Lgg5dLZRdTls=' 'sha256-iNgnuQWPdPz3+02eaGOKnEv+MUWSFpWI2NXAmYa6i4c='; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  X-Permitted-Cross-Domain-Policies: none
+  Cache-Control: public, max-age=300, must-revalidate
 
-/files/*
+/*.html
+  Content-Type: text/html; charset=utf-8
+
+/css/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Content-Type: text/css; charset=utf-8
+
+/*.png
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/*.ico
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/site.webmanifest
+  Content-Type: application/manifest+json
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/openapi/sacp-v1.yaml
+  Content-Type: application/yaml; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300, must-revalidate
+
+/files/sacp-v1.yaml
+  Content-Type: application/yaml; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300, must-revalidate
+
+/files/example-well-known-sacp.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/files/spec-host-sacp.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/.well-known/*
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300, must-revalidate
+
+/llms.txt
   Content-Type: text/plain; charset=utf-8
-  X-Content-Type-Options: nosniff
+  Access-Control-Allow-Origin: *
+
+/robots.txt
+  Content-Type: text/plain; charset=utf-8
+
+/sitemap.xml
+  Content-Type: application/xml; charset=utf-8

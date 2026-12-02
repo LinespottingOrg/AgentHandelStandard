@@ -4,18 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Discovery — AgentHandel Standard</title>
-<meta name="description" content="Example SACP discovery document with capabilities, WooCommerce endpoints, and a Swish or BankID handoff for agent checkout. It is version 1.0.0-draft now.">
+<meta name="description" content="Example SACP discovery document with capabilities, WooCommerce endpoints, and a Swish or BankID handoff for agent checkout. Version 1.0.0-draft.">
+<meta name="author" content="LineSpotting AB">
 <link rel="canonical" href="https://sacp.linespotting.com/discovery/">
+<link rel="alternate" hreflang="en" href="https://sacp.linespotting.com/discovery/">
+<link rel="alternate" hreflang="sv" href="https://sacp.linespotting.com/sv/discovery/">
+<link rel="alternate" hreflang="x-default" href="https://sacp.linespotting.com/discovery/">
+<link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
 <meta property="og:title" content="Discovery — AgentHandel Standard">
-<meta property="og:description" content="Example SACP discovery document with capabilities, WooCommerce endpoints, and a Swish or BankID handoff for agent checkout. It is version 1.0.0-draft now.">
+<meta property="og:description" content="Example SACP discovery document with capabilities, WooCommerce endpoints, and a Swish or BankID handoff for agent checkout. Version 1.0.0-draft.">
 <meta property="og:image" content="https://sacp.linespotting.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AgentHandel Standard, Swedish Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
 <meta property="og:url" content="https://sacp.linespotting.com/discovery/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="AgentHandel Standard">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="sv_SE">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Discovery — AgentHandel Standard">
-<meta name="twitter:description" content="Example SACP discovery document with capabilities, WooCommerce endpoints, and a Swish or BankID handoff for agent checkout. It is version 1.0.0-draft now.">
+<meta name="twitter:description" content="Example SACP discovery document with capabilities, WooCommerce endpoints, and a Swish or BankID handoff for agent checkout. Version 1.0.0-draft.">
 <meta name="twitter:image" content="https://sacp.linespotting.com/og.png">
+<meta name="twitter:image:alt" content="AgentHandel Standard, Swedish Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
@@ -23,12 +34,21 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#163A5F">
 <link rel="stylesheet" href="/css/site.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://sacp.linespotting.com/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://sacp.linespotting.com/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://sacp.linespotting.com/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://sacp.linespotting.com/discovery/#article","headline":"Discovery document","name":"SACP discovery document","description":"Example SACP discovery document with capabilities, WooCommerce endpoints, and a Swish or BankID handoff for agent checkout. Version 1.0.0-draft.","url":"https://sacp.linespotting.com/discovery/","inLanguage":"en","datePublished":"2026-12-02","dateModified":"2026-12-02","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://sacp.linespotting.com/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://sacp.linespotting.com/#website"}}]}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
-  <span class="draft">SACP · 1.0.0-draft</span>
+  <div class="top-meta">
+    <span class="draft">SACP · 1.0.0-draft</span>
+    <nav class="langs" aria-label="Language">
+      <a href="/discovery/" lang="en" hreflang="en" aria-current="page">English</a>
+      <a href="/sv/discovery/" lang="sv" hreflang="sv">Svenska</a>
+    </nav>
+  </div>
 </header>
 <div class="sheet">
   <nav aria-label="Documents">
@@ -43,8 +63,8 @@
     <p class="kicker">Document 04</p>
     <h1>Discovery document</h1>
     <p class="lede">An agent reads one well-known file, then calls only the capabilities that file declares.</p>
-    <p>The architecture names two locations: <code>/.well-known/sacp.json</code> or <code>/.well-known/agent-commerce</code>. The OpenAPI skeleton uses <code>GET /.well-known/sacp</code>. Those names are not unified in this draft.</p>
-    <p>File: <a href="/files/example-well-known-sacp.json">example-well-known-sacp.json</a></p>
+    <p>The architecture names two locations: <code>/.well-known/sacp.json</code> or <code>/.well-known/agent-commerce</code>. The OpenAPI skeleton also lists <code>GET /.well-known/sacp</code>. This documentation host serves all three paths with the same JSON. A merchant shop would publish its own document at those paths; the file on this host describes the specification itself, not a catalog.</p>
+    <p>Merchant example: <a href="/files/example-well-known-sacp.json">example-well-known-sacp.json</a>. Specification discovery: <a href="/.well-known/sacp.json">/.well-known/sacp.json</a>.</p>
     <pre><code>{
   "protocol": "sacp",
   "version": "1.0.0-draft",
@@ -52,6 +72,7 @@
   "capabilities": ["catalog.search", "catalog.product", "shipping.quote", "checkout.handoff"],
   "endpoints": {
     "catalog_search": "/wp-json/agent-commerce/v1/catalog/search",
+    "catalog_product": "/wp-json/agent-commerce/v1/catalog/product/{id}",
     "shipping_quote": "/wp-json/agent-commerce/v1/shipping/quote",
     "checkout_prepare": "/wp-json/agent-commerce/v1/checkout/prepare"
   },
@@ -62,24 +83,27 @@
 }</code></pre>
     <h2>Fields in this example</h2>
     <table>
-      <thead><tr><th>Field</th><th>This draft</th></tr></thead>
+      <thead><tr><th scope="col">Field</th><th scope="col">This draft</th></tr></thead>
       <tbody>
         <tr><td><code>protocol</code></td><td>sacp</td></tr>
         <tr><td><code>version</code></td><td>1.0.0-draft</td></tr>
         <tr><td><code>capabilities</code></td><td>catalog.search, catalog.product, shipping.quote, checkout.handoff</td></tr>
-        <tr><td><code>endpoints</code></td><td>WooCommerce REST paths under <code>/wp-json/agent-commerce/v1/</code></td></tr>
+        <tr><td><code>endpoints</code></td><td>WooCommerce REST paths under <code>/wp-json/agent-commerce/v1/</code>, including product detail</td></tr>
         <tr><td><code>payment_handoff</code></td><td>swish, bankid</td></tr>
         <tr><td><code>extensions.future_rails</code></td><td>ekrona, digital_euro, cards</td></tr>
       </tbody>
     </table>
-    <p class="note">The example does not declare a product-detail endpoint even though the API skeleton has <code>GET /catalog/product/{id}</code>. Rendered from <code>discovery/example-well-known-sacp.json</code>.</p>
+    <p class="note">Rendered from <code>discovery/example-well-known-sacp.json</code>.</p>
   </main>
 </div>
 <footer>
   <span>LineSpotting AB · December 2026</span>
-  <a href="/tos/">Terms</a>
-  <a href="https://linespotting.com/privacy-policy/">Privacy</a>
-  <a href="https://github.com/LinespottingOrg/AgentHandelStandard">GitHub</a>
+  <nav aria-label="Legal">
+    <a href="/tos/">Terms</a>
+    <a href="https://linespotting.com/privacy-policy/">Privacy</a>
+    <a href="https://github.com/LinespottingOrg/AgentHandelStandard">GitHub</a>
+    <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>
+  </nav>
 </footer>
 </body>
 </html>
