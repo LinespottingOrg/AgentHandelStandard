@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NWIP for SIS — AgentHandel Standard</title>
+<meta name="description" content="Draft New Work Item Proposal for SIS and ISO/TC 321 covering a framework for AI agent-assisted commerce in Sweden and the Nordics. LineSpotting AB prepared it.">
+<link rel="canonical" href="https://sacp.linespotting.com/nwip/">
+<meta property="og:title" content="NWIP for SIS — AgentHandel Standard">
+<meta property="og:description" content="Draft New Work Item Proposal for SIS and ISO/TC 321 covering a framework for AI agent-assisted commerce in Sweden and the Nordics. LineSpotting AB prepared it.">
+<meta property="og:image" content="https://sacp.linespotting.com/og.png">
+<meta property="og:url" content="https://sacp.linespotting.com/nwip/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgentHandel Standard">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NWIP for SIS — AgentHandel Standard">
+<meta name="twitter:description" content="Draft New Work Item Proposal for SIS and ISO/TC 321 covering a framework for AI agent-assisted commerce in Sweden and the Nordics. LineSpotting AB prepared it.">
+<meta name="twitter:image" content="https://sacp.linespotting.com/og.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#163A5F">
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
+  <span class="draft">SACP · 1.0.0-draft</span>
+</header>
+<div class="sheet">
+  <nav aria-label="Documents">
+    <p>Documents</p>
+    <a href="/">Overview</a>
+    <a href="/architecture/">Architecture</a>
+    <a href="/nwip/" aria-current="page">NWIP</a>
+    <a href="/spec/">API skeleton</a>
+    <a href="/discovery/">Discovery</a>
+  </nav>
+  <main id="main">
+    <p class="kicker">Document 01 · Draft for SIS / ISO</p>
+    <h1>New Work Item Proposal</h1>
+    <p><strong>Proposed title.</strong> Transaction assurance in E-commerce — Principles and framework for AI agent-assisted commerce (SACP / AgentHandel Standard).</p>
+    <p><strong>Proposed committee.</strong> ISO/TC 321 (Transaction assurance in E-commerce), Working Group 5 (AI application).</p>
+    <p><strong>Document type.</strong> International Standard (multi-part) or Technical Specification initially.</p>
+    <h2>Scope</h2>
+    <p>This document specifies principles, data models, and interface requirements for AI agents to discover, evaluate, and initiate purchases of goods and services in e-commerce environments while maintaining transaction assurance, consumer protection, and merchant control.</p>
+    <p>It covers:</p>
+    <ul class="clean">
+      <li>Machine-readable product catalog discovery and search (price, stock, attributes, GTIN)</li>
+      <li>Shipping and fulfillment quoting</li>
+      <li>Structured handoff of payment authorization (human-in-the-loop)</li>
+      <li>Discovery documents and capability negotiation</li>
+      <li>Extension mechanisms for future payment rails, identity methods, and agent capabilities</li>
+    </ul>
+    <p>It does not prescribe specific payment networks, AI model architectures, or merchant back-end implementations.</p>
+    <h2>Purpose and justification</h2>
+    <p>AI shopping agents (for example Meta Muse, ChatGPT, and Gemini) have reached tens of millions of users and already perform product selection accurately, yet fail at structured data access and payment finalization on most sites. Existing industry protocols (ACP, UCP, AP2, MCP) are open but are not formal ISO standards and lack Nordic-specific considerations (BankID, Swish, VAT, local logistics).</p>
+    <p>A standardized, extensible framework under TC 321 will:</p>
+    <ul class="clean">
+      <li>Increase consumer trust and reduce disputes in AI-assisted transactions</li>
+      <li>Enable merchants to expose catalogs once instead of custom integrations</li>
+      <li>Support human-in-the-loop payment, which is critical for high-assurance methods such as BankID</li>
+      <li>Provide long-term extensibility for emerging rails (e-krona, digital euro, stablecoins) without breaking existing implementations</li>
+    </ul>
+    <p>The proposal records market need from the adoption of agentic commerce in 2025–2026 and the absence of an ISO deliverable covering agent-to-merchant product discovery and checkout handoff.</p>
+    <h2>Stakeholders</h2>
+    <ul class="clean">
+      <li>E-commerce merchants and platforms</li>
+      <li>AI agent developers and platform operators</li>
+      <li>Payment providers and banks</li>
+      <li>Consumer organizations</li>
+      <li>National standards bodies and regulators</li>
+    </ul>
+    <h2>Sustainable Development Goals</h2>
+    <p>SDG 8 (Decent work and economic growth), SDG 9 (Industry, innovation and infrastructure), SDG 12 (Responsible consumption).</p>
+    <h2>Proposed multi-part structure</h2>
+    <ol class="clean">
+      <li>Vocabulary and principles</li>
+      <li>Catalog and discovery</li>
+      <li>Shipping and quoting</li>
+      <li>Checkout and payment handoff</li>
+      <li>Extensions and versioning</li>
+    </ol>
+    <h2>Next steps for SIS</h2>
+    <ol class="clean">
+      <li>Register interest and submit this NWIP through SIS: <a href="https://www.sis.se/delta-och-paverka/">sis.se/delta-och-paverka</a>.</li>
+      <li>SIS assesses national interest and routes the item to ISO/TC 321.</li>
+      <li>LineSpotting offers to provide project leadership and the reference implementation.</li>
+    </ol>
+    <p class="note">Prepared by LineSpotting AB, December 2026. This page is a draft proposal, not an adopted ISO standard. Rendered from <code>docs/nwip-proposal.md</code>.</p>
+  </main>
+</div>
+<footer>
+  <span>LineSpotting AB · December 2026</span>
+  <a href="/tos/">Terms</a>
+  <a href="https://linespotting.com/privacy-policy/">Privacy</a>
+  <a href="https://github.com/LinespottingOrg/AgentHandelStandard">GitHub</a>
+</footer>
+</body>
+</html>

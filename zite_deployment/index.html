@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentHandel Standard — SACP</title>
+<meta name="description" content="Draft standard for AI agents to discover Nordic e-commerce catalogs, quote shipping, and hand off Swish or BankID. The merchant stays merchant of record.">
+<link rel="canonical" href="https://sacp.linespotting.com/">
+<meta property="og:title" content="AgentHandel Standard">
+<meta property="og:description" content="Draft standard for AI agents to discover Nordic e-commerce catalogs, quote shipping, and hand off Swish or BankID. The merchant stays merchant of record.">
+<meta property="og:image" content="https://sacp.linespotting.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://sacp.linespotting.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AgentHandel Standard">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AgentHandel Standard">
+<meta name="twitter:description" content="Draft standard for AI agents to discover Nordic e-commerce catalogs, quote shipping, and hand off Swish or BankID. The merchant stays merchant of record.">
+<meta name="twitter:image" content="https://sacp.linespotting.com/og.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#163A5F">
+<link rel="stylesheet" href="/css/site.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"AgentHandel Standard","name":"Swedish Agent Commerce Protocol","description":"Draft standard for AI agents to discover Nordic e-commerce catalogs, quote shipping, and hand off payment authorization.","author":{"@type":"Organization","name":"LineSpotting AB"},"publisher":{"@type":"Organization","name":"LineSpotting AB"},"datePublished":"2026-12-02","inLanguage":"en","url":"https://sacp.linespotting.com/"}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
+  <span class="draft">SACP · 1.0.0-draft</span>
+</header>
+<div class="sheet">
+  <nav aria-label="Documents">
+    <p>Documents</p>
+    <a href="/" aria-current="page">Overview</a>
+    <a href="/architecture/">Architecture</a>
+    <a href="/nwip/">NWIP</a>
+    <a href="/spec/">API skeleton</a>
+    <a href="/discovery/">Discovery</a>
+  </nav>
+  <main id="main">
+    <p class="kicker">Swedish Agent Commerce Protocol</p>
+    <h1>AgentHandel Standard</h1>
+    <p class="sv" lang="sv">Öppen standard för att göra svensk och nordisk e-handel läsbar för AI-agenter.</p>
+    <p class="lede">Open standard and reference implementation for making e-commerce sites AI-agent ready in Sweden and the Nordics.</p>
+    <div class="goal">
+      <strong>Goal.</strong>
+      Enable AI agents to reliably discover products, check stock, price, and shipping, and hand off payment authorization (Swish, BankID) while keeping the merchant of record and the human in the loop for sensitive actions.
+    </div>
+    <h2>Status</h2>
+    <ul class="clean">
+      <li>Research recorded in the repository: no existing ISO standard covers agentic commerce protocols.</li>
+      <li>Proposed as a New Work Item to ISO/TC 321 via SIS.</li>
+      <li>Reference implementation planned as a WordPress / WooCommerce plugin.</li>
+      <li>License: Apache 2.0 (planned). Version 1.0.0-draft. December 2026.</li>
+    </ul>
+    <h2>Read the draft</h2>
+    <ul class="cards">
+      <li><a href="/nwip/"><small>01</small><strong>NWIP for SIS</strong><span>Proposed title, scope, and the path into ISO/TC 321.</span></a></li>
+      <li><a href="/architecture/"><small>02</small><strong>20-year architecture</strong><span>Layers, extension points, and what must stay stable.</span></a></li>
+      <li><a href="/spec/"><small>03</small><strong>OpenAPI skeleton</strong><span>Catalog search, shipping quote, checkout handoff.</span></a></li>
+      <li><a href="/discovery/"><small>04</small><strong>Discovery document</strong><span>Example <code>/.well-known</code> capability file.</span></a></li>
+    </ul>
+    <h2>Five layers</h2>
+    <ol class="layers">
+      <li><b>Discovery</b><span>Capabilities and endpoints.</span></li>
+      <li><b>Catalog</b><span>Price, stock, attributes, GTIN.</span></li>
+      <li><b>Shipping</b><span>Quote by place and cart.</span></li>
+      <li><b>Handoff</b><span>Swish, BankID, later rails.</span></li>
+      <li><b>Extensions</b><span>New payments and identity.</span></li>
+    </ol>
+    <p class="note">Prepared by LineSpotting AB. Source repository on GitHub under LinespottingOrg/AgentHandelStandard.</p>
+  </main>
+</div>
+<footer>
+  <span>LineSpotting AB · December 2026</span>
+  <a href="/tos/">Terms</a>
+  <a href="https://linespotting.com/privacy-policy/">Privacy</a>
+  <a href="https://github.com/LinespottingOrg/AgentHandelStandard">GitHub</a>
+</footer>
+</body>
+</html>

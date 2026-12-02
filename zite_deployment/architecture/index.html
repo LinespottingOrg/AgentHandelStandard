@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture — AgentHandel Standard</title>
+<meta name="description" content="Twenty-year architecture for the open AgentHandel draft: discovery, catalog, shipping, payment handoff, and extensions built to last from 2026 to 2046.">
+<link rel="canonical" href="https://sacp.linespotting.com/architecture/">
+<meta property="og:title" content="Architecture — AgentHandel Standard">
+<meta property="og:description" content="Twenty-year architecture for the open AgentHandel draft: discovery, catalog, shipping, payment handoff, and extensions built to last from 2026 to 2046.">
+<meta property="og:image" content="https://sacp.linespotting.com/og.png">
+<meta property="og:url" content="https://sacp.linespotting.com/architecture/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgentHandel Standard">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Architecture — AgentHandel Standard">
+<meta name="twitter:description" content="Twenty-year architecture for the open AgentHandel draft: discovery, catalog, shipping, payment handoff, and extensions built to last from 2026 to 2046.">
+<meta name="twitter:image" content="https://sacp.linespotting.com/og.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#163A5F">
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
+  <span class="draft">SACP · 1.0.0-draft</span>
+</header>
+<div class="sheet">
+  <nav aria-label="Documents">
+    <p>Documents</p>
+    <a href="/">Overview</a>
+    <a href="/architecture/" aria-current="page">Architecture</a>
+    <a href="/nwip/">NWIP</a>
+    <a href="/spec/">API skeleton</a>
+    <a href="/discovery/">Discovery</a>
+  </nav>
+  <main id="main">
+    <p class="kicker">Document 02</p>
+    <h1>20-year architecture</h1>
+    <p class="lede">Designed for longevity (2026–2046+) with room for e-krona, new AI capabilities, regulatory changes, and future payment methods.</p>
+    <h2>Core principles</h2>
+    <ul class="clean">
+      <li>Modular multi-part specification</li>
+      <li>Abstract models plus concrete bindings (REST, MCP)</li>
+      <li>Explicit extension points</li>
+      <li>Strict versioning and deprecation policy</li>
+      <li>Human-in-the-loop for high-assurance actions</li>
+      <li>Merchant remains merchant of record</li>
+    </ul>
+    <h2>Layers</h2>
+    <ol class="clean">
+      <li><strong>Discovery.</strong> <code>/.well-known/sacp.json</code> or <code>/.well-known/agent-commerce</code> declares capabilities, versions, and endpoints.</li>
+      <li><strong>Catalog.</strong> Search and retrieve products with live price, stock, attributes, and GTIN.</li>
+      <li><strong>Shipping.</strong> Quote shipping options by postcode or address, plus the cart.</li>
+      <li><strong>Handoff.</strong> Prepare the cart or checkout and return a structured payment authorization request (Swish, BankID, future rails).</li>
+      <li><strong>Extensions.</strong> Pluggable handlers for new payment methods, identity systems, and agent features.</li>
+    </ol>
+    <h2>Extensibility</h2>
+    <ul class="clean">
+      <li>Versioned endpoints (<code>/v1/</code>, <code>/v2/</code>)</li>
+      <li>Capability flags in the discovery document</li>
+      <li>JSON Schema with <code>additionalProperties</code> and extension namespaces</li>
+      <li>Payment handler registry (pluggable)</li>
+      <li>Profile mechanism for regional variants (Swedish, Nordic, EU)</li>
+    </ul>
+    <h2>Alignment</h2>
+    <p>Maps cleanly to ACP and UCP where possible while adding Nordic-specific handoff patterns. Does not duplicate existing ISO work in TC 321 or TC 154.</p>
+    <h2>Reference implementation</h2>
+    <p>WordPress / WooCommerce plugin exposing the REST and MCP surfaces. Not published in this draft.</p>
+    <p class="note">Rendered from <code>docs/architecture.md</code> in LinespottingOrg/AgentHandelStandard.</p>
+  </main>
+</div>
+<footer>
+  <span>LineSpotting AB · December 2026</span>
+  <a href="/tos/">Terms</a>
+  <a href="https://linespotting.com/privacy-policy/">Privacy</a>
+  <a href="https://github.com/LinespottingOrg/AgentHandelStandard">GitHub</a>
+</footer>
+</body>
+</html>

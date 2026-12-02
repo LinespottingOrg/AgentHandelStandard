@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discovery — AgentHandel Standard</title>
+<meta name="description" content="Example SACP discovery document with capabilities, WooCommerce endpoints, and a Swish or BankID handoff for agent checkout. It is version 1.0.0-draft now.">
+<link rel="canonical" href="https://sacp.linespotting.com/discovery/">
+<meta property="og:title" content="Discovery — AgentHandel Standard">
+<meta property="og:description" content="Example SACP discovery document with capabilities, WooCommerce endpoints, and a Swish or BankID handoff for agent checkout. It is version 1.0.0-draft now.">
+<meta property="og:image" content="https://sacp.linespotting.com/og.png">
+<meta property="og:url" content="https://sacp.linespotting.com/discovery/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgentHandel Standard">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Discovery — AgentHandel Standard">
+<meta name="twitter:description" content="Example SACP discovery document with capabilities, WooCommerce endpoints, and a Swish or BankID handoff for agent checkout. It is version 1.0.0-draft now.">
+<meta name="twitter:image" content="https://sacp.linespotting.com/og.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#163A5F">
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
+  <span class="draft">SACP · 1.0.0-draft</span>
+</header>
+<div class="sheet">
+  <nav aria-label="Documents">
+    <p>Documents</p>
+    <a href="/">Overview</a>
+    <a href="/architecture/">Architecture</a>
+    <a href="/nwip/">NWIP</a>
+    <a href="/spec/">API skeleton</a>
+    <a href="/discovery/" aria-current="page">Discovery</a>
+  </nav>
+  <main id="main">
+    <p class="kicker">Document 04</p>
+    <h1>Discovery document</h1>
+    <p class="lede">An agent reads one well-known file, then calls only the capabilities that file declares.</p>
+    <p>The architecture names two locations: <code>/.well-known/sacp.json</code> or <code>/.well-known/agent-commerce</code>. The OpenAPI skeleton uses <code>GET /.well-known/sacp</code>. Those names are not unified in this draft.</p>
+    <p>File: <a href="/files/example-well-known-sacp.json">example-well-known-sacp.json</a></p>
+    <pre><code>{
+  "protocol": "sacp",
+  "version": "1.0.0-draft",
+  "name": "AgentHandel Standard",
+  "capabilities": ["catalog.search", "catalog.product", "shipping.quote", "checkout.handoff"],
+  "endpoints": {
+    "catalog_search": "/wp-json/agent-commerce/v1/catalog/search",
+    "shipping_quote": "/wp-json/agent-commerce/v1/shipping/quote",
+    "checkout_prepare": "/wp-json/agent-commerce/v1/checkout/prepare"
+  },
+  "payment_handoff": ["swish", "bankid"],
+  "extensions": {
+    "future_rails": ["ekrona", "digital_euro", "cards"]
+  }
+}</code></pre>
+    <h2>Fields in this example</h2>
+    <table>
+      <thead><tr><th>Field</th><th>This draft</th></tr></thead>
+      <tbody>
+        <tr><td><code>protocol</code></td><td>sacp</td></tr>
+        <tr><td><code>version</code></td><td>1.0.0-draft</td></tr>
+        <tr><td><code>capabilities</code></td><td>catalog.search, catalog.product, shipping.quote, checkout.handoff</td></tr>
+        <tr><td><code>endpoints</code></td><td>WooCommerce REST paths under <code>/wp-json/agent-commerce/v1/</code></td></tr>
+        <tr><td><code>payment_handoff</code></td><td>swish, bankid</td></tr>
+        <tr><td><code>extensions.future_rails</code></td><td>ekrona, digital_euro, cards</td></tr>
+      </tbody>
+    </table>
+    <p class="note">The example does not declare a product-detail endpoint even though the API skeleton has <code>GET /catalog/product/{id}</code>. Rendered from <code>discovery/example-well-known-sacp.json</code>.</p>
+  </main>
+</div>
+<footer>
+  <span>LineSpotting AB · December 2026</span>
+  <a href="/tos/">Terms</a>
+  <a href="https://linespotting.com/privacy-policy/">Privacy</a>
+  <a href="https://github.com/LinespottingOrg/AgentHandelStandard">GitHub</a>
+</footer>
+</body>
+</html>

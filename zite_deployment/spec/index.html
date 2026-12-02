@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API skeleton — AgentHandel Standard</title>
+<meta name="description" content="SACP 1.0.0-draft OpenAPI skeleton for agents: discovery, catalog search, product lookup, shipping quotes, and checkout handoff. The body schemas are still open.">
+<link rel="canonical" href="https://sacp.linespotting.com/spec/">
+<meta property="og:title" content="API skeleton — AgentHandel Standard">
+<meta property="og:description" content="SACP 1.0.0-draft OpenAPI skeleton for agents: discovery, catalog search, product lookup, shipping quotes, and checkout handoff. The body schemas are still open.">
+<meta property="og:image" content="https://sacp.linespotting.com/og.png">
+<meta property="og:url" content="https://sacp.linespotting.com/spec/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgentHandel Standard">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="API skeleton — AgentHandel Standard">
+<meta name="twitter:description" content="SACP 1.0.0-draft OpenAPI skeleton for agents: discovery, catalog search, product lookup, shipping quotes, and checkout handoff. The body schemas are still open.">
+<meta name="twitter:image" content="https://sacp.linespotting.com/og.png">
+<link rel="alternate" type="application/yaml" href="/files/sacp-v1.yaml" title="OpenAPI skeleton">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#163A5F">
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
+  <span class="draft">SACP · 1.0.0-draft</span>
+</header>
+<div class="sheet">
+  <nav aria-label="Documents">
+    <p>Documents</p>
+    <a href="/">Overview</a>
+    <a href="/architecture/">Architecture</a>
+    <a href="/nwip/">NWIP</a>
+    <a href="/spec/" aria-current="page">API skeleton</a>
+    <a href="/discovery/">Discovery</a>
+  </nav>
+  <main id="main">
+    <p class="kicker">Document 03 · OpenAPI 3.1.0</p>
+    <h1>API skeleton</h1>
+    <p class="lede">Catalog search, shipping quotes, and payment handoff for AI agents. Request and response bodies are not fully specified in this draft.</p>
+    <p>Server template: <code>https://example.com/wp-json/agent-commerce/v1</code></p>
+    <p>File: <a href="/files/sacp-v1.yaml">sacp-v1.yaml</a></p>
+
+    <article class="op">
+      <h2><span class="verb">GET</span> <span class="path">/.well-known/sacp</span></h2>
+      <p>Discovery document. Response 200: capability document.</p>
+    </article>
+    <article class="op">
+      <h2><span class="verb">POST</span> <span class="path">/catalog/search</span></h2>
+      <p>Search products. JSON body is required.</p>
+      <table>
+        <thead><tr><th>Field</th><th>Type</th></tr></thead>
+        <tbody>
+          <tr><td><code>query</code></td><td>string</td></tr>
+          <tr><td><code>max_price</code></td><td>number</td></tr>
+        </tbody>
+      </table>
+      <p>Response 200: matching products. The product schema is not defined yet.</p>
+    </article>
+    <article class="op">
+      <h2><span class="verb">GET</span> <span class="path">/catalog/product/{id}</span></h2>
+      <p>Product details. <code>id</code> is a required path string. Response 200: product.</p>
+    </article>
+    <article class="op">
+      <h2><span class="verb">POST</span> <span class="path">/shipping/quote</span></h2>
+      <p>Shipping quotes. JSON body is required. The body schema is an open object in this draft. Response 200: shipping options.</p>
+    </article>
+    <article class="op">
+      <h2><span class="verb">POST</span> <span class="path">/checkout/prepare</span></h2>
+      <p>Prepare checkout handoff. JSON body is required. The body schema is an open object in this draft.</p>
+      <p>Response 200: payment handoff payload (Swish, BankID, and later rails).</p>
+    </article>
+    <p class="note">The merchant stays merchant of record. Payment authorization stays a human-in-the-loop handoff. Rendered from <code>openapi/sacp-v1.yaml</code>.</p>
+  </main>
+</div>
+<footer>
+  <span>LineSpotting AB · December 2026</span>
+  <a href="/tos/">Terms</a>
+  <a href="https://linespotting.com/privacy-policy/">Privacy</a>
+  <a href="https://github.com/LinespottingOrg/AgentHandelStandard">GitHub</a>
+</footer>
+</body>
+</html>

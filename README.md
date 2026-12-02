@@ -17,4 +17,6 @@ Open standard and reference implementation for making e-commerce sites AI-agent 
 
 Hosted documentation: https://sacp.linespotting.com
 
+The public site is the static tree in `zite_deployment/`.
+
 License: Apache 2.0 (planned)
