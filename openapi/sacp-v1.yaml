@@ -1,0 +1,64 @@
+openapi: 3.1.0
+info:
+  title: AgentHandel Standard / SACP API
+  version: 1.0.0-draft
+  description: Swedish Agent Commerce Protocol – catalog search, shipping quotes, and payment handoff for AI agents.
+servers:
+  - url: https://example.com/wp-json/agent-commerce/v1
+paths:
+  /.well-known/sacp:
+    get:
+      summary: Discovery document
+      responses:
+        '200':
+          description: Capability document
+  /catalog/search:
+    post:
+      summary: Search products
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                query: { type: string }
+                max_price: { type: number }
+      responses:
+        '200':
+          description: Matching products
+  /catalog/product/{id}:
+    get:
+      summary: Get product details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Product
+  /shipping/quote:
+    post:
+      summary: Get shipping quotes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Shipping options
+  /checkout/prepare:
+    post:
+      summary: Prepare checkout handoff
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Payment handoff payload (Swish, BankID, etc.)
