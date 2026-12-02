@@ -23,78 +23,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#163A5F">
 <link rel="stylesheet" href="/css/site.css">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "INSTALLATION",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "INSTALLATION. The plugin folder must end up in wp-content/plugins/agenthandel. Pretty permalinks must be saved once so the well-known rewrites register. Apache and nginx need to pass /.well-known/ and /llms.txt to index.php. WooCommerce must be active before catalog routes return products.\nShared steps on every system: install PHP 8 and WordPress, copy the plugin directory, activate, visit Settings, Permalinks, and save.\nWordPress admin upload: open Plugins, Add New, Upload Plugin, install a zip whose top folder is agenthandel, then activate.\nWP-CLI from the WordPress directory: wp plugin activate woocommerce\nThen: wp plugin activate agenthandel\nThen: wp rewrite flush\nDocker Compose copy, run beside the agenthandel folder: docker compose cp agenthandel wordpress:/var/www/html/wp-content/plugins/agenthandel\nDocker Compose activate: docker compose exec wordpress wp plugin activate agenthandel --allow-root\nDocker Compose flush: docker compose exec wordpress wp rewrite flush --allow-root\nReplace wordpress with the Compose service name. WP-CLI must be on the PATH in that container.\nDebian, Ubuntu, and Linux Mint: sudo apt-get install -y php-cli unzip\nFedora, RHEL, AlmaLinux, and Rocky Linux: sudo dnf install -y php-cli unzip\nopenSUSE: sudo zypper install php8 unzip\nArch Linux and Manjaro: sudo pacman -S --needed php unzip\nAlpine, with the community repository enabled: apk add php unzip\nThe distro PHP package must be PHP 8. If the package name on that release differs, install the PHP 8 package it provides, then use the shared steps.\nWindows: copy the folder to wp-content/plugins/agenthandel. From the WordPress directory in PowerShell, when WP-CLI is installed: wp plugin activate agenthandel\nmacOS with Homebrew: brew install php\nThen use the shared steps."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Does this plugin create an order or charge a card?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No. Checkout prepare returns a checkout URL and add-to-cart URLs. It does not create an order and it does not charge a card. It never calls wc_create_order, never charges a card, and never calls a Swish or BankID API. payment_handoff is the names swish and bankid only."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Which discovery names does this binding answer?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "The draft lists three names and this binding answers all three with one document. It does not change the spec. The names are /.well-known/sacp.json, /.well-known/agent-commerce, and /.well-known/sacp. The same JSON is served at GET /wp-json/agent-commerce/v1/discovery. The binding adds endpoints.catalog_product because the OpenAPI skeleton has the route and the example omits it."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Does the draft define a response schema?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No. The draft defines no response schema. id and name are binding fields because a row needs them. Product fields in this binding are id, name, price, stock, attributes, and gtin. Shipping options are name and price only. A shipping amount is an empty string when the method has no numeric flat cost. This binding does not invent a rate."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Where does the GTIN come from?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Only from WC_Product::get_global_unique_id or the meta key _global_unique_id. The value is an empty string when both are missing. The SKU is never copied into gtin."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "What if WooCommerce is not active?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Discovery still returns HTTP 200. Catalog search returns an empty products array with HTTP 200. Shipping quotes return an empty options array. Catalog routes return products only after WooCommerce is active."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Are these plugins a directory listing or a ranking?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No. Both are free draft references. They are not a ranking and they are not submitted to a directory. They are not submitted to WordPress.org and they are not submitted to the Shopify App Store. This page does not claim a download ranking."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Does the Shopify reference claim Swish?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "No. Shopify does not claim Swish. Install details live in that folder's README. The Shopify reference does not create an order and it does not charge a card."
-      }
-    }
-  ]
-}
-</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"INSTALLATION","acceptedAnswer":{"@type":"Answer","text":"INSTALLATION. The plugin folder must end up in wp-content/plugins/agenthandel. Pretty permalinks must be saved once so the well-known rewrites register. Apache and nginx need to pass /.well-known/ and /llms.txt to index.php. WooCommerce must be active before catalog routes return products.\nShared steps on every system: install PHP 8 and WordPress, copy the plugin directory, activate, visit Settings, Permalinks, and save.\nWordPress admin upload: open Plugins, Add New, Upload Plugin, install a zip whose top folder is agenthandel, then activate.\nWP-CLI from the WordPress directory: wp plugin activate woocommerce\nThen: wp plugin activate agenthandel\nThen: wp rewrite flush\nDocker Compose copy, run beside the agenthandel folder: docker compose cp agenthandel wordpress:/var/www/html/wp-content/plugins/agenthandel\nDocker Compose activate: docker compose exec wordpress wp plugin activate agenthandel --allow-root\nDocker Compose flush: docker compose exec wordpress wp rewrite flush --allow-root\nReplace wordpress with the Compose service name. WP-CLI must be on the PATH in that container.\nDebian, Ubuntu, and Linux Mint: sudo apt-get install -y php-cli unzip\nFedora, RHEL, AlmaLinux, and Rocky Linux: sudo dnf install -y php-cli unzip\nopenSUSE: sudo zypper install php8 unzip\nArch Linux and Manjaro: sudo pacman -S --needed php unzip\nAlpine, with the community repository enabled: apk add php unzip\nThe distro PHP package must be PHP 8. If the package name on that release differs, install the PHP 8 package it provides, then use the shared steps.\nWindows: copy the folder to wp-content/plugins/agenthandel. From the WordPress directory in PowerShell, when WP-CLI is installed: wp plugin activate agenthandel\nmacOS with Homebrew: brew install php\nThen use the shared steps."}},{"@type":"Question","name":"Does this plugin create an order or charge a card?","acceptedAnswer":{"@type":"Answer","text":"No. Checkout prepare returns a checkout URL and add-to-cart URLs. It does not create an order and it does not charge a card. It never calls wc_create_order, never charges a card, and never calls a Swish or BankID API. payment_handoff is the names swish and bankid only."}},{"@type":"Question","name":"Which discovery names does this binding answer?","acceptedAnswer":{"@type":"Answer","text":"The draft lists three names and this binding answers all three with one document. It does not change the spec. The names are /.well-known/sacp.json, /.well-known/agent-commerce, and /.well-known/sacp. The same JSON is served at GET /wp-json/agent-commerce/v1/discovery. The binding adds endpoints.catalog_product because the OpenAPI skeleton has the route and the example omits it."}},{"@type":"Question","name":"Does the draft define a response schema?","acceptedAnswer":{"@type":"Answer","text":"No. The draft defines no response schema. id and name are binding fields because a row needs them. Product fields in this binding are id, name, price, stock, attributes, and gtin. Shipping options are name and price only. A shipping amount is an empty string when the method has no numeric flat cost. This binding does not invent a rate."}},{"@type":"Question","name":"Where does the GTIN come from?","acceptedAnswer":{"@type":"Answer","text":"Only from WC_Product::get_global_unique_id or the meta key _global_unique_id. The value is an empty string when both are missing. The SKU is never copied into gtin."}},{"@type":"Question","name":"What if WooCommerce is not active?","acceptedAnswer":{"@type":"Answer","text":"Discovery still returns HTTP 200. Catalog search returns an empty products array with HTTP 200. Shipping quotes return an empty options array. Catalog routes return products only after WooCommerce is active."}},{"@type":"Question","name":"Are these plugins a directory listing or a ranking?","acceptedAnswer":{"@type":"Answer","text":"No. Both are free draft references. They are not a ranking and they are not submitted to a directory. They are not submitted to WordPress.org and they are not submitted to the Shopify App Store. This page does not claim a download ranking."}},{"@type":"Question","name":"Does the Shopify reference claim Swish?","acceptedAnswer":{"@type":"Answer","text":"No. Shopify does not claim Swish. Install details live in that folder's README. The Shopify reference does not create an order and it does not charge a card."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
