@@ -100,7 +100,7 @@ Publish hreflang only when a second URL carries a real translation or a real reg
 
 ### What this draft does
 
-The site is English. The home page has one Swedish line, marked `lang="sv"` on that paragraph: an open-standard sentence for Swedish and Nordic commerce. The answer-engines document also has one Swedish sentence. Neither line is a translated site. This draft does not publish hreflang alternates, does not publish `x-default`, and does not invent translations.
+The English home page states the standard in English. The answer-engines document has one Swedish sentence, marked `lang="sv"`. That line is not a translated edition of the site.
 
 ### Mini FAQ
 
@@ -346,9 +346,9 @@ No. RFC 9309 says these rules are not access authorization. This docs site allow
 
 The canonical host is https://agenthandelstandard.se/ until agenthandelstandard.se resolves. This page does not claim that the .se name is live.
 
-### Does the Swedish line on the home page require hreflang?
+### Does the English home page open in Swedish?
 
-No. The site is English, with one Swedish line on the home page. That line is not a translated edition, so this draft does not invent hreflang alternates.
+No. The English home page states that sentence in English. Swedish stays on the Svenska pages.
 
 ### Should a store publish Product and Offer JSON because the protocol mentions products?
 
