@@ -5,27 +5,27 @@
 Published by LineSpotting AB. Contact: info@linespotting.com
 Version: 1.0.0-draft. License: Apache-2.0.
 
-Live documentation host: https://sacp.linespotting.com
-Intended canonical host (registered; nameservers not yet delegated to Cloudflare): https://agenthandelstandard.se
+Live documentation host: https://agenthandelstandard.se
+Canonical host: https://agenthandelstandard.se
 
 Answer-engine support is a draft extension: /llms.txt, quotable answers, FAQPage markup, and crawler permission. It does not change the canonical discovery example. The three discovery names are not unified. The OpenAPI skeleton has no response schemas.
 
 ## Docs
 
-- [Overview](https://sacp.linespotting.com/)
-- [The automated future](https://sacp.linespotting.com/article/): The article. A shop an agent can buy from. Draft, not an ISO standard.
-- [Overview (Svenska)](https://sacp.linespotting.com/sv/)
-- [Answer engines](https://sacp.linespotting.com/aeo/): Quotable answers and the meaning of AEO on this site.
-- [Plugins](https://sacp.linespotting.com/plugins/): Closed software. Not part of this public draft.
-- [Related standards](https://sacp.linespotting.com/related-standards/): Specs this draft sits beside.
-- [Related standards: AEO](https://sacp.linespotting.com/related-standards/aeo/)
-- [Related standards: SEO](https://sacp.linespotting.com/related-standards/seo/)
-- [Related standards: protocols](https://sacp.linespotting.com/related-standards/protocols/)
-- [New Work Item Proposal for SIS](https://sacp.linespotting.com/nwip/)
-- [20-year architecture](https://sacp.linespotting.com/architecture/)
-- [OpenAPI skeleton (HTML)](https://sacp.linespotting.com/spec/)
-- [Discovery document (HTML)](https://sacp.linespotting.com/discovery/)
-- [Terms](https://sacp.linespotting.com/tos/)
+- [Overview](https://agenthandelstandard.se/)
+- [The automated future](https://agenthandelstandard.se/article/): The article. A shop an agent can buy from. Draft, not an ISO standard.
+- [Overview (Svenska)](https://agenthandelstandard.se/sv/)
+- [Answer engines](https://agenthandelstandard.se/aeo/): Quotable answers and the meaning of AEO on this site.
+- [Plugins](https://agenthandelstandard.se/plugins/): Closed software. Not part of this public draft.
+- [Related standards](https://agenthandelstandard.se/related-standards/): Specs this draft sits beside.
+- [Related standards: AEO](https://agenthandelstandard.se/related-standards/aeo/)
+- [Related standards: SEO](https://agenthandelstandard.se/related-standards/seo/)
+- [Related standards: protocols](https://agenthandelstandard.se/related-standards/protocols/)
+- [New Work Item Proposal for SIS](https://agenthandelstandard.se/nwip/)
+- [20-year architecture](https://agenthandelstandard.se/architecture/)
+- [OpenAPI skeleton (HTML)](https://agenthandelstandard.se/spec/)
+- [Discovery document (HTML)](https://agenthandelstandard.se/discovery/)
+- [Terms](https://agenthandelstandard.se/tos/)
 
 ## Who the open standard is for
 
@@ -39,23 +39,23 @@ Open API names, with no response schema: GET /.well-known/sacp, POST /catalog/se
 
 ## Verification mark
 
-The AgentHandel Verification Mark costs 5 USD. LineSpotting AB issues it only at https://sacp.linespotting.com/verification/ . A certificate is valid only while https://sacp.linespotting.com/verify/{id} lists that id. A copied image is not a certificate. It is not an ISO certification. The open standard stays free to read. The plugins stay closed.
+The AgentHandel Verification Mark costs 5 USD. LineSpotting AB issues it only at https://agenthandelstandard.se/verification/ . A certificate is valid only while https://agenthandelstandard.se/verify/{id} lists that id. A copied image is not a certificate. It is not an ISO certification. The open standard stays free to read. The plugins stay closed.
 
-Check: https://sacp.linespotting.com/verify/{id}
-Machine-readable check: https://sacp.linespotting.com/api/verify/{id}
+Check: https://agenthandelstandard.se/verify/{id}
+Machine-readable check: https://agenthandelstandard.se/api/verify/{id}
 
 ## Plugins
 
-Ten shop plugins each cost 5 USD. LineSpotting AB sells them only at https://sacp.linespotting.com/plugins/ . The source is not published. A download is issued only after payment. They return a checkout URL. They do not create an order and they do not charge a card.
+Ten shop plugins each cost 5 USD. LineSpotting AB sells them only at https://agenthandelstandard.se/plugins/ . The source is not published. A download is issued only after payment. They return a checkout URL. They do not create an order and they do not charge a card.
 
 ## Machine-readable
 
-- [OpenAPI 3.1 skeleton](https://sacp.linespotting.com/openapi/sacp-v1.yaml): application/yaml
-- [Specification discovery](https://sacp.linespotting.com/.well-known/sacp.json)
-- [Discovery alias](https://sacp.linespotting.com/.well-known/agent-commerce)
-- [Discovery alias without suffix](https://sacp.linespotting.com/.well-known/sacp)
-- [Merchant discovery example](https://sacp.linespotting.com/files/example-well-known-sacp.json)
-- [This file](https://sacp.linespotting.com/llms.txt)
+- [OpenAPI 3.1 skeleton](https://agenthandelstandard.se/openapi/sacp-v1.yaml): application/yaml
+- [Specification discovery](https://agenthandelstandard.se/.well-known/sacp.json)
+- [Discovery alias](https://agenthandelstandard.se/.well-known/agent-commerce)
+- [Discovery alias without suffix](https://agenthandelstandard.se/.well-known/sacp)
+- [Merchant discovery example](https://agenthandelstandard.se/files/example-well-known-sacp.json)
+- [This file](https://agenthandelstandard.se/llms.txt)
 
 ## Optional
 

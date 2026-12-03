@@ -4,28 +4,28 @@ AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its
 
 Det här är ett utkast för svarsmotorer, inte en ISO-standard.
 
-Public page: https://sacp.linespotting.com/aeo/
+Public page: https://agenthandelstandard.se/aeo/
 
 The HTML page marks that Swedish sentence with `lang="sv"`.
 
 ## Links
 
-- [/](https://sacp.linespotting.com/)
-- [/sv/](https://sacp.linespotting.com/sv/)
-- [/llms.txt](https://sacp.linespotting.com/llms.txt)
-- [/robots.txt](https://sacp.linespotting.com/robots.txt)
-- [/architecture/](https://sacp.linespotting.com/architecture/)
-- [/nwip/](https://sacp.linespotting.com/nwip/)
-- [/spec/](https://sacp.linespotting.com/spec/)
-- [/openapi/sacp-v1.yaml](https://sacp.linespotting.com/openapi/sacp-v1.yaml)
-- [/discovery/](https://sacp.linespotting.com/discovery/)
-- [/.well-known/sacp.json](https://sacp.linespotting.com/.well-known/sacp.json)
-- [/related-standards/](https://sacp.linespotting.com/related-standards/)
-- [/related-standards/aeo/](https://sacp.linespotting.com/related-standards/aeo/)
-- [/related-standards/seo/](https://sacp.linespotting.com/related-standards/seo/)
-- [/related-standards/protocols/](https://sacp.linespotting.com/related-standards/protocols/)
-- [/tos/](https://sacp.linespotting.com/tos/)
-- [/plugins/](https://sacp.linespotting.com/plugins/)
+- [/](https://agenthandelstandard.se/)
+- [/sv/](https://agenthandelstandard.se/sv/)
+- [/llms.txt](https://agenthandelstandard.se/llms.txt)
+- [/robots.txt](https://agenthandelstandard.se/robots.txt)
+- [/architecture/](https://agenthandelstandard.se/architecture/)
+- [/nwip/](https://agenthandelstandard.se/nwip/)
+- [/spec/](https://agenthandelstandard.se/spec/)
+- [/openapi/sacp-v1.yaml](https://agenthandelstandard.se/openapi/sacp-v1.yaml)
+- [/discovery/](https://agenthandelstandard.se/discovery/)
+- [/.well-known/sacp.json](https://agenthandelstandard.se/.well-known/sacp.json)
+- [/related-standards/](https://agenthandelstandard.se/related-standards/)
+- [/related-standards/aeo/](https://agenthandelstandard.se/related-standards/aeo/)
+- [/related-standards/seo/](https://agenthandelstandard.se/related-standards/seo/)
+- [/related-standards/protocols/](https://agenthandelstandard.se/related-standards/protocols/)
+- [/tos/](https://agenthandelstandard.se/tos/)
+- [/plugins/](https://agenthandelstandard.se/plugins/)
 
 ## Open material
 

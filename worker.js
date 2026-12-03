@@ -1,22 +1,11 @@
 /**
  * Docs site Worker for AgentHandel Standard / SACP.
  *
- * Canonical origin used in the static tree (sitemap, robots, canonical,
- * og:url, JSON-LD, llms.txt): https://sacp.linespotting.com
+ * Canonical origin: https://agenthandelstandard.se
  *
- * Intended origin: https://agenthandelstandard.se
- *
- * Keep sacp.linespotting.com as the public canonical until the .se zone
- * is active on Cloudflare. The domain is registered at Strato and today
- * still uses Strato nameservers, so https://agenthandelstandard.se is a
- * registrar parking page (not this site). Canonicalising to that host
- * would send crawlers and social previews to the wrong page. The Worker
- * custom domains and the Cloudflare zone already exist (zone status:
- * pending). After Strato nameservers are changed to
- * arely.ns.cloudflare.com and matias.ns.cloudflare.com, and the zone
- * becomes active, point the static canonicals, sitemap, robots, og:url,
- * JSON-LD, well-known URLs and llms.txt at https://agenthandelstandard.se
- * and redeploy.
+ * sacp.linespotting.com stays attached so old links 301 to the same path
+ * on the apex. GET and HEAD redirect. POST stays, so the Stripe webhook
+ * on /api/stripe/webhook is not redirected. www redirects to the apex.
  *
  * Static page views are served from Assets (free and unlimited) with
  * headers from zite_deployment/_headers. The Worker runs first for
@@ -33,16 +22,16 @@ const SPEC_DISCOVERY = {
   description:
     "Online API trade standard so an AI agent can buy on its own. Draft 1.0.0, not an ISO standard. This host publishes the specification, not a merchant catalog. Checkout is a handoff URL. It does not create an order and it does not charge a card.",
   specification: {
-    html: "https://sacp.linespotting.com/",
-    html_sv: "https://sacp.linespotting.com/sv/",
-    openapi: "https://sacp.linespotting.com/openapi/sacp-v1.yaml",
+    html: "https://agenthandelstandard.se/",
+    html_sv: "https://agenthandelstandard.se/sv/",
+    openapi: "https://agenthandelstandard.se/openapi/sacp-v1.yaml",
     discovery_example:
-      "https://sacp.linespotting.com/files/example-well-known-sacp.json",
-    llms: "https://sacp.linespotting.com/llms.txt",
-    aeo: "https://sacp.linespotting.com/aeo/",
-    plugins: "https://sacp.linespotting.com/plugins/",
-    verification: "https://sacp.linespotting.com/verification/",
-    related_standards: "https://sacp.linespotting.com/related-standards/",
+      "https://agenthandelstandard.se/files/example-well-known-sacp.json",
+    llms: "https://agenthandelstandard.se/llms.txt",
+    aeo: "https://agenthandelstandard.se/aeo/",
+    plugins: "https://agenthandelstandard.se/plugins/",
+    verification: "https://agenthandelstandard.se/verification/",
+    related_standards: "https://agenthandelstandard.se/related-standards/",
     repository: "https://github.com/LinespottingOrg/AgentHandelStandard",
   },
   publisher: {
@@ -61,7 +50,7 @@ const WELL_KNOWN = new Set([
   "/.well-known/agent-commerce",
 ]);
 
-const AUTHORITY = "https://sacp.linespotting.com";
+const AUTHORITY = "https://agenthandelstandard.se";
 
 function esc(value) {
   return String(value).replace(/[&<>"]/g, (ch) => ({
@@ -328,7 +317,7 @@ async function handleVerification(request, env, url) {
     fields.set("line_items[0][price_data][currency]", "usd");
     fields.set("line_items[0][price_data][unit_amount]", "500");
     fields.set("line_items[0][price_data][product_data][name]", "AgentHandel Verification Mark");
-    fields.set("line_items[0][price_data][product_data][description]", "Certificate issued only by sacp.linespotting.com");
+    fields.set("line_items[0][price_data][product_data][description]", "Certificate issued only by agenthandelstandard.se");
     fields.set("metadata[shop_name]", name);
     fields.set("metadata[shop_url]", site);
     fields.set("cancel_url", AUTHORITY + "/verification/");
@@ -545,7 +534,7 @@ async function handlePlugins(request, env, url) {
     fields.set("line_items[0][price_data][currency]", "usd");
     fields.set("line_items[0][price_data][unit_amount]", "500");
     fields.set("line_items[0][price_data][product_data][name]", product.name);
-    fields.set("line_items[0][price_data][product_data][description]", "Closed plugin sold only by sacp.linespotting.com");
+    fields.set("line_items[0][price_data][product_data][description]", "Closed plugin sold only by agenthandelstandard.se");
     fields.set("metadata[kind]", "plugin");
     fields.set("metadata[product]", form.get("product"));
     fields.set("cancel_url", AUTHORITY + "/plugins/");
@@ -626,8 +615,11 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (url.hostname === "www.agenthandelstandard.se") {
+    const oldHost = url.hostname === "www.agenthandelstandard.se" || url.hostname === "sacp.linespotting.com";
+    const webhook = url.hostname === "sacp.linespotting.com" && url.pathname === "/api/stripe/webhook";
+    if (oldHost && !webhook && (request.method === "GET" || request.method === "HEAD")) {
       url.hostname = "agenthandelstandard.se";
+      url.protocol = "https:";
       return Response.redirect(url.toString(), 301);
     }
     if (WELL_KNOWN.has(url.pathname)) {

@@ -4,10 +4,10 @@ Related Standards. December 2026 draft. Not an adopted ISO standard.
 
 This December 2026 draft names discovery, catalog, shipping quote, and checkout handoff. It is not an adopted ISO standard.
 
-- https://sacp.linespotting.com/related-standards/
-- https://sacp.linespotting.com/related-standards/aeo/
-- https://sacp.linespotting.com/related-standards/seo/
-- https://sacp.linespotting.com/related-standards/protocols/
+- https://agenthandelstandard.se/related-standards/
+- https://agenthandelstandard.se/related-standards/aeo/
+- https://agenthandelstandard.se/related-standards/seo/
+- https://agenthandelstandard.se/related-standards/protocols/
 
 ## What this draft specifies
 
@@ -42,7 +42,7 @@ No. The path key is `/.well-known/sacp` and the server URL is `https://example.c
 
 ## Canonical discovery example
 
-The example file is [example-well-known-sacp.json](https://sacp.linespotting.com/files/example-well-known-sacp.json). These are the keys it actually sets. No response schemas are added here.
+The example file is [example-well-known-sacp.json](https://agenthandelstandard.se/files/example-well-known-sacp.json). These are the keys it actually sets. No response schemas are added here.
 
 | Key | Value in the example |
 | --- | --- |
@@ -82,13 +82,13 @@ Not in the IANA Well-Known URIs registry fetched on 2 December 2026. The missing
 
 ## OpenAPI 3.1
 
-The skeleton file declares `openapi: 3.1.0`. That version string is the [OpenAPI Specification v3.1.0](https://spec.openapis.org/oas/v3.1.0), a language-agnostic description of HTTP APIs. Read the rendered skeleton at [/spec/](https://sacp.linespotting.com/spec/) and the file at [/files/sacp-v1.yaml](https://sacp.linespotting.com/files/sacp-v1.yaml). This page does not invent schemas.
+The skeleton file declares `openapi: 3.1.0`. That version string is the [OpenAPI Specification v3.1.0](https://spec.openapis.org/oas/v3.1.0), a language-agnostic description of HTTP APIs. Read the rendered skeleton at [/spec/](https://agenthandelstandard.se/spec/) and the file at [/files/sacp-v1.yaml](https://agenthandelstandard.se/files/sacp-v1.yaml). This page does not invent schemas.
 
 The file info title is AgentHandel Standard / SACP API, version 1.0.0-draft. Its description says catalog search, shipping quotes, and payment handoff. The server URL is `https://example.com/wp-json/agent-commerce/v1`. Success responses are descriptions only. There is no response content and no response schema.
 
 ### Which OpenAPI version does the file declare?
 
-`openapi: 3.1.0`. The human page is [/spec/](https://sacp.linespotting.com/spec/) and the file is [/files/sacp-v1.yaml](https://sacp.linespotting.com/files/sacp-v1.yaml).
+`openapi: 3.1.0`. The human page is [/spec/](https://agenthandelstandard.se/spec/) and the file is [/files/sacp-v1.yaml](https://agenthandelstandard.se/files/sacp-v1.yaml).
 
 ### Are response schemas in the file?
 
@@ -122,13 +122,13 @@ No. The draft files do not contain ACP, UCP, or AP2 message formats, so this pag
 
 ## ISO/TC 321
 
-The NWIP is a proposal via SIS. It is not published by ISO. LineSpotting AB prepared it in December 2026 and points the next step at [SIS](https://www.sis.se/delta-och-paverka/), which would assess national interest and route toward ISO/TC 321. The proposal text is on [/nwip/](https://sacp.linespotting.com/nwip/).
+The NWIP is a proposal via SIS. It is not published by ISO. LineSpotting AB prepared it in December 2026 and points the next step at [SIS](https://www.sis.se/delta-och-paverka/), which would assess national interest and route toward ISO/TC 321. The proposal text is on [/nwip/](https://agenthandelstandard.se/nwip/).
 
 [ISO/TC 321](https://www.iso.org/committee/7145156.html) exists. Its title is Transaction assurance in E-commerce. The public roster includes Working Group 5, AI application, which is the working group the NWIP names. That fact does not make this draft an ISO work item or an adopted standard.
 
 ### Is the NWIP an ISO standard?
 
-No. It is a proposal prepared by LineSpotting AB in December 2026 for submission via SIS. Read it at [/nwip/](https://sacp.linespotting.com/nwip/).
+No. It is a proposal prepared by LineSpotting AB in December 2026 for submission via SIS. Read it at [/nwip/](https://agenthandelstandard.se/nwip/).
 
 ### Does TC 321 exist?
 
@@ -136,7 +136,7 @@ Yes. ISO/TC 321 is Transaction assurance in E-commerce. Its public page lists Wo
 
 ## HTTP methods in the skeleton
 
-These are the only operations in [sacp-v1.yaml](https://sacp.linespotting.com/files/sacp-v1.yaml). The server URL is `https://example.com/wp-json/agent-commerce/v1`.
+These are the only operations in [sacp-v1.yaml](https://agenthandelstandard.se/files/sacp-v1.yaml). The server URL is `https://example.com/wp-json/agent-commerce/v1`.
 
 ### GET /.well-known/sacp
 
