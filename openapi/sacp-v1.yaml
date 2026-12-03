@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: AgentHandel Standard / SACP API
   version: 1.0.0-draft
-  description: Swedish Agent Commerce Protocol – catalog search, shipping quotes, and payment handoff for AI agents.
+  description: Swedish Agent Commerce Protocol. Catalog search, shipping quotes, negotiation, item collection, and a purchase handoff. Handoff names are Swish, IBAN, card, and crypto. A shop may name another service. BankID is identity, not a payment. No response schemas. The call does not carry a card number or a private key.
 servers:
   - url: https://example.com/wp-json/agent-commerce/v1
 paths:
@@ -50,9 +50,9 @@ paths:
       responses:
         '200':
           description: Shipping options
-  /checkout/prepare:
+  /negotiation/offer:
     post:
-      summary: Prepare checkout handoff
+      summary: Negotiate an offer
       requestBody:
         required: true
         content:
@@ -61,4 +61,28 @@ paths:
               type: object
       responses:
         '200':
-          description: Payment handoff payload (Swish, BankID, etc.)
+          description: Offer handoff. No response schema. Does not create an order.
+  /collection/items:
+    post:
+      summary: Collect items
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Item collection. No response schema. Does not create an order.
+  /checkout/prepare:
+    post:
+      summary: Prepare purchase handoff
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Purchase handoff URL for Swish, IBAN, card, crypto, or another name the shop declares. No card number. No private key. No response schema.

@@ -81,7 +81,7 @@
       <li><strong>Discovery.</strong> <code>/.well-known/sacp.json</code> or <code>/.well-known/agent-commerce</code> declares capabilities, versions, and endpoints.</li>
       <li><strong>Catalog.</strong> Search and retrieve products with live price, stock, attributes, and GTIN.</li>
       <li><strong>Shipping.</strong> Quote shipping options by postcode or address, plus the cart.</li>
-      <li><strong>Handoff.</strong> Prepare the cart or checkout and return a structured payment authorization request (Swish, BankID, future rails).</li>
+      <li><strong>Handoff.</strong> Negotiation, item collection, and purchase. Purchase returns a handoff URL for Swish, IBAN, card, crypto, or another name the shop declares. BankID is identity, not a payment. The API does not carry a card number or a private key.</li>
       <li><strong>Extensions.</strong> Pluggable handlers for new payment methods, identity systems, and agent features.</li>
     </ol>
     <h2>Extensibility</h2>

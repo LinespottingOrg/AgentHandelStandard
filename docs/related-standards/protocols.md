@@ -53,8 +53,8 @@ The example file is [example-well-known-sacp.json](https://agenthandelstandard.s
 | `endpoints.catalog_search` | `/wp-json/agent-commerce/v1/catalog/search` |
 | `endpoints.shipping_quote` | `/wp-json/agent-commerce/v1/shipping/quote` |
 | `endpoints.checkout_prepare` | `/wp-json/agent-commerce/v1/checkout/prepare` |
-| `payment_handoff` | swish, bankid |
-| `extensions.future_rails` | ekrona, digital_euro, cards |
+| `payment_handoff` | swish, iban, card, crypto |
+| `extensions.future_rails` | ekrona, digital_euro |
 
 The example omits `catalog_product` even though the skeleton has `GET /catalog/product/{id}`. The OpenAPI file has no response bodies.
 
@@ -212,7 +212,7 @@ No. They are not unified. The architecture says /.well-known/sacp.json or /.well
 
 ### What keys does the canonical discovery example set?
 
-protocol is sacp, version is 1.0.0-draft, and name is AgentHandel Standard. capabilities are catalog.search, catalog.product, shipping.quote, and checkout.handoff. endpoints are catalog_search, shipping_quote, and checkout_prepare under /wp-json/agent-commerce/v1/. payment_handoff is swish and bankid. extensions.future_rails is ekrona, digital_euro, and cards.
+protocol is sacp, version is 1.0.0-draft, and name is AgentHandel Standard. capabilities include negotiation.offer, collection.items, and checkout.handoff. payment_handoff is swish, iban, card, and crypto. identity_handoff is bankid. extensions.future_rails is ekrona and digital_euro.
 
 ### Does the discovery example include a product endpoint?
 

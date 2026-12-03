@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Upptäckt — AgentHandel Standard</title>
-<meta name="description" content="Exempel på SACP-upptäcktsdokument med förmågor, WooCommerce-ändpunkter och överlämning via Swish eller BankID. Version 1.0.0-draft.">
+<meta name="description" content="Exempel på upptäcktsdokument. Förhandling, insamling av varor och köp. Handoff är Swish, IBAN, kort och krypto. Version 1.0.0-draft.">
 <meta name="author" content="LineSpotting AB">
 <link rel="canonical" href="https://agenthandelstandard.se/sv/discovery/">
 <link rel="alternate" hreflang="en" href="https://agenthandelstandard.se/discovery/">
@@ -12,7 +12,7 @@
 <link rel="alternate" hreflang="x-default" href="https://agenthandelstandard.se/discovery/">
 <link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
 <meta property="og:title" content="Upptäckt — AgentHandel Standard">
-<meta property="og:description" content="Exempel på SACP-upptäcktsdokument med förmågor, WooCommerce-ändpunkter och överlämning via Swish eller BankID. Version 1.0.0-draft.">
+<meta property="og:description" content="Exempel på upptäcktsdokument. Förhandling, insamling av varor och köp. Handoff är Swish, IBAN, kort och krypto. Version 1.0.0-draft.">
 <meta property="og:image" content="https://agenthandelstandard.se/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -24,7 +24,7 @@
 <meta property="og:locale:alternate" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Upptäckt — AgentHandel Standard">
-<meta name="twitter:description" content="Exempel på SACP-upptäcktsdokument med förmågor, WooCommerce-ändpunkter och överlämning via Swish eller BankID. Version 1.0.0-draft.">
+<meta name="twitter:description" content="Exempel på upptäcktsdokument. Förhandling, insamling av varor och köp. Handoff är Swish, IBAN, kort och krypto. Version 1.0.0-draft.">
 <meta name="twitter:image" content="https://agenthandelstandard.se/og.png">
 <meta name="twitter:image:alt" content="AgentHandel Standard, svensk agenthandelsstandard. Utkast från LineSpotting AB. Katalog, frakt och betalningsöverlämning. Inga priser.">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -34,7 +34,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#163A5F">
 <link rel="stylesheet" href="/css/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agenthandelstandard.se/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agenthandelstandard.se/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://agenthandelstandard.se/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/sv/discovery/#article","headline":"Upptäcktsdokument","name":"SACP discovery document","description":"Exempel på SACP-upptäcktsdokument med förmågor, WooCommerce-ändpunkter och överlämning via Swish eller BankID. Version 1.0.0-draft.","url":"https://agenthandelstandard.se/sv/discovery/","inLanguage":"sv","datePublished":"2026-12-02","dateModified":"2026-12-02","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agenthandelstandard.se/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agenthandelstandard.se/#website"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agenthandelstandard.se/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agenthandelstandard.se/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://agenthandelstandard.se/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/sv/discovery/#article","headline":"Upptäcktsdokument","name":"SACP discovery document","description":"Exempel på upptäcktsdokument. Förhandling, insamling av varor och köp. Handoff är Swish, IBAN, kort och krypto. Version 1.0.0-draft.","url":"https://agenthandelstandard.se/sv/discovery/","inLanguage":"sv","datePublished":"2026-12-02","dateModified":"2026-12-02","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agenthandelstandard.se/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agenthandelstandard.se/#website"}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Hoppa till innehållet</a>
@@ -73,16 +73,19 @@
   "protocol": "sacp",
   "version": "1.0.0-draft",
   "name": "AgentHandel Standard",
-  "capabilities": ["catalog.search", "catalog.product", "shipping.quote", "checkout.handoff"],
+  "capabilities": ["catalog.search", "catalog.product", "shipping.quote", "negotiation.offer", "collection.items", "checkout.handoff"],
   "endpoints": {
     "catalog_search": "/wp-json/agent-commerce/v1/catalog/search",
     "catalog_product": "/wp-json/agent-commerce/v1/catalog/product/{id}",
     "shipping_quote": "/wp-json/agent-commerce/v1/shipping/quote",
+    "negotiation_offer": "/wp-json/agent-commerce/v1/negotiation/offer",
+    "collection_items": "/wp-json/agent-commerce/v1/collection/items",
     "checkout_prepare": "/wp-json/agent-commerce/v1/checkout/prepare"
   },
-  "payment_handoff": ["swish", "bankid"],
+  "payment_handoff": ["swish", "iban", "card", "crypto"],
+  "identity_handoff": ["bankid"],
   "extensions": {
-    "future_rails": ["ekrona", "digital_euro", "cards"]
+    "future_rails": ["ekrona", "digital_euro"]
   }
 }</code></pre>
     <h2>Fält i detta exempel</h2>
@@ -91,10 +94,11 @@
       <tbody>
         <tr><td><code>protocol</code></td><td>sacp</td></tr>
         <tr><td><code>version</code></td><td>1.0.0-draft</td></tr>
-        <tr><td><code>capabilities</code></td><td>catalog.search, catalog.product, shipping.quote, checkout.handoff</td></tr>
-        <tr><td><code>endpoints</code></td><td>WooCommerce REST-sökvägar under <code>/wp-json/agent-commerce/v1/</code>, inklusive produktdetalj</td></tr>
-        <tr><td><code>payment_handoff</code></td><td>swish, bankid</td></tr>
-        <tr><td><code>extensions.future_rails</code></td><td>ekrona, digital_euro, cards</td></tr>
+        <tr><td><code>capabilities</code></td><td>catalog.search, catalog.product, shipping.quote, negotiation.offer, collection.items, checkout.handoff</td></tr>
+        <tr><td><code>endpoints</code></td><td>WooCommerce REST-sökvägar under <code>/wp-json/agent-commerce/v1/</code>, inklusive förhandling, insamling och köp</td></tr>
+        <tr><td><code>payment_handoff</code></td><td>swish, iban, card, crypto. En butik kan lägga till ett annat namn.</td></tr>
+        <tr><td><code>identity_handoff</code></td><td>bankid. Identitet, inte en betalning.</td></tr>
+        <tr><td><code>extensions.future_rails</code></td><td>ekrona, digital_euro</td></tr>
       </tbody>
     </table>
     <p class="note">Återgivet från <code>discovery/example-well-known-sacp.json</code>.</p>

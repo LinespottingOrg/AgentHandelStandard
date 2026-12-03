@@ -67,7 +67,7 @@
   <main id="main">
     <p class="kicker">Document 03 · OpenAPI 3.1.0</p>
     <h1>API skeleton</h1>
-    <p class="lede">Catalog search, shipping quotes, and payment handoff for AI agents. Request and response bodies are not fully specified in this draft.</p>
+    <p class="lede">Catalog search, shipping quotes, negotiation, item collection, and a purchase handoff. Handoff names are Swish, IBAN, card, and crypto. Request and response bodies are not fully specified in this draft.</p>
     <p>Server template: <code>https://example.com/wp-json/agent-commerce/v1</code></p>
     <p>Stable machine-readable copy: <a href="/openapi/sacp-v1.yaml"><code>/openapi/sacp-v1.yaml</code></a> (also at <a href="/files/sacp-v1.yaml"><code>/files/sacp-v1.yaml</code></a>). Served as <code>application/yaml</code>.</p>
 
@@ -96,9 +96,17 @@
       <p>Shipping quotes. JSON body is required. The body schema is an open object in this draft. Response 200: shipping options.</p>
     </article>
     <article class="op">
+      <h2><span class="verb">POST</span> <span class="path">/negotiation/offer</span></h2>
+      <p>Negotiate an offer. JSON body is required. The body schema is an open object in this draft. Response 200: offer handoff. No response schema. This call does not create an order.</p>
+    </article>
+    <article class="op">
+      <h2><span class="verb">POST</span> <span class="path">/collection/items</span></h2>
+      <p>Collect items. JSON body is required. The body schema is an open object in this draft. Response 200: item collection. No response schema. This call does not create an order.</p>
+    </article>
+    <article class="op">
       <h2><span class="verb">POST</span> <span class="path">/checkout/prepare</span></h2>
-      <p>Prepare checkout handoff. JSON body is required. The body schema is an open object in this draft.</p>
-      <p>Response 200: payment handoff payload (Swish, BankID, and later rails).</p>
+      <p>Prepare the purchase handoff. JSON body is required. The body schema is an open object in this draft.</p>
+      <p>Response 200: a handoff URL for Swish, IBAN, card, crypto, or another name the shop declares. No card number. No private key. No response schema.</p>
     </article>
     <p class="note">The merchant stays merchant of record. Payment authorization stays a human-in-the-loop handoff. Rendered from <code>openapi/sacp-v1.yaml</code>.</p>
   </main>

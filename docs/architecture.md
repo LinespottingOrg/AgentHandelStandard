@@ -14,7 +14,7 @@ Designed for longevity (2026–2046+) with room for e-krona, new AI capabilities
 1. **Discovery** – `/.well-known/sacp.json` or `/.well-known/agent-commerce` declares capabilities, versions, endpoints.
 2. **Catalog** – Search and retrieve products with live price, stock, attributes, GTIN.
 3. **Shipping** – Quote shipping options by postcode / address + cart.
-4. **Handoff** – Prepare cart / checkout and return structured payment authorization request (Swish, BankID, future rails).
+4. **Handoff** – Negotiation, item collection, and purchase. Purchase returns a handoff URL for Swish, IBAN, card, crypto, or another name the shop declares. BankID is identity, not a payment. The API does not carry a card number or a private key.
 5. **Extensions** – Pluggable handlers for new payment methods, identity systems, agent features.
 
 ## Extensibility Mechanisms

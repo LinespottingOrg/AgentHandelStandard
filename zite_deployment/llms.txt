@@ -1,6 +1,6 @@
 # AgentHandel Standard (SACP)
 
-> AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. The agent calls the shop API to find a product, quote shipping, and receive a checkout handoff (Swish, BankID). Draft 1.0.0, December 2026. Not an ISO standard. The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card.
+> AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. The draft names negotiation, item collection, and purchase. Purchase is a checkout handoff for Swish, IBAN, card, or crypto. A shop may name another service. BankID is identity, not a payment. The API does not carry a card number or a private key. Draft 1.0.0, December 2026. Not an ISO standard. The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card.
 
 Published by LineSpotting AB. Contact: info@linespotting.com
 Version: 1.0.0-draft. License: Apache-2.0.
@@ -35,7 +35,7 @@ Shop platforms counted on Swedish sites in 2026, not five named company websites
 
 The draft pages, /llms.txt, /robots.txt, the OpenAPI skeleton, and the discovery example are open. The draft is Apache-2.0. It is not an ISO standard.
 
-Open API names, with no response schema: GET /.well-known/sacp, POST /catalog/search, GET /catalog/product/{id}, POST /shipping/quote, POST /checkout/prepare. Checkout is a handoff. It does not create an order and it does not charge a card.
+Open API names, with no response schema: GET /.well-known/sacp, POST /catalog/search, GET /catalog/product/{id}, POST /shipping/quote, POST /negotiation/offer, POST /collection/items, POST /checkout/prepare. Purchase is a handoff. It does not create an order and it does not charge a card. Handoff names are swish, iban, card, and crypto. A shop may add another name.
 
 ## Verification mark
 

@@ -101,7 +101,7 @@ The AgentHandel Verification Mark costs 5 USD. LineSpotting AB issues it only on
 
 ### Who stays merchant of record?
 
-The merchant stays merchant of record. Payment authorization stays a handoff to a person. The example payment_handoff values are swish and bankid.
+The merchant stays merchant of record. Payment authorization stays a handoff to a person. The example payment_handoff values are swish, iban, card, and crypto. identity_handoff is bankid.
 
 ### Where is crawler permission recorded?
 
@@ -109,7 +109,7 @@ Crawler permission is the public /robots.txt. It allows the listed crawlers to r
 
 ### What does the optional AEO extension add?
 
-It adds extensions.aeo beside future_rails, with llms_txt set to /llms.txt and faq set to /aeo/. Version stays 1.0.0-draft. Endpoints stay the same as the canonical example. payment_handoff stays swish and bankid.
+It adds extensions.aeo beside future_rails, with llms_txt set to /llms.txt and faq set to /aeo/. Version stays 1.0.0-draft. payment_handoff is swish, iban, card, and crypto. identity_handoff is bankid.
 
 ## Optional extension example
 

@@ -8,7 +8,7 @@ The shop counter is moving. A person used to open a page, search, compare, and p
 
 AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. Draft 1.0.0, December 2026. The agent finds a product, checks price and stock, asks for a shipping quote, and receives a checkout URL. A person still pays. The merchant stays merchant of record.
 
-The calls named in this draft are discovery, catalog search, one product, a shipping quote, and checkout prepare. Checkout prepare returns a handoff. It does not create an order and it does not charge a card. Swish and BankID are names for that handoff. The person completes payment with the merchant.
+The calls named in this draft are discovery, catalog search, one product, a shipping quote, negotiation, item collection, and checkout prepare. Checkout prepare returns a handoff. It does not create an order and it does not charge a card. Swish, IBAN, card, and crypto are names for that handoff. A shop may name another service. BankID is identity, not a payment. The API does not carry a card number or a private key. The person completes payment with the merchant.
 
 ## What stays with the merchant
 

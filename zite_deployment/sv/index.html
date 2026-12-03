@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AgentHandel (SACP) — online-API-handelsstandard för AI-agenter</title>
-<meta name="description" content="Online-API-handelsstandard så att en AI-agent kan köpa på egen hand. Utkast 1.0.0, inte en ISO-standard. Butiken förblir merchant of record. Swish och BankID är en kassa-handoff, inte en kortbetalning.">
+<meta name="description" content="Utkast 1.0.0 namnger förhandling, insamling av varor och köp. Handoff är Swish, IBAN, kort och krypto. Inte en kortbetalning. Inte en ISO-standard.">
 <meta name="author" content="LineSpotting AB">
 <link rel="canonical" href="https://agenthandelstandard.se/sv/">
 <link rel="alternate" hreflang="en" href="https://agenthandelstandard.se/">
@@ -12,7 +12,7 @@
 <link rel="alternate" hreflang="x-default" href="https://agenthandelstandard.se/">
 <link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
 <meta property="og:title" content="AgentHandel (SACP) — online-API-handelsstandard för AI-agenter">
-<meta property="og:description" content="Online-API-handelsstandard så att en AI-agent kan köpa på egen hand. Utkast 1.0.0, inte en ISO-standard. Butiken förblir merchant of record. Swish och BankID är en kassa-handoff, inte en kortbetalning.">
+<meta property="og:description" content="Utkast 1.0.0 namnger förhandling, insamling av varor och köp. Handoff är Swish, IBAN, kort och krypto. Inte en kortbetalning. Inte en ISO-standard.">
 <meta property="og:image" content="https://agenthandelstandard.se/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -24,7 +24,7 @@
 <meta property="og:locale:alternate" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="AgentHandel (SACP) — online-API-handelsstandard för AI-agenter">
-<meta name="twitter:description" content="Online-API-handelsstandard så att en AI-agent kan köpa på egen hand. Utkast 1.0.0, inte en ISO-standard. Butiken förblir merchant of record. Swish och BankID är en kassa-handoff, inte en kortbetalning.">
+<meta name="twitter:description" content="Utkast 1.0.0 namnger förhandling, insamling av varor och köp. Handoff är Swish, IBAN, kort och krypto. Inte en kortbetalning. Inte en ISO-standard.">
 <meta name="twitter:image" content="https://agenthandelstandard.se/og.png">
 <meta name="twitter:image:alt" content="AgentHandel Standard. En online-API-handelsstandard så att en AI-agent kan köpa på egen hand. Utkast. Inga priser.">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -34,7 +34,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#163A5F">
 <link rel="stylesheet" href="/css/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agenthandelstandard.se/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agenthandelstandard.se/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://agenthandelstandard.se/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/sv/#article","headline":"AgentHandel Standard","name":"Swedish Agent Commerce Protocol","description":"Online-API-handelsstandard så att en AI-agent kan köpa på egen hand. Utkast 1.0.0, inte en ISO-standard. Butiken förblir merchant of record. Swish och BankID är en kassa-handoff, inte en kortbetalning.","url":"https://agenthandelstandard.se/sv/","inLanguage":"sv","datePublished":"2026-12-02","dateModified":"2026-12-02","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agenthandelstandard.se/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agenthandelstandard.se/#website"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agenthandelstandard.se/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agenthandelstandard.se/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://agenthandelstandard.se/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/sv/#article","headline":"AgentHandel Standard","name":"Swedish Agent Commerce Protocol","description":"Utkast 1.0.0 namnger förhandling, insamling av varor och köp. Handoff är Swish, IBAN, kort och krypto. Inte en kortbetalning. Inte en ISO-standard.","url":"https://agenthandelstandard.se/sv/","inLanguage":"sv","datePublished":"2026-12-02","dateModified":"2026-12-02","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agenthandelstandard.se/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agenthandelstandard.se/#website"}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Hoppa till innehållet</a>
@@ -70,7 +70,7 @@
     <p class="sv" lang="en">An online API trade standard so an AI agent can buy on its own.</p>
     <div class="goal">
       <strong>Mål.</strong>
-      Agenten hittar varan, kontrollerar lager, pris och frakt, och tar emot en kassa-handoff för Swish eller BankID. Utkast 1.0.0, december 2026. Inte en ISO-standard. Butiken förblir merchant of record. Referensprogrammen returnerar en kassa-URL. De skapar ingen order och drar inget kort.
+      Utkastet namnger förhandling, insamling av varor och köp. Köpet är en kassa-handoff för Swish, IBAN, kort eller krypto. En butik kan namnge en annan tjänst. BankID är identitet, inte en betalning. API:et bär inget kortnummer och ingen privat nyckel. Utkast 1.0.0, december 2026. Inte en ISO-standard. Butiken förblir merchant of record. Referensprogrammen returnerar en kassa-URL. De skapar ingen order och drar inget kort.
     </div>
     <h2>Status</h2>
     <ul class="clean">
@@ -91,7 +91,7 @@
       <li><b>Upptäckt</b><span>Förmågor och ändpunkter.</span></li>
       <li><b>Katalog</b><span>Pris, lager, attribut, GTIN.</span></li>
       <li><b>Frakt</b><span>Offert utifrån plats och kundvagn.</span></li>
-      <li><b>Överlämning</b><span>Swish, BankID, senare spår.</span></li>
+      <li><b>Överlämning</b><span>Swish, IBAN, kort, krypto.</span></li>
       <li><b>Utbyggnad</b><span>Nya betalningar och identitet.</span></li>
     </ol>
     <h2>För maskiner</h2>

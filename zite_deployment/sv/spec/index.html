@@ -96,9 +96,17 @@
       <p>Fraktvillkor. JSON-kropp krävs. Kroppsschemat är ett öppet objekt i detta utkast. Svar 200: fraktalternativ.</p>
     </article>
     <article class="op">
+      <h2><span class="verb">POST</span> <span class="path">/negotiation/offer</span></h2>
+      <p>Förhandla ett erbjudande. JSON-kropp krävs. Kroppsschemat är ett öppet objekt. Svar 200: erbjudande. Inget svarsschema. Anropet skapar ingen order.</p>
+    </article>
+    <article class="op">
+      <h2><span class="verb">POST</span> <span class="path">/collection/items</span></h2>
+      <p>Samla varor. JSON-kropp krävs. Kroppsschemat är ett öppet objekt. Svar 200: insamling. Inget svarsschema. Anropet skapar ingen order.</p>
+    </article>
+    <article class="op">
       <h2><span class="verb">POST</span> <span class="path">/checkout/prepare</span></h2>
       <p>Förbered checkout-överlämning. JSON-kropp krävs. Kroppsschemat är ett öppet objekt i detta utkast.</p>
-      <p>Svar 200: nyttolast för betalningsöverlämning (Swish, BankID och senare spår).</p>
+      <p>Svar 200: en handoff-URL för Swish, IBAN, kort, krypto, eller ett annat namn butiken anger. Inget kortnummer. Ingen privat nyckel. Inget svarsschema.</p>
     </article>
     <p class="note">Butiken förblir merchant of record. Betalningsauktorisering förblir en överlämning med människa i loopen. Återgivet från <code>openapi/sacp-v1.yaml</code>.</p>
   </main>
