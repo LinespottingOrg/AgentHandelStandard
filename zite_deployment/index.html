@@ -34,14 +34,14 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#163A5F">
 <link rel="stylesheet" href="/css/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agenthandelstandard.se/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agenthandelstandard.se/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://agenthandelstandard.se/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/#article","headline":"AgentHandel Standard","name":"Swedish Agent Commerce Protocol","description":"Draft 1.1.0 names negotiation, item collection, and purchase. Handoffs are Swish, IBAN, card, and crypto. Not a card charge. Not an ISO standard.","url":"https://agenthandelstandard.se/","inLanguage":"en","datePublished":"2026-12-02","dateModified":"2026-12-04","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agenthandelstandard.se/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agenthandelstandard.se/#website"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agenthandelstandard.se/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agenthandelstandard.se/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://agenthandelstandard.se/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/#article","headline":"AgentHandel Standard","name":"Swedish Agent Commerce Protocol","description":"Draft 1.1.0 names negotiation, item collection, and purchase. Handoffs are Swish, IBAN, card, and crypto. Not a card charge. Not an ISO standard.","url":"https://agenthandelstandard.se/","inLanguage":"en","datePublished":"2026-12-02","dateModified":"2026-12-05","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agenthandelstandard.se/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agenthandelstandard.se/#website"}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
   <div class="top-meta">
-    <span class="draft">SACP · 1.2.0-draft</span>
+    <span class="draft">SACP · 1.3.0-draft</span>
     <nav class="langs" aria-label="Language">
       <a href="/" lang="en" hreflang="en" aria-current="page">English</a>
       <a href="/sv/" lang="sv" hreflang="sv">Svenska</a>
@@ -54,7 +54,8 @@
     <a href="/" aria-current="page">Overview</a>
     <a href="/architecture/">Architecture</a>
     <a href="/nwip/">NWIP</a>
-    <a href="/spec/">API skeleton</a>
+    <a href="/spec/">OpenAPI</a>
+    <a href="/api/">REST profile</a>
     <a href="/discovery/">Discovery</a>
     <a href="/intent-binding/">Approved terms</a>
     <a href="/authority/">Authority</a>
@@ -72,7 +73,7 @@
     <p class="lede">An online API trade standard so an AI agent can buy on its own. The agent calls the shop API. A person does not have to browse the store.</p>
     <div class="goal">
       <strong>Goal.</strong>
-      The draft names negotiation, item collection, and purchase. Purchase is a checkout handoff for Swish, IBAN, card, or crypto. A shop may name another service. BankID is identity, not a payment. The API does not carry a card number or a private key. Draft 1.2.0, December 2026. Not an ISO standard. The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card.
+      The draft names negotiation, item collection, and purchase. Purchase is a checkout handoff for Swish, IBAN, card, or crypto. A shop may name another service. BankID is identity, not a payment. The API does not carry a card number or a private key. Draft 1.3.0, December 2026. Not an ISO standard. The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card.
     </div>
     <h2>Status</h2>
     <ul class="clean">
@@ -80,14 +81,15 @@
       <li>Proposed as a New Work Item to ISO/TC 321 via SIS.</li>
       <li>The ten shop plugins are closed software. Each one costs 5 USD and is sold only on this site.</li>
       <li>The Verification Mark costs 5 USD and is issued only on this site. A certificate is valid only while this site lists its id.</li>
-      <li>License: <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>. Version 1.2.0-draft. December 2026. Not an ISO standard.</li>
+      <li>License: <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>. Version 1.3.0-draft. December 2026. Not an ISO standard.</li>
     </ul>
     <h2>Read the draft</h2>
     <ul class="cards">
       <li><a href="/article/"><small>Article</small><strong>The automated future</strong><span>Buying becomes a job for software. The shop answers the agent.</span></a></li>
       <li><a href="/nwip/"><small>01</small><strong>NWIP for SIS</strong><span>Proposed title, scope, and the path into ISO/TC 321.</span></a></li>
       <li><a href="/architecture/"><small>02</small><strong>20-year architecture</strong><span>Layers, extension points, and what must stay stable.</span></a></li>
-      <li><a href="/spec/"><small>03</small><strong>OpenAPI skeleton</strong><span>Catalog search, shipping quote, checkout handoff.</span></a></li>
+      <li><a href="/spec/"><small>03</small><strong>OpenAPI</strong><span>Every call with request and response schemas. OpenAPI 3.1.</span></a></li>
+      <li><a href="/api/"><small>13</small><strong>REST profile</strong><span>Signed requests, idempotency, problem+json errors, ETag, webhooks, conformance levels.</span></a></li>
       <li><a href="/discovery/"><small>04</small><strong>Discovery document</strong><span>Example <code>/.well-known</code> capability file.</span></a></li>
       <li><a href="/aeo/"><small>05</small><strong>Answer engines</strong><span>llms.txt, direct answers, and crawler access.</span></a></li>
       <li><a href="/intent-binding/"><small>09</small><strong>Approved terms</strong><span>A hashed snapshot of the exact offer. Re-quote at checkout. A diff if anything changed.</span></a></li>
@@ -110,7 +112,8 @@
     <ul class="clean">
       <li><a href="/.well-known/sacp.json"><code>/.well-known/sacp.json</code></a> — specification discovery document</li>
       <li><a href="/.well-known/agent-commerce"><code>/.well-known/agent-commerce</code></a> — same document, alternate name</li>
-      <li><a href="/openapi/sacp-v1.yaml"><code>/openapi/sacp-v1.yaml</code></a> — OpenAPI 3.1 skeleton (<code>application/yaml</code>)</li>
+      <li><a href="/openapi.yaml"><code>/openapi.yaml</code></a> and <a href="/openapi.json"><code>/openapi.json</code></a> — OpenAPI 3.1 (<code>application/yaml</code>, <code>application/json</code>)</li>
+      <li><a href="/schemas/rest.schema.json"><code>/schemas/</code></a> — JSON Schemas for bodies, errors and discovery</li>
       <li><a href="/llms.txt"><code>/llms.txt</code></a> — short index for language models</li>
     </ul>
     <p class="note">Prepared by LineSpotting AB. Source repository: <a href="https://github.com/LinespottingOrg/AgentHandelStandard">LinespottingOrg/AgentHandelStandard</a>. Contact: info@linespotting.com. The public host is https://agenthandelstandard.se.</p>

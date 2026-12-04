@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REST profile — AgentHandel Standard</title>
+<meta name="description" content="The SACP REST profile 1.3.0-draft: transport, versioning, request signatures (RFC 9421), idempotency, problem+json errors with a code registry, pagination, rate limits, ETag concurrency, signed webhooks and conformance levels. An OpenAPI 3.1 document is published.">
+<meta name="author" content="LineSpotting AB">
+<link rel="canonical" href="https://agenthandelstandard.se/api/">
+<link rel="alternate" hreflang="en" href="https://agenthandelstandard.se/api/">
+<link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/sv/api/">
+<link rel="alternate" hreflang="x-default" href="https://agenthandelstandard.se/api/">
+<link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
+<meta property="og:title" content="REST profile — AgentHandel Standard">
+<meta property="og:description" content="The SACP REST profile 1.3.0-draft: transport, versioning, request signatures (RFC 9421), idempotency, problem+json errors with a code registry, pagination, rate limits, ETag concurrency, signed webhooks and conformance levels. An OpenAPI 3.1 document is published.">
+<meta property="og:image" content="https://agenthandelstandard.se/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AgentHandel Standard, Swedish Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
+<meta property="og:url" content="https://agenthandelstandard.se/api/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgentHandel Standard">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="sv_SE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="REST profile — AgentHandel Standard">
+<meta name="twitter:description" content="The SACP REST profile 1.3.0-draft: transport, versioning, request signatures (RFC 9421), idempotency, problem+json errors with a code registry, pagination, rate limits, ETag concurrency, signed webhooks and conformance levels. An OpenAPI 3.1 document is published.">
+<meta name="twitter:image" content="https://agenthandelstandard.se/og.png">
+<meta name="twitter:image:alt" content="AgentHandel Standard, Swedish Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#163A5F">
+<link rel="stylesheet" href="/css/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agenthandelstandard.se/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agenthandelstandard.se/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://agenthandelstandard.se/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/api/#article","headline":"REST profile","name":"SACP REST profile","description":"The SACP REST profile 1.3.0-draft: transport, versioning, request signatures (RFC 9421), idempotency, problem+json errors with a code registry, pagination, rate limits, ETag concurrency, signed webhooks and conformance levels. An OpenAPI 3.1 document is published.","url":"https://agenthandelstandard.se/api/","inLanguage":"en","datePublished":"2026-12-05","dateModified":"2026-12-05","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agenthandelstandard.se/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agenthandelstandard.se/#website"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does an agent authenticate to a SACP shop?","acceptedAnswer":{"@type":"Answer","text":"With HTTP Message Signatures (RFC 9421) or mutual TLS. Every checkout call is signed over the method, the target URI, the body digest, the agent id and the idempotency key, with a window of at most 300 seconds and a one-time nonce. The key thumbprint must match the mandate. A valid signature identifies the agent. It is never authority to commit."}},{"@type":"Question","name":"How does SACP stop a retry from buying twice?","acceptedAnswer":{"@type":"Answer","text":"Every state-changing POST carries an Idempotency-Key. The shop stores the first answer and returns it again, with Idempotent-Replayed: true, for the same key and request. A different request with the same key gets 422 idempotency_key_reuse, and a request that is still running gets 409 idempotency_in_progress. A checkout also commits at most once."}},{"@type":"Question","name":"What error format does SACP use?","acceptedAnswer":{"@type":"Answer","text":"RFC 9457 problem+json. Every error has type, title, status and a stable code from the SACP error registry, for example terms_changed, approval_required, rate_limited or precondition_failed. The type is a URL on this site that explains the code. The registry is at /api/#error-registry and /files/sacp-error-registry.json."}},{"@type":"Question","name":"What happens if the price changes between prepare and confirm?","acceptedAnswer":{"@type":"Answer","text":"Two checks run. If-Match with the checkout ETag catches a checkout that changed after it was read (412 precondition_failed). The terms_hash in the confirm body is compared with a fresh quote and catches a changed price (409 terms_changed with a diff). Under the default tolerance of zero any price increase is material, and nothing is committed."}},{"@type":"Question","name":"Is there an OpenAPI document for SACP?","acceptedAnswer":{"@type":"Answer","text":"Yes. SACP 1.3.0-draft publishes an OpenAPI 3.1 document at /openapi.yaml and /openapi.json with request and response schemas, security schemes, error responses, and webhooks. It passes redocly lint with no warnings. The human-readable REST profile is at /api/."}},{"@type":"Question","name":"What are the SACP REST conformance levels?","acceptedAnswer":{"@type":"Answer","text":"rest-core is shopping: TLS, versioning, problem+json, formats, pagination and rate limits. rest-checkout adds signatures, idempotency, ETag with If-Match, the checkout resource and the terms re-check at confirm. rest-enterprise adds signatures or mutual TLS on every call, signed webhooks, key rotation rules, audit ids and the optional autonomous confirm call. A shop declares its level in extensions.rest.level."}},{"@type":"Question","name":"What is the SACP agent reference and why must a shop keep it?","acceptedAnswer":{"@type":"Answer","text":"The agent reference is key_id, mandate_id and checkout_id, plus a compact ref string. Every checkout answer, order and webhook event must carry it, and the shop must persist it through settlement and reconciliation. It lets a merchant, a PSP or an auditor tie an order to the exact agent key and mandate."}}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
+  <div class="top-meta">
+    <span class="draft">SACP · 1.3.0-draft</span>
+    <nav class="langs" aria-label="Language">
+      <a href="/api/" lang="en" hreflang="en" aria-current="page">English</a>
+      <a href="/sv/api/" lang="sv" hreflang="sv">Svenska</a>
+    </nav>
+  </div>
+</header>
+<div class="sheet">
+  <nav aria-label="Documents">
+    <p>Documents</p>
+    <a href="/">Overview</a>
+    <a href="/architecture/">Architecture</a>
+    <a href="/nwip/">NWIP</a>
+    <a href="/spec/">OpenAPI</a>
+    <a href="/api/" aria-current="page">REST profile</a>
+    <a href="/discovery/">Discovery</a>
+    <a href="/intent-binding/">Approved terms</a>
+    <a href="/authority/">Authority</a>
+    <a href="/phases/">Shopping and checkout</a>
+    <a href="/aeo/">AEO</a>
+    <a href="/plugins/">Plugins</a>
+    <a href="/verification/">Verification mark</a>
+    <a href="/article/">The automated future</a>
+    <a href="/related-standards/">Related Standards</a>
+    <a href="/changelog/">Changelog</a>
+  </nav>
+  <main id="main">
+    <p class="kicker">Document 13 · Added in 1.3.0-draft</p>
+    <h1>REST profile</h1>
+    <p class="lede">A formal REST profile for the SACP calls. It says how an agent and a shop talk over HTTP: how requests are signed, how a retry is safe, how errors look, and how a price change between prepare and confirm is caught. The words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119 and RFC 8174.</p>
+    <h2 id="overview">What this profile is</h2>
+    <p>The profile is new in 1.3.0-draft. It is additive. A shop advertises it with the capability <code>rest.profile</code> and the extension <code>extensions.rest</code> in its discovery document. A shop that does not advertise it keeps the 1.0.0, 1.1.0 and 1.2.0 behaviour. Nothing in the earlier layers is removed.</p>
+    <p>The machine-readable form is an OpenAPI 3.1 document: <a href="/openapi.yaml"><code>/openapi.yaml</code></a> and <a href="/openapi.json"><code>/openapi.json</code></a>. The request and response bodies are JSON Schemas under <a href="/schemas/rest.schema.json"><code>/schemas/</code></a>. This page is the human-readable rules. If the page and the OpenAPI document disagree, report it. The page is normative for behaviour, the schemas for the shape of bodies.</p>
+    <ul class="clean">
+      <li>Scope: the seven calls of 1.0.0 (discovery, catalog search, product, shipping quote, negotiation, item collection, checkout prepare) plus three new checkout calls: <code>GET /checkout/{checkout_id}</code>, <code>POST /checkout/{checkout_id}/confirm</code> and <code>POST /checkout/{checkout_id}/cancel</code>.</li>
+      <li>Confirm is optional. It exists only for autonomous checkout (<a href="/phases/">1.2.0</a>), level <code>rest-enterprise</code>, and only when the shop advertises <code>checkout.autonomous</code>. In <code>human_handoff</code> a person confirms with the merchant, and the agent reads the result with GET or a webhook.</li>
+      <li>The profile does not change who pays and who is merchant of record. The call carries no card number and no private key.</li>
+    </ul>
+    <h2 id="transport">Transport and TLS</h2>
+    <ul class="clean">
+      <li>Every endpoint MUST be served over HTTPS with TLS 1.2 or later. TLS 1.3 SHOULD be offered. Plain HTTP MUST NOT answer API calls (a redirect is allowed for discovery only).</li>
+      <li>The API host MUST send <code>Strict-Transport-Security</code> with <code>max-age</code> of at least 31536000. The certificate MUST chain to a publicly trusted root.</li>
+      <li>Bodies are UTF-8 JSON (<code>Content-Type: application/json</code>). A shop answers 415 <code>unsupported_media_type</code> for anything else and 413 <code>payload_too_large</code> above 1 MiB (the limit may be advertised as <code>max_body_bytes</code>).</li>
+      <li>HTTP/1.1 MUST be supported. HTTP/2 and HTTP/3 MAY be offered. Agents MUST send a <code>User-Agent</code> that names the agent and a contact.</li>
+      <li>Checkout endpoints are for servers, not browsers. A shop MUST NOT answer them with <code>Access-Control-Allow-Origin: *</code>. Discovery, JWKS, schemas and the OpenAPI document MAY be open to any origin.</li>
+    </ul>
+    <h2 id="versioning">Versioning and deprecation</h2>
+    <p>The major version is the last segment of the base path, for example <code>/wp-json/agent-commerce/v1</code>. A breaking change needs a new major version and a new path. Within a major version changes are additive: new optional fields, new endpoints, new error codes, new enum values the client must tolerate. A client MUST ignore unknown members and MUST treat an unknown error code by its HTTP status.</p>
+    <ul class="clean">
+      <li>The request header <code>SACP-Version</code> (for example <code>1.3</code>) is optional. It names the minor version the agent was written for. If the shop cannot serve it, it answers 400 <code>version_unsupported</code> and lists <code>supported_versions</code>. Without the header the shop serves its latest minor version of that major version. The shop SHOULD send <code>SACP-Version</code> in every answer.</li>
+      <li>A deprecated operation MUST carry <code>Deprecation</code> (RFC 9745) and, when a removal date is set, <code>Sunset</code> (RFC 8594) with a <code>Link</code> to the replacement. Once a major version is final, a deprecated operation MUST keep working for at least 12 months after the Sunset date is announced.</li>
+      <li>While SACP is a draft (<code>-draft</code>), changes can come in any minor version. Every change is listed in the <a href="/changelog/">changelog</a>. One change in 1.3.0-draft is deprecated, not removed: a plain number as <code>max_price</code> in catalog search. Use a money object.</li>
+    </ul>
+    <h2 id="identification">Authentication and agent identification</h2>
+    <p>Two things are kept apart. <strong>Identification</strong> says which agent is calling (this section). <strong>Authority</strong> says what that agent may commit (the <a href="/authority/">mandate</a>). A valid signature is never authority.</p>
+    <h3 id="sig-http">HTTP Message Signatures (RFC 9421)</h3>
+    <ul class="clean">
+      <li>Every call in the <code>checkout</code> phase MUST be signed with RFC 9421, or sent over mutual TLS (RFC 8705 style, certificate bound). This covers prepare, status, confirm and cancel. A shop MAY require signatures on <code>shopping</code> calls too (<code>required_for</code> in <code>extensions.rest.signature</code>). If a shopping call carries a signature, the shop MUST verify it and reject a bad one.</li>
+      <li>Allowed algorithms: <code>ed25519</code> and <code>ecdsa-p256-sha256</code>. Shared-secret MACs (<code>hmac-sha256</code>) MUST NOT be accepted for agent requests, because a shop would hold the secret that proves the agent.</li>
+      <li>Covered components, at least: <code>@method</code>, <code>@target-uri</code>, <code>content-type</code> and <code>content-digest</code> (when there is a body), <code>sacp-agent-id</code>, and, when present, <code>idempotency-key</code> and <code>if-match</code>. The body digest is <code>Content-Digest: sha-256=:…:</code> (RFC 9530). The shop MUST compute it over the received body bytes and compare.</li>
+      <li>Parameters: <code>created</code>, <code>expires</code>, <code>nonce</code>, <code>keyid</code>, <code>alg</code> and <code>tag="sacp-1"</code>. <code>expires</code> minus <code>created</code> MUST NOT exceed 300 seconds. The shop allows 60 seconds of clock skew. Outside the window it answers 401 <code>signature_expired</code>.</li>
+      <li>Replay protection: the shop MUST remember each <code>nonce</code> per key until <code>expires</code> plus the skew, and MUST answer 401 <code>replay_detected</code> for a repeat. Idempotency keys (below) and the checkout state machine are a second line, not a replacement.</li>
+      <li><code>keyid</code> is the RFC 7638 thumbprint of the agent key. It MUST equal <code>agent.key_thumbprint</code> in the <a href="/authority/">mandate</a> when a mandate is presented, and the key MUST be one the shop has accepted for that <code>SACP-Agent-Id</code>. A shop that cannot bind key and agent id answers 401 <code>signature_invalid</code>.</li>
+    </ul>
+    <h3 id="sig-keys">Key discovery</h3>
+    <ul class="clean">
+      <li>Agent keys are published as a JSON Web Key Set (RFC 7517). The agent MAY send <code>Signature-Agent</code> with the HTTPS URL of its key directory (practice from the IETF web bot authentication work, still a draft). A shop MAY instead pre-register keys out of band. A shop MUST NOT fetch a key directory from a private or link-local address.</li>
+      <li>The shop publishes its own public keys at <code>jwks_uri</code> (default <code>/.well-known/jwks.json</code>). They verify <code>quote_signature</code> (<a href="/intent-binding/">1.1.0</a>) and webhook signatures. When a key is replaced, the old key stays in the set for at least <code>max_validity_seconds</code> plus the idempotency retention.</li>
+      <li>A key that is lost or exposed is removed from the directory, and the issuer revokes the mandate that names its thumbprint. The shop checks the mandate status as in 1.1.0.</li>
+    </ul>
+    <p>A signed example with real values is in <a href="/files/example-signed-request.json"><code>/files/example-signed-request.json</code></a>. It contains the signature base, so that an implementer can verify the signature with the public key. The key pair was generated for the example and the private key was discarded.</p>
+    <h2 id="idempotency">Idempotency</h2>
+    <p>A network can fail after the shop acted and before the agent heard. A retry must not buy twice. The profile follows the IETF <code>Idempotency-Key</code> header (a draft). The value is a Structured Field String (RFC 9651), in double quotes, 16 to 255 characters. A random UUID is recommended.</p>
+    <ul class="clean">
+      <li>Required (MUST send, MUST be enforced) on <code>POST /collection/items</code>, <code>POST /checkout/prepare</code>, <code>POST /checkout/{checkout_id}/confirm</code> and <code>POST /checkout/{checkout_id}/cancel</code>. Optional on search, shipping quote and negotiation. A missing key answers 400 <code>idempotency_key_missing</code>.</li>
+      <li>Scope: the key is unique per agent identity (the verified key), not per IP address. The shop stores the key with a fingerprint of method, path and body, and the first answer (status and body).</li>
+      <li>Same key and same request: the shop MUST return the stored answer with the same status and body, and the header <code>Idempotent-Replayed: true</code>. It MUST NOT run the action again.</li>
+      <li>Same key, different request: 422 <code>idempotency_key_reuse</code>. Same key while the first request still runs: 409 <code>idempotency_in_progress</code> with <code>Retry-After</code>.</li>
+      <li>Retention: at least 24 hours (<code>retention_seconds</code> in discovery) and at most 30 days. After that the stored answer MUST be deleted. A 5xx answer SHOULD NOT be stored, so that a retry can succeed.</li>
+    </ul>
+    <h2 id="errors">Errors</h2>
+    <p>Every error is <code>application/problem+json</code> (RFC 9457) with the members <code>type</code>, <code>title</code>, <code>status</code> and <code>code</code>. The <code>code</code> is a stable string from the registry below, and <code>type</code> is <code>https://agenthandelstandard.se/api/#err-{code}</code>, which resolves to the row for that code. Code-specific members from earlier versions (<code>diff</code>, <code>reasons</code>, <code>required</code>, <code>retry_after_seconds</code>) stay as extension members. The schema is <a href="/schemas/problem.schema.json"><code>problem.schema.json</code></a>.</p>
+    <ul class="clean">
+      <li><code>detail</code> MUST NOT contain personal data, secrets, a stack trace or an internal host name. <code>trace_id</code> SHOULD be present.</li>
+      <li>The client decides on <code>code</code> and <code>retryable</code>, never on <code>detail</code>. A <code>retryable</code> error may be retried with the same <code>Idempotency-Key</code>, after <code>Retry-After</code> when it is present, with exponential backoff and jitter.</li>
+      <li>Order of checks on confirm: signature (401), idempotency key (400, 409, 422), <code>If-Match</code> (428, 412), checkout state (404, 410, 409), live terms against <code>terms_hash</code> (409), mandate and approvals (403, 428). A rate limit (429) may come at any step. Nothing is committed unless every check passes.</li>
+    </ul>
+    <h3 id="error-registry">Error code registry</h3>
+    <p>The registry is machine-readable at <a href="/files/sacp-error-registry.json"><code>/files/sacp-error-registry.json</code></a>. New codes are added in minor versions, with the version in the last column. A vendor extension MUST use a code with the prefix <code>x_</code>.</p>
+    <table>
+      <thead><tr><th scope="col">Code</th><th scope="col">HTTP</th><th scope="col">Title</th><th scope="col">Retry</th><th scope="col">Meaning</th><th scope="col">Since</th></tr></thead>
+      <tbody>
+        <tr><td><code id="err-invalid_request">invalid_request</code></td><td>400</td><td>Invalid request</td><td>no</td><td>The request is malformed: bad JSON, a missing header or a value of the wrong type that is not covered by a more specific code.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-phase_mismatch">phase_mismatch</code></td><td>400</td><td>Phase mismatch</td><td>no</td><td>The declared agent_phase does not fit the call. Example: shopping on POST /checkout/prepare.</td><td>1.2.0</td></tr>
+        <tr><td><code id="err-phase_undeclared">phase_undeclared</code></td><td>400</td><td>Phase undeclared</td><td>no</td><td>The shop advertises agent.lane and the request declares no phase.</td><td>1.2.0</td></tr>
+        <tr><td><code id="err-phase_conflict">phase_conflict</code></td><td>400</td><td>Phase conflict</td><td>no</td><td>The body and the SACP-Agent-Phase header declare different phases.</td><td>1.2.0</td></tr>
+        <tr><td><code id="err-idempotency_key_missing">idempotency_key_missing</code></td><td>400</td><td>Idempotency-Key missing</td><td>no</td><td>The call requires an Idempotency-Key header and none was sent.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-version_unsupported">version_unsupported</code></td><td>400</td><td>Version unsupported</td><td>no</td><td>The SACP-Version header names a version the shop does not serve. The body lists the supported versions.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-signature_required">signature_required</code></td><td>401</td><td>Signature required</td><td>no</td><td>The call requires an HTTP Message Signature (or a client certificate) and none was sent. The response may carry Accept-Signature.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-signature_invalid">signature_invalid</code></td><td>401</td><td>Signature invalid</td><td>no</td><td>The signature does not verify, the key is unknown, the algorithm is not allowed, or a required component is not covered.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-signature_expired">signature_expired</code></td><td>401</td><td>Signature expired</td><td>yes</td><td>The created or expires parameter is outside the allowed window. Check the clock and sign again.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-replay_detected">replay_detected</code></td><td>401</td><td>Replay detected</td><td>no</td><td>The nonce was already used inside its window. Sign a new request with a new nonce.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-authority_denied">authority_denied</code></td><td>403</td><td>Authority denied</td><td>no</td><td>The mandate does not cover the terms. The reasons member lists why.</td><td>1.1.0</td></tr>
+        <tr><td><code id="err-autonomous_not_offered">autonomous_not_offered</code></td><td>403</td><td>Autonomous checkout not offered</td><td>no</td><td>checkout_mode is autonomous and the shop does not advertise checkout.autonomous.</td><td>1.2.0</td></tr>
+        <tr><td><code id="err-not_found">not_found</code></td><td>404</td><td>Not found</td><td>no</td><td>The product, collection or checkout does not exist, or the caller may not see it.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-terms_changed">terms_changed</code></td><td>409</td><td>Terms changed</td><td>no</td><td>A material change voided the approval. No handoff is issued and nothing is confirmed. The body carries the diff and the current terms.</td><td>1.1.0</td></tr>
+        <tr><td><code id="err-idempotency_in_progress">idempotency_in_progress</code></td><td>409</td><td>Idempotency in progress</td><td>yes</td><td>A request with the same Idempotency-Key is still running. Retry after Retry-After.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-checkout_state_conflict">checkout_state_conflict</code></td><td>409</td><td>Checkout state conflict</td><td>no</td><td>The checkout is in a state that does not allow this call. Example: confirm on a human_handoff checkout.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-checkout_expired">checkout_expired</code></td><td>410</td><td>Checkout expired</td><td>no</td><td>The prepared checkout passed expires_at. Prepare a new one.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-precondition_failed">precondition_failed</code></td><td>412</td><td>Precondition failed</td><td>no</td><td>If-Match does not equal the current ETag. The checkout changed after the agent read it. Fetch it again with GET.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-payload_too_large">payload_too_large</code></td><td>413</td><td>Payload too large</td><td>no</td><td>The body is larger than the shop accepts. The limit is 1 MiB unless the shop advertises another limit.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-unsupported_media_type">unsupported_media_type</code></td><td>415</td><td>Unsupported media type</td><td>no</td><td>The Content-Type is not application/json.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-validation_failed">validation_failed</code></td><td>422</td><td>Validation failed</td><td>no</td><td>The body is valid JSON but breaks the schema or a business rule. The errors member lists JSON Pointers.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-idempotency_key_reuse">idempotency_key_reuse</code></td><td>422</td><td>Idempotency-Key reused</td><td>no</td><td>The Idempotency-Key was used before with a different request. Use a new key for a new request.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-approval_required">approval_required</code></td><td>428</td><td>Approval required</td><td>no</td><td>The amount is above an approval threshold. A named approver must sign an approval bound to the terms hash.</td><td>1.1.0</td></tr>
+        <tr><td><code id="err-precondition_required">precondition_required</code></td><td>428</td><td>Precondition required</td><td>no</td><td>The call requires an If-Match header and none was sent.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-rate_limited">rate_limited</code></td><td>429</td><td>Rate limited</td><td>yes</td><td>The limit for the agent phase was exceeded. Wait Retry-After seconds.</td><td>1.2.0</td></tr>
+        <tr><td><code id="err-internal_error">internal_error</code></td><td>500</td><td>Internal error</td><td>yes</td><td>The shop failed. Retry with the same Idempotency-Key.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-service_unavailable">service_unavailable</code></td><td>503</td><td>Service unavailable</td><td>yes</td><td>The shop is down or in maintenance. Retry after Retry-After.</td><td>1.3.0</td></tr>
+      </tbody>
+    </table>
+    <h2 id="pagination">Pagination</h2>
+    <p>Lists use cursors, not offsets. The request carries <code>limit</code> (1 to 100, default 20; the shop may advertise lower numbers) and <code>cursor</code>. The answer carries <code>items</code> and <code>next_cursor</code>, which is <code>null</code> on the last page. The cursor is opaque. A shop MUST keep a cursor valid for at least 10 minutes. An expired cursor answers 422 <code>validation_failed</code> with the pointer <code>/cursor</code>. Results can change between pages, so an agent MUST NOT assume a stable snapshot. A GET list (none exists yet) uses the query parameters <code>limit</code> and <code>cursor</code> and the <code>Link</code> header with <code>rel="next"</code> (RFC 8288).</p>
+    <h2 id="rate-limits">Rate limits</h2>
+    <ul class="clean">
+      <li>Every answer SHOULD carry <code>RateLimit-Policy</code> and <code>RateLimit</code> (IETF structured header fields, a draft), for example <code>RateLimit-Policy: "checkout";q=10;w=60</code> and <code>RateLimit: "checkout";r=7;t=42</code>. The policy name is the agent phase (<code>shopping</code> or <code>checkout</code>), as in <a href="/phases/">1.2.0</a>.</li>
+      <li>At the limit the shop MUST answer 429 <code>rate_limited</code> with <code>Retry-After</code> in whole seconds, and the body member <code>retry_after_seconds</code> with the same number. Overload and maintenance answer 503 <code>service_unavailable</code> with <code>Retry-After</code>.</li>
+      <li>The limits are counted per agent identity and phase. An agent that gets 429 MUST wait and MUST NOT rotate keys or identities to get around the limit.</li>
+    </ul>
+    <h2 id="concurrency">ETag, If-Match and price changes</h2>
+    <p>Between <code>prepare</code> and <code>confirm</code> the world can change: a price, a stock level, a shipping cost, the expiry. Two different checks catch this, and they answer different questions.</p>
+    <table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Question</th><th scope="col">Answer on failure</th></tr></thead>
+      <tbody>
+        <tr><td><code>If-Match</code> with the checkout <code>ETag</code></td><td>Is the checkout the agent holds still the current one?</td><td>412 <code>precondition_failed</code> (428 <code>precondition_required</code> if the header is missing). Read the checkout again with GET.</td></tr>
+        <tr><td><code>terms_hash</code> in the confirm body</td><td>Do the live terms still equal the terms that were approved?</td><td>409 <code>terms_changed</code> with a diff and the current terms. Under the default tolerance of zero any price increase is material. See <a href="/intent-binding/">approved terms</a>.</td></tr>
+      </tbody>
+    </table>
+    <ul class="clean">
+      <li>Every checkout answer carries a strong <code>ETag</code>. It MUST change when <code>terms_hash</code>, <code>status</code> or <code>expires_at</code> changes. <code>GET</code> supports <code>If-None-Match</code> and answers 304.</li>
+      <li>On confirm the shop MUST re-quote and compare the live terms with <code>terms_hash</code> before it commits, even if <code>If-Match</code> matched. A price rise inside the tolerance of the approved snapshot is allowed. Nothing outside it is. The customer or the mandate never sees a silent change.</li>
+      <li>A confirm that already succeeded and is sent again with the same <code>Idempotency-Key</code> returns the stored 200. A new key on a confirmed checkout answers 409 <code>checkout_state_conflict</code>. The shop MUST NOT create a second order.</li>
+    </ul>
+    <h2 id="checkout">The checkout resource</h2>
+    <p><code>POST /checkout/prepare</code> creates a checkout. Its status moves along these edges and never backwards:</p>
+    <table>
+      <thead><tr><th scope="col">Status</th><th scope="col">Meaning</th><th scope="col">Next</th></tr></thead>
+      <tbody>
+        <tr><td><code>awaiting_human</code></td><td>human_handoff. The handoff URL is issued. A person completes it with the merchant.</td><td><code>confirmed</code>, <code>expired</code>, <code>cancelled</code>, <code>failed</code></td></tr>
+        <tr><td><code>ready_to_confirm</code></td><td>autonomous. The terms are bound. The agent may call confirm.</td><td><code>confirmed</code>, <code>expired</code>, <code>cancelled</code>, <code>failed</code></td></tr>
+        <tr><td><code>confirmed</code></td><td>An order exists (<code>order.order_id</code>). Terminal.</td><td>—</td></tr>
+        <tr><td><code>expired</code>, <code>cancelled</code>, <code>failed</code></td><td>Terminal. Nothing was charged by this checkout.</td><td>—</td></tr>
+      </tbody>
+    </table>
+    <ul class="clean">
+      <li><code>checkout_id</code> MUST be unguessable (at least 128 bits of randomness) and bound to the agent that created it. Another agent asking for it gets 404 <code>not_found</code>, not 403.</li>
+      <li><code>expires_at</code> is never later than <code>valid_until</code> of the terms snapshot. After it the checkout answers 410 <code>checkout_expired</code> on confirm and shows <code>expired</code> on GET.</li>
+      <li>The confirm answer carries <code>authority_check</code> with <code>audit_event_id</code> when a mandate was checked, so that the <a href="/authority/">audit trail</a> and the order can be joined.</li>
+    </ul>
+    <h2 id="formats">Formats</h2>
+    <table>
+      <thead><tr><th scope="col">Kind</th><th scope="col">Format</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><td>Money</td><td>Object <code>{"amount", "currency"}</code>. <code>amount</code> is a decimal string in major units with the exponent of the currency (ISO 4217): two decimals for SEK, none for JPY. <code>currency</code> is the ISO 4217 alphabetic code. JSON numbers are not used for money, because binary floating point cannot hold 0.10.</td><td><code>{"amount":"1290.00","currency":"SEK"}</code></td></tr>
+        <tr><td>Timestamp</td><td>RFC 3339 date-time in UTC with the suffix <code>Z</code>. No local offsets.</td><td><code>2026-12-04T09:15:00Z</code></td></tr>
+        <tr><td>Date</td><td>ISO 8601 calendar date, <code>YYYY-MM-DD</code>.</td><td><code>2026-12-09</code></td></tr>
+        <tr><td>Country</td><td>ISO 3166-1 alpha-2, upper case. A postcode is sent only when the carrier needs it for the quote. A street address is never part of a shopping call.</td><td><code>SE</code></td></tr>
+        <tr><td>Quantity</td><td>Positive integer.</td><td><code>1</code></td></tr>
+        <tr><td>Identifiers</td><td>Opaque strings, at most 128 characters, case sensitive. The client never parses them.</td><td><code>co_7f3a91</code></td></tr>
+        <tr><td>Hash</td><td><code>sha256:</code> and 64 lower-case hex characters over RFC 8785 canonical JSON.</td><td><code>sha256:8042…f1fb</code></td></tr>
+      </tbody>
+    </table>
+    <h2 id="agent-reference">The agent reference</h2>
+    <p>The agent reference is a critical data element. It answers one audit question: which agent, under which mandate, made this order. Added in <code>1.3.0-draft</code> from community feedback.</p>
+    <table>
+      <thead><tr><th scope="col">Member</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>key_id</code></td><td>The RFC 7638 thumbprint of the key that signed the prepare call.</td></tr>
+        <tr><td><code>mandate_id</code></td><td>The <code>mandate_id</code> of the mandate presented with the call. Absent when none was presented.</td></tr>
+        <tr><td><code>checkout_id</code></td><td>The checkout.</td></tr>
+        <tr><td><code>ref</code></td><td>The compact form <code>key_id/mandate_id/checkout_id</code>, with <code>-</code> for an absent mandate. At most 256 characters. It fits a payment reference or a metadata field.</td></tr>
+      </tbody>
+    </table>
+    <pre><code>"agent_reference": {
+  "key_id": "dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ",
+  "mandate_id": "mnd_2026_12_0042",
+  "checkout_id": "co_7f3a91",
+  "ref": "dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ/mnd_2026_12_0042/co_7f3a91"
+}</code></pre>
+    <ul class="clean">
+      <li>Every checkout answer, its <code>order</code> and every webhook event <strong>must</strong> carry <code>agent_reference</code>. The shop sets it once and never changes it.</li>
+      <li>The shop <strong>must</strong> persist it with the order and carry it through to settlement and reconciliation: the order record, the receipt or invoice metadata, the payment reference or metadata field at the PSP, settlement and payout reports, refunds and chargebacks, the audit log and every export. A system that cannot hold a structured value keeps <code>ref</code>.</li>
+      <li>It holds no secret and no personal data. It is the same on a replayed idempotent answer.</li>
+    </ul>
+    <h2 id="webhooks">Webhooks</h2>
+    <p>Webhooks are optional (<code>webhooks: true</code> in discovery). The agent gives a <code>webhook</code> object in <code>POST /checkout/prepare</code>: an HTTPS <code>url</code> and the <code>events</code> it wants: <code>checkout.confirmed</code>, <code>checkout.expired</code>, <code>checkout.cancelled</code>, <code>checkout.failed</code>. The body is the event envelope <code>WebhookEvent</code> of <a href="/schemas/rest.schema.json"><code>rest.schema.json</code></a> with the checkout resource.</p>
+    <ul class="clean">
+      <li>The shop MUST sign each delivery with RFC 9421 using a key from its <code>jwks_uri</code>: covered <code>@method</code>, <code>@target-uri</code>, <code>content-type</code>, <code>content-digest</code>, <code>sacp-webhook-id</code>; <code>tag="sacp-webhook-1"</code>; the same 300 second window. The receiver MUST verify the signature and the digest before it reads the body.</li>
+      <li>Delivery is at least once. <code>SACP-Webhook-Id</code> equals the event <code>id</code>. The receiver MUST deduplicate on it and MUST answer 2xx within 10 seconds. Order is not guaranteed: compare <code>created</code> or read the checkout with GET.</li>
+      <li>Retries: after 1 minute, 5 minutes, 30 minutes, 2 hours and 6 hours, then stop. A 4xx answer other than 408, 425 and 429 ends the retries.</li>
+      <li>SSRF defence: the shop MUST accept only <code>https</code> URLs, MUST NOT follow redirects, MUST resolve the host and refuse private, loopback and link-local addresses, and MUST NOT send cookies or credentials. The payload carries no personal data.</li>
+    </ul>
+    <h2 id="security">Security considerations</h2>
+    <table>
+      <thead><tr><th scope="col">Threat</th><th scope="col">Defence in this profile</th></tr></thead>
+      <tbody>
+        <tr><td>Replay of a signed request</td><td>Signature window of 300 seconds, a nonce remembered per key, an idempotency key, and a checkout that commits at most once.</td></tr>
+        <tr><td>Price or terms change after approval</td><td><code>terms_hash</code> binding, a re-quote at confirm, <code>ETag</code> with <code>If-Match</code>, and a tolerance that defaults to zero.</td></tr>
+        <tr><td>An agent acting outside its mandate</td><td>The signing key thumbprint must equal <code>agent.key_thumbprint</code> in the mandate. The mandate and approvals are checked against the exact terms hash at confirm, and the mandate status is read fresh.</td></tr>
+        <tr><td>A stolen or leaked key</td><td>Short signature lifetime, key removal from the directory, mandate revocation, and per-agent rate limits and alerts.</td></tr>
+        <tr><td>Enumeration of checkouts</td><td>Unguessable ids bound to the creating agent. 404 for a foreign id.</td></tr>
+        <tr><td>Webhook abuse (SSRF)</td><td>HTTPS only, no redirects, address checks, no credentials, signed deliveries.</td></tr>
+        <tr><td>Oversized or malformed input</td><td>1 MiB body limit, strict schemas, 413, 415 and 422 answers, rate limits per agent.</td></tr>
+        <tr><td>Cross-site calls from a browser</td><td>No wildcard CORS on checkout endpoints. Signatures are not available to page scripts.</td></tr>
+        <tr><td>A downgrade to a weaker scheme</td><td>Shared-secret MACs are not accepted. The shop advertises the algorithms it allows and rejects the rest with 401 <code>signature_invalid</code>.</td></tr>
+      </tbody>
+    </table>
+    <h2 id="privacy">Privacy and data minimisation</h2>
+    <ul class="clean">
+      <li>A shopping call carries no personal data. Destination is a country and, only when the carrier needs it, a postcode. No name, street, phone number or email address is sent in the agent lane.</li>
+      <li>The person gives name, address and payment details to the merchant on the handoff page. They never pass through the agent or this API.</li>
+      <li>The handoff URL MUST NOT contain personal data. Webhook payloads and error bodies carry none either. Logs of agent calls SHOULD hold the agent id, the phase, the status and the <code>trace_id</code>, and no request bodies from checkout calls.</li>
+      <li>Stored idempotency answers are kept for the retention time only (24 hours to 30 days) and then deleted. The audit trail of the <a href="/authority/">authority layer</a> follows its own retention.</li>
+    </ul>
+    <h2 id="conformance">Conformance levels</h2>
+    <p>A shop declares one level in <code>extensions.rest.level</code>. A higher level includes every requirement of the lower one. The keywords are those of RFC 2119 and RFC 8174. The numbers in this profile (a 300 second signature window, 60 seconds of skew, 24 hours to 30 days of idempotency retention, a 1 MiB body, 12 months of deprecation notice, the webhook retry schedule, 10 minute cursors) are <strong>draft defaults, open for feedback</strong>: send comments to info@linespotting.com.</p>
+    <table>
+      <thead><tr><th scope="col">Level</th><th scope="col">For</th><th scope="col">In short</th></tr></thead>
+      <tbody>
+        <tr><td><code>rest-core</code></td><td>Shopping: discovery, catalog, shipping, negotiation, collection</td><td>TLS, versioning, problem+json, formats, pagination, rate limits, agent identification</td></tr>
+        <tr><td><code>rest-checkout</code></td><td>Checkout with human handoff</td><td>Adds signatures, idempotency, ETag and If-Match, the checkout resource, terms re-check at confirm</td></tr>
+        <tr><td><code>rest-enterprise</code></td><td>Organizations with mandates and audit, and optional autonomous checkout</td><td>Adds signatures or mutual TLS on every call, signed webhooks, key rotation rules, audit ids, and the optional confirm call</td></tr>
+      </tbody>
+    </table>
+    <table>
+      <thead><tr><th scope="col">Id</th><th scope="col">Level</th><th scope="col">Keyword</th><th scope="col">Requirement</th></tr></thead>
+      <tbody>
+        <tr><td><code>T-1</code></td><td>core</td><td>MUST</td><td>HTTPS with TLS 1.2 or later on every endpoint. TLS 1.3 SHOULD be offered.</td></tr>
+        <tr><td><code>T-2</code></td><td>core</td><td>MUST</td><td>Send HSTS with max-age of at least 31536000 on the API host.</td></tr>
+        <tr><td><code>T-3</code></td><td>core</td><td>MUST</td><td>Accept and send UTF-8 application/json. Answer 415 and 413 as specified.</td></tr>
+        <tr><td><code>T-4</code></td><td>core</td><td>MUST NOT</td><td>Answer checkout endpoints with wildcard CORS.</td></tr>
+        <tr><td><code>V-1</code></td><td>core</td><td>MUST</td><td>Put the major version in the base path.</td></tr>
+        <tr><td><code>V-2</code></td><td>core</td><td>MUST</td><td>Answer 400 version_unsupported for an unserved SACP-Version. SHOULD send SACP-Version in answers.</td></tr>
+        <tr><td><code>V-3</code></td><td>core</td><td>MUST</td><td>Mark deprecated operations with Deprecation and Sunset and keep them 12 months after announcement once the major version is final.</td></tr>
+        <tr><td><code>E-1</code></td><td>core</td><td>MUST</td><td>Return errors as application/problem+json with type, title, status and a registry code.</td></tr>
+        <tr><td><code>E-2</code></td><td>core</td><td>MUST NOT</td><td>Put personal data, secrets or stack traces in detail.</td></tr>
+        <tr><td><code>E-3</code></td><td>core</td><td>SHOULD</td><td>Include trace_id in every error.</td></tr>
+        <tr><td><code>F-1</code></td><td>core</td><td>MUST</td><td>Money as an object with a decimal string amount and an ISO 4217 currency. No JSON numbers for money.</td></tr>
+        <tr><td><code>F-2</code></td><td>core</td><td>MUST</td><td>Timestamps in RFC 3339 UTC with Z. Dates as YYYY-MM-DD. Countries as ISO 3166-1 alpha-2.</td></tr>
+        <tr><td><code>P-1</code></td><td>core</td><td>MUST</td><td>Paginate lists with limit and an opaque cursor. Default 20, maximum 100. next_cursor is null on the last page. Cursors live at least 10 minutes.</td></tr>
+        <tr><td><code>R-1</code></td><td>core</td><td>MUST</td><td>Answer 429 rate_limited with Retry-After in seconds. SHOULD send RateLimit-Policy and RateLimit.</td></tr>
+        <tr><td><code>A-1</code></td><td>core</td><td>MUST</td><td>Require the agent lane declaration (agent id and phase) as in 1.2.0, and label requests by phase.</td></tr>
+        <tr><td><code>A-2</code></td><td>core</td><td>MUST</td><td>Verify a signature that is present on a shopping call, and reject a bad one.</td></tr>
+        <tr><td><code>S-1</code></td><td>checkout</td><td>MUST</td><td>Require an RFC 9421 signature or mutual TLS on every checkout-phase call.</td></tr>
+        <tr><td><code>S-2</code></td><td>checkout</td><td>MUST</td><td>Check that the covered components include the minimum set and that Content-Digest matches the body bytes.</td></tr>
+        <tr><td><code>S-3</code></td><td>checkout</td><td>MUST</td><td>Reject a signature with expires minus created above 300 seconds, or outside 60 seconds of skew.</td></tr>
+        <tr><td><code>S-4</code></td><td>checkout</td><td>MUST</td><td>Remember nonces per key until expires plus skew and answer 401 replay_detected for a repeat.</td></tr>
+        <tr><td><code>S-5</code></td><td>checkout</td><td>MUST NOT</td><td>Accept shared-secret MACs for agent requests. Allowed: ed25519, ecdsa-p256-sha256.</td></tr>
+        <tr><td><code>S-6</code></td><td>checkout</td><td>MUST</td><td>Bind the key to the SACP-Agent-Id, and to agent.key_thumbprint when a mandate is presented.</td></tr>
+        <tr><td><code>I-1</code></td><td>checkout</td><td>MUST</td><td>Enforce Idempotency-Key on collection/items, prepare, confirm and cancel.</td></tr>
+        <tr><td><code>I-2</code></td><td>checkout</td><td>MUST</td><td>Replay the stored answer for the same key and request. 422 for a different request. 409 while running. Keep 24 hours to 30 days.</td></tr>
+        <tr><td><code>I-3</code></td><td>checkout</td><td>MUST</td><td>Scope the key to the agent identity, not to the IP address.</td></tr>
+        <tr><td><code>C-1</code></td><td>checkout</td><td>MUST</td><td>Send a strong ETag on checkout answers. Require If-Match on confirm: 428 if missing, 412 if stale.</td></tr>
+        <tr><td><code>C-2</code></td><td>checkout</td><td>MUST</td><td>Re-quote at confirm and compare with terms_hash. 409 terms_changed outside the tolerance.</td></tr>
+        <tr><td><code>C-3</code></td><td>checkout</td><td>MUST</td><td>Commit at most once per checkout and never after expires_at. Never change price, tax or shipping silently.</td></tr>
+        <tr><td><code>C-4</code></td><td>checkout</td><td>MUST</td><td>Make checkout_id unguessable and bound to the creating agent. Answer 404 for a foreign id.</td></tr>
+        <tr><td><code>C-5</code></td><td>checkout</td><td>MUST</td><td>Put agent_reference on every checkout answer, order and webhook event, and keep it unchanged through settlement and reconciliation.</td></tr>
+        <tr><td><code>W-1</code></td><td>checkout</td><td>MUST</td><td>If webhooks are offered: sign each delivery, https only, no redirects, address checks, retry schedule, event id for deduplication.</td></tr>
+        <tr><td><code>X-1</code></td><td>enterprise</td><td>MUST</td><td>Require a signature or mutual TLS on every call, shopping included.</td></tr>
+        <tr><td><code>X-2</code></td><td>enterprise</td><td>MUST</td><td>Offer signed webhooks, and keep a replaced key in the directory for at least max_validity_seconds plus retention.</td></tr>
+        <tr><td><code>X-3</code></td><td>enterprise</td><td>MUST</td><td>Return audit_event_id on confirm when a mandate was checked, and check mandate status fresh.</td></tr>
+        <tr><td><code>X-5</code></td><td>enterprise</td><td>MAY</td><td>Offer autonomous checkout and POST /checkout/{checkout_id}/confirm. If offered, advertise checkout.autonomous, require a mandate that covers the exact terms, and otherwise answer 403 autonomous_not_offered.</td></tr>
+        <tr><td><code>X-6</code></td><td>enterprise</td><td>MAY</td><td>Accept standing mandates (authority.standing). Inside the policy, autonomous checkout needs no per-checkout approval. Outside it, answer 403 authority_denied with outside_standing_policy.</td></tr>
+        <tr><td><code>X-4</code></td><td>enterprise</td><td>SHOULD</td><td>Offer mutual TLS with a certificate bound to the agent key.</td></tr>
+      </tbody>
+    </table>
+    <h2 id="examples">Examples</h2>
+    <p>The values are examples. Hosts end in <code>.example</code> or <code>.example.se</code>. The signatures are real (they verify with the public key in the file) but the keys belong to no one.</p>
+    <h3 id="ex-prepare">1. Prepare a checkout (human handoff), signed</h3>
+    <pre><code>POST /wp-json/agent-commerce/v1/checkout/prepare HTTP/1.1
+Host: shop.example.se
+Content-Type: application/json
+SACP-Agent-Id: agent:buyer-agent-7
+SACP-Agent-Phase: checkout
+SACP-Checkout-Mode: human_handoff
+Idempotency-Key: "8e03978e-40d5-43e8-bc93-6894a57f9324"
+Content-Digest: sha-256=:j3I/t+GrGfzTpIkdEmGSAE3bmjZs/2FZem/zZ2DZdGQ=:
+Signature-Input: sacp1=("@method" "@target-uri" "content-type" "content-digest" "sacp-agent-id" "idempotency-key");created=1796374870;expires=1796375170;nonce="n-5f1c0a77d2b94e3a";keyid="dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ";alg="ed25519";tag="sacp-1"
+Signature: sacp1=:GkCJ0X9+RJdd1hGrG3jAicurPKg4rnr+RPY38IQuIgHO3VGjmZmKoaW9cuDYNZibPtP44bGiAEr2uHNTDSRyAQ==:
+
+{
+  "agent": {
+    "id": "agent:buyer-agent-7",
+    "name": "Example Buyer Agent",
+    "agent_phase": "checkout",
+    "checkout_mode": "human_handoff"
+  },
+  "collection_id": "col_31c8",
+  "items": [
+    {
+      "id": "sku-1042",
+      "qty": 1
+    }
+  ],
+  "shipping": {
+    "method": "home-delivery",
+    "destination": {
+      "country": "SE"
+    }
+  },
+  "payment_handoff": "swish",
+  "approved_terms": {
+    "snapshot": {
+      "sacp_terms_version": "1.1",
+      "quote_id": "q_8f3a2c71",
+      "merchant": {
+        "id": "shop.example.se",
+        "name": "Example Shop AB",
+        "origin": "https://shop.example.se"
+      },
+      "items": [
+        {
+          "id": "sku-1042",
+          "name": "Trail running shoes, size 43",
+          "qty": 1,
+          "unit_price": "1290.00",
+          "line_total": "1290.00",
+          "availability": "in_stock"
+        }
+      ],
+      "currency": "SEK",
+      "subtotal": "1290.00",
+      "taxes": [
+        {
+          "type": "vat",
+          "rate": "0.25",
+          "amount": "269.80",
+          "included": true
+        }
+      ],
+      "shipping": {
+        "method": "home-delivery",
+        "carrier": "Example Carrier",
+        "cost": "59.00",
+        "eta_date": "2026-12-09",
+        "destination": {
+          "country": "SE"
+        }
+      },
+      "total": "1349.00",
+      "valid_from": "2026-12-04T09:00:00Z",
+      "valid_until": "2026-12-04T09:15:00Z",
+      "tolerance": {
+        "price_increase_max_percent": "0",
+        "price_increase_max_amount": "0.00",
+        "shipping_cost_increase_max": "0.00",
+        "eta_delay_max_days": 0,
+        "total_increase_max": "0.00"
+      }
+    },
+    "terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb"
+  },
+  "webhook": {
+    "url": "https://agent.example/hooks/sacp",
+    "events": [
+      "checkout.confirmed",
+      "checkout.expired"
+    ]
+  }
+}
+
+(The Content-Digest is over the compact form of this body. The exact bytes are in /files/example-signed-request.json.)</code></pre>
+    <pre><code>HTTP/1.1 200 OK
+Content-Type: application/json
+ETag: "co_7f3a91-1"
+SACP-Version: 1.3
+RateLimit-Policy: "checkout";q=10;w=60
+RateLimit: "checkout";r=9;t=58
+
+{
+  "checkout_id": "co_7f3a91",
+  "status": "awaiting_human",
+  "created_at": "2026-12-04T09:01:12Z",
+  "expires_at": "2026-12-04T09:15:00Z",
+  "terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb",
+  "handoff": {
+    "type": "swish",
+    "url": "https://shop.example.se/pay/co_7f3a91",
+    "expires_at": "2026-12-04T09:15:00Z"
+  },
+  "terms_check": {
+    "status": "match",
+    "terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb"
+  },
+  "agent_reference": {
+    "key_id": "dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ",
+    "checkout_id": "co_7f3a91",
+    "ref": "dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ/-/co_7f3a91"
+  }
+}</code></pre>
+    <h3 id="ex-search">2. Search with a cursor</h3>
+    <pre><code>POST /wp-json/agent-commerce/v1/catalog/search HTTP/1.1
+Host: shop.example.se
+Content-Type: application/json
+SACP-Agent-Id: agent:buyer-agent-7
+SACP-Agent-Phase: shopping
+
+{
+  "agent": {
+    "id": "agent:buyer-agent-7",
+    "name": "Example Buyer Agent",
+    "agent_phase": "shopping",
+    "checkout_mode": "human_handoff"
+  },
+  "query": "trail running shoes",
+  "max_price": {
+    "amount": "1500.00",
+    "currency": "SEK"
+  },
+  "limit": 2
+}</code></pre>
+    <pre><code>HTTP/1.1 200 OK
+Content-Type: application/json
+SACP-Version: 1.3
+RateLimit-Policy: "shopping";q=60;w=60
+RateLimit: "shopping";r=58;t=41
+
+{
+  "items": [
+    {
+      "id": "sku-1042",
+      "name": "Trail running shoes, size 43",
+      "gtin": "7350012345678",
+      "price": {
+        "amount": "1290.00",
+        "currency": "SEK"
+      },
+      "availability": "in_stock",
+      "url": "https://shop.example.se/p/sku-1042"
+    },
+    {
+      "id": "sku-2210",
+      "name": "Trail running shoes, size 43, wide",
+      "price": {
+        "amount": "1390.00",
+        "currency": "SEK"
+      },
+      "availability": "preorder"
+    }
+  ],
+  "next_cursor": "eyJvIjoyfQ"
+}</code></pre>
+    <h3 id="ex-confirm">3. Confirm after the price rose (409)</h3>
+    <pre><code>POST /wp-json/agent-commerce/v1/checkout/co_7f3a91/confirm HTTP/1.1
+Host: shop.example.se
+Content-Type: application/json
+If-Match: "co_7f3a91-1"
+Idempotency-Key: "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed"
+SACP-Agent-Id: agent:buyer-agent-7
+SACP-Agent-Phase: checkout
+SACP-Checkout-Mode: autonomous
+Signature-Input: sacp1=(…);tag="sacp-1"
+Signature: sacp1=:…:
+
+{
+  "agent": {
+    "id": "agent:buyer-agent-7",
+    "name": "Example Buyer Agent",
+    "agent_phase": "checkout",
+    "checkout_mode": "autonomous"
+  },
+  "terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb",
+  "authority": {
+    "mandate_ref": "https://authority.example.org/mandates/mnd_2026_12_0042"
+  }
+}</code></pre>
+    <pre><code>HTTP/1.1 409 Conflict
+Content-Type: application/problem+json
+
+{
+  "type": "https://agenthandelstandard.se/api/#err-terms_changed",
+  "title": "Terms changed",
+  "status": 409,
+  "code": "terms_changed",
+  "detail": "The unit price rose from 1290.00 to 1390.00 SEK. The approval no longer covers the offer.",
+  "retryable": false,
+  "approved_terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb",
+  "current_terms_hash": "sha256:04a669ab1d22ffccdd4bc5e6e2a4b997a72b38c8a7ab46b45f4ed627a435af7b",
+  "within_tolerance": false,
+  "reconfirm_required": true,
+  "diff": [
+    {
+      "path": "items[0].unit_price",
+      "approved": "1290.00",
+      "current": "1390.00",
+      "change": "increase",
+      "material": true
+    },
+    {
+      "path": "total",
+      "approved": "1349.00",
+      "current": "1449.00",
+      "change": "increase",
+      "material": true
+    }
+  ],
+  "current_terms": {
+    "sacp_terms_version": "1.1",
+    "quote_id": "q_8f3a2c71",
+    "merchant": {
+      "id": "shop.example.se",
+      "name": "Example Shop AB",
+      "origin": "https://shop.example.se"
+    },
+    "items": [
+      {
+        "id": "sku-1042",
+        "name": "Trail running shoes, size 43",
+        "qty": 1,
+        "unit_price": "1390.00",
+        "line_total": "1390.00",
+        "availability": "in_stock"
+      }
+    ],
+    "currency": "SEK",
+    "subtotal": "1390.00",
+    "taxes": [
+      {
+        "type": "vat",
+        "rate": "0.25",
+        "amount": "289.80",
+        "included": true
+      }
+    ],
+    "shipping": {
+      "method": "home-delivery",
+      "carrier": "Example Carrier",
+      "cost": "59.00",
+      "eta_date": "2026-12-09",
+      "destination": {
+        "country": "SE"
+      }
+    },
+    "total": "1449.00",
+    "valid_from": "2026-12-04T09:00:00Z",
+    "valid_until": "2026-12-04T09:15:00Z",
+    "tolerance": {
+      "price_increase_max_percent": "0",
+      "price_increase_max_amount": "0.00",
+      "shipping_cost_increase_max": "0.00",
+      "eta_delay_max_days": 0,
+      "total_increase_max": "0.00"
+    }
+  }
+}</code></pre>
+    <h3 id="ex-412">4. Confirm with a stale ETag (412)</h3>
+    <pre><code>HTTP/1.1 412 Precondition Failed
+Content-Type: application/problem+json
+
+{
+  "type": "https://agenthandelstandard.se/api/#err-precondition_failed",
+  "title": "Precondition failed",
+  "status": 412,
+  "code": "precondition_failed",
+  "detail": "The checkout changed after it was read. Read it again with GET /checkout/co_7f3a91.",
+  "instance": "/checkout/co_7f3a91/confirm",
+  "retryable": false
+}</code></pre>
+    <h3 id="ex-idem">5. A retry and a reused key</h3>
+    <pre><code># Same Idempotency-Key, same body, after a lost answer:
+HTTP/1.1 200 OK
+Idempotent-Replayed: true
+Content-Type: application/json
+
+(the stored answer of the first call, byte for byte)
+
+# Same Idempotency-Key, different body:
+HTTP/1.1 422 Unprocessable Content
+Content-Type: application/problem+json
+
+{
+  "type": "https://agenthandelstandard.se/api/#err-idempotency_key_reuse",
+  "title": "Idempotency-Key reused",
+  "status": 422,
+  "code": "idempotency_key_reuse",
+  "detail": "This key was used with a different request.",
+  "retryable": false
+}</code></pre>
+    <h3 id="ex-429">6. Rate limited (429)</h3>
+    <pre><code>HTTP/1.1 429 Too Many Requests
+Content-Type: application/problem+json
+Retry-After: 30
+RateLimit-Policy: "shopping";q=60;w=60
+RateLimit: "shopping";r=0;t=30
+
+{
+  "type": "https://agenthandelstandard.se/api/#err-rate_limited",
+  "title": "Rate limited",
+  "status": 429,
+  "code": "rate_limited",
+  "retryable": true,
+  "agent_phase": "shopping",
+  "retry_after_seconds": 30
+}</code></pre>
+    <h3 id="ex-webhook">7. A webhook delivery</h3>
+    <pre><code>POST /hooks/sacp HTTP/1.1
+Host: agent.example
+Content-Type: application/json
+SACP-Webhook-Id: evt_01je5q7m2k
+Content-Digest: sha-256=:GIjHKB6MJeyIhBhZzXulQPn+9tUxBVjoePRPaV9RBvE=:
+Signature-Input: sacpwh=("@method" "@target-uri" "content-type" "content-digest" "sacp-webhook-id");created=1796375262;expires=1796375562;nonce="w-91d03be4c7a8";keyid="wUnyhuKK3awE7ycENiuc4yzof6zFazcQ4V0pPSa8NLc";alg="ed25519";tag="sacp-webhook-1"
+Signature: sacpwh=:KJGBvPCfASnL2ZgnBUNSzkqZnaSEX0QQD5HulDouZg9RboorQ9FNM3BtZxJYPbw5z8omjrhJnZG0PbStK5LsCA==:
+
+{
+  "id": "evt_01je5q7m2k",
+  "type": "checkout.confirmed",
+  "created": "2026-12-04T09:07:42Z",
+  "checkout_id": "co_7f3a91",
+  "agent_reference": {
+    "key_id": "dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ",
+    "mandate_id": "mnd_2026_12_0042",
+    "checkout_id": "co_7f3a91",
+    "ref": "dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ/mnd_2026_12_0042/co_7f3a91"
+  },
+  "data": {
+    "checkout": {
+      "checkout_id": "co_7f3a91",
+      "status": "confirmed",
+      "created_at": "2026-12-04T09:01:12Z",
+      "expires_at": "2026-12-04T09:15:00Z",
+      "terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb",
+      "order": {
+        "order_id": "ord_5521",
+        "confirmed_at": "2026-12-04T09:07:41Z",
+        "agent_reference": {
+          "key_id": "dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ",
+          "mandate_id": "mnd_2026_12_0042",
+          "checkout_id": "co_7f3a91",
+          "ref": "dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ/mnd_2026_12_0042/co_7f3a91"
+        }
+      },
+      "authority_check": {
+        "status": "covered",
+        "mandate_id": "mnd_2026_12_0042",
+        "level": "consumer",
+        "approvals_verified": [
+          "apr_2026_12_9917"
+        ],
+        "audit_event_id": "aud_88123"
+      },
+      "agent_reference": {
+        "key_id": "dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ",
+        "mandate_id": "mnd_2026_12_0042",
+        "checkout_id": "co_7f3a91",
+        "ref": "dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ/mnd_2026_12_0042/co_7f3a91"
+      }
+    }
+  }
+}
+
+(The Content-Digest is over the compact form. See /files/example-signed-webhook.json.)</code></pre>
+    <h3 id="ex-discovery">8. Discovery with the REST profile</h3>
+    <pre><code>{
+  "capabilities": [
+    "catalog.search",
+    "catalog.product",
+    "shipping.quote",
+    "negotiation.offer",
+    "collection.items",
+    "checkout.handoff",
+    "checkout.status",
+    "terms.binding",
+    "authority.mandate",
+    "agent.lane",
+    "rest.profile"
+  ],
+  "endpoints": {
+    "catalog_search": "/wp-json/agent-commerce/v1/catalog/search",
+    "catalog_product": "/wp-json/agent-commerce/v1/catalog/product/{id}",
+    "shipping_quote": "/wp-json/agent-commerce/v1/shipping/quote",
+    "negotiation_offer": "/wp-json/agent-commerce/v1/negotiation/offer",
+    "collection_items": "/wp-json/agent-commerce/v1/collection/items",
+    "checkout_prepare": "/wp-json/agent-commerce/v1/checkout/prepare",
+    "checkout_status": "/wp-json/agent-commerce/v1/checkout/{checkout_id}",
+    "checkout_cancel": "/wp-json/agent-commerce/v1/checkout/{checkout_id}/cancel",
+    "jwks": "/.well-known/jwks.json"
+  },
+  "extensions": {
+    "rest": {
+      "profile": "1.3",
+      "level": "rest-checkout",
+      "versions": [
+        "1"
+      ],
+      "openapi": "https://agenthandelstandard.se/openapi.json",
+      "jwks_uri": "/.well-known/jwks.json",
+      "signature": {
+        "algorithms": [
+          "ed25519",
+          "ecdsa-p256-sha256"
+        ],
+        "required_for": [
+          "checkout"
+        ],
+        "max_clock_skew_seconds": 60,
+        "max_validity_seconds": 300,
+        "mtls": false
+      },
+      "idempotency": {
+        "retention_seconds": 86400
+      },
+      "pagination": {
+        "default_limit": 20,
+        "max_limit": 100
+      },
+      "max_body_bytes": 1048576,
+      "webhooks": true
+    }
+  }
+}</code></pre>
+    <h2 id="openapi">Machine-readable files</h2>
+    <ul class="clean">
+      <li><a href="/openapi.yaml"><code>/openapi.yaml</code></a> and <a href="/openapi.json"><code>/openapi.json</code></a>: OpenAPI 3.1. The older name <a href="/openapi/sacp-v1.yaml"><code>/openapi/sacp-v1.yaml</code></a> serves the same document.</li>
+      <li><a href="/schemas/rest.schema.json"><code>rest.schema.json</code></a>, <a href="/schemas/problem.schema.json"><code>problem.schema.json</code></a>, <a href="/schemas/discovery.schema.json"><code>discovery.schema.json</code></a>: JSON Schema 2020-12.</li>
+      <li><a href="/files/sacp-error-registry.json"><code>/files/sacp-error-registry.json</code></a>: the error code registry.</li>
+      <li><a href="/files/example-signed-request.json"><code>/files/example-signed-request.json</code></a> and <a href="/files/example-signed-webhook.json"><code>/files/example-signed-webhook.json</code></a>: signature test vectors.</li>
+      <li>The OpenAPI document passes <code>redocly lint</code> with the recommended rules and no warnings, and its examples validate against the schemas.</li>
+    </ul>
+    <h2 id="faq">Questions</h2>
+    <h3 id="how-agent-authenticates">How does an agent authenticate to a SACP shop?</h3>
+    <p>With HTTP Message Signatures (RFC 9421) or mutual TLS. Every checkout call is signed over the method, the target URI, the body digest, the agent id and the idempotency key, with a window of at most 300 seconds and a one-time nonce. The key thumbprint must match the mandate. A valid signature identifies the agent. It is never authority to commit.</p>
+    <h3 id="retry-without-double-charge">How does SACP stop a retry from buying twice?</h3>
+    <p>Every state-changing POST carries an Idempotency-Key. The shop stores the first answer and returns it again, with Idempotent-Replayed: true, for the same key and request. A different request with the same key gets 422 idempotency_key_reuse, and a request that is still running gets 409 idempotency_in_progress. A checkout also commits at most once.</p>
+    <h3 id="error-format">What error format does SACP use?</h3>
+    <p>RFC 9457 problem+json. Every error has type, title, status and a stable code from the SACP error registry, for example terms_changed, approval_required, rate_limited or precondition_failed. The type is a URL on this site that explains the code. The registry is at /api/#error-registry and /files/sacp-error-registry.json.</p>
+    <h3 id="price-change-prepare-confirm">What happens if the price changes between prepare and confirm?</h3>
+    <p>Two checks run. If-Match with the checkout ETag catches a checkout that changed after it was read (412 precondition_failed). The terms_hash in the confirm body is compared with a fresh quote and catches a changed price (409 terms_changed with a diff). Under the default tolerance of zero any price increase is material, and nothing is committed.</p>
+    <h3 id="openapi-document">Is there an OpenAPI document for SACP?</h3>
+    <p>Yes. SACP 1.3.0-draft publishes an OpenAPI 3.1 document at /openapi.yaml and /openapi.json with request and response schemas, security schemes, error responses, and webhooks. It passes redocly lint with no warnings. The human-readable REST profile is at /api/.</p>
+    <h3 id="rest-conformance-levels">What are the SACP REST conformance levels?</h3>
+    <p>rest-core is shopping: TLS, versioning, problem+json, formats, pagination and rate limits. rest-checkout adds signatures, idempotency, ETag with If-Match, the checkout resource and the terms re-check at confirm. rest-enterprise adds signatures or mutual TLS on every call, signed webhooks, key rotation rules, audit ids and the optional autonomous confirm call. A shop declares its level in extensions.rest.level.</p>
+    <h3 id="agent-reference-audit">What is the SACP agent reference and why must a shop keep it?</h3>
+    <p>The agent reference is key_id, mandate_id and checkout_id, plus a compact ref string. Every checkout answer, order and webhook event must carry it, and the shop must persist it through settlement and reconciliation. It lets a merchant, a PSP or an auditor tie an order to the exact agent key and mandate.</p>
+    <p class="note">Rendered from <code>docs/api.md</code> in LinespottingOrg/AgentHandelStandard. December 2026 draft. Not an ISO standard.</p>
+  </main>
+</div>
+<footer>
+  <span>LineSpotting AB · December 2026</span>
+  <nav aria-label="Legal">
+    <a href="/tos/">Terms</a>
+    <a href="https://linespotting.com/privacy-policy/">Privacy</a>
+    <a href="https://github.com/LinespottingOrg/AgentHandelStandard">GitHub</a>
+    <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>
+  </nav>
+</footer>
+</body>
+</html>

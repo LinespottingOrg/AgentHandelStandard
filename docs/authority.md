@@ -27,6 +27,16 @@ A mandate is a JSON object, signed as a JWS. Schema: [`/schemas/mandate.schema.j
 | `revocation` | `status_uri` and `max_check_age_seconds` (default 300). |
 | `validity` | `not_before` and `not_after`. |
 
+## The mandate is a signed, scoped, expiring token
+
+A mandate is not a bearer password. It is a token with five properties, and the shop checks each one before it relies on it. Added to this page in `1.3.0-draft` from community feedback. The format itself is unchanged since `1.1.0`.
+
+- **Signed.** The mandate is a JWS (compact serialization) over the mandate JSON. The algorithm is `EdDSA` or `ES256`. A verifier must reject `none` and every shared-secret (HMAC) algorithm. The header `kid` selects the key in the issuer's JWKS at `issuer.jwks_uri`, or in a trusted issuer listed in the shop's discovery document.
+- **Scoped.** `scope` and `limits` name what is allowed. A missing list means nothing is allowed. Each link in the delegation chain can only narrow.
+- **Expiring.** `validity.not_before` and `validity.not_after` are required. A mandate outside its window is refused with `mandate_expired` or `mandate_not_yet_valid`. A short window is safer than a long one.
+- **Bound to its holder.** `agent.key_thumbprint` must equal the RFC 7638 thumbprint of the key that signs the request ([REST profile](https://agenthandelstandard.se/api/#identification)). A copied mandate is useless without that key.
+- **Revocable.** The shop reads the status at `revocation.status_uri` and refuses a mandate it cannot confirm as `active`.
+
 ## Delegation
 
 Each link in `delegation_chain` may only narrow what it received. A delegate cannot grant a higher limit, a wider scope or a longer validity than its delegator holds. The suggested maximum depth is 5. A chain that widens anything is `delegation_invalid`.
@@ -115,6 +125,32 @@ Intent binding applies at both levels. The mandate is checked against the exact 
 
 The principal, or anyone higher in the delegation chain, can revoke or suspend a mandate at any time. The issuer or authority provider serves its status at `revocation.status_uri` as `active`, `suspended` or `revoked`, with `as_of` (schema: `$defs/MandateStatus` in [`mandate.schema.json`](https://agenthandelstandard.se/schemas/mandate.schema.json)). Revocation applies at once to every new commit. If the status cannot be read or is older than `max_check_age_seconds`, the verifier refuses with `status_unavailable`. Revoking does not undo a purchase already committed.
 
+## Standing mandates and batch approval
+
+Asking a person to approve every checkout does not scale. A person entitled to bind the buyer can instead approve a **policy** once. The policy travels in the mandate, in the optional object `standing` (added in `1.3.0-draft` from community feedback, schema: [`mandate.schema.json`](https://agenthandelstandard.se/schemas/mandate.schema.json), example: [`example-standing-mandate.json`](https://agenthandelstandard.se/files/example-standing-mandate.json)). A checkout inside the policy may run with `checkout_mode` `autonomous`. Anything outside the policy escalates to `human_handoff`, where a person approves that one checkout.
+
+| Field | Meaning |
+|---|---|
+| `standing.mode` | `standing`: the policy applies for the whole validity window. `batch`: it applies to a bounded set of orders. |
+| `policy.per_order`, `per_day`, `max_orders_per_day` | Limit per checkout, spend per day and number of orders per day. The day is a UTC day. |
+| `policy.per_supplier_per_day` | Spend per day at one supplier. The allowed suppliers are `scope.merchants`. |
+| `policy.per_category[]` | A category and its spend per day. The allowed categories are `scope.categories`. |
+| `policy.batch` | `max_orders` and `max_total` for mode `batch`. |
+| `validity` | The window of the whole mandate. A standing policy outside it is not valid. |
+| `policy_approval` | The signed approval of the policy itself: `approval_id` and `approved_at`. It is an approval as in [the matrix above](#approval), given by someone entitled to bind the principal. |
+| `outside_policy` | Always `human_handoff`. |
+| `review` | `exception_only` (default), `sample` or `all`, and a digest interval. |
+| `audit_log_uri` | The per-mandate audit log. Required. |
+
+- A shop that accepts a standing mandate must check every checkout against every limit in the policy and against the mandate's own `scope` and `limits`, and keep the day counters. It advertises the capability `authority.standing`.
+- Inside the policy, no per-checkout approval is needed. The terms are still bound: the `terms_hash` of [confirm](https://agenthandelstandard.se/api/#concurrency) applies, and a price change outside the tolerance is still `409 terms_changed`. A threshold in `approval_policy` still wins over the standing policy.
+- Outside the policy (a limit is passed, the supplier or category is not listed, the window has closed) the shop must not run the checkout autonomously. It answers `403 authority_denied` with the reason `outside_standing_policy` and the specific reason, for example `limit_per_period`. The agent may prepare the same items again as `human_handoff`.
+- **Exception-only review.** The reviewer sees escalations, denials and anomalies, not every order: a checkout that escalated, a policy used up to 80 percent or more, a refund, a denied mandate. Everything else goes into a digest. Review by exception is a choice in the mandate, not a way to skip the log.
+- **Per-mandate audit log.** Every decision under the mandate, inside the policy or not, is appended to an append-only log keyed by `mandate_id` and chained by hash as in [the audit trail](#audit). The principal and the reviewer can read it at `audit_log_uri`. Each record carries the [agent reference](https://agenthandelstandard.se/api/#agent-reference).
+- Revocation or suspension of the mandate stops the standing policy at once for every new checkout.
+
+The numbers an issuer puts in a policy are its own. SACP sets no limit.
+
 ## Audit trail and evidence
 
 Every authority decision, covered or not, is written to an append-only record. Each record points to the hash of the one before it, so a gap or an edit can be seen.
@@ -127,6 +163,7 @@ Every authority decision, covered or not, is written to an append-only record. E
   "mandate_id": "mnd_2026_12_0042",
   "terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb",
   "agent_id": "agent:buyer-agent-7",
+  "agent_reference": "dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ/mnd_2026_12_0042/co_7f3a91",
   "decision": "covered",
   "reasons": [],
   "approval_ids": [
@@ -299,9 +336,12 @@ Request to `POST /checkout/prepare` carries the mandate and the approvals beside
 
 ```json
 {
+  "checkout_id": "co_41c9",
+  "status": "awaiting_human",
+  "terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb",
   "handoff": {
     "type": "swish",
-    "url": "https://shop.example.se/pay/h_41c9"
+    "url": "https://shop.example.se/pay/co_41c9"
   },
   "terms_check": {
     "status": "match",
@@ -350,3 +390,11 @@ The mandate carries a status address. Revocation applies at once to every new co
 ### What are the SACP authority levels?
 
 Consumer level: one person, a signed limit and validity, and approval at the handoff. Enterprise level: a delegation chain, scope, period limits, an approval matrix with named approvers, signed approval evidence, a fresh revocation check and an append-only audit trail. A shop that advertises neither behaves as in 1.0.0.
+
+### How does SACP keep a human in the loop when an agent buys at scale?
+
+A person approves a policy once instead of each checkout. A standing mandate or batch approval holds limits per order, per day, per supplier and per category, and a validity window. Checkouts inside the policy may run autonomous. Anything outside it escalates to human_handoff with a 403 authority_denied. Review is by exception, and every decision is written to a per-mandate audit log.
+
+### Is a SACP mandate a signed, scoped and expiring token?
+
+Yes. A mandate is a JWS signed with EdDSA or ES256 and verified against the issuer JWKS. It carries scope and limits that only narrow along the delegation chain, a required validity window, and the thumbprint of the key the agent signs with, so a copied mandate is useless without that key. Status is checked for revocation.

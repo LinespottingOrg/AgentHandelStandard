@@ -3,7 +3,7 @@
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
-  Content-Security-Policy: default-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; script-src 'self' 'sha256-/68QBOj/LVbcnu10MJio8w5vwEsKC7PCYjAN14nzmSI=' 'sha256-0U09UcQCUcRnKp6k1uJxPR4aonR5VeF6ru5MniqBfs0=' 'sha256-0tP6ciZ3N4sEMlXQi2UhOxrKpJXRcomCowSjNbhbIbI=' 'sha256-6Tl8KE0iwos6I9OBX0nQNmp7iterY2akTIo+oLP3o04=' 'sha256-8Z9It9fPzcmskNXvbySdnnZJzpyaj/pSKBELm+GEuE0=' 'sha256-Ae7e4UgF1Co/qABRnVhW5bL6YL8ikY1X4BsxIJhf9vk=' 'sha256-BS16+IEcx9EOIxFAAlQTLo0miqi3R4hNZ5B32h2wGPs=' 'sha256-CK0tExCImKycnmxF6PTqP5Ni4SJYLxa91YalNwAd6LA=' 'sha256-CVNVI/1V5DeBvgSY4spbWzfpAorcaIVFEjGjD5puRto=' 'sha256-EtRYGp0Q0O0RA23jaQ4iL68YeetIJJmb4GIr17Ei7dQ=' 'sha256-FMAHE30RyFZMZhU7gSj5UlWBZplOfyUUzGConfSYHO4=' 'sha256-FtO14QozWSKvhtGu1jrzDtkJ4MWi249F/9wsSVoUOww=' 'sha256-GfUS3uczfHaI/DniGovGOIwyzQfW6bn8MjlckVDyZGo=' 'sha256-HHz87QUYuRTc0+AkftkH1vAn+QWKYtcRk92vQ5DSmwQ=' 'sha256-Ixy83N2tHH+yAvSYvmzTVDebl2vqWFm01Nkst1j4DPA=' 'sha256-MbgWnY80KTZI7CLoHMpk4qiKQ5ag7j2+p8oFGgq3QtE=' 'sha256-OKrasZ5oCs5pZhOcW4RA+BeqmzPQEgoWFIYw6gEDoho=' 'sha256-bwNdzU+mPfY8QLCdmPK8bkKapcBdtu0Xa24PxqyixH0=' 'sha256-ghjFn1l72aS/vIJFaoaRp4yV8q5sWQIVxOISnyzbcg8=' 'sha256-hM8hTUZ+Bbo3aHP4b4iPU+ZeQWa5Sb7sdEE8g0hil20=' 'sha256-hl05SPpH7xb+ZQnc3hQcLR3fiWeD3pOofRrLY8LZklA=' 'sha256-i9MG3Nwz1XjREnOAAi4y6eXIDOfIf8nTbKZfWgjhytI=' 'sha256-kdCL3mDOiiz7CABAkegC1KGRo5HgyNaFQ2Uw3WXda80=' 'sha256-kgwl56egOrNSmax37slqw+mKpQNN92cojsIuewR1fUE=' 'sha256-lg8P7AwwJUPf1lW2c5/q1yMJL0Ytc4MJcsztQu8dANY=' 'sha256-mVGWDXvjMv1TPcUHCZIIvGD1gRln/nfcsRKw6LUMT3k=' 'sha256-nSRjpv4cVF9TvH+byUbwtcTW7ktQoijILADkG+Z9/ro=' 'sha256-oFrBrVCLOFDr2vs2hJSMsP59uyLAixdBrxXUysX5cKI=' 'sha256-tm0Lja+mfak3vRycFoGBlIpzMtlFmrrr75T2AVKD4T0=' 'sha256-wMtcXRSwx1SJ+GGFtCbcV3wp0I3R84CTJF4rPITyNLw=' 'sha256-xVYaVfSGuYoeWu/Q6aTbqsQIDTzRIS8QF1ntUD2yTCs='; base-uri 'self'; form-action 'self' https://checkout.stripe.com; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; script-src 'self'; base-uri 'self'; form-action 'self' https://checkout.stripe.com; frame-ancestors 'none'; upgrade-insecure-requests
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
   X-Permitted-Cross-Domain-Policies: none
@@ -105,6 +105,64 @@
 /sv/phases/
   Content-Type: text/html; charset=utf-8
   Cache-Control: public, max-age=300, must-revalidate
+
+/api/
+  Content-Type: text/html; charset=utf-8
+  Cache-Control: public, max-age=300, must-revalidate
+
+/sv/api/
+  Content-Type: text/html; charset=utf-8
+  Cache-Control: public, max-age=300, must-revalidate
+
+/openapi.yaml
+  Content-Type: application/yaml; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300, must-revalidate
+
+/openapi.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300, must-revalidate
+
+/files/example-checkout-prepared.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/files/example-checkout-handoff.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/files/example-checkout-confirmed.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/files/example-confirm-request.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/files/example-webhook-event.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/files/example-jwks.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/files/example-signed-request.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/files/example-signed-webhook.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/files/example-standing-mandate.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/files/sacp-error-registry.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
 
 /intent-binding/
   Content-Type: text/html; charset=utf-8

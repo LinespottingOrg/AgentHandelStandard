@@ -34,7 +34,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#163A5F">
 <link rel="stylesheet" href="/css/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agenthandelstandard.se/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agenthandelstandard.se/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://agenthandelstandard.se/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/sv/intent-binding/#article","headline":"Godkända villkor","name":"SACP godkända villkor","description":"Godkända villkor i SACP 1.1.0-draft: en hashad ögonblicksbild av exakt erbjudande, ny offert i kassan, en toleranspolicy som är noll som standard och en skillnadslista när pris, lager, frakt eller säljare ändras.","url":"https://agenthandelstandard.se/sv/intent-binding/","inLanguage":"sv","datePublished":"2026-12-04","dateModified":"2026-12-04","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agenthandelstandard.se/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agenthandelstandard.se/#website"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agenthandelstandard.se/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agenthandelstandard.se/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://agenthandelstandard.se/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/sv/intent-binding/#article","headline":"Godkända villkor","name":"SACP godkända villkor","description":"Godkända villkor i SACP 1.1.0-draft: en hashad ögonblicksbild av exakt erbjudande, ny offert i kassan, en toleranspolicy som är noll som standard och en skillnadslista när pris, lager, frakt eller säljare ändras.","url":"https://agenthandelstandard.se/sv/intent-binding/","inLanguage":"sv","datePublished":"2026-12-04","dateModified":"2026-12-05","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agenthandelstandard.se/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agenthandelstandard.se/#website"}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad händer om priset ändras före kassan?","acceptedAnswer":{"@type":"Answer","text":"Godkännandet upphör att gälla. Butiken hämtar en ny offert i kassan och jämför med de godkända villkoren. Med standardtoleransen noll ger varje prishöjning svaret 409 terms_changed med en skillnadslista och ingen överlämningsadress. Kunden måste godkänna de nya villkoren."}},{"@type":"Question","name":"Vad är godkända villkor i SACP?","acceptedAnswer":{"@type":"Answer","text":"Godkända villkor är en ögonblicksbild av exakt det erbjudande kunden godkände: säljare, varor, antal, styckpris, skatter, fraktsätt, fraktkostnad och leveranstid, totalsumma, valuta och giltighetstid. Agenten tar en SHA-256-hash av den i kanonisk JSON och butiken kontrollerar hashen igen i kassan."}},{"@type":"Question","name":"Hur kontrollerar kunden vad hen godkänner?","acceptedAnswer":{"@type":"Answer","text":"Bekräftelsesidan måste visa exakt de bundna villkoren, och dessutom en kort form av hashen och sista giltighetstid. Om något skiljer sig från det som godkändes visar sidan en skillnadslista och frågar igen. En agents sammanfattning ersätter aldrig den sidan."}},{"@type":"Question","name":"Kan kunden tillåta små prisändringar?","acceptedAnswer":{"@type":"Answer","text":"Ja, med toleranspolicyn i ögonblicksbilden. Standard är noll för prishöjningar. Huvudmannen kan sätta en högsta ökning i procent, belopp eller totalsumma. Byte av säljare, vara, antal eller valuta tolereras aldrig."}}]}</script>
 </head>
 <body>
@@ -42,7 +42,7 @@
 <header class="top">
   <a class="brand" href="/sv/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
   <div class="top-meta">
-    <span class="draft">SACP · 1.2.0-draft</span>
+    <span class="draft">SACP · 1.3.0-draft</span>
     <nav class="langs" aria-label="Språk">
       <a href="/intent-binding/" lang="en" hreflang="en">English</a>
       <a href="/sv/intent-binding/" lang="sv" hreflang="sv" aria-current="page">Svenska</a>
@@ -55,7 +55,8 @@
     <a href="/sv/">Översikt</a>
     <a href="/sv/architecture/">Arkitektur</a>
     <a href="/sv/nwip/">NWIP</a>
-    <a href="/sv/spec/">API-skelett</a>
+    <a href="/sv/spec/">OpenAPI</a>
+    <a href="/sv/api/">REST-profil</a>
     <a href="/sv/discovery/">Upptäckt</a>
     <a href="/sv/intent-binding/" aria-current="page">Godkända villkor</a>
     <a href="/sv/authority/">Behörighet</a>
@@ -159,7 +160,11 @@
     <h2 id="errors">Felkroppar</h2>
     <p>Schema: <a href="/schemas/checkout-outcomes.schema.json"><code>/schemas/checkout-outcomes.schema.json</code></a>. Exempel på en 409 när styckpriset steg från 1290.00 till 1390.00:</p>
     <pre><code>{
+  "type": "https://agenthandelstandard.se/api/#err-terms_changed",
+  "title": "Terms changed",
+  "status": 409,
   "code": "terms_changed",
+  "retryable": false,
   "approved_terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb",
   "current_terms_hash": "sha256:04a669ab1d22ffccdd4bc5e6e2a4b997a72b38c8a7ab46b45f4ed627a435af7b",
   "within_tolerance": false,
@@ -275,9 +280,9 @@
 </div>
 <footer>
   <span>LineSpotting AB · December 2026</span>
-  <nav aria-label="Legal">
-    <a href="/tos/">Terms</a>
-    <a href="https://linespotting.com/privacy-policy/">Privacy</a>
+  <nav aria-label="Juridik">
+    <a href="/sv/tos/">Villkor</a>
+    <a href="https://linespotting.com/privacy-policy/">Integritet</a>
     <a href="https://github.com/LinespottingOrg/AgentHandelStandard">GitHub</a>
     <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>
   </nav>

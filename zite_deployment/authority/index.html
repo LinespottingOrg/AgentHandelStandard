@@ -34,15 +34,15 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#163A5F">
 <link rel="stylesheet" href="/css/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agenthandelstandard.se/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agenthandelstandard.se/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://agenthandelstandard.se/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/authority/#article","headline":"Authority and mandates","name":"SACP authority and mandates","description":"SACP 1.1.0-draft authority layer: a signed mandate separates an agent's ability to pay from its authority to commit, with delegation, limits, approval matrix, revocation, audit trail and two conformance levels.","url":"https://agenthandelstandard.se/authority/","inLanguage":"en","datePublished":"2026-12-04","dateModified":"2026-12-04","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agenthandelstandard.se/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agenthandelstandard.se/#website"}}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does SACP separate an agent's ability to pay from its authority to commit?","acceptedAnswer":{"@type":"Answer","text":"Capability is that the agent can call the shop API. Authority is a signed mandate that names the principal, who delegated, the categories and merchants allowed, the spend limits and the validity. The shop or payment side verifies that the mandate covers the exact transaction before it commits. A valid API key alone is never authority."}},{"@type":"Question","name":"What is a mandate in SACP?","acceptedAnswer":{"@type":"Answer","text":"A mandate is a signed object that states the principal, the delegation chain, the agent, scope, per-transaction and period limits, an approval policy reference, a status address for revocation, and a validity window. It is the only thing SACP accepts as authority to commit the buyer."}},{"@type":"Question","name":"What happens when a purchase is above an approval threshold?","acceptedAnswer":{"@type":"Answer","text":"The shop answers 428 approval_required and names the approvers needed. Named human approvers sign an approval bound to the terms hash. Without enough valid approvals no handoff is issued."}},{"@type":"Question","name":"Can SACP work with an external authority or governance provider?","acceptedAnswer":{"@type":"Answer","text":"Yes. SACP defines only the claims, the signature format and the check result. Any provider can issue mandates, hold the approval matrix and run the policy engine, as long as the shop trusts the issuer. No vendor is a dependency."}},{"@type":"Question","name":"How is a mandate revoked?","acceptedAnswer":{"@type":"Answer","text":"The mandate carries a status address. Revocation applies at once to every new commit. The verifier must read a status no older than max_check_age_seconds, and refuses when the status cannot be read."}},{"@type":"Question","name":"What are the SACP authority levels?","acceptedAnswer":{"@type":"Answer","text":"Consumer level: one person, a signed limit and validity, and approval at the handoff. Enterprise level: a delegation chain, scope, period limits, an approval matrix with named approvers, signed approval evidence, a fresh revocation check and an append-only audit trail. A shop that advertises neither behaves as in 1.0.0."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agenthandelstandard.se/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agenthandelstandard.se/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://agenthandelstandard.se/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/authority/#article","headline":"Authority and mandates","name":"SACP authority and mandates","description":"SACP 1.1.0-draft authority layer: a signed mandate separates an agent's ability to pay from its authority to commit, with delegation, limits, approval matrix, revocation, audit trail and two conformance levels.","url":"https://agenthandelstandard.se/authority/","inLanguage":"en","datePublished":"2026-12-04","dateModified":"2026-12-05","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agenthandelstandard.se/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agenthandelstandard.se/#website"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does SACP separate an agent's ability to pay from its authority to commit?","acceptedAnswer":{"@type":"Answer","text":"Capability is that the agent can call the shop API. Authority is a signed mandate that names the principal, who delegated, the categories and merchants allowed, the spend limits and the validity. The shop or payment side verifies that the mandate covers the exact transaction before it commits. A valid API key alone is never authority."}},{"@type":"Question","name":"What is a mandate in SACP?","acceptedAnswer":{"@type":"Answer","text":"A mandate is a signed object that states the principal, the delegation chain, the agent, scope, per-transaction and period limits, an approval policy reference, a status address for revocation, and a validity window. It is the only thing SACP accepts as authority to commit the buyer."}},{"@type":"Question","name":"What happens when a purchase is above an approval threshold?","acceptedAnswer":{"@type":"Answer","text":"The shop answers 428 approval_required and names the approvers needed. Named human approvers sign an approval bound to the terms hash. Without enough valid approvals no handoff is issued."}},{"@type":"Question","name":"Can SACP work with an external authority or governance provider?","acceptedAnswer":{"@type":"Answer","text":"Yes. SACP defines only the claims, the signature format and the check result. Any provider can issue mandates, hold the approval matrix and run the policy engine, as long as the shop trusts the issuer. No vendor is a dependency."}},{"@type":"Question","name":"How is a mandate revoked?","acceptedAnswer":{"@type":"Answer","text":"The mandate carries a status address. Revocation applies at once to every new commit. The verifier must read a status no older than max_check_age_seconds, and refuses when the status cannot be read."}},{"@type":"Question","name":"What are the SACP authority levels?","acceptedAnswer":{"@type":"Answer","text":"Consumer level: one person, a signed limit and validity, and approval at the handoff. Enterprise level: a delegation chain, scope, period limits, an approval matrix with named approvers, signed approval evidence, a fresh revocation check and an append-only audit trail. A shop that advertises neither behaves as in 1.0.0."}},{"@type":"Question","name":"How does SACP keep a human in the loop when an agent buys at scale?","acceptedAnswer":{"@type":"Answer","text":"A person approves a policy once instead of each checkout. A standing mandate or batch approval holds limits per order, per day, per supplier and per category, and a validity window. Checkouts inside the policy may run autonomous. Anything outside it escalates to human_handoff with a 403 authority_denied. Review is by exception, and every decision is written to a per-mandate audit log."}},{"@type":"Question","name":"Is a SACP mandate a signed, scoped and expiring token?","acceptedAnswer":{"@type":"Answer","text":"Yes. A mandate is a JWS signed with EdDSA or ES256 and verified against the issuer JWKS. It carries scope and limits that only narrow along the delegation chain, a required validity window, and the thumbprint of the key the agent signs with, so a copied mandate is useless without that key. Status is checked for revocation."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
   <div class="top-meta">
-    <span class="draft">SACP · 1.2.0-draft</span>
+    <span class="draft">SACP · 1.3.0-draft</span>
     <nav class="langs" aria-label="Language">
       <a href="/authority/" lang="en" hreflang="en" aria-current="page">English</a>
       <a href="/phases/">Shopping and checkout</a>
@@ -56,10 +56,12 @@
     <a href="/">Overview</a>
     <a href="/architecture/">Architecture</a>
     <a href="/nwip/">NWIP</a>
-    <a href="/spec/">API skeleton</a>
+    <a href="/spec/">OpenAPI</a>
+    <a href="/api/">REST profile</a>
     <a href="/discovery/">Discovery</a>
     <a href="/intent-binding/">Approved terms</a>
     <a href="/authority/" aria-current="page">Authority</a>
+    <a href="/phases/">Shopping and checkout</a>
     <a href="/aeo/">AEO</a>
     <a href="/plugins/">Plugins</a>
     <a href="/verification/">Verification mark</a>
@@ -92,6 +94,15 @@
         <tr><td><code>validity</code></td><td><code>not_before</code> and <code>not_after</code>.</td></tr>
       </tbody>
     </table>
+    <h2 id="signed-token">The mandate is a signed, scoped, expiring token</h2>
+    <p>A mandate is not a bearer password. It is a token with five properties, and the shop checks each one before it relies on it. Added to this page in <code>1.3.0-draft</code> from community feedback. The format itself is unchanged since <code>1.1.0</code>.</p>
+    <ul class="clean">
+      <li><strong>Signed.</strong> The mandate is a JWS (compact serialization) over the mandate JSON. The algorithm is <code>EdDSA</code> or <code>ES256</code>. A verifier must reject <code>none</code> and every shared-secret (HMAC) algorithm. The header <code>kid</code> selects the key in the issuer's JWKS at <code>issuer.jwks_uri</code>, or in a trusted issuer listed in the shop's discovery document.</li>
+      <li><strong>Scoped.</strong> <code>scope</code> and <code>limits</code> name what is allowed. A missing list means nothing is allowed. Each link in the delegation chain can only narrow.</li>
+      <li><strong>Expiring.</strong> <code>validity.not_before</code> and <code>validity.not_after</code> are required. A mandate outside its window is refused with <code>mandate_expired</code> or <code>mandate_not_yet_valid</code>. A short window is safer than a long one.</li>
+      <li><strong>Bound to its holder.</strong> <code>agent.key_thumbprint</code> must equal the RFC 7638 thumbprint of the key that signs the request (<a href="/api/#identification">REST profile</a>). A copied mandate is useless without that key.</li>
+      <li><strong>Revocable.</strong> The shop reads the status at <code>revocation.status_uri</code> and refuses a mandate it cannot confirm as <code>active</code>.</li>
+    </ul>
     <h2 id="delegation">Delegation</h2>
     <p>Each link in <code>delegation_chain</code> may only narrow what it received. A delegate cannot grant a higher limit, a wider scope or a longer validity than its delegator holds. The suggested maximum depth is 5. A chain that widens anything is <code>delegation_invalid</code>.</p>
     <h2 id="limits">Scope and limits</h2>
@@ -165,6 +176,32 @@
 }</code></pre>
     <h2 id="revocation">Revocation</h2>
     <p>The principal, or anyone higher in the delegation chain, can revoke or suspend a mandate at any time. The issuer or authority provider serves its status at <code>revocation.status_uri</code> as <code>active</code>, <code>suspended</code> or <code>revoked</code>, with <code>as_of</code> (schema: <code>$defs/MandateStatus</code> in <a href="/schemas/mandate.schema.json"><code>mandate.schema.json</code></a>). Revocation applies at once to every new commit. If the status cannot be read or is older than <code>max_check_age_seconds</code>, the verifier refuses with <code>status_unavailable</code>. Revoking does not undo a purchase already committed.</p>
+    <h2 id="standing-mandates">Standing mandates and batch approval</h2>
+    <p>Asking a person to approve every checkout does not scale. A person entitled to bind the buyer can instead approve a <strong>policy</strong> once. The policy travels in the mandate, in the optional object <code>standing</code> (added in <code>1.3.0-draft</code> from community feedback, schema: <a href="/schemas/mandate.schema.json"><code>mandate.schema.json</code></a>, example: <a href="/files/example-standing-mandate.json"><code>example-standing-mandate.json</code></a>). A checkout inside the policy may run with <code>checkout_mode</code> <code>autonomous</code>. Anything outside the policy escalates to <code>human_handoff</code>, where a person approves that one checkout.</p>
+    <table>
+      <thead><tr><th scope="col">Field</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>standing.mode</code></td><td><code>standing</code>: the policy applies for the whole validity window. <code>batch</code>: it applies to a bounded set of orders.</td></tr>
+        <tr><td><code>policy.per_order</code>, <code>per_day</code>, <code>max_orders_per_day</code></td><td>Limit per checkout, spend per day and number of orders per day. The day is a UTC day.</td></tr>
+        <tr><td><code>policy.per_supplier_per_day</code></td><td>Spend per day at one supplier. The allowed suppliers are <code>scope.merchants</code>.</td></tr>
+        <tr><td><code>policy.per_category[]</code></td><td>A category and its spend per day. The allowed categories are <code>scope.categories</code>.</td></tr>
+        <tr><td><code>policy.batch</code></td><td><code>max_orders</code> and <code>max_total</code> for mode <code>batch</code>.</td></tr>
+        <tr><td><code>validity</code></td><td>The window of the whole mandate. A standing policy outside it is not valid.</td></tr>
+        <tr><td><code>policy_approval</code></td><td>The signed approval of the policy itself: <code>approval_id</code> and <code>approved_at</code>. It is an approval as in <a href="#approval">the matrix above</a>, given by someone entitled to bind the principal.</td></tr>
+        <tr><td><code>outside_policy</code></td><td>Always <code>human_handoff</code>.</td></tr>
+        <tr><td><code>review</code></td><td><code>exception_only</code> (default), <code>sample</code> or <code>all</code>, and a digest interval.</td></tr>
+        <tr><td><code>audit_log_uri</code></td><td>The per-mandate audit log. Required.</td></tr>
+      </tbody>
+    </table>
+    <ul class="clean">
+      <li>A shop that accepts a standing mandate must check every checkout against every limit in the policy and against the mandate's own <code>scope</code> and <code>limits</code>, and keep the day counters. It advertises the capability <code>authority.standing</code>.</li>
+      <li>Inside the policy, no per-checkout approval is needed. The terms are still bound: the <code>terms_hash</code> of <a href="/api/#concurrency">confirm</a> applies, and a price change outside the tolerance is still <code>409 terms_changed</code>. A threshold in <code>approval_policy</code> still wins over the standing policy.</li>
+      <li>Outside the policy (a limit is passed, the supplier or category is not listed, the window has closed) the shop must not run the checkout autonomously. It answers <code>403 authority_denied</code> with the reason <code>outside_standing_policy</code> and the specific reason, for example <code>limit_per_period</code>. The agent may prepare the same items again as <code>human_handoff</code>.</li>
+      <li><strong>Exception-only review.</strong> The reviewer sees escalations, denials and anomalies, not every order: a checkout that escalated, a policy used up to 80 percent or more, a refund, a denied mandate. Everything else goes into a digest. Review by exception is a choice in the mandate, not a way to skip the log.</li>
+      <li><strong>Per-mandate audit log.</strong> Every decision under the mandate, inside the policy or not, is appended to an append-only log keyed by <code>mandate_id</code> and chained by hash as in <a href="#audit">the audit trail</a>. The principal and the reviewer can read it at <code>audit_log_uri</code>. Each record carries the <a href="/api/#agent-reference">agent reference</a>.</li>
+      <li>Revocation or suspension of the mandate stops the standing policy at once for every new checkout.</li>
+    </ul>
+    <p>The numbers an issuer puts in a policy are its own. SACP sets no limit.</p>
     <h2 id="audit">Audit trail and evidence</h2>
     <p>Every authority decision, covered or not, is written to an append-only record. Each record points to the hash of the one before it, so a gap or an edit can be seen.</p>
     <pre><code>{
@@ -174,6 +211,7 @@
   "mandate_id": "mnd_2026_12_0042",
   "terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb",
   "agent_id": "agent:buyer-agent-7",
+  "agent_reference": "dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ/mnd_2026_12_0042/co_7f3a91",
   "decision": "covered",
   "reasons": [],
   "approval_ids": [
@@ -331,9 +369,12 @@
 }</code></pre>
     <p>Request to <code>POST /checkout/prepare</code> carries the mandate and the approvals beside <code>approved_terms</code>, as in <a href="/intent-binding/#example">the example</a>. A covered answer:</p>
     <pre><code>{
+  "checkout_id": "co_41c9",
+  "status": "awaiting_human",
+  "terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb",
   "handoff": {
     "type": "swish",
-    "url": "https://shop.example.se/pay/h_41c9"
+    "url": "https://shop.example.se/pay/co_41c9"
   },
   "terms_check": {
     "status": "match",
@@ -368,6 +409,10 @@
     <p>The mandate carries a status address. Revocation applies at once to every new commit. The verifier must read a status no older than max_check_age_seconds, and refuses when the status cannot be read.</p>
     <h3 id="authority-levels">What are the SACP authority levels?</h3>
     <p>Consumer level: one person, a signed limit and validity, and approval at the handoff. Enterprise level: a delegation chain, scope, period limits, an approval matrix with named approvers, signed approval evidence, a fresh revocation check and an append-only audit trail. A shop that advertises neither behaves as in 1.0.0.</p>
+    <h3 id="standing-mandates-at-scale">How does SACP keep a human in the loop when an agent buys at scale?</h3>
+    <p>A person approves a policy once instead of each checkout. A standing mandate or batch approval holds limits per order, per day, per supplier and per category, and a validity window. Checkouts inside the policy may run autonomous. Anything outside it escalates to human_handoff with a 403 authority_denied. Review is by exception, and every decision is written to a per-mandate audit log.</p>
+    <h3 id="mandate-signed-scoped-token">Is a SACP mandate a signed, scoped and expiring token?</h3>
+    <p>Yes. A mandate is a JWS signed with EdDSA or ES256 and verified against the issuer JWKS. It carries scope and limits that only narrow along the delegation chain, a required validity window, and the thumbprint of the key the agent signs with, so a copied mandate is useless without that key. Status is checked for revocation.</p>
     <p class="note">Rendered from <code>docs/authority.md</code> in LinespottingOrg/AgentHandelStandard. December 2026 draft. Not an ISO standard.</p>
   </main>
 </div>

@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>API skeleton — AgentHandel Standard</title>
-<meta name="description" content="SACP 1.2.0-draft OpenAPI skeleton for agents: discovery, catalog search, product lookup, shipping quotes, and checkout handoff. Body schemas are still open.">
+<title>OpenAPI — AgentHandel Standard</title>
+<meta name="description" content="SACP 1.3.0-draft OpenAPI 3.1 document for agents: discovery, catalog search with cursors, product, shipping quote, negotiation, item collection, checkout prepare, status, confirm and cancel, and signed webhooks. Request and response schemas are defined.">
 <meta name="author" content="LineSpotting AB">
 <link rel="canonical" href="https://agenthandelstandard.se/spec/">
 <link rel="alternate" hreflang="en" href="https://agenthandelstandard.se/spec/">
 <link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/sv/spec/">
 <link rel="alternate" hreflang="x-default" href="https://agenthandelstandard.se/spec/">
 <link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
-<meta property="og:title" content="API skeleton — AgentHandel Standard">
-<meta property="og:description" content="SACP 1.2.0-draft OpenAPI skeleton for agents: discovery, catalog search, product lookup, shipping quotes, and checkout handoff. Body schemas are still open.">
+<meta property="og:title" content="OpenAPI — AgentHandel Standard">
+<meta property="og:description" content="SACP 1.3.0-draft OpenAPI 3.1 document for agents: discovery, catalog search with cursors, product, shipping quote, negotiation, item collection, checkout prepare, status, confirm and cancel, and signed webhooks. Request and response schemas are defined.">
 <meta property="og:image" content="https://agenthandelstandard.se/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -23,11 +23,10 @@
 <meta property="og:locale" content="en_GB">
 <meta property="og:locale:alternate" content="sv_SE">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="API skeleton — AgentHandel Standard">
-<meta name="twitter:description" content="SACP 1.2.0-draft OpenAPI skeleton for agents: discovery, catalog search, product lookup, shipping quotes, and checkout handoff. Body schemas are still open.">
+<meta name="twitter:title" content="OpenAPI — AgentHandel Standard">
+<meta name="twitter:description" content="SACP 1.3.0-draft OpenAPI 3.1 document for agents: discovery, catalog search with cursors, product, shipping quote, negotiation, item collection, checkout prepare, status, confirm and cancel, and signed webhooks. Request and response schemas are defined.">
 <meta name="twitter:image" content="https://agenthandelstandard.se/og.png">
 <meta name="twitter:image:alt" content="AgentHandel Standard, Swedish Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
-<link rel="alternate" type="application/yaml" href="https://agenthandelstandard.se/openapi/sacp-v1.yaml" title="OpenAPI skeleton">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
@@ -35,14 +34,16 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#163A5F">
 <link rel="stylesheet" href="/css/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agenthandelstandard.se/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agenthandelstandard.se/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://agenthandelstandard.se/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/spec/#article","headline":"API skeleton","name":"SACP OpenAPI skeleton","description":"SACP 1.2.0-draft OpenAPI skeleton for agents: discovery, catalog search, product lookup, shipping quotes, and checkout handoff. Body schemas are still open.","url":"https://agenthandelstandard.se/spec/","inLanguage":"en","datePublished":"2026-12-02","dateModified":"2026-12-04","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agenthandelstandard.se/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agenthandelstandard.se/#website"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agenthandelstandard.se/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agenthandelstandard.se/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://agenthandelstandard.se/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/spec/#article","headline":"OpenAPI","name":"SACP OpenAPI document","description":"SACP 1.3.0-draft OpenAPI 3.1 document for agents: discovery, catalog search with cursors, product, shipping quote, negotiation, item collection, checkout prepare, status, confirm and cancel, and signed webhooks. Request and response schemas are defined.","url":"https://agenthandelstandard.se/spec/","inLanguage":"en","datePublished":"2026-12-05","dateModified":"2026-12-05","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agenthandelstandard.se/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agenthandelstandard.se/#website"}}]}</script>
+<link rel="alternate" type="application/yaml" href="https://agenthandelstandard.se/openapi.yaml" title="OpenAPI">
+<link rel="alternate" type="application/json" href="https://agenthandelstandard.se/openapi.json" title="OpenAPI JSON">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
   <div class="top-meta">
-    <span class="draft">SACP · 1.2.0-draft</span>
+    <span class="draft">SACP · 1.3.0-draft</span>
     <nav class="langs" aria-label="Language">
       <a href="/spec/" lang="en" hreflang="en" aria-current="page">English</a>
       <a href="/sv/spec/" lang="sv" hreflang="sv">Svenska</a>
@@ -55,7 +56,8 @@
     <a href="/">Overview</a>
     <a href="/architecture/">Architecture</a>
     <a href="/nwip/">NWIP</a>
-    <a href="/spec/" aria-current="page">API skeleton</a>
+    <a href="/spec/" aria-current="page">OpenAPI</a>
+    <a href="/api/">REST profile</a>
     <a href="/discovery/">Discovery</a>
     <a href="/intent-binding/">Approved terms</a>
     <a href="/authority/">Authority</a>
@@ -64,57 +66,75 @@
     <a href="/plugins/">Plugins</a>
     <a href="/verification/">Verification mark</a>
     <a href="/article/">The automated future</a>
-    <a href="/verification/">Verification mark</a>
     <a href="/related-standards/">Related Standards</a>
     <a href="/changelog/">Changelog</a>
   </nav>
   <main id="main">
     <p class="kicker">Document 03 · OpenAPI 3.1.0</p>
-    <h1>API skeleton</h1>
-    <p class="lede">Catalog search, shipping quotes, negotiation, item collection, and a purchase handoff. Handoff names are Swish, IBAN, card, and crypto. Request and response bodies are not fully specified in this draft.</p>
-    <p>Server template: <code>https://example.com/wp-json/agent-commerce/v1</code></p>
-    <p>Stable machine-readable copy: <a href="/openapi/sacp-v1.yaml"><code>/openapi/sacp-v1.yaml</code></a> (also at <a href="/files/sacp-v1.yaml"><code>/files/sacp-v1.yaml</code></a>). Served as <code>application/yaml</code>.</p>
-
+    <h1>OpenAPI</h1>
+    <p class="lede">Every SACP call with request and response schemas, security schemes, error responses and webhooks. Handoff names are Swish, IBAN, card, and crypto. The rules for people are in the REST profile.</p>
+    <p>Server template: <code>https://{host}{basePath}</code>. The defaults are <code>shop.example.se</code> and <code>/wp-json/agent-commerce/v1</code>.</p>
+    <p>Machine-readable copies: <a href="/openapi.yaml"><code>/openapi.yaml</code></a> (<code>application/yaml</code>), <a href="/openapi.json"><code>/openapi.json</code></a> (<code>application/json</code>) and the older name <a href="/openapi/sacp-v1.yaml"><code>/openapi/sacp-v1.yaml</code></a> (the same document, also at <a href="/files/sacp-v1.yaml"><code>/files/sacp-v1.yaml</code></a>). The rules for people are in the <a href="/api/">REST profile</a>.</p>
     <article class="op">
       <h2><span class="verb">GET</span> <span class="path">/.well-known/sacp</span></h2>
-      <p>Discovery document. Response 200: capability document. On this documentation host the same JSON is also at <a href="/.well-known/sacp.json"><code>/.well-known/sacp.json</code></a> and <a href="/.well-known/agent-commerce"><code>/.well-known/agent-commerce</code></a>.</p>
+      <p>Discovery document. The capability document. On this documentation host the same JSON is also at <a href="/.well-known/sacp.json"><code>/.well-known/sacp.json</code></a> and <a href="/.well-known/agent-commerce"><code>/.well-known/agent-commerce</code></a>. A shop that follows the REST profile advertises <code>extensions.rest</code>.</p>
+      <p><code>operationId</code>: <code>getDiscovery</code>. Responses: <code>200, 400, 429, 500</code>. Signature optional.</p>
+    </article>
+    <article class="op">
+      <h2><span class="verb">GET</span> <span class="path">/.well-known/jwks.json</span></h2>
+      <p>The public signing keys of the shop (JSON Web Key Set). They verify <code>quote_signature</code> and webhook signatures.</p>
+      <p><code>operationId</code>: <code>getJwks</code>. Responses: <code>200, 429, 500</code>. Signature optional.</p>
     </article>
     <article class="op">
       <h2><span class="verb">POST</span> <span class="path">/catalog/search</span></h2>
-      <p>Search products. JSON body is required.</p>
-      <table>
-        <thead><tr><th scope="col">Field</th><th scope="col">Type</th></tr></thead>
-        <tbody>
-          <tr><td><code>query</code></td><td>string</td></tr>
-          <tr><td><code>max_price</code></td><td>number</td></tr>
-        </tbody>
-      </table>
-      <p>Response 200: matching products. The product schema is not defined yet.</p>
+      <p>Search products. Request: <code>query</code>, <code>max_price</code> (a money object), <code>limit</code> and <code>cursor</code>. Response: <code>items</code> and <code>next_cursor</code>. A plain number as <code>max_price</code> is deprecated.</p>
+      <p><code>operationId</code>: <code>searchCatalog</code>. Responses: <code>200, 400, 401, 422, 429, 500</code>. Signature optional.</p>
     </article>
     <article class="op">
       <h2><span class="verb">GET</span> <span class="path">/catalog/product/{id}</span></h2>
-      <p>Product details. <code>id</code> is a required path string. Response 200: product.</p>
+      <p>Product details. <code>id</code> is a required path string. Response: the product with a money price and availability. Supports <code>If-None-Match</code>.</p>
+      <p><code>operationId</code>: <code>getProduct</code>. Responses: <code>200, 304, 400, 401, 404, 429, 500</code>. Signature optional.</p>
     </article>
     <article class="op">
       <h2><span class="verb">POST</span> <span class="path">/shipping/quote</span></h2>
-      <p>Shipping quotes. JSON body is required. The body schema is an open object in this draft. Response 200: shipping options.</p>
+      <p>Shipping quotes for items and a destination (country, and a postcode only when the carrier needs it). Response: shipping options with a money cost and an ETA date.</p>
+      <p><code>operationId</code>: <code>quoteShipping</code>. Responses: <code>200, 400, 401, 422, 429, 500</code>. Signature optional.</p>
     </article>
     <article class="op">
       <h2><span class="verb">POST</span> <span class="path">/negotiation/offer</span></h2>
-      <p>Negotiate an offer. JSON body is required. The body schema is an open object in this draft. Response 200: offer handoff. No response schema. This call does not create an order.</p>
+      <p>Negotiate an offer. Response: accepted, countered or rejected, with a counter price. This call does not create an order.</p>
+      <p><code>operationId</code>: <code>negotiateOffer</code>. Responses: <code>200, 400, 401, 422, 429, 500</code>. Signature optional.</p>
     </article>
     <article class="op">
       <h2><span class="verb">POST</span> <span class="path">/collection/items</span></h2>
-      <p>Collect items. JSON body is required. The body schema is an open object in this draft. Response 200: item collection. No response schema. This call does not create an order.</p>
+      <p>Collect items. Needs an <code>Idempotency-Key</code>. Response: a collection with current prices and a subtotal. This call does not create an order.</p>
+      <p><code>operationId</code>: <code>collectItems</code>. Responses: <code>200, 400, 401, 422, 429, 500</code>. Signature optional.</p>
     </article>
     <article class="op">
       <h2><span class="verb">POST</span> <span class="path">/checkout/prepare</span></h2>
-      <p>Prepare the purchase handoff. JSON body is required. The body schema is an open object in this draft.</p>
-      <p>Response 200: a handoff URL for Swish, IBAN, card, crypto, or another name the shop declares. No card number. No private key. No success response schema.</p>
-      <p>New in 1.1.0-draft, both optional. <code>approved_terms</code> carries the terms snapshot the customer approved and its hash. The shop re-quotes and answers 409 <code>terms_changed</code> with a diff if a material term changed. See <a href="/intent-binding/">approved terms</a>. <code>authority</code> carries a signed mandate and signed approvals. The shop answers 403 <code>authority_denied</code> or 428 <code>approval_required</code> if the mandate does not cover the exact terms. See <a href="/authority/">authority</a>. The 403, 409 and 428 bodies have JSON Schemas in <a href="/schemas/checkout-outcomes.schema.json"><code>/schemas/</code></a>.</p>
-      <p>New in 1.2.0-draft. When the shop advertises <code>agent.lane</code>, the request also carries <code>agent</code> (or the headers <code>SACP-Agent-Id</code>, <code>SACP-Agent-Phase</code> and <code>SACP-Checkout-Mode</code>). <code>agent_phase</code> must be <code>checkout</code>. A mismatch or a missing declaration returns 400. Autonomous checkout is offered only when the shop advertises <code>checkout.autonomous</code>. See <a href="/phases/">agentic shopping and agentic checkout</a>.</p>
+      <p>Prepare the purchase handoff. Signed (RFC 9421) or over mutual TLS. Needs an <code>Idempotency-Key</code>. Creates a checkout resource. With <code>human_handoff</code> the status is <code>awaiting_human</code> and the answer has a handoff URL for Swish, IBAN, card, crypto, or another name the shop declares. With <code>autonomous</code> the status is <code>ready_to_confirm</code>. No card number. No private key. Optional <code>approved_terms</code> (<a href="/intent-binding/">approved terms</a>: 409 <code>terms_changed</code>), <code>authority</code> (<a href="/authority/">authority</a>: 403, 428), <code>agent</code> and <code>webhook</code>. When the shop advertises <code>agent.lane</code>, <code>agent_phase</code> must be <code>checkout</code> (<a href="/phases/">shopping and checkout</a>).</p>
+      <p><code>operationId</code>: <code>prepareCheckout</code>. Responses: <code>200, 400, 401, 403, 409, 422, 428, 429, 500</code>. Signature or mutual TLS required.</p>
     </article>
-    <p class="note">The merchant stays merchant of record. Payment authorization stays a human-in-the-loop handoff. Rendered from <code>openapi/sacp-v1.yaml</code>.</p>
+    <article class="op">
+      <h2><span class="verb">GET</span> <span class="path">/checkout/{checkout_id}</span></h2>
+      <p>Read a checkout. The status, the current terms hash and, when it exists, the order. Returns a strong <code>ETag</code>, the value for <code>If-Match</code> on confirm. Supports <code>If-None-Match</code>. Signed.</p>
+      <p><code>operationId</code>: <code>getCheckout</code>. Responses: <code>200, 304, 400, 401, 404, 410, 429, 500</code>. Signature or mutual TLS required.</p>
+    </article>
+    <article class="op">
+      <h2><span class="verb">POST</span> <span class="path">/checkout/{checkout_id}/confirm</span></h2>
+      <p>Confirm an autonomous checkout and create an order. Only when the shop advertises <code>checkout.autonomous</code>. Needs <code>If-Match</code> and an <code>Idempotency-Key</code>. The body carries the <code>terms_hash</code> the agent commits to. The shop re-quotes: 412 for a stale checkout, 409 <code>terms_changed</code> for changed terms, 403 or 428 for the mandate. Nothing is confirmed unless every check passes. Signed.</p>
+      <p><code>operationId</code>: <code>confirmCheckout</code>. Responses: <code>200, 400, 401, 403, 404, 409, 410, 412, 422, 428, 429, 500</code>. Signature or mutual TLS required.</p>
+    </article>
+    <article class="op">
+      <h2><span class="verb">POST</span> <span class="path">/checkout/{checkout_id}/cancel</span></h2>
+      <p>Cancel a checkout that is not confirmed. Idempotent. Needs an <code>Idempotency-Key</code>. Signed.</p>
+      <p><code>operationId</code>: <code>cancelCheckout</code>. Responses: <code>200, 400, 401, 404, 409, 410, 429, 500</code>. Signature or mutual TLS required.</p>
+    </article>
+    <article class="op">
+      <h2><span class="verb">POST</span> <span class="path">webhook (shop to agent)</span></h2>
+      <p>The shop calls the webhook URL the agent gave in <code>POST /checkout/prepare</code>. Signed by the shop (RFC 9421, <code>sacp-webhook-1</code>). Events: <code>checkout.confirmed</code>, <code>checkout.expired</code>, <code>checkout.cancelled</code>, <code>checkout.failed</code>. See <a href="/api/#webhooks">webhooks</a>.</p>
+    </article>
+    <p class="note">The merchant stays merchant of record. Payment authorization stays a human-in-the-loop handoff, except where a shop offers autonomous checkout under a mandate. Rendered from <code>openapi/sacp-v1.yaml</code>.</p>
   </main>
 </div>
 <footer>

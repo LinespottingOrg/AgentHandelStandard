@@ -2,6 +2,26 @@
 
 What changed in each version of the AgentHandel Standard (SACP).
 
+## 1.3.0-draft · 2026-12-05
+
+Minor version. Additive. A shop that does not advertise `rest.profile` behaves as in 1.2.0. One field is deprecated, none is removed.
+
+- Added the [REST profile](https://agenthandelstandard.se/api/): transport and TLS, versioning and deprecation, HTTP Message Signatures (RFC 9421) with key discovery through JWKS and a replay defence, `Idempotency-Key`, RFC 9457 problem+json errors with an [error code registry](https://agenthandelstandard.se/api/#error-registry), cursor pagination, rate-limit headers, ETag with `If-Match`, formats for money, time and country, signed webhooks, security and privacy rules, and the conformance levels `rest-core`, `rest-checkout` and `rest-enterprise`.
+- Added the OpenAPI 3.1 document [`/openapi.yaml`](https://agenthandelstandard.se/openapi.yaml) and [`/openapi.json`](https://agenthandelstandard.se/openapi.json), with request and response schemas, security schemes, error responses and webhooks. It replaces the skeleton and is also served at `/openapi/sacp-v1.yaml`. It passes `redocly lint` with no warnings.
+- Added three checkout calls and the checkout resource: `GET /checkout/{checkout_id}`, `POST /checkout/{checkout_id}/confirm` (autonomous checkout only) and `POST /checkout/{checkout_id}/cancel`, with the states `awaiting_human`, `ready_to_confirm`, `confirmed`, `expired`, `cancelled` and `failed`.
+- Added JSON Schemas [`rest.schema.json`](https://agenthandelstandard.se/schemas/rest.schema.json), [`problem.schema.json`](https://agenthandelstandard.se/schemas/problem.schema.json) and [`discovery.schema.json`](https://agenthandelstandard.se/schemas/discovery.schema.json), the [error registry](https://agenthandelstandard.se/files/sacp-error-registry.json) and signature test vectors.
+- Changed the error bodies of 1.1.0 and 1.2.0: they are now also `application/problem+json` and carry `type`, `title` and `status`. Every existing member stays.
+- Changed `POST /checkout/prepare`: the answer carries `checkout_id` and `status`, and `handoff` is present only for `human_handoff`.
+- Deprecated a plain number as `max_price` in catalog search. Use a money object with a decimal-string amount and an ISO 4217 currency.
+- Changed the discovery example: capabilities `checkout.status` and `rest.profile`, the extension `extensions.rest`, and the endpoints for status, cancel and keys.
+- Added answers to [the FAQ](https://agenthandelstandard.se/aeo/#how-agent-authenticates).
+- Added from community feedback: [standing mandates and batch approval](https://agenthandelstandard.se/authority/#standing-mandates), with limits per order, per day, per supplier and per category, escalation to `human_handoff` outside the policy, exception-only review and a per-mandate audit log. New optional mandate member `standing`, new reason `outside_standing_policy`, new capability `authority.standing`.
+- Added from community feedback: the [agent reference](https://agenthandelstandard.se/api/#agent-reference) (`key_id`, `mandate_id`, `checkout_id`, `ref`) as a critical data element. It is required on every checkout answer, order and webhook event, in the schemas and the OpenAPI document, and must be kept through settlement and reconciliation (requirement `C-5`).
+- Added from community feedback: [agent behaviour typologies](https://agenthandelstandard.se/phases/#agent-typologies). Fraud and AML monitoring should score declared agent traffic against agent-specific baselines, per mandate and per agent key. The signals a shop can pass to PSP or bank screening are listed.
+- Added from community feedback: [the mandate as a signed, scoped, expiring token](https://agenthandelstandard.se/authority/#signed-token), verified through JWKS and bound to the agent key.
+- Added from community feedback: [discovery first](https://agenthandelstandard.se/phases/#discovery-first). A shop can implement the shopping phase alone and claim `rest-core`.
+- Fixed in the site review: the Content-Security-Policy no longer lists a hash for each JSON-LD block (a data block is never executed, so the hashes were not needed), which keeps the header well under the 2000-character limit of the host. The pages that listed Verification mark twice in the menu no longer do.
+
 ## 1.2.0-draft · 2026-12-04
 
 Minor version. Additive. Every new field is optional. A shop that does not advertise `agent.lane` behaves as in 1.1.0.

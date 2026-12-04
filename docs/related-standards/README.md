@@ -2,6 +2,8 @@
 
 AgentHandel / SACP is a December 2026 draft beside these specifications. It is not a replacement for them, and it is not an ISO publication.
 
+> Note from 1.3.0-draft: this page analyses the 1.0.0 OpenAPI skeleton (no response schemas, bodies as open objects). The OpenAPI document of 1.3.0-draft supersedes it: see [OpenAPI](https://agenthandelstandard.se/spec/) and the [REST profile](https://agenthandelstandard.se/api/). Statements below about the skeleton describe 1.0.0.
+
 This hub opens the longer notes on answer engines, search, and discovery. The three subpages hold those notes. If a subpage is not published yet, this page is the summary.
 
 ## Three subpages

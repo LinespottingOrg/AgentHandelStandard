@@ -34,7 +34,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#163A5F">
 <link rel="stylesheet" href="/css/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agenthandelstandard.se/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agenthandelstandard.se/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://agenthandelstandard.se/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/intent-binding/#article","headline":"Approved terms (intent binding)","name":"SACP approved terms (intent binding)","description":"SACP 1.1.0-draft approved terms: a hashed snapshot of the exact offer, a re-quote at checkout, a tolerance policy that defaults to zero, and a diff when price, stock, shipping or merchant change.","url":"https://agenthandelstandard.se/intent-binding/","inLanguage":"en","datePublished":"2026-12-04","dateModified":"2026-12-04","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agenthandelstandard.se/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agenthandelstandard.se/#website"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agenthandelstandard.se/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agenthandelstandard.se/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://agenthandelstandard.se/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/intent-binding/#article","headline":"Approved terms (intent binding)","name":"SACP approved terms (intent binding)","description":"SACP 1.1.0-draft approved terms: a hashed snapshot of the exact offer, a re-quote at checkout, a tolerance policy that defaults to zero, and a diff when price, stock, shipping or merchant change.","url":"https://agenthandelstandard.se/intent-binding/","inLanguage":"en","datePublished":"2026-12-04","dateModified":"2026-12-05","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agenthandelstandard.se/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agenthandelstandard.se/#website"}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What if the price changes before checkout?","acceptedAnswer":{"@type":"Answer","text":"The approval is void. The shop re-quotes at checkout and compares the result with the approved terms. Under the default tolerance of zero, any price increase returns 409 terms_changed with a diff and issues no handoff URL. The customer must approve the new terms."}},{"@type":"Question","name":"What are approved terms in SACP?","acceptedAnswer":{"@type":"Answer","text":"Approved terms are a snapshot of the exact offer the customer approved: merchant, items, quantity, unit price, taxes, shipping method, cost and ETA, total, currency and validity window. The agent hashes it with SHA-256 over canonical JSON, and the shop checks that hash again at checkout."}},{"@type":"Question","name":"How does the customer verify what they are approving?","acceptedAnswer":{"@type":"Answer","text":"The confirmation screen must show exactly the bound terms, plus a short form of the terms hash and the expiry time. If anything differs from what was approved, the screen shows a diff and asks again. An agent's summary never replaces that screen."}},{"@type":"Question","name":"Can a customer allow small price changes?","acceptedAnswer":{"@type":"Answer","text":"Yes, through the tolerance policy inside the snapshot. The default is zero for price increases. The principal may set a maximum percent, amount or total increase. A change of merchant, item, quantity or currency is never tolerated."}}]}</script>
 </head>
 <body>
@@ -42,7 +42,7 @@
 <header class="top">
   <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
   <div class="top-meta">
-    <span class="draft">SACP · 1.2.0-draft</span>
+    <span class="draft">SACP · 1.3.0-draft</span>
     <nav class="langs" aria-label="Language">
       <a href="/intent-binding/" lang="en" hreflang="en" aria-current="page">English</a>
       <a href="/sv/intent-binding/" lang="sv" hreflang="sv">Svenska</a>
@@ -55,7 +55,8 @@
     <a href="/">Overview</a>
     <a href="/architecture/">Architecture</a>
     <a href="/nwip/">NWIP</a>
-    <a href="/spec/">API skeleton</a>
+    <a href="/spec/">OpenAPI</a>
+    <a href="/api/">REST profile</a>
     <a href="/discovery/">Discovery</a>
     <a href="/intent-binding/" aria-current="page">Approved terms</a>
     <a href="/authority/">Authority</a>
@@ -159,7 +160,11 @@
     <h2 id="errors">Error bodies</h2>
     <p>Schema: <a href="/schemas/checkout-outcomes.schema.json"><code>/schemas/checkout-outcomes.schema.json</code></a>. Example of a 409 after the unit price rose from 1290.00 to 1390.00:</p>
     <pre><code>{
+  "type": "https://agenthandelstandard.se/api/#err-terms_changed",
+  "title": "Terms changed",
+  "status": 409,
   "code": "terms_changed",
+  "retryable": false,
   "approved_terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb",
   "current_terms_hash": "sha256:04a669ab1d22ffccdd4bc5e6e2a4b997a72b38c8a7ab46b45f4ed627a435af7b",
   "within_tolerance": false,

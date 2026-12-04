@@ -6,7 +6,7 @@ The shop counter is moving. A person used to open a page, search, compare, and p
 
 ## The call
 
-AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. Draft 1.2.0, December 2026. The agent finds a product, checks price and stock, asks for a shipping quote, and receives a checkout URL. A person still pays. The merchant stays merchant of record.
+AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. Draft 1.3.0, December 2026. The agent finds a product, checks price and stock, asks for a shipping quote, and receives a checkout URL. A person still pays. The merchant stays merchant of record.
 
 The calls named in this draft are discovery, catalog search, one product, a shipping quote, negotiation, item collection, and checkout prepare. Checkout prepare returns a handoff. It does not create an order and it does not charge a card. Swish, IBAN, card, and crypto are names for that handoff. A shop may name another service. BankID is identity, not a payment. The API does not carry a card number or a private key. The person completes payment with the merchant.
 
@@ -22,7 +22,7 @@ Each shop speaks its own private API today. An agent that learns one dialect can
 
 ## This is a draft
 
-This document is not an ISO standard. A New Work Item proposal for SIS and ISO/TC 321 is written in this repository. It has not been submitted, and ISO has not adopted it. Three discovery names are still in use, and they are not unified. The OpenAPI skeleton names the calls and does not define a response schema. English is the language of the rules.
+This document is not an ISO standard. A New Work Item proposal for SIS and ISO/TC 321 is written in this repository. It has not been submitted, and ISO has not adopted it. Three discovery names are still in use, and they are not unified. The OpenAPI document defines the calls with request and response schemas. The REST profile is a draft too. English is the language of the rules.
 
 ## The future this draft is for
 

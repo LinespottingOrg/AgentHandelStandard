@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REST-profil — AgentHandel Standard</title>
+<meta name="description" content="SACP REST-profil 1.3.0-draft: transport, versionshantering, begärandesignaturer (RFC 9421), idempotens, problem+json-fel med kodregister, paginering, anropsgränser, ETag-samtidighet, signerade webhooks och efterlevnadsnivåer. Ett OpenAPI 3.1-dokument publiceras.">
+<meta name="author" content="LineSpotting AB">
+<link rel="canonical" href="https://agenthandelstandard.se/sv/api/">
+<link rel="alternate" hreflang="en" href="https://agenthandelstandard.se/api/">
+<link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/sv/api/">
+<link rel="alternate" hreflang="x-default" href="https://agenthandelstandard.se/api/">
+<link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
+<meta property="og:title" content="REST-profil — AgentHandel Standard">
+<meta property="og:description" content="SACP REST-profil 1.3.0-draft: transport, versionshantering, begärandesignaturer (RFC 9421), idempotens, problem+json-fel med kodregister, paginering, anropsgränser, ETag-samtidighet, signerade webhooks och efterlevnadsnivåer. Ett OpenAPI 3.1-dokument publiceras.">
+<meta property="og:image" content="https://agenthandelstandard.se/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AgentHandel Standard, Swedish Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
+<meta property="og:url" content="https://agenthandelstandard.se/sv/api/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgentHandel Standard">
+<meta property="og:locale" content="sv_SE">
+<meta property="og:locale:alternate" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="REST-profil — AgentHandel Standard">
+<meta name="twitter:description" content="SACP REST-profil 1.3.0-draft: transport, versionshantering, begärandesignaturer (RFC 9421), idempotens, problem+json-fel med kodregister, paginering, anropsgränser, ETag-samtidighet, signerade webhooks och efterlevnadsnivåer. Ett OpenAPI 3.1-dokument publiceras.">
+<meta name="twitter:image" content="https://agenthandelstandard.se/og.png">
+<meta name="twitter:image:alt" content="AgentHandel Standard, Swedish Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#163A5F">
+<link rel="stylesheet" href="/css/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agenthandelstandard.se/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agenthandelstandard.se/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://agenthandelstandard.se/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/sv/api/#article","headline":"REST-profil","name":"SACP REST-profil","description":"SACP REST-profil 1.3.0-draft: transport, versionshantering, begärandesignaturer (RFC 9421), idempotens, problem+json-fel med kodregister, paginering, anropsgränser, ETag-samtidighet, signerade webhooks och efterlevnadsnivåer. Ett OpenAPI 3.1-dokument publiceras.","url":"https://agenthandelstandard.se/sv/api/","inLanguage":"sv","datePublished":"2026-12-05","dateModified":"2026-12-05","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agenthandelstandard.se/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agenthandelstandard.se/#website"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Hur autentiserar sig en agent mot en SACP-butik?","acceptedAnswer":{"@type":"Answer","text":"Med HTTP-meddelandesignaturer (RFC 9421) eller ömsesidig TLS. Varje kassaanrop signeras över metoden, mål-URI:n, kroppens digest, agent-id och idempotensnyckeln, med ett fönster på högst 300 sekunder och en engångsnonce. Nyckelns tumavtryck måste stämma med mandatet. En giltig signatur identifierar agenten. Den är aldrig behörighet att förbinda."}},{"@type":"Question","name":"Hur hindrar SACP att ett nytt försök köper två gånger?","acceptedAnswer":{"@type":"Answer","text":"Varje tillståndsändrande POST bär en Idempotency-Key. Butiken lagrar det första svaret och returnerar det igen, med Idempotent-Replayed: true, för samma nyckel och begäran. En annan begäran med samma nyckel får 422 idempotency_key_reuse, och en begäran som fortfarande körs får 409 idempotency_in_progress. En kassa genomförs dessutom högst en gång."}},{"@type":"Question","name":"Vilket felformat använder SACP?","acceptedAnswer":{"@type":"Answer","text":"RFC 9457 problem+json. Varje fel har type, title, status och en stabil code från SACP:s felregister, till exempel terms_changed, approval_required, rate_limited eller precondition_failed. Typen är en adress på den här webbplatsen som förklarar koden. Registret finns på /api/#error-registry och /files/sacp-error-registry.json."}},{"@type":"Question","name":"Vad händer om priset ändras mellan prepare och confirm?","acceptedAnswer":{"@type":"Answer","text":"Två kontroller körs. If-Match med kassans ETag fångar en kassa som ändrats efter att den lästs (412 precondition_failed). terms_hash i confirm-kroppen jämförs med en ny offert och fångar ett ändrat pris (409 terms_changed med en skillnadslista). Under standardtoleransen noll är varje prishöjning väsentlig, och inget genomförs."}},{"@type":"Question","name":"Finns det ett OpenAPI-dokument för SACP?","acceptedAnswer":{"@type":"Answer","text":"Ja. SACP 1.3.0-draft publicerar ett OpenAPI 3.1-dokument på /openapi.yaml och /openapi.json med begäran- och svarsscheman, säkerhetsscheman, felsvar och webhooks. Det klarar redocly lint utan varningar. REST-profilen för människor finns på /api/."}},{"@type":"Question","name":"Vilka är SACP:s REST-efterlevnadsnivåer?","acceptedAnswer":{"@type":"Answer","text":"rest-core är shopping: TLS, versionshantering, problem+json, format, paginering och anropsgränser. rest-checkout lägger till signaturer, idempotens, ETag med If-Match, kassaresursen och villkorskontrollen vid confirm. rest-enterprise lägger till signaturer eller ömsesidig TLS på varje anrop, signerade webhooks, regler för nyckelrotation, revisions-id och det valfria autonoma confirm-anropet. En butik deklarerar sin nivå i extensions.rest.level."}},{"@type":"Question","name":"Vad är SACP:s agentreferens och varför måste en butik spara den?","acceptedAnswer":{"@type":"Answer","text":"Agentreferensen är key_id, mandate_id och checkout_id, plus en kompakt ref-sträng. Varje kassasvar, order och webhookhändelse måste bära den, och butiken måste spara den genom avräkning och avstämning. Den låter en handlare, en betaltjänstleverantör eller en revisor koppla en order till den exakta agentnyckeln och mandatet."}}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Hoppa till innehållet</a>
+<header class="top">
+  <a class="brand" href="/sv/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
+  <div class="top-meta">
+    <span class="draft">SACP · 1.3.0-draft</span>
+    <nav class="langs" aria-label="Språk">
+      <a href="/api/" lang="en" hreflang="en">English</a>
+      <a href="/sv/api/" lang="sv" hreflang="sv" aria-current="page">Svenska</a>
+    </nav>
+  </div>
+</header>
+<div class="sheet">
+  <nav aria-label="Dokument">
+    <p>Dokument</p>
+    <a href="/sv/">Översikt</a>
+    <a href="/sv/architecture/">Arkitektur</a>
+    <a href="/sv/nwip/">NWIP</a>
+    <a href="/sv/spec/">OpenAPI</a>
+    <a href="/sv/api/" aria-current="page">REST-profil</a>
+    <a href="/sv/discovery/">Upptäckt</a>
+    <a href="/sv/intent-binding/">Godkända villkor</a>
+    <a href="/sv/authority/">Behörighet</a>
+    <a href="/sv/phases/">Shopping och kassa</a>
+    <a href="/aeo/">AEO</a>
+    <a href="/plugins/">Insticksprogram</a>
+    <a href="/verification/">Verifieringsmärke</a>
+    <a href="/article/">Artikel</a>
+    <a href="/related-standards/">Närliggande standarder</a>
+    <a href="/sv/changelog/">Ändringslogg</a>
+  </nav>
+  <main id="main">
+    <p class="kicker">Dokument 13 · Tillagt i 1.3.0-draft</p>
+    <h1>REST-profil</h1>
+    <p class="lede">En formell REST-profil för SACP-anropen. Den säger hur en agent och en butik pratar över HTTP: hur begäran signeras, hur ett nytt försök blir säkert, hur fel ser ut och hur en prisändring mellan prepare och confirm fångas. Orden MUST, MUST NOT, SHOULD och MAY används som i RFC 2119 och RFC 8174 (i den engelska texten, som är den som gäller).</p>
+    <h2 id="overview">Vad profilen är</h2>
+    <p>Profilen är ny i 1.3.0-draft. Den är additiv. En butik annonserar den med förmågan <code>rest.profile</code> och tillägget <code>extensions.rest</code> i sitt upptäcktsdokument. En butik som inte annonserar den behåller beteendet i 1.0.0, 1.1.0 och 1.2.0. Inget i de tidigare lagren tas bort.</p>
+    <p>Den maskinläsbara formen är ett OpenAPI 3.1-dokument: <a href="/openapi.yaml"><code>/openapi.yaml</code></a> och <a href="/openapi.json"><code>/openapi.json</code></a>. Begäran- och svarskropparna är JSON-scheman under <a href="/schemas/rest.schema.json"><code>/schemas/</code></a>. Den här sidan är reglerna för människor. Om sidan och OpenAPI-dokumentet säger olika saker, rapportera det. Sidan gäller för beteende, schemana för kropparnas form.</p>
+    <ul class="clean">
+      <li>Omfattning: de sju anropen i 1.0.0 (upptäckt, katalogsökning, produkt, fraktoffert, förhandling, insamling, checkout prepare) plus tre nya kassaanrop: <code>GET /checkout/{checkout_id}</code>, <code>POST /checkout/{checkout_id}/confirm</code> och <code>POST /checkout/{checkout_id}/cancel</code>.</li>
+      <li>Confirm är valfritt. Det finns bara för autonom kassa (<a href="/sv/phases/">1.2.0</a>), nivå <code>rest-enterprise</code>, och bara när butiken annonserar <code>checkout.autonomous</code>. I <code>human_handoff</code> bekräftar en person hos butiken, och agenten läser resultatet med GET eller en webhook.</li>
+      <li>Profilen ändrar inte vem som betalar och vem som är merchant of record. Anropet bär inget kortnummer och ingen privat nyckel.</li>
+    </ul>
+    <h2 id="transport">Transport och TLS</h2>
+    <ul class="clean">
+      <li>Varje slutpunkt MUST serveras över HTTPS med TLS 1.2 eller senare. TLS 1.3 SHOULD erbjudas. Vanlig HTTP MUST NOT besvara API-anrop (en omdirigering är tillåten bara för upptäckt).</li>
+      <li>API-värden MUST skicka <code>Strict-Transport-Security</code> med <code>max-age</code> på minst 31536000. Certifikatet MUST kedja till en allmänt betrodd rot.</li>
+      <li>Kroppar är UTF-8 JSON (<code>Content-Type: application/json</code>). En butik svarar 415 <code>unsupported_media_type</code> på allt annat och 413 <code>payload_too_large</code> över 1 MiB (gränsen kan annonseras som <code>max_body_bytes</code>).</li>
+      <li>HTTP/1.1 MUST stödjas. HTTP/2 och HTTP/3 MAY erbjudas. Agenter MUST skicka en <code>User-Agent</code> som namnger agenten och en kontakt.</li>
+      <li>Kassaslutpunkter är till för servrar, inte webbläsare. En butik MUST NOT svara på dem med <code>Access-Control-Allow-Origin: *</code>. Upptäckt, JWKS, scheman och OpenAPI-dokumentet MAY vara öppna för alla ursprung.</li>
+    </ul>
+    <h2 id="versioning">Versionshantering och utfasning</h2>
+    <p>Huvudversionen är sista segmentet i bassökvägen, till exempel <code>/wp-json/agent-commerce/v1</code>. En brytande ändring kräver en ny huvudversion och en ny sökväg. Inom en huvudversion är ändringar additiva: nya valfria fält, nya slutpunkter, nya felkoder och nya uppräkningsvärden som klienten måste tåla. En klient MUST ignorera okända medlemmar och MUST behandla en okänd felkod efter sin HTTP-status.</p>
+    <ul class="clean">
+      <li>Begäranshuvudet <code>SACP-Version</code> (till exempel <code>1.3</code>) är valfritt. Det anger den delversion agenten skrevs för. Om butiken inte kan servera den svarar den 400 <code>version_unsupported</code> och listar <code>supported_versions</code>. Utan huvudet serverar butiken sin senaste delversion av den huvudversionen. Butiken SHOULD skicka <code>SACP-Version</code> i varje svar.</li>
+      <li>En utfasad operation MUST bära <code>Deprecation</code> (RFC 9745) och, när ett borttagningsdatum är satt, <code>Sunset</code> (RFC 8594) med en <code>Link</code> till ersättaren. När en huvudversion är slutgiltig MUST en utfasad operation fortsätta fungera i minst 12 månader efter att Sunset-datumet kungjorts.</li>
+      <li>Så länge SACP är ett utkast (<code>-draft</code>) kan ändringar komma i varje delversion. Varje ändring står i <a href="/sv/changelog/">ändringsloggen</a>. En ändring i 1.3.0-draft är utfasad, inte borttagen: ett vanligt tal som <code>max_price</code> i katalogsökning. Använd ett pengaobjekt.</li>
+    </ul>
+    <h2 id="identification">Autentisering och agentidentifiering</h2>
+    <p>Två saker hålls isär. <strong>Identifiering</strong> säger vilken agent som anropar (det här avsnittet). <strong>Behörighet</strong> säger vad agenten får förbinda (<a href="/sv/authority/">mandatet</a>). En giltig signatur är aldrig behörighet.</p>
+    <h3 id="sig-http">HTTP-meddelandesignaturer (RFC 9421)</h3>
+    <ul class="clean">
+      <li>Varje anrop i fasen <code>checkout</code> MUST signeras med RFC 9421, eller skickas över ömsesidig TLS (RFC 8705-stil, certifikatbundet). Det gäller prepare, status, confirm och cancel. En butik MAY kräva signaturer även på <code>shopping</code>-anrop (<code>required_for</code> i <code>extensions.rest.signature</code>). Om ett shoppinganrop bär en signatur MUST butiken verifiera den och avvisa en dålig.</li>
+      <li>Tillåtna algoritmer: <code>ed25519</code> och <code>ecdsa-p256-sha256</code>. Delade hemligheter (<code>hmac-sha256</code>) MUST NOT accepteras för agentbegäran, eftersom butiken då skulle hålla hemligheten som bevisar agenten.</li>
+      <li>Täckta komponenter, minst: <code>@method</code>, <code>@target-uri</code>, <code>content-type</code> och <code>content-digest</code> (när det finns en kropp), <code>sacp-agent-id</code>, och, när de finns, <code>idempotency-key</code> och <code>if-match</code>. Kroppens digest är <code>Content-Digest: sha-256=:…:</code> (RFC 9530). Butiken MUST räkna ut den över de mottagna kroppsbytena och jämföra.</li>
+      <li>Parametrar: <code>created</code>, <code>expires</code>, <code>nonce</code>, <code>keyid</code>, <code>alg</code> och <code>tag="sacp-1"</code>. <code>expires</code> minus <code>created</code> MUST NOT överstiga 300 sekunder. Butiken tillåter 60 sekunders klockavvikelse. Utanför fönstret svarar den 401 <code>signature_expired</code>.</li>
+      <li>Skydd mot återuppspelning: butiken MUST komma ihåg varje <code>nonce</code> per nyckel till <code>expires</code> plus avvikelsen, och MUST svara 401 <code>replay_detected</code> på en upprepning. Idempotensnycklar (nedan) och kassans tillståndsmaskin är en andra försvarslinje, inte en ersättning.</li>
+      <li><code>keyid</code> är RFC 7638-tumavtrycket för agentens nyckel. Det MUST vara lika med <code>agent.key_thumbprint</code> i <a href="/sv/authority/">mandatet</a> när ett mandat läggs fram, och nyckeln MUST vara en som butiken accepterat för det <code>SACP-Agent-Id</code>. En butik som inte kan binda nyckel och agent-id svarar 401 <code>signature_invalid</code>.</li>
+    </ul>
+    <h3 id="sig-keys">Nyckelupptäckt</h3>
+    <ul class="clean">
+      <li>Agentnycklar publiceras som en JSON Web Key Set (RFC 7517). Agenten MAY skicka <code>Signature-Agent</code> med HTTPS-adressen till sin nyckelkatalog (praxis från IETF:s arbete om webbotautentisering, fortfarande ett utkast). En butik MAY i stället förregistrera nycklar vid sidan av. En butik MUST NOT hämta en nyckelkatalog från en privat eller länklokal adress.</li>
+      <li>Butiken publicerar sina egna publika nycklar på <code>jwks_uri</code> (standard <code>/.well-known/jwks.json</code>). De verifierar <code>quote_signature</code> (<a href="/sv/intent-binding/">1.1.0</a>) och webhooksignaturer. När en nyckel byts ligger den gamla kvar i mängden i minst <code>max_validity_seconds</code> plus idempotensretentionen.</li>
+      <li>En nyckel som förlorats eller exponerats tas bort från katalogen, och utfärdaren återkallar det mandat som nämner dess tumavtryck. Butiken kontrollerar mandatets status som i 1.1.0.</li>
+    </ul>
+    <p>Ett signerat exempel med riktiga värden finns i <a href="/files/example-signed-request.json"><code>/files/example-signed-request.json</code></a>. Det innehåller signaturbasen, så att den som implementerar kan verifiera signaturen med den publika nyckeln. Nyckelparet skapades för exemplet och den privata nyckeln kasserades.</p>
+    <h2 id="idempotency">Idempotens</h2>
+    <p>Ett nät kan fallera efter att butiken agerat och innan agenten hörde. Ett nytt försök får inte köpa två gånger. Profilen följer IETF:s huvud <code>Idempotency-Key</code> (ett utkast). Värdet är en Structured Field String (RFC 9651), inom citationstecken, 16 till 255 tecken. En slumpmässig UUID rekommenderas.</p>
+    <ul class="clean">
+      <li>Obligatoriskt (MUST skickas, MUST upprätthållas) på <code>POST /collection/items</code>, <code>POST /checkout/prepare</code>, <code>POST /checkout/{checkout_id}/confirm</code> och <code>POST /checkout/{checkout_id}/cancel</code>. Valfritt på sökning, fraktoffert och förhandling. En saknad nyckel svarar 400 <code>idempotency_key_missing</code>.</li>
+      <li>Omfång: nyckeln är unik per agentidentitet (den verifierade nyckeln), inte per IP-adress. Butiken lagrar nyckeln med ett fingeravtryck av metod, sökväg och kropp, och det första svaret (status och kropp).</li>
+      <li>Samma nyckel och samma begäran: butiken MUST returnera det lagrade svaret med samma status och kropp, och huvudet <code>Idempotent-Replayed: true</code>. Den MUST NOT köra åtgärden igen.</li>
+      <li>Samma nyckel, annan begäran: 422 <code>idempotency_key_reuse</code>. Samma nyckel medan den första begäran fortfarande körs: 409 <code>idempotency_in_progress</code> med <code>Retry-After</code>.</li>
+      <li>Retention: minst 24 timmar (<code>retention_seconds</code> i upptäckten) och högst 30 dagar. Därefter MUST det lagrade svaret raderas. Ett 5xx-svar SHOULD NOT lagras, så att ett nytt försök kan lyckas.</li>
+    </ul>
+    <h2 id="errors">Fel</h2>
+    <p>Varje fel är <code>application/problem+json</code> (RFC 9457) med medlemmarna <code>type</code>, <code>title</code>, <code>status</code> och <code>code</code>. <code>code</code> är en stabil sträng från registret nedan, och <code>type</code> är <code>https://agenthandelstandard.se/api/#err-{code}</code>, som leder till raden för den koden. Kodspecifika medlemmar från tidigare versioner (<code>diff</code>, <code>reasons</code>, <code>required</code>, <code>retry_after_seconds</code>) finns kvar som tilläggsmedlemmar. Schemat är <a href="/schemas/problem.schema.json"><code>problem.schema.json</code></a>.</p>
+    <ul class="clean">
+      <li><code>detail</code> MUST NOT innehålla personuppgifter, hemligheter, stackspår eller interna värdnamn. <code>trace_id</code> SHOULD finnas.</li>
+      <li>Klienten avgör på <code>code</code> och <code>retryable</code>, aldrig på <code>detail</code>. Ett fel med <code>retryable</code> får provas igen med samma <code>Idempotency-Key</code>, efter <code>Retry-After</code> när det finns, med exponentiell backoff och jitter.</li>
+      <li>Kontrollordning vid confirm: signatur (401), idempotensnyckel (400, 409, 422), <code>If-Match</code> (428, 412), kassans tillstånd (404, 410, 409), aktuella villkor mot <code>terms_hash</code> (409), mandat och godkännanden (403, 428). En anropsgräns (429) kan komma i vilket steg som helst. Inget genomförs om inte varje kontroll passerar.</li>
+    </ul>
+    <h3 id="error-registry">Felkodsregister</h3>
+    <p>Registret är maskinläsbart på <a href="/files/sacp-error-registry.json"><code>/files/sacp-error-registry.json</code></a>. Nya koder läggs till i delversioner, med versionen i sista kolumnen. En leverantörsutvidgning MUST använda en kod med prefixet <code>x_</code>.</p>
+    <table>
+      <thead><tr><th scope="col">Kod</th><th scope="col">HTTP</th><th scope="col">Titel</th><th scope="col">Nytt försök</th><th scope="col">Betydelse</th><th scope="col">Sedan</th></tr></thead>
+      <tbody>
+        <tr><td><code id="err-invalid_request">invalid_request</code></td><td>400</td><td>Invalid request</td><td>nej</td><td>Begäran är felaktig: ogiltig JSON, ett huvud saknas eller ett värde har fel typ och ingen mer specifik kod passar.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-phase_mismatch">phase_mismatch</code></td><td>400</td><td>Phase mismatch</td><td>nej</td><td>Den deklarerade agent_phase passar inte anropet. Exempel: shopping på POST /checkout/prepare.</td><td>1.2.0</td></tr>
+        <tr><td><code id="err-phase_undeclared">phase_undeclared</code></td><td>400</td><td>Phase undeclared</td><td>nej</td><td>Butiken annonserar agent.lane och begäran deklarerar ingen fas.</td><td>1.2.0</td></tr>
+        <tr><td><code id="err-phase_conflict">phase_conflict</code></td><td>400</td><td>Phase conflict</td><td>nej</td><td>Kroppen och huvudet SACP-Agent-Phase deklarerar olika faser.</td><td>1.2.0</td></tr>
+        <tr><td><code id="err-idempotency_key_missing">idempotency_key_missing</code></td><td>400</td><td>Idempotency-Key missing</td><td>nej</td><td>Anropet kräver huvudet Idempotency-Key och inget skickades.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-version_unsupported">version_unsupported</code></td><td>400</td><td>Version unsupported</td><td>nej</td><td>Huvudet SACP-Version anger en version som butiken inte serverar. Kroppen listar de versioner som stöds.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-signature_required">signature_required</code></td><td>401</td><td>Signature required</td><td>nej</td><td>Anropet kräver en HTTP-meddelandesignatur (eller klientcertifikat) och ingen skickades. Svaret kan bära Accept-Signature.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-signature_invalid">signature_invalid</code></td><td>401</td><td>Signature invalid</td><td>nej</td><td>Signaturen går inte att verifiera, nyckeln är okänd, algoritmen är inte tillåten eller en obligatorisk komponent täcks inte.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-signature_expired">signature_expired</code></td><td>401</td><td>Signature expired</td><td>ja</td><td>Parametern created eller expires ligger utanför det tillåtna fönstret. Kontrollera klockan och signera igen.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-replay_detected">replay_detected</code></td><td>401</td><td>Replay detected</td><td>nej</td><td>Noncen har redan använts inom sitt fönster. Signera en ny begäran med en ny nonce.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-authority_denied">authority_denied</code></td><td>403</td><td>Authority denied</td><td>nej</td><td>Mandatet täcker inte villkoren. Medlemmen reasons anger varför.</td><td>1.1.0</td></tr>
+        <tr><td><code id="err-autonomous_not_offered">autonomous_not_offered</code></td><td>403</td><td>Autonomous checkout not offered</td><td>nej</td><td>checkout_mode är autonomous och butiken annonserar inte checkout.autonomous.</td><td>1.2.0</td></tr>
+        <tr><td><code id="err-not_found">not_found</code></td><td>404</td><td>Not found</td><td>nej</td><td>Produkten, insamlingen eller kassan finns inte, eller anroparen får inte se den.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-terms_changed">terms_changed</code></td><td>409</td><td>Terms changed</td><td>nej</td><td>En väsentlig ändring har gjort godkännandet ogiltigt. Ingen överlämning utfärdas och inget bekräftas. Kroppen bär skillnadslistan och de aktuella villkoren.</td><td>1.1.0</td></tr>
+        <tr><td><code id="err-idempotency_in_progress">idempotency_in_progress</code></td><td>409</td><td>Idempotency in progress</td><td>ja</td><td>En begäran med samma Idempotency-Key pågår fortfarande. Försök igen efter Retry-After.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-checkout_state_conflict">checkout_state_conflict</code></td><td>409</td><td>Checkout state conflict</td><td>nej</td><td>Kassan är i ett tillstånd som inte tillåter anropet. Exempel: confirm på en human_handoff-kassa.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-checkout_expired">checkout_expired</code></td><td>410</td><td>Checkout expired</td><td>nej</td><td>Den förberedda kassan har passerat expires_at. Förbered en ny.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-precondition_failed">precondition_failed</code></td><td>412</td><td>Precondition failed</td><td>nej</td><td>If-Match är inte lika med aktuell ETag. Kassan ändrades efter att agenten läste den. Hämta den igen med GET.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-payload_too_large">payload_too_large</code></td><td>413</td><td>Payload too large</td><td>nej</td><td>Kroppen är större än butiken accepterar. Gränsen är 1 MiB om inte butiken annonserar en annan.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-unsupported_media_type">unsupported_media_type</code></td><td>415</td><td>Unsupported media type</td><td>nej</td><td>Content-Type är inte application/json.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-validation_failed">validation_failed</code></td><td>422</td><td>Validation failed</td><td>nej</td><td>Kroppen är giltig JSON men bryter mot schemat eller en affärsregel. Medlemmen errors listar JSON Pointer.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-idempotency_key_reuse">idempotency_key_reuse</code></td><td>422</td><td>Idempotency-Key reused</td><td>nej</td><td>Idempotency-Key har använts förut med en annan begäran. Använd en ny nyckel för en ny begäran.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-approval_required">approval_required</code></td><td>428</td><td>Approval required</td><td>nej</td><td>Beloppet är över en godkännandetröskel. En namngiven godkännare måste signera ett godkännande bundet till villkorshashen.</td><td>1.1.0</td></tr>
+        <tr><td><code id="err-precondition_required">precondition_required</code></td><td>428</td><td>Precondition required</td><td>nej</td><td>Anropet kräver huvudet If-Match och inget skickades.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-rate_limited">rate_limited</code></td><td>429</td><td>Rate limited</td><td>ja</td><td>Gränsen för agentfasen överskreds. Vänta Retry-After sekunder.</td><td>1.2.0</td></tr>
+        <tr><td><code id="err-internal_error">internal_error</code></td><td>500</td><td>Internal error</td><td>ja</td><td>Butiken misslyckades. Försök igen med samma Idempotency-Key.</td><td>1.3.0</td></tr>
+        <tr><td><code id="err-service_unavailable">service_unavailable</code></td><td>503</td><td>Service unavailable</td><td>ja</td><td>Butiken är nere eller under underhåll. Försök igen efter Retry-After.</td><td>1.3.0</td></tr>
+      </tbody>
+    </table>
+    <h2 id="pagination">Paginering</h2>
+    <p>Listor använder markörer, inte förskjutningar. Begäran bär <code>limit</code> (1 till 100, standard 20; butiken kan annonsera lägre tal) och <code>cursor</code>. Svaret bär <code>items</code> och <code>next_cursor</code>, som är <code>null</code> på sista sidan. Markören är ogenomskinlig. En butik MUST hålla en markör giltig i minst 10 minuter. En utgången markör svarar 422 <code>validation_failed</code> med pekaren <code>/cursor</code>. Resultat kan ändras mellan sidor, så en agent MUST NOT anta en stabil ögonblicksbild. En GET-lista (ingen finns ännu) använder frågeparametrarna <code>limit</code> och <code>cursor</code> och huvudet <code>Link</code> med <code>rel="next"</code> (RFC 8288).</p>
+    <h2 id="rate-limits">Anropsgränser</h2>
+    <ul class="clean">
+      <li>Varje svar SHOULD bära <code>RateLimit-Policy</code> och <code>RateLimit</code> (IETF:s strukturerade huvudfält, ett utkast), till exempel <code>RateLimit-Policy: "checkout";q=10;w=60</code> och <code>RateLimit: "checkout";r=7;t=42</code>. Policynamnet är agentfasen (<code>shopping</code> eller <code>checkout</code>), som i <a href="/sv/phases/">1.2.0</a>.</li>
+      <li>Vid gränsen MUST butiken svara 429 <code>rate_limited</code> med <code>Retry-After</code> i hela sekunder, och kroppsmedlemmen <code>retry_after_seconds</code> med samma tal. Överbelastning och underhåll svarar 503 <code>service_unavailable</code> med <code>Retry-After</code>.</li>
+      <li>Gränserna räknas per agentidentitet och fas. En agent som får 429 MUST vänta och MUST NOT rotera nycklar eller identiteter för att komma runt gränsen.</li>
+    </ul>
+    <h2 id="concurrency">ETag, If-Match och prisändringar</h2>
+    <p>Mellan <code>prepare</code> och <code>confirm</code> kan världen ändras: ett pris, ett lagersaldo, en fraktkostnad, utgångstiden. Två olika kontroller fångar detta, och de svarar på olika frågor.</p>
+    <table>
+      <thead><tr><th scope="col">Kontroll</th><th scope="col">Fråga</th><th scope="col">Svar vid fel</th></tr></thead>
+      <tbody>
+        <tr><td><code>If-Match</code> med kassans <code>ETag</code></td><td>Är kassan som agenten håller fortfarande den aktuella?</td><td>412 <code>precondition_failed</code> (428 <code>precondition_required</code> om huvudet saknas). Läs kassan igen med GET.</td></tr>
+        <tr><td><code>terms_hash</code> i confirm-kroppen</td><td>Är de aktuella villkoren fortfarande lika med de villkor som godkändes?</td><td>409 <code>terms_changed</code> med en skillnadslista och de aktuella villkoren. Under standardtoleransen noll är varje prishöjning väsentlig. Se <a href="/sv/intent-binding/">godkända villkor</a>.</td></tr>
+      </tbody>
+    </table>
+    <ul class="clean">
+      <li>Varje kassasvar bär en stark <code>ETag</code>. Den MUST ändras när <code>terms_hash</code>, <code>status</code> eller <code>expires_at</code> ändras. <code>GET</code> stödjer <code>If-None-Match</code> och svarar 304.</li>
+      <li>Vid confirm MUST butiken göra en ny offert och jämföra de aktuella villkoren med <code>terms_hash</code> innan den genomför, även om <code>If-Match</code> stämde. En prishöjning inom toleransen i den godkända ögonblicksbilden är tillåten. Inget utanför den är det. Kunden eller mandatet ser aldrig en tyst ändring.</li>
+      <li>Ett confirm som redan lyckats och skickas igen med samma <code>Idempotency-Key</code> returnerar det lagrade 200. En ny nyckel på en bekräftad kassa svarar 409 <code>checkout_state_conflict</code>. Butiken MUST NOT skapa en andra order.</li>
+    </ul>
+    <h2 id="checkout">Kassaresursen</h2>
+    <p><code>POST /checkout/prepare</code> skapar en kassa. Dess status rör sig längs dessa kanter och aldrig bakåt:</p>
+    <table>
+      <thead><tr><th scope="col">Status</th><th scope="col">Betydelse</th><th scope="col">Nästa</th></tr></thead>
+      <tbody>
+        <tr><td><code>awaiting_human</code></td><td>human_handoff. Överlämningsadressen är utfärdad. En person slutför den hos butiken.</td><td><code>confirmed</code>, <code>expired</code>, <code>cancelled</code>, <code>failed</code></td></tr>
+        <tr><td><code>ready_to_confirm</code></td><td>autonomous. Villkoren är bundna. Agenten får anropa confirm.</td><td><code>confirmed</code>, <code>expired</code>, <code>cancelled</code>, <code>failed</code></td></tr>
+        <tr><td><code>confirmed</code></td><td>En order finns (<code>order.order_id</code>). Slutligt.</td><td>—</td></tr>
+        <tr><td><code>expired</code>, <code>cancelled</code>, <code>failed</code></td><td>Slutligt. Inget debiterades av den här kassan.</td><td>—</td></tr>
+      </tbody>
+    </table>
+    <ul class="clean">
+      <li><code>checkout_id</code> MUST vara ogissningsbart (minst 128 bitar slump) och bundet till den agent som skapade det. En annan agent som frågar efter det får 404 <code>not_found</code>, inte 403.</li>
+      <li><code>expires_at</code> är aldrig senare än <code>valid_until</code> i villkorens ögonblicksbild. Efter det svarar kassan 410 <code>checkout_expired</code> på confirm och visar <code>expired</code> på GET.</li>
+      <li>Confirm-svaret bär <code>authority_check</code> med <code>audit_event_id</code> när ett mandat kontrollerats, så att <a href="/sv/authority/">revisionsspåret</a> och ordern kan kopplas ihop.</li>
+    </ul>
+    <h2 id="formats">Format</h2>
+    <table>
+      <thead><tr><th scope="col">Slag</th><th scope="col">Format</th><th scope="col">Exempel</th></tr></thead>
+      <tbody>
+        <tr><td>Pengar</td><td>Objekt <code>{"amount", "currency"}</code>. <code>amount</code> är en decimalsträng i huvudenheter med valutans exponent (ISO 4217): två decimaler för SEK, inga för JPY. <code>currency</code> är ISO 4217-koden med bokstäver. JSON-tal används inte för pengar, eftersom binära flyttal inte kan hålla 0,10.</td><td><code>{"amount":"1290.00","currency":"SEK"}</code></td></tr>
+        <tr><td>Tidsstämpel</td><td>RFC 3339 date-time i UTC med suffixet <code>Z</code>. Inga lokala förskjutningar.</td><td><code>2026-12-04T09:15:00Z</code></td></tr>
+        <tr><td>Datum</td><td>ISO 8601-kalenderdatum, <code>YYYY-MM-DD</code>.</td><td><code>2026-12-09</code></td></tr>
+        <tr><td>Land</td><td>ISO 3166-1 alpha-2, versaler. Ett postnummer skickas bara när transportören behöver det för offerten. En gatuadress är aldrig en del av ett shoppinganrop.</td><td><code>SE</code></td></tr>
+        <tr><td>Antal</td><td>Positivt heltal.</td><td><code>1</code></td></tr>
+        <tr><td>Identifierare</td><td>Ogenomskinliga strängar, högst 128 tecken, skiftlägeskänsliga. Klienten tolkar dem aldrig.</td><td><code>co_7f3a91</code></td></tr>
+        <tr><td>Hash</td><td><code>sha256:</code> och 64 hexadecimala gemener över kanonisk JSON enligt RFC 8785.</td><td><code>sha256:8042…f1fb</code></td></tr>
+      </tbody>
+    </table>
+    <h2 id="agent-reference">Agentreferensen</h2>
+    <p>Agentreferensen är ett kritiskt dataelement. Den svarar på en revisionsfråga: vilken agent, under vilket mandat, la den här ordern. Tillagd i <code>1.3.0-draft</code> efter synpunkter från communityn.</p>
+    <table>
+      <thead><tr><th scope="col">Medlem</th><th scope="col">Betydelse</th></tr></thead>
+      <tbody>
+        <tr><td><code>key_id</code></td><td>RFC 7638-tumavtrycket för nyckeln som signerade prepare-anropet.</td></tr>
+        <tr><td><code>mandate_id</code></td><td><code>mandate_id</code> för mandatet som lades fram med anropet. Saknas när inget lades fram.</td></tr>
+        <tr><td><code>checkout_id</code></td><td>Kassan.</td></tr>
+        <tr><td><code>ref</code></td><td>Den kompakta formen <code>key_id/mandate_id/checkout_id</code>, med <code>-</code> för ett saknat mandat. Högst 256 tecken. Den ryms i en betalningsreferens eller ett metadatafält.</td></tr>
+      </tbody>
+    </table>
+    <pre><code>"agent_reference": {
+  "key_id": "dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ",
+  "mandate_id": "mnd_2026_12_0042",
+  "checkout_id": "co_7f3a91",
+  "ref": "dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ/mnd_2026_12_0042/co_7f3a91"
+}</code></pre>
+    <ul class="clean">
+      <li>Varje kassasvar, dess <code>order</code> och varje webhookhändelse <strong>måste</strong> bära <code>agent_reference</code>. Butiken sätter den en gång och ändrar den aldrig.</li>
+      <li>Butiken <strong>måste</strong> spara den med ordern och föra den vidare till avräkning och avstämning: orderposten, kvittots eller fakturans metadata, betalningsreferensen eller metadatafältet hos betaltjänstleverantören, avräknings- och utbetalningsrapporter, returer och återkrav, loggen och varje export. Ett system som inte kan hålla ett strukturerat värde sparar <code>ref</code>.</li>
+      <li>Den innehåller ingen hemlighet och inga personuppgifter. Den är densamma i ett återuppspelat idempotent svar.</li>
+    </ul>
+    <h2 id="webhooks">Webhooks</h2>
+    <p>Webhooks är valfria (<code>webhooks: true</code> i upptäckten). Agenten anger ett <code>webhook</code>-objekt i <code>POST /checkout/prepare</code>: en HTTPS-<code>url</code> och de <code>events</code> den vill ha: <code>checkout.confirmed</code>, <code>checkout.expired</code>, <code>checkout.cancelled</code>, <code>checkout.failed</code>. Kroppen är händelsekuvertet <code>WebhookEvent</code> i <a href="/schemas/rest.schema.json"><code>rest.schema.json</code></a> med kassaresursen.</p>
+    <ul class="clean">
+      <li>Butiken MUST signera varje leverans med RFC 9421 med en nyckel från sin <code>jwks_uri</code>: täckta <code>@method</code>, <code>@target-uri</code>, <code>content-type</code>, <code>content-digest</code>, <code>sacp-webhook-id</code>; <code>tag="sacp-webhook-1"</code>; samma 300-sekundersfönster. Mottagaren MUST verifiera signaturen och digesten innan den läser kroppen.</li>
+      <li>Leveransen är minst en gång. <code>SACP-Webhook-Id</code> är lika med händelsens <code>id</code>. Mottagaren MUST deduplicera på det och MUST svara 2xx inom 10 sekunder. Ordning garanteras inte: jämför <code>created</code> eller läs kassan med GET.</li>
+      <li>Nya försök: efter 1 minut, 5 minuter, 30 minuter, 2 timmar och 6 timmar, därefter stopp. Ett 4xx-svar annat än 408, 425 och 429 avslutar försöken.</li>
+      <li>SSRF-skydd: butiken MUST bara acceptera <code>https</code>-adresser, MUST NOT följa omdirigeringar, MUST slå upp värden och vägra privata, loopback- och länklokala adresser, och MUST NOT skicka kakor eller inloggningsuppgifter. Innehållet bär inga personuppgifter.</li>
+    </ul>
+    <h2 id="security">Säkerhetsöverväganden</h2>
+    <table>
+      <thead><tr><th scope="col">Hot</th><th scope="col">Försvar i den här profilen</th></tr></thead>
+      <tbody>
+        <tr><td>Återuppspelning av en signerad begäran</td><td>Signaturfönster på 300 sekunder, en nonce som minns per nyckel, en idempotensnyckel och en kassa som genomförs högst en gång.</td></tr>
+        <tr><td>Pris- eller villkorsändring efter godkännande</td><td>Bindning till <code>terms_hash</code>, ny offert vid confirm, <code>ETag</code> med <code>If-Match</code> och en tolerans som är noll som standard.</td></tr>
+        <tr><td>En agent som agerar utanför sitt mandat</td><td>Signaturnyckelns tumavtryck måste vara lika med <code>agent.key_thumbprint</code> i mandatet. Mandatet och godkännandena kontrolleras mot den exakta villkorshashen vid confirm, och mandatets status läses färskt.</td></tr>
+        <tr><td>En stulen eller läckt nyckel</td><td>Kort signaturlivslängd, borttagning av nyckeln från katalogen, återkallelse av mandatet samt anropsgränser och larm per agent.</td></tr>
+        <tr><td>Uppräkning av kassor</td><td>Ogissningsbara id bundna till den skapande agenten. 404 för ett främmande id.</td></tr>
+        <tr><td>Missbruk av webhooks (SSRF)</td><td>Bara HTTPS, inga omdirigeringar, adresskontroller, inga inloggningsuppgifter, signerade leveranser.</td></tr>
+        <tr><td>För stor eller felaktig indata</td><td>Kroppsgräns på 1 MiB, strikta scheman, svaren 413, 415 och 422, anropsgränser per agent.</td></tr>
+        <tr><td>Anrop mellan webbplatser från en webbläsare</td><td>Ingen jokerteckens-CORS på kassaslutpunkter. Signaturer är inte tillgängliga för sidskript.</td></tr>
+        <tr><td>Nedgradering till ett svagare schema</td><td>Delade hemligheter accepteras inte. Butiken annonserar de algoritmer den tillåter och avvisar resten med 401 <code>signature_invalid</code>.</td></tr>
+      </tbody>
+    </table>
+    <h2 id="privacy">Integritet och dataminimering</h2>
+    <ul class="clean">
+      <li>Ett shoppinganrop bär inga personuppgifter. Destinationen är ett land och, bara när transportören behöver det, ett postnummer. Inget namn, ingen gata, inget telefonnummer och ingen e-postadress skickas i agentspåret.</li>
+      <li>Personen lämnar namn, adress och betaluppgifter till butiken på överlämningssidan. De passerar aldrig agenten eller det här API:et.</li>
+      <li>Överlämningsadressen MUST NOT innehålla personuppgifter. Webhookinnehåll och felkroppar bär inga heller. Loggar över agentanrop SHOULD hålla agent-id, fas, status och <code>trace_id</code>, och inga begärankroppar från kassaanrop.</li>
+      <li>Lagrade idempotenssvar sparas bara under retentionstiden (24 timmar till 30 dagar) och raderas sedan. Revisionsspåret i <a href="/sv/authority/">behörighetslagret</a> följer sin egen retention.</li>
+    </ul>
+    <h2 id="conformance">Efterlevnadsnivåer</h2>
+    <p>En butik deklarerar en nivå i <code>extensions.rest.level</code>. En högre nivå omfattar varje krav i den lägre. Nyckelorden är de i RFC 2119 och RFC 8174. Talen i den här profilen (ett signaturfönster på 300 sekunder, 60 sekunders avvikelse, 24 timmar till 30 dagar idempotensretention, en kropp på 1 MiB, 12 månaders utfasningsvarsel, webhookschemat för nya försök, markörer på 10 minuter) är <strong>utkastvärden, öppna för synpunkter</strong>: skicka kommentarer till info@linespotting.com.</p>
+    <table>
+      <thead><tr><th scope="col">Nivå</th><th scope="col">För</th><th scope="col">Kort</th></tr></thead>
+      <tbody>
+        <tr><td><code>rest-core</code></td><td>Shopping: upptäckt, katalog, frakt, förhandling, insamling</td><td>TLS, versionshantering, problem+json, format, paginering, anropsgränser, agentidentifiering</td></tr>
+        <tr><td><code>rest-checkout</code></td><td>Kassa med mänsklig överlämning</td><td>Lägger till signaturer, idempotens, ETag och If-Match, kassaresursen, ny villkorskontroll vid confirm</td></tr>
+        <tr><td><code>rest-enterprise</code></td><td>Organisationer med mandat och revision, och valfri autonom kassa</td><td>Lägger till signaturer eller ömsesidig TLS på varje anrop, signerade webhooks, regler för nyckelrotation, revisions-id och det valfria confirm-anropet</td></tr>
+      </tbody>
+    </table>
+    <table>
+      <thead><tr><th scope="col">Id</th><th scope="col">Nivå</th><th scope="col">Nyckelord</th><th scope="col">Krav</th></tr></thead>
+      <tbody>
+        <tr><td><code>T-1</code></td><td>core</td><td>MUST</td><td>HTTPS med TLS 1.2 eller senare på varje slutpunkt. TLS 1.3 SHOULD erbjudas.</td></tr>
+        <tr><td><code>T-2</code></td><td>core</td><td>MUST</td><td>Skicka HSTS med max-age på minst 31536000 på API-värden.</td></tr>
+        <tr><td><code>T-3</code></td><td>core</td><td>MUST</td><td>Ta emot och skicka UTF-8 application/json. Svara 415 och 413 som angivet.</td></tr>
+        <tr><td><code>T-4</code></td><td>core</td><td>MUST NOT</td><td>Svara på kassaslutpunkter med jokerteckens-CORS.</td></tr>
+        <tr><td><code>V-1</code></td><td>core</td><td>MUST</td><td>Lägg huvudversionen i bassökvägen.</td></tr>
+        <tr><td><code>V-2</code></td><td>core</td><td>MUST</td><td>Svara 400 version_unsupported på en SACP-Version som inte serveras. SHOULD skicka SACP-Version i svar.</td></tr>
+        <tr><td><code>V-3</code></td><td>core</td><td>MUST</td><td>Märk utfasade operationer med Deprecation och Sunset och behåll dem 12 månader efter kungörelsen när huvudversionen är slutgiltig.</td></tr>
+        <tr><td><code>E-1</code></td><td>core</td><td>MUST</td><td>Returnera fel som application/problem+json med type, title, status och en registerkod.</td></tr>
+        <tr><td><code>E-2</code></td><td>core</td><td>MUST NOT</td><td>Lägga personuppgifter, hemligheter eller stackspår i detail.</td></tr>
+        <tr><td><code>E-3</code></td><td>core</td><td>SHOULD</td><td>Ta med trace_id i varje fel.</td></tr>
+        <tr><td><code>F-1</code></td><td>core</td><td>MUST</td><td>Pengar som ett objekt med en decimalsträng som belopp och en ISO 4217-valuta. Inga JSON-tal för pengar.</td></tr>
+        <tr><td><code>F-2</code></td><td>core</td><td>MUST</td><td>Tidsstämplar i RFC 3339 UTC med Z. Datum som ÅÅÅÅ-MM-DD. Länder som ISO 3166-1 alpha-2.</td></tr>
+        <tr><td><code>P-1</code></td><td>core</td><td>MUST</td><td>Paginera listor med limit och en ogenomskinlig markör. Standard 20, högst 100. next_cursor är null på sista sidan. Markörer lever minst 10 minuter.</td></tr>
+        <tr><td><code>R-1</code></td><td>core</td><td>MUST</td><td>Svara 429 rate_limited med Retry-After i sekunder. SHOULD skicka RateLimit-Policy och RateLimit.</td></tr>
+        <tr><td><code>A-1</code></td><td>core</td><td>MUST</td><td>Kräv agentspårets deklaration (agent-id och fas) som i 1.2.0, och märk begäran efter fas.</td></tr>
+        <tr><td><code>A-2</code></td><td>core</td><td>MUST</td><td>Verifiera en signatur som finns på ett shoppinganrop, och avvisa en dålig.</td></tr>
+        <tr><td><code>S-1</code></td><td>checkout</td><td>MUST</td><td>Kräv en RFC 9421-signatur eller ömsesidig TLS på varje anrop i kassafasen.</td></tr>
+        <tr><td><code>S-2</code></td><td>checkout</td><td>MUST</td><td>Kontrollera att de täckta komponenterna omfattar minimimängden och att Content-Digest stämmer med kroppsbytena.</td></tr>
+        <tr><td><code>S-3</code></td><td>checkout</td><td>MUST</td><td>Avvisa en signatur med expires minus created över 300 sekunder, eller utanför 60 sekunders avvikelse.</td></tr>
+        <tr><td><code>S-4</code></td><td>checkout</td><td>MUST</td><td>Minns nonces per nyckel till expires plus avvikelse och svara 401 replay_detected på en upprepning.</td></tr>
+        <tr><td><code>S-5</code></td><td>checkout</td><td>MUST NOT</td><td>Acceptera delade hemligheter för agentbegäran. Tillåtet: ed25519, ecdsa-p256-sha256.</td></tr>
+        <tr><td><code>S-6</code></td><td>checkout</td><td>MUST</td><td>Bind nyckeln till SACP-Agent-Id, och till agent.key_thumbprint när ett mandat läggs fram.</td></tr>
+        <tr><td><code>I-1</code></td><td>checkout</td><td>MUST</td><td>Upprätthåll Idempotency-Key på collection/items, prepare, confirm och cancel.</td></tr>
+        <tr><td><code>I-2</code></td><td>checkout</td><td>MUST</td><td>Spela upp det lagrade svaret för samma nyckel och begäran. 422 för en annan begäran. 409 medan den körs. Spara 24 timmar till 30 dagar.</td></tr>
+        <tr><td><code>I-3</code></td><td>checkout</td><td>MUST</td><td>Avgränsa nyckeln till agentidentiteten, inte till IP-adressen.</td></tr>
+        <tr><td><code>C-1</code></td><td>checkout</td><td>MUST</td><td>Skicka en stark ETag på kassasvar. Kräv If-Match på confirm: 428 om det saknas, 412 om det är föråldrat.</td></tr>
+        <tr><td><code>C-2</code></td><td>checkout</td><td>MUST</td><td>Gör ny offert vid confirm och jämför med terms_hash. 409 terms_changed utanför toleransen.</td></tr>
+        <tr><td><code>C-3</code></td><td>checkout</td><td>MUST</td><td>Genomför högst en gång per kassa och aldrig efter expires_at. Ändra aldrig pris, skatt eller frakt tyst.</td></tr>
+        <tr><td><code>C-4</code></td><td>checkout</td><td>MUST</td><td>Gör checkout_id ogissningsbart och bundet till den skapande agenten. Svara 404 för ett främmande id.</td></tr>
+        <tr><td><code>C-5</code></td><td>checkout</td><td>MUST</td><td>Lägg agent_reference på varje kassasvar, order och webhookhändelse, och behåll den oförändrad genom avräkning och avstämning.</td></tr>
+        <tr><td><code>W-1</code></td><td>checkout</td><td>MUST</td><td>Om webhooks erbjuds: signera varje leverans, bara https, inga omdirigeringar, adresskontroller, återförsöksschema, händelse-id för deduplicering.</td></tr>
+        <tr><td><code>X-1</code></td><td>enterprise</td><td>MUST</td><td>Kräv en signatur eller ömsesidig TLS på varje anrop, shopping inklusive.</td></tr>
+        <tr><td><code>X-2</code></td><td>enterprise</td><td>MUST</td><td>Erbjud signerade webhooks, och behåll en utbytt nyckel i katalogen i minst max_validity_seconds plus retention.</td></tr>
+        <tr><td><code>X-3</code></td><td>enterprise</td><td>MUST</td><td>Returnera audit_event_id vid confirm när ett mandat kontrollerats, och kontrollera mandatets status färskt.</td></tr>
+        <tr><td><code>X-5</code></td><td>enterprise</td><td>MAY</td><td>Erbjuda autonom kassa och POST /checkout/{checkout_id}/confirm. Om det erbjuds: annonsera checkout.autonomous, kräv ett mandat som täcker de exakta villkoren, och svara annars 403 autonomous_not_offered.</td></tr>
+        <tr><td><code>X-6</code></td><td>enterprise</td><td>MAY</td><td>Ta emot stående mandat (authority.standing). Inom policyn behöver autonom kassa inget godkännande per kassa. Utanför den, svara 403 authority_denied med outside_standing_policy.</td></tr>
+        <tr><td><code>X-4</code></td><td>enterprise</td><td>SHOULD</td><td>Erbjud ömsesidig TLS med ett certifikat bundet till agentnyckeln.</td></tr>
+      </tbody>
+    </table>
+    <h2 id="examples">Exempel</h2>
+    <p>Värdena är exempel. Värdar slutar på <code>.example</code> eller <code>.example.se</code>. Signaturerna är riktiga (de verifierar med den publika nyckeln i filen) men nycklarna tillhör ingen.</p>
+    <h3 id="ex-prepare">1. Förbered en kassa (mänsklig överlämning), signerad</h3>
+    <pre><code>POST /wp-json/agent-commerce/v1/checkout/prepare HTTP/1.1
+Host: shop.example.se
+Content-Type: application/json
+SACP-Agent-Id: agent:buyer-agent-7
+SACP-Agent-Phase: checkout
+SACP-Checkout-Mode: human_handoff
+Idempotency-Key: "8e03978e-40d5-43e8-bc93-6894a57f9324"
+Content-Digest: sha-256=:j3I/t+GrGfzTpIkdEmGSAE3bmjZs/2FZem/zZ2DZdGQ=:
+Signature-Input: sacp1=("@method" "@target-uri" "content-type" "content-digest" "sacp-agent-id" "idempotency-key");created=1796374870;expires=1796375170;nonce="n-5f1c0a77d2b94e3a";keyid="dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ";alg="ed25519";tag="sacp-1"
+Signature: sacp1=:GkCJ0X9+RJdd1hGrG3jAicurPKg4rnr+RPY38IQuIgHO3VGjmZmKoaW9cuDYNZibPtP44bGiAEr2uHNTDSRyAQ==:
+
+{
+  "agent": {
+    "id": "agent:buyer-agent-7",
+    "name": "Example Buyer Agent",
+    "agent_phase": "checkout",
+    "checkout_mode": "human_handoff"
+  },
+  "collection_id": "col_31c8",
+  "items": [
+    {
+      "id": "sku-1042",
+      "qty": 1
+    }
+  ],
+  "shipping": {
+    "method": "home-delivery",
+    "destination": {
+      "country": "SE"
+    }
+  },
+  "payment_handoff": "swish",
+  "approved_terms": {
+    "snapshot": {
+      "sacp_terms_version": "1.1",
+      "quote_id": "q_8f3a2c71",
+      "merchant": {
+        "id": "shop.example.se",
+        "name": "Example Shop AB",
+        "origin": "https://shop.example.se"
+      },
+      "items": [
+        {
+          "id": "sku-1042",
+          "name": "Trail running shoes, size 43",
+          "qty": 1,
+          "unit_price": "1290.00",
+          "line_total": "1290.00",
+          "availability": "in_stock"
+        }
+      ],
+      "currency": "SEK",
+      "subtotal": "1290.00",
+      "taxes": [
+        {
+          "type": "vat",
+          "rate": "0.25",
+          "amount": "269.80",
+          "included": true
+        }
+      ],
+      "shipping": {
+        "method": "home-delivery",
+        "carrier": "Example Carrier",
+        "cost": "59.00",
+        "eta_date": "2026-12-09",
+        "destination": {
+          "country": "SE"
+        }
+      },
+      "total": "1349.00",
+      "valid_from": "2026-12-04T09:00:00Z",
+      "valid_until": "2026-12-04T09:15:00Z",
+      "tolerance": {
+        "price_increase_max_percent": "0",
+        "price_increase_max_amount": "0.00",
+        "shipping_cost_increase_max": "0.00",
+        "eta_delay_max_days": 0,
+        "total_increase_max": "0.00"
+      }
+    },
+    "terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb"
+  },
+  "webhook": {
+    "url": "https://agent.example/hooks/sacp",
+    "events": [
+      "checkout.confirmed",
+      "checkout.expired"
+    ]
+  }
+}
+
+(The Content-Digest is over the compact form of this body. The exact bytes are in /files/example-signed-request.json.)</code></pre>
+    <pre><code>HTTP/1.1 200 OK
+Content-Type: application/json
+ETag: "co_7f3a91-1"
+SACP-Version: 1.3
+RateLimit-Policy: "checkout";q=10;w=60
+RateLimit: "checkout";r=9;t=58
+
+{
+  "checkout_id": "co_7f3a91",
+  "status": "awaiting_human",
+  "created_at": "2026-12-04T09:01:12Z",
+  "expires_at": "2026-12-04T09:15:00Z",
+  "terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb",
+  "handoff": {
+    "type": "swish",
+    "url": "https://shop.example.se/pay/co_7f3a91",
+    "expires_at": "2026-12-04T09:15:00Z"
+  },
+  "terms_check": {
+    "status": "match",
+    "terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb"
+  },
+  "agent_reference": {
+    "key_id": "dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ",
+    "checkout_id": "co_7f3a91",
+    "ref": "dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ/-/co_7f3a91"
+  }
+}</code></pre>
+    <h3 id="ex-search">2. Sök med markör</h3>
+    <pre><code>POST /wp-json/agent-commerce/v1/catalog/search HTTP/1.1
+Host: shop.example.se
+Content-Type: application/json
+SACP-Agent-Id: agent:buyer-agent-7
+SACP-Agent-Phase: shopping
+
+{
+  "agent": {
+    "id": "agent:buyer-agent-7",
+    "name": "Example Buyer Agent",
+    "agent_phase": "shopping",
+    "checkout_mode": "human_handoff"
+  },
+  "query": "trail running shoes",
+  "max_price": {
+    "amount": "1500.00",
+    "currency": "SEK"
+  },
+  "limit": 2
+}</code></pre>
+    <pre><code>HTTP/1.1 200 OK
+Content-Type: application/json
+SACP-Version: 1.3
+RateLimit-Policy: "shopping";q=60;w=60
+RateLimit: "shopping";r=58;t=41
+
+{
+  "items": [
+    {
+      "id": "sku-1042",
+      "name": "Trail running shoes, size 43",
+      "gtin": "7350012345678",
+      "price": {
+        "amount": "1290.00",
+        "currency": "SEK"
+      },
+      "availability": "in_stock",
+      "url": "https://shop.example.se/p/sku-1042"
+    },
+    {
+      "id": "sku-2210",
+      "name": "Trail running shoes, size 43, wide",
+      "price": {
+        "amount": "1390.00",
+        "currency": "SEK"
+      },
+      "availability": "preorder"
+    }
+  ],
+  "next_cursor": "eyJvIjoyfQ"
+}</code></pre>
+    <h3 id="ex-confirm">3. Confirm efter att priset höjts (409)</h3>
+    <pre><code>POST /wp-json/agent-commerce/v1/checkout/co_7f3a91/confirm HTTP/1.1
+Host: shop.example.se
+Content-Type: application/json
+If-Match: "co_7f3a91-1"
+Idempotency-Key: "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed"
+SACP-Agent-Id: agent:buyer-agent-7
+SACP-Agent-Phase: checkout
+SACP-Checkout-Mode: autonomous
+Signature-Input: sacp1=(…);tag="sacp-1"
+Signature: sacp1=:…:
+
+{
+  "agent": {
+    "id": "agent:buyer-agent-7",
+    "name": "Example Buyer Agent",
+    "agent_phase": "checkout",
+    "checkout_mode": "autonomous"
+  },
+  "terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb",
+  "authority": {
+    "mandate_ref": "https://authority.example.org/mandates/mnd_2026_12_0042"
+  }
+}</code></pre>
+    <pre><code>HTTP/1.1 409 Conflict
+Content-Type: application/problem+json
+
+{
+  "type": "https://agenthandelstandard.se/api/#err-terms_changed",
+  "title": "Terms changed",
+  "status": 409,
+  "code": "terms_changed",
+  "detail": "The unit price rose from 1290.00 to 1390.00 SEK. The approval no longer covers the offer.",
+  "retryable": false,
+  "approved_terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb",
+  "current_terms_hash": "sha256:04a669ab1d22ffccdd4bc5e6e2a4b997a72b38c8a7ab46b45f4ed627a435af7b",
+  "within_tolerance": false,
+  "reconfirm_required": true,
+  "diff": [
+    {
+      "path": "items[0].unit_price",
+      "approved": "1290.00",
+      "current": "1390.00",
+      "change": "increase",
+      "material": true
+    },
+    {
+      "path": "total",
+      "approved": "1349.00",
+      "current": "1449.00",
+      "change": "increase",
+      "material": true
+    }
+  ],
+  "current_terms": {
+    "sacp_terms_version": "1.1",
+    "quote_id": "q_8f3a2c71",
+    "merchant": {
+      "id": "shop.example.se",
+      "name": "Example Shop AB",
+      "origin": "https://shop.example.se"
+    },
+    "items": [
+      {
+        "id": "sku-1042",
+        "name": "Trail running shoes, size 43",
+        "qty": 1,
+        "unit_price": "1390.00",
+        "line_total": "1390.00",
+        "availability": "in_stock"
+      }
+    ],
+    "currency": "SEK",
+    "subtotal": "1390.00",
+    "taxes": [
+      {
+        "type": "vat",
+        "rate": "0.25",
+        "amount": "289.80",
+        "included": true
+      }
+    ],
+    "shipping": {
+      "method": "home-delivery",
+      "carrier": "Example Carrier",
+      "cost": "59.00",
+      "eta_date": "2026-12-09",
+      "destination": {
+        "country": "SE"
+      }
+    },
+    "total": "1449.00",
+    "valid_from": "2026-12-04T09:00:00Z",
+    "valid_until": "2026-12-04T09:15:00Z",
+    "tolerance": {
+      "price_increase_max_percent": "0",
+      "price_increase_max_amount": "0.00",
+      "shipping_cost_increase_max": "0.00",
+      "eta_delay_max_days": 0,
+      "total_increase_max": "0.00"
+    }
+  }
+}</code></pre>
+    <h3 id="ex-412">4. Confirm med en föråldrad ETag (412)</h3>
+    <pre><code>HTTP/1.1 412 Precondition Failed
+Content-Type: application/problem+json
+
+{
+  "type": "https://agenthandelstandard.se/api/#err-precondition_failed",
+  "title": "Precondition failed",
+  "status": 412,
+  "code": "precondition_failed",
+  "detail": "The checkout changed after it was read. Read it again with GET /checkout/co_7f3a91.",
+  "instance": "/checkout/co_7f3a91/confirm",
+  "retryable": false
+}</code></pre>
+    <h3 id="ex-idem">5. Ett nytt försök och en återanvänd nyckel</h3>
+    <pre><code># Same Idempotency-Key, same body, after a lost answer:
+HTTP/1.1 200 OK
+Idempotent-Replayed: true
+Content-Type: application/json
+
+(the stored answer of the first call, byte for byte)
+
+# Same Idempotency-Key, different body:
+HTTP/1.1 422 Unprocessable Content
+Content-Type: application/problem+json
+
+{
+  "type": "https://agenthandelstandard.se/api/#err-idempotency_key_reuse",
+  "title": "Idempotency-Key reused",
+  "status": 422,
+  "code": "idempotency_key_reuse",
+  "detail": "This key was used with a different request.",
+  "retryable": false
+}</code></pre>
+    <h3 id="ex-429">6. Anropsgräns (429)</h3>
+    <pre><code>HTTP/1.1 429 Too Many Requests
+Content-Type: application/problem+json
+Retry-After: 30
+RateLimit-Policy: "shopping";q=60;w=60
+RateLimit: "shopping";r=0;t=30
+
+{
+  "type": "https://agenthandelstandard.se/api/#err-rate_limited",
+  "title": "Rate limited",
+  "status": 429,
+  "code": "rate_limited",
+  "retryable": true,
+  "agent_phase": "shopping",
+  "retry_after_seconds": 30
+}</code></pre>
+    <h3 id="ex-webhook">7. En webhookleverans</h3>
+    <pre><code>POST /hooks/sacp HTTP/1.1
+Host: agent.example
+Content-Type: application/json
+SACP-Webhook-Id: evt_01je5q7m2k
+Content-Digest: sha-256=:GIjHKB6MJeyIhBhZzXulQPn+9tUxBVjoePRPaV9RBvE=:
+Signature-Input: sacpwh=("@method" "@target-uri" "content-type" "content-digest" "sacp-webhook-id");created=1796375262;expires=1796375562;nonce="w-91d03be4c7a8";keyid="wUnyhuKK3awE7ycENiuc4yzof6zFazcQ4V0pPSa8NLc";alg="ed25519";tag="sacp-webhook-1"
+Signature: sacpwh=:KJGBvPCfASnL2ZgnBUNSzkqZnaSEX0QQD5HulDouZg9RboorQ9FNM3BtZxJYPbw5z8omjrhJnZG0PbStK5LsCA==:
+
+{
+  "id": "evt_01je5q7m2k",
+  "type": "checkout.confirmed",
+  "created": "2026-12-04T09:07:42Z",
+  "checkout_id": "co_7f3a91",
+  "agent_reference": {
+    "key_id": "dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ",
+    "mandate_id": "mnd_2026_12_0042",
+    "checkout_id": "co_7f3a91",
+    "ref": "dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ/mnd_2026_12_0042/co_7f3a91"
+  },
+  "data": {
+    "checkout": {
+      "checkout_id": "co_7f3a91",
+      "status": "confirmed",
+      "created_at": "2026-12-04T09:01:12Z",
+      "expires_at": "2026-12-04T09:15:00Z",
+      "terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb",
+      "order": {
+        "order_id": "ord_5521",
+        "confirmed_at": "2026-12-04T09:07:41Z",
+        "agent_reference": {
+          "key_id": "dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ",
+          "mandate_id": "mnd_2026_12_0042",
+          "checkout_id": "co_7f3a91",
+          "ref": "dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ/mnd_2026_12_0042/co_7f3a91"
+        }
+      },
+      "authority_check": {
+        "status": "covered",
+        "mandate_id": "mnd_2026_12_0042",
+        "level": "consumer",
+        "approvals_verified": [
+          "apr_2026_12_9917"
+        ],
+        "audit_event_id": "aud_88123"
+      },
+      "agent_reference": {
+        "key_id": "dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ",
+        "mandate_id": "mnd_2026_12_0042",
+        "checkout_id": "co_7f3a91",
+        "ref": "dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ/mnd_2026_12_0042/co_7f3a91"
+      }
+    }
+  }
+}
+
+(The Content-Digest is over the compact form. See /files/example-signed-webhook.json.)</code></pre>
+    <h3 id="ex-discovery">8. Upptäckt med REST-profilen</h3>
+    <pre><code>{
+  "capabilities": [
+    "catalog.search",
+    "catalog.product",
+    "shipping.quote",
+    "negotiation.offer",
+    "collection.items",
+    "checkout.handoff",
+    "checkout.status",
+    "terms.binding",
+    "authority.mandate",
+    "agent.lane",
+    "rest.profile"
+  ],
+  "endpoints": {
+    "catalog_search": "/wp-json/agent-commerce/v1/catalog/search",
+    "catalog_product": "/wp-json/agent-commerce/v1/catalog/product/{id}",
+    "shipping_quote": "/wp-json/agent-commerce/v1/shipping/quote",
+    "negotiation_offer": "/wp-json/agent-commerce/v1/negotiation/offer",
+    "collection_items": "/wp-json/agent-commerce/v1/collection/items",
+    "checkout_prepare": "/wp-json/agent-commerce/v1/checkout/prepare",
+    "checkout_status": "/wp-json/agent-commerce/v1/checkout/{checkout_id}",
+    "checkout_cancel": "/wp-json/agent-commerce/v1/checkout/{checkout_id}/cancel",
+    "jwks": "/.well-known/jwks.json"
+  },
+  "extensions": {
+    "rest": {
+      "profile": "1.3",
+      "level": "rest-checkout",
+      "versions": [
+        "1"
+      ],
+      "openapi": "https://agenthandelstandard.se/openapi.json",
+      "jwks_uri": "/.well-known/jwks.json",
+      "signature": {
+        "algorithms": [
+          "ed25519",
+          "ecdsa-p256-sha256"
+        ],
+        "required_for": [
+          "checkout"
+        ],
+        "max_clock_skew_seconds": 60,
+        "max_validity_seconds": 300,
+        "mtls": false
+      },
+      "idempotency": {
+        "retention_seconds": 86400
+      },
+      "pagination": {
+        "default_limit": 20,
+        "max_limit": 100
+      },
+      "max_body_bytes": 1048576,
+      "webhooks": true
+    }
+  }
+}</code></pre>
+    <h2 id="openapi">Maskinläsbara filer</h2>
+    <ul class="clean">
+      <li><a href="/openapi.yaml"><code>/openapi.yaml</code></a> och <a href="/openapi.json"><code>/openapi.json</code></a>: OpenAPI 3.1. Det äldre namnet <a href="/openapi/sacp-v1.yaml"><code>/openapi/sacp-v1.yaml</code></a> serverar samma dokument.</li>
+      <li><a href="/schemas/rest.schema.json"><code>rest.schema.json</code></a>, <a href="/schemas/problem.schema.json"><code>problem.schema.json</code></a>, <a href="/schemas/discovery.schema.json"><code>discovery.schema.json</code></a>: JSON Schema 2020-12.</li>
+      <li><a href="/files/sacp-error-registry.json"><code>/files/sacp-error-registry.json</code></a>: felkodsregistret.</li>
+      <li><a href="/files/example-signed-request.json"><code>/files/example-signed-request.json</code></a> och <a href="/files/example-signed-webhook.json"><code>/files/example-signed-webhook.json</code></a>: testvektorer för signaturer.</li>
+      <li>OpenAPI-dokumentet klarar <code>redocly lint</code> med de rekommenderade reglerna och utan varningar, och dess exempel validerar mot schemana.</li>
+    </ul>
+    <h2 id="faq">Frågor</h2>
+    <h3 id="how-agent-authenticates">Hur autentiserar sig en agent mot en SACP-butik?</h3>
+    <p>Med HTTP-meddelandesignaturer (RFC 9421) eller ömsesidig TLS. Varje kassaanrop signeras över metoden, mål-URI:n, kroppens digest, agent-id och idempotensnyckeln, med ett fönster på högst 300 sekunder och en engångsnonce. Nyckelns tumavtryck måste stämma med mandatet. En giltig signatur identifierar agenten. Den är aldrig behörighet att förbinda.</p>
+    <h3 id="retry-without-double-charge">Hur hindrar SACP att ett nytt försök köper två gånger?</h3>
+    <p>Varje tillståndsändrande POST bär en Idempotency-Key. Butiken lagrar det första svaret och returnerar det igen, med Idempotent-Replayed: true, för samma nyckel och begäran. En annan begäran med samma nyckel får 422 idempotency_key_reuse, och en begäran som fortfarande körs får 409 idempotency_in_progress. En kassa genomförs dessutom högst en gång.</p>
+    <h3 id="error-format">Vilket felformat använder SACP?</h3>
+    <p>RFC 9457 problem+json. Varje fel har type, title, status och en stabil code från SACP:s felregister, till exempel terms_changed, approval_required, rate_limited eller precondition_failed. Typen är en adress på den här webbplatsen som förklarar koden. Registret finns på /api/#error-registry och /files/sacp-error-registry.json.</p>
+    <h3 id="price-change-prepare-confirm">Vad händer om priset ändras mellan prepare och confirm?</h3>
+    <p>Två kontroller körs. If-Match med kassans ETag fångar en kassa som ändrats efter att den lästs (412 precondition_failed). terms_hash i confirm-kroppen jämförs med en ny offert och fångar ett ändrat pris (409 terms_changed med en skillnadslista). Under standardtoleransen noll är varje prishöjning väsentlig, och inget genomförs.</p>
+    <h3 id="openapi-document">Finns det ett OpenAPI-dokument för SACP?</h3>
+    <p>Ja. SACP 1.3.0-draft publicerar ett OpenAPI 3.1-dokument på /openapi.yaml och /openapi.json med begäran- och svarsscheman, säkerhetsscheman, felsvar och webhooks. Det klarar redocly lint utan varningar. REST-profilen för människor finns på /api/.</p>
+    <h3 id="rest-conformance-levels">Vilka är SACP:s REST-efterlevnadsnivåer?</h3>
+    <p>rest-core är shopping: TLS, versionshantering, problem+json, format, paginering och anropsgränser. rest-checkout lägger till signaturer, idempotens, ETag med If-Match, kassaresursen och villkorskontrollen vid confirm. rest-enterprise lägger till signaturer eller ömsesidig TLS på varje anrop, signerade webhooks, regler för nyckelrotation, revisions-id och det valfria autonoma confirm-anropet. En butik deklarerar sin nivå i extensions.rest.level.</p>
+    <h3 id="agent-reference-audit">Vad är SACP:s agentreferens och varför måste en butik spara den?</h3>
+    <p>Agentreferensen är key_id, mandate_id och checkout_id, plus en kompakt ref-sträng. Varje kassasvar, order och webhookhändelse måste bära den, och butiken måste spara den genom avräkning och avstämning. Den låter en handlare, en betaltjänstleverantör eller en revisor koppla en order till den exakta agentnyckeln och mandatet.</p>
+    <p class="note">Utkast december 2026. Inte en ISO-standard. Den engelska texten är den som gäller. Se <code>docs/api.md</code> i LinespottingOrg/AgentHandelStandard.</p>
+  </main>
+</div>
+<footer>
+  <span>LineSpotting AB · December 2026</span>
+  <nav aria-label="Juridik">
+    <a href="/sv/tos/">Villkor</a>
+    <a href="https://linespotting.com/privacy-policy/">Integritet</a>
+    <a href="https://github.com/LinespottingOrg/AgentHandelStandard">GitHub</a>
+    <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>
+  </nav>
+</footer>
+</body>
+</html>

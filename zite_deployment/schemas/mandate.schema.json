@@ -347,6 +347,129 @@
           "format": "date-time"
         }
       }
+    },
+    "standing": {
+      "type": "object",
+      "required": [
+        "mode",
+        "policy",
+        "policy_approval",
+        "outside_policy",
+        "audit_log_uri"
+      ],
+      "additionalProperties": false,
+      "description": "Added in 1.3.0-draft. A standing mandate or a batch approval: a person approves a policy once, and checkouts inside the policy may run autonomous. Anything outside the policy escalates to human_handoff.",
+      "properties": {
+        "mode": {
+          "enum": [
+            "standing",
+            "batch"
+          ],
+          "description": "standing: the policy applies for the whole validity window. batch: the policy applies to a bounded set of orders (policy.batch)."
+        },
+        "policy": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "per_order": {
+              "$ref": "#/$defs/Money"
+            },
+            "per_day": {
+              "$ref": "#/$defs/Money"
+            },
+            "max_orders_per_day": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "per_supplier_per_day": {
+              "$ref": "#/$defs/Money"
+            },
+            "per_category": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "category",
+                  "per_day"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "category": {
+                    "type": "string"
+                  },
+                  "per_day": {
+                    "$ref": "#/$defs/Money"
+                  }
+                }
+              }
+            },
+            "batch": {
+              "type": "object",
+              "required": [
+                "max_orders",
+                "max_total"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "max_orders": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_total": {
+                  "$ref": "#/$defs/Money"
+                }
+              }
+            }
+          }
+        },
+        "policy_approval": {
+          "type": "object",
+          "required": [
+            "approval_id",
+            "approved_at"
+          ],
+          "additionalProperties": false,
+          "description": "The signed approval of the policy itself (approval.schema.json), given by a person entitled to bind the principal.",
+          "properties": {
+            "approval_id": {
+              "type": "string"
+            },
+            "approved_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "outside_policy": {
+          "const": "human_handoff",
+          "description": "What happens to a checkout outside the policy."
+        },
+        "review": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "enum": [
+                "exception_only",
+                "sample",
+                "all"
+              ]
+            },
+            "digest_interval": {
+              "enum": [
+                "daily",
+                "weekly"
+              ]
+            }
+          }
+        },
+        "audit_log_uri": {
+          "type": "string",
+          "format": "uri",
+          "description": "Per-mandate audit log. Every decision under this mandate, inside the policy or not."
+        }
+      }
     }
   },
   "allOf": [
@@ -404,6 +527,24 @@
         },
         "reason": {
           "type": "string"
+        }
+      }
+    },
+    "Money": {
+      "type": "object",
+      "required": [
+        "amount",
+        "currency"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]{1,6})?$"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
         }
       }
     }

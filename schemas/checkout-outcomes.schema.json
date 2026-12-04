@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://agenthandelstandard.se/schemas/checkout-outcomes.schema.json",
   "title": "SACP checkout outcomes",
-  "description": "Bodies a shop returns from POST /checkout/prepare when it advertises terms.binding or authority.mandate. Added in SACP 1.1.0-draft.",
+  "description": "Bodies a shop returns from POST /checkout/prepare and POST /checkout/{checkout_id}/confirm. Error bodies are problem+json (RFC 9457) members plus the members below. Added in SACP 1.1.0-draft, extended in 1.3.0-draft.",
   "oneOf": [
     {
       "$ref": "#/$defs/PrepareOk"
@@ -54,25 +54,75 @@
       }
     },
     "PrepareOk": {
-      "description": "HTTP 200. The handoff is issued.",
+      "description": "HTTP 200. The checkout resource. For human_handoff the handoff is issued and status is awaiting_human. For autonomous the status is ready_to_confirm. Extended in 1.3.0-draft with checkout_id, status, terms and order.",
       "type": "object",
       "required": [
-        "handoff"
+        "checkout_id",
+        "status"
       ],
       "properties": {
-        "handoff": {
+        "checkout_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "status": {
+          "enum": [
+            "awaiting_human",
+            "ready_to_confirm",
+            "confirmed",
+            "expired",
+            "cancelled",
+            "failed"
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "terms_hash": {
+          "$ref": "#/$defs/TermsHash"
+        },
+        "terms": {
+          "$ref": "terms-snapshot.schema.json",
+          "description": "The current terms snapshot. Required when status is ready_to_confirm."
+        },
+        "order": {
           "type": "object",
           "required": [
-            "type",
-            "url"
+            "order_id",
+            "confirmed_at",
+            "agent_reference"
           ],
+          "additionalProperties": false,
           "properties": {
-            "type": {
+            "order_id": {
               "type": "string"
             },
-            "url": {
+            "confirmed_at": {
               "type": "string",
-              "format": "uri"
+              "format": "date-time"
+            },
+            "agent_reference": {
+              "$ref": "#/$defs/AgentReference"
+            }
+          }
+        },
+        "agent_reference": {
+          "$ref": "#/$defs/AgentReference"
+        },
+        "failure": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "detail": {
+              "type": "string"
             }
           }
         },
@@ -131,8 +181,99 @@
               "type": "string"
             }
           }
+        },
+        "handoff": {
+          "type": "object",
+          "required": [
+            "type",
+            "url"
+          ],
+          "properties": {
+            "type": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "expires_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "awaiting_human"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "handoff",
+              "terms_hash"
+            ],
+            "properties": {
+              "handoff": true,
+              "terms_hash": true
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "ready_to_confirm"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "terms",
+              "terms_hash",
+              "expires_at"
+            ],
+            "properties": {
+              "terms": true,
+              "terms_hash": true,
+              "expires_at": true
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "confirmed"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "order"
+            ],
+            "properties": {
+              "order": true
+            },
+            "additionalProperties": true
+          }
+        }
+      ]
     },
     "TermsChanged": {
       "description": "HTTP 409. A material change voided the approval. No handoff is issued.",
@@ -170,6 +311,29 @@
         },
         "current_terms": {
           "$ref": "terms-snapshot.schema.json"
+        },
+        "type": {
+          "type": "string",
+          "format": "uri"
+        },
+        "title": {
+          "type": "string"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "instance": {
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "trace_id": {
+          "type": "string"
+        },
+        "retryable": {
+          "type": "boolean"
         }
       }
     },
@@ -235,6 +399,29 @@
         "expires_at": {
           "type": "string",
           "format": "date-time"
+        },
+        "type": {
+          "type": "string",
+          "format": "uri"
+        },
+        "title": {
+          "type": "string"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "instance": {
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "trace_id": {
+          "type": "string"
+        },
+        "retryable": {
+          "type": "boolean"
         }
       }
     },
@@ -276,9 +463,67 @@
               "approval_invalid",
               "approval_unbound",
               "separation_of_duties",
-              "terms_not_bound"
+              "terms_not_bound",
+              "outside_standing_policy"
             ]
           }
+        },
+        "type": {
+          "type": "string",
+          "format": "uri"
+        },
+        "title": {
+          "type": "string"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "instance": {
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "trace_id": {
+          "type": "string"
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      }
+    },
+    "AgentReference": {
+      "type": "object",
+      "required": [
+        "key_id",
+        "checkout_id",
+        "ref"
+      ],
+      "additionalProperties": false,
+      "description": "The agent reference. A critical data element added in 1.3.0-draft. It ties an order to the agent key, the mandate and the checkout. The shop sets it, never changes it, and keeps it through settlement and reconciliation.",
+      "properties": {
+        "key_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$",
+          "description": "RFC 7638 thumbprint (SHA-256, base64url) of the key that signed the prepare call."
+        },
+        "mandate_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "The mandate_id of the mandate presented with the call. Absent when no mandate was presented."
+        },
+        "checkout_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "ref": {
+          "type": "string",
+          "maxLength": 256,
+          "pattern": "^[A-Za-z0-9_-]{43}/[^/\\s]+/[^/\\s]+$",
+          "description": "Compact form: key_id/mandate_id/checkout_id, with - in place of an absent mandate_id. Fits a payment reference or metadata field."
         }
       }
     }

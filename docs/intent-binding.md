@@ -108,7 +108,11 @@ Schema: [`/schemas/checkout-outcomes.schema.json`](https://agenthandelstandard.s
 
 ```json
 {
+  "type": "https://agenthandelstandard.se/api/#err-terms_changed",
+  "title": "Terms changed",
+  "status": 409,
   "code": "terms_changed",
+  "retryable": false,
   "approved_terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb",
   "current_terms_hash": "sha256:04a669ab1d22ffccdd4bc5e6e2a4b997a72b38c8a7ab46b45f4ed627a435af7b",
   "within_tolerance": false,

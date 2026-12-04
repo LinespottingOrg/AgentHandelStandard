@@ -2,6 +2,8 @@
 
 Canonical: https://agenthandelstandard.se/related-standards/seo/
 
+> Note from 1.3.0-draft: this page analyses the 1.0.0 OpenAPI skeleton (no response schemas, bodies as open objects). The OpenAPI document of 1.3.0-draft supersedes it: see [OpenAPI](https://agenthandelstandard.se/spec/) and the [REST profile](https://agenthandelstandard.se/api/). Statements below about the skeleton describe 1.0.0.
+
 Description: SEO for the AgentHandel draft: sitemaps, robots.txt, canonical URLs, preview tags, and structured data. A December 2026 draft, not a ranking claim.
 
 Kicker: Related Standards

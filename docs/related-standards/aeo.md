@@ -2,6 +2,8 @@
 
 Canonical: https://agenthandelstandard.se/related-standards/aeo/
 
+> Note from 1.3.0-draft: this page analyses the 1.0.0 OpenAPI skeleton (no response schemas, bodies as open objects). The OpenAPI document of 1.3.0-draft supersedes it: see [OpenAPI](https://agenthandelstandard.se/spec/) and the [REST profile](https://agenthandelstandard.se/api/). Statements below about the skeleton describe 1.0.0.
+
 Kicker: Related Standards
 
 Answer engine optimization is the work of publishing a page so an agent can quote it without guessing.

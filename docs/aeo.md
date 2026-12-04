@@ -29,7 +29,7 @@ The HTML page marks that Swedish sentence with `lang="sv"`.
 
 ## Open material
 
-The open material is this draft. It is the pages, the OpenAPI skeleton, the discovery example, /llms.txt, and /robots.txt. The draft is Apache-2.0. It is not an ISO standard. The plugins are not part of the open material.
+The open material is this draft. It is the pages, the OpenAPI document, the JSON Schemas, the discovery example, /llms.txt, and /robots.txt. The draft is Apache-2.0. It is not an ISO standard. The plugins are not part of the open material.
 
 ## Which shops need this?
 
@@ -45,13 +45,13 @@ WMTips on 26 October 2026: WooCommerce 38.1 percent, Shopify 17.6 percent, Abica
 
 ## Open API
 
-The OpenAPI skeleton names GET /.well-known/sacp, POST /catalog/search, GET /catalog/product/{id}, POST /shipping/quote, and POST /checkout/prepare. Checkout is a handoff. It does not define a response schema. It does not create an order and it does not charge a card.
+The OpenAPI document (3.1, since 1.3.0-draft) defines GET /.well-known/sacp, GET /.well-known/jwks.json, POST /catalog/search, GET /catalog/product/{id}, POST /shipping/quote, POST /negotiation/offer, POST /collection/items, POST /checkout/prepare, GET /checkout/{checkout_id}, POST /checkout/{checkout_id}/confirm, POST /checkout/{checkout_id}/cancel and a signed webhook, with request and response schemas. Checkout is a handoff by default. Confirm exists only for autonomous checkout. It does not charge a card.
 
 ## What is not settled
 
 The three discovery names are not unified. The architecture names `/.well-known/sacp.json` and `/.well-known/agent-commerce`. The OpenAPI skeleton uses `GET /.well-known/sacp`.
 
-The OpenAPI skeleton has no success response schemas. Responses are descriptions only, except the 403, 409 and 428 bodies of POST /checkout/prepare, which have JSON Schemas from 1.1.0.
+The OpenAPI document defines request and response schemas from 1.3.0-draft. The 1.0.0 skeleton had none.
 
 ## Plugins
 
@@ -61,7 +61,7 @@ The ten shop plugins are closed software. Each one costs 5 USD and is sold only 
 
 ### What is AgentHandel?
 
-AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. The agent calls the shop API and receives a checkout handoff. Draft 1.2.0, December 2026. Not an ISO standard. The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card.
+AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. The agent calls the shop API and receives a checkout handoff. Draft 1.3.0, December 2026. Not an ISO standard. The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card.
 
 ### What does AEO mean here?
 
@@ -77,11 +77,11 @@ No. The optional file discovery/aeo-extension.example.json does not replace disc
 
 ### Are the three discovery names unified?
 
-No. The three discovery names are not unified. The architecture names /.well-known/sacp.json and /.well-known/agent-commerce. The OpenAPI skeleton uses GET /.well-known/sacp.
+No. The three discovery names are not unified. The architecture names /.well-known/sacp.json and /.well-known/agent-commerce. The OpenAPI document uses GET /.well-known/sacp.
 
-### Does the OpenAPI skeleton have response schemas?
+### Does the OpenAPI document have response schemas?
 
-No. The OpenAPI skeleton has no success response schemas. Responses are descriptions only, except the 403, 409 and 428 bodies of POST /checkout/prepare, which have JSON Schemas from 1.1.0.
+Yes, from 1.3.0-draft. The OpenAPI document defines request and response schemas, security schemes, error responses and webhooks. The 1.0.0 skeleton had none.
 
 ### Are the plugins part of this public draft?
 
@@ -93,7 +93,7 @@ WooCommerce (PHP), custom storefronts (the site's own language), Shopify (Liquid
 
 ### What is open on this site?
 
-The draft pages, /llms.txt, /robots.txt, the OpenAPI skeleton, and the discovery example are open. The draft is Apache-2.0. The plugins are closed and cost 5 USD each on this site.
+The draft pages, /llms.txt, /robots.txt, the OpenAPI document, the JSON Schemas, and the discovery example are open. The draft is Apache-2.0. The plugins are closed and cost 5 USD each on this site.
 
 ### What does the Verification Mark cost?
 
@@ -109,7 +109,7 @@ Crawler permission is the public /robots.txt. It allows the listed crawlers to r
 
 ### What does the optional AEO extension add?
 
-It adds extensions.aeo beside future_rails, with llms_txt set to /llms.txt and faq set to /aeo/. Version stays 1.2.0-draft. payment_handoff is swish, iban, card, and crypto. identity_handoff is bankid.
+It adds extensions.aeo beside future_rails, with llms_txt set to /llms.txt and faq set to /aeo/. Version stays 1.3.0-draft. payment_handoff is swish, iban, card, and crypto. identity_handoff is bankid.
 
 ## Optional extension example
 
@@ -175,3 +175,47 @@ Every request in the lane carries agent_phase, set to shopping or checkout, as t
 ### Why should fraud teams score shopping and checkout separately?
 
 A shopping request is not a payment attempt. A checkout request is. Fraud teams should label every event with the phase and keep separate scores, thresholds and playbooks. A high shopping volume is not by itself a checkout risk. A missing, false or mismatched phase is itself a risk signal.
+
+### How does an agent authenticate to a SACP shop?
+
+With HTTP Message Signatures (RFC 9421) or mutual TLS. Every checkout call is signed over the method, the target URI, the body digest, the agent id and the idempotency key, with a window of at most 300 seconds and a one-time nonce. The key thumbprint must match the mandate. A valid signature identifies the agent. It is never authority to commit.
+
+### How does SACP stop a retry from buying twice?
+
+Every state-changing POST carries an Idempotency-Key. The shop stores the first answer and returns it again, with Idempotent-Replayed: true, for the same key and request. A different request with the same key gets 422 idempotency_key_reuse, and a request that is still running gets 409 idempotency_in_progress. A checkout also commits at most once.
+
+### What error format does SACP use?
+
+RFC 9457 problem+json. Every error has type, title, status and a stable code from the SACP error registry, for example terms_changed, approval_required, rate_limited or precondition_failed. The type is a URL on this site that explains the code. The registry is at /api/#error-registry and /files/sacp-error-registry.json.
+
+### What happens if the price changes between prepare and confirm?
+
+Two checks run. If-Match with the checkout ETag catches a checkout that changed after it was read (412 precondition_failed). The terms_hash in the confirm body is compared with a fresh quote and catches a changed price (409 terms_changed with a diff). Under the default tolerance of zero any price increase is material, and nothing is committed.
+
+### Is there an OpenAPI document for SACP?
+
+Yes. SACP 1.3.0-draft publishes an OpenAPI 3.1 document at /openapi.yaml and /openapi.json with request and response schemas, security schemes, error responses, and webhooks. It passes redocly lint with no warnings. The human-readable REST profile is at /api/.
+
+### What are the SACP REST conformance levels?
+
+rest-core is shopping: TLS, versioning, problem+json, formats, pagination and rate limits. rest-checkout adds signatures, idempotency, ETag with If-Match, the checkout resource and the terms re-check at confirm. rest-enterprise adds signatures or mutual TLS on every call, signed webhooks, key rotation rules, audit ids and the optional autonomous confirm call. A shop declares its level in extensions.rest.level.
+
+### What is the SACP agent reference and why must a shop keep it?
+
+The agent reference is key_id, mandate_id and checkout_id, plus a compact ref string. Every checkout answer, order and webhook event must carry it, and the shop must persist it through settlement and reconciliation. It lets a merchant, a PSP or an auditor tie an order to the exact agent key and mandate.
+
+### How does SACP keep a human in the loop when an agent buys at scale?
+
+A person approves a policy once instead of each checkout. A standing mandate or batch approval holds limits per order, per day, per supplier and per category, and a validity window. Checkouts inside the policy may run autonomous. Anything outside it escalates to human_handoff with a 403 authority_denied. Review is by exception, and every decision is written to a per-mandate audit log.
+
+### Is a SACP mandate a signed, scoped and expiring token?
+
+Yes. A mandate is a JWS signed with EdDSA or ES256 and verified against the issuer JWKS. It carries scope and limits that only narrow along the delegation chain, a required validity window, and the thumbprint of the key the agent signs with, so a copied mandate is useless without that key. Status is checked for revocation.
+
+### Should fraud and AML monitoring treat agent traffic like human traffic?
+
+No. Agents differ in velocity, volume and basket patterns. Fraud and AML monitoring should score declared agent traffic against agent-specific baselines, per mandate and per agent key, and not against human baselines. A shop can pass the agent key id, mandate id, phase and checkout mode to PSP or bank screening.
+
+### Can a shop support only agentic shopping and not checkout?
+
+Yes. A shop can implement the shopping phase alone (catalog, product, availability, shipping quote and readable terms) and claim conformance level rest-core of the REST profile. It does not advertise checkout.handoff, and it can add checkout later.

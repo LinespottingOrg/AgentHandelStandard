@@ -58,6 +58,15 @@ A checkout request must declare `checkout_mode`.
 
 Autonomous checkout does not change who is merchant of record, and it does not let the API carry a card number or a private key. The payment credential stays with the shop or the payment service the mandate names.
 
+## Discovery first: shopping without checkout
+
+A shop does not have to build checkout to take part. It can implement the shopping phase alone: discovery, catalog, product, availability, the shipping quote and the current terms an agent can read. That is conformance level `rest-core` of the [REST profile](https://agenthandelstandard.se/api/#conformance). Added in `1.3.0-draft` from community feedback.
+
+- The shop advertises `catalog.search`, `catalog.product` and, if it has them, `shipping.quote`. It does not advertise `checkout.handoff`.
+- No signatures, no mandate and no idempotency are required for shopping. The shop still needs TLS, problem+json errors, pagination and rate limits.
+- An agent must not call checkout on such a shop. A call that arrives anyway answers `404 not_found`.
+- The shop can add checkout later by moving to `rest-checkout`. Nothing in the shopping calls changes.
+
 ## What shopping requires
 
 - The agent must identify itself. Anonymous scraping of the HTML store is outside the lane.
@@ -87,6 +96,25 @@ A request in the shopping phase is not a payment attempt. A request in the check
 - At checkout, also score the terms hash, the mandate, the approval evidence and the mode. Autonomous checkout is a higher-assurance event and should use a stricter playbook than a human handoff.
 
 SACP does not define a risk-score formula and does not name a fraud vendor. It defines the phase labels and the signals a shop should pass to its own fraud process, or to any provider it already uses.
+
+## Agent behaviour is not human behaviour
+
+Agents differ from people in speed, volume and basket shape: bursts of calls, many small repeat orders, machine-regular timing, exact repeat baskets that follow a price ceiling, and no browsing session. A human baseline gives false alarms on honest agents and can miss abuse that is typical for agents. Added in `1.3.0-draft` from community feedback.
+
+- Fraud and AML monitoring **should** score declared agent traffic against agent-specific baselines, per mandate and per agent key (and per phase), not against human baselines.
+- Traffic that looks automated but is not declared stays scored as undeclared automation. It is a signal in itself.
+- A declared key can be rate limited, reviewed or blocked on its own, without touching other agents of the same operator.
+- SACP sets no thresholds and gives no legal advice. The obligations stay with the party that holds them.
+
+A shop **should** pass these signals to its PSP or bank screening, in the reference or metadata field the provider offers:
+
+| Signal | Where it comes from | Use |
+|---|---|---|
+| Agent key id | `agent_reference.key_id` | Baseline and limit per agent key. |
+| Mandate id | `agent_reference.mandate_id` | Baseline per mandate. Links the payment to the authority. |
+| Phase | `agent_phase` | Shopping and checkout are scored apart. |
+| Checkout mode | `checkout_mode` | Autonomous checkout gets a stricter playbook than human handoff. |
+| Compact reference | `agent_reference.ref` | One string that fits a payment reference. See the [agent reference](https://agenthandelstandard.se/api/#agent-reference). |
 
 ## How this ties to approved terms and authority
 
@@ -153,7 +181,13 @@ Example of a 400 when `/checkout/prepare` is labelled shopping:
 
 ```json
 {
+  "type": "https://agenthandelstandard.se/api/#err-phase_mismatch",
+  "title": "Phase mismatch",
+  "status": 400,
   "code": "phase_mismatch",
+  "detail": "The request declared agent_phase shopping on a checkout endpoint.",
+  "instance": "/checkout/prepare",
+  "retryable": false,
   "declared": "shopping",
   "required": "checkout",
   "path": "/checkout/prepare"
@@ -213,3 +247,11 @@ Every request in the lane carries agent_phase, set to shopping or checkout, as t
 ### Why should fraud teams score shopping and checkout separately?
 
 A shopping request is not a payment attempt. A checkout request is. Fraud teams should label every event with the phase and keep separate scores, thresholds and playbooks. A high shopping volume is not by itself a checkout risk. A missing, false or mismatched phase is itself a risk signal.
+
+### Should fraud and AML monitoring treat agent traffic like human traffic?
+
+No. Agents differ in velocity, volume and basket patterns. Fraud and AML monitoring should score declared agent traffic against agent-specific baselines, per mandate and per agent key, and not against human baselines. A shop can pass the agent key id, mandate id, phase and checkout mode to PSP or bank screening.
+
+### Can a shop support only agentic shopping and not checkout?
+
+Yes. A shop can implement the shopping phase alone (catalog, product, availability, shipping quote and readable terms) and claim conformance level rest-core of the REST profile. It does not advertise checkout.handoff, and it can add checkout later.

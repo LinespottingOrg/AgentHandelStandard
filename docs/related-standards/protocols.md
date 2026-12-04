@@ -2,6 +2,8 @@
 
 Related Standards. December 2026 draft. Not an adopted ISO standard.
 
+> Note from 1.3.0-draft: this page analyses the 1.0.0 OpenAPI skeleton (no response schemas, bodies as open objects). The OpenAPI document of 1.3.0-draft supersedes it: see [OpenAPI](https://agenthandelstandard.se/spec/) and the [REST profile](https://agenthandelstandard.se/api/). Statements below about the skeleton describe 1.0.0.
+
 This December 2026 draft names discovery, catalog, shipping quote, and checkout handoff. It is not an adopted ISO standard.
 
 - https://agenthandelstandard.se/related-standards/
@@ -84,7 +86,7 @@ Not in the IANA Well-Known URIs registry fetched on 2 December 2026. The missing
 
 The skeleton file declares `openapi: 3.1.0`. That version string is the [OpenAPI Specification v3.1.0](https://spec.openapis.org/oas/v3.1.0), a language-agnostic description of HTTP APIs. Read the rendered skeleton at [/spec/](https://agenthandelstandard.se/spec/) and the file at [/files/sacp-v1.yaml](https://agenthandelstandard.se/files/sacp-v1.yaml). This page does not invent schemas.
 
-The file info title is AgentHandel Standard / SACP API, version 1.2.0-draft. Its description says catalog search, shipping quotes, and payment handoff. The server URL is `https://example.com/wp-json/agent-commerce/v1`. Success responses are descriptions only. There is no response content and no response schema.
+The file info title is AgentHandel Standard / SACP API, version 1.3.0-draft. Its description says catalog search, shipping quotes, and payment handoff. The server URL is `https://example.com/wp-json/agent-commerce/v1`. Success responses are descriptions only. There is no response content and no response schema.
 
 ### Which OpenAPI version does the file declare?
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Changelog — AgentHandel Standard</title>
-<meta name="description" content="Changes in each version of the AgentHandel Standard (SACP). 1.2.0-draft adds the declared agent lane and separates agentic shopping from agentic checkout.">
+<meta name="description" content="Changes in each version of the AgentHandel Standard (SACP). 1.3.0-draft adds the REST profile and an OpenAPI 3.1 document.">
 <meta name="author" content="LineSpotting AB">
 <link rel="canonical" href="https://agenthandelstandard.se/changelog/">
 <link rel="alternate" hreflang="en" href="https://agenthandelstandard.se/changelog/">
@@ -12,7 +12,7 @@
 <link rel="alternate" hreflang="x-default" href="https://agenthandelstandard.se/changelog/">
 <link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
 <meta property="og:title" content="Changelog — AgentHandel Standard">
-<meta property="og:description" content="Changes in each version of the AgentHandel Standard (SACP). 1.2.0-draft adds the declared agent lane and separates agentic shopping from agentic checkout.">
+<meta property="og:description" content="Changes in each version of the AgentHandel Standard (SACP). 1.3.0-draft adds the REST profile and an OpenAPI 3.1 document.">
 <meta property="og:image" content="https://agenthandelstandard.se/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -24,7 +24,7 @@
 <meta property="og:locale:alternate" content="sv_SE">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Changelog — AgentHandel Standard">
-<meta name="twitter:description" content="Changes in each version of the AgentHandel Standard (SACP). 1.2.0-draft adds the declared agent lane and separates agentic shopping from agentic checkout.">
+<meta name="twitter:description" content="Changes in each version of the AgentHandel Standard (SACP). 1.3.0-draft adds the REST profile and an OpenAPI 3.1 document.">
 <meta name="twitter:image" content="https://agenthandelstandard.se/og.png">
 <meta name="twitter:image:alt" content="AgentHandel Standard, Swedish Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -34,14 +34,14 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#163A5F">
 <link rel="stylesheet" href="/css/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agenthandelstandard.se/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agenthandelstandard.se/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://agenthandelstandard.se/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/changelog/#article","headline":"Changelog","name":"SACP changelog","description":"Changes in each version of the AgentHandel Standard (SACP). 1.2.0-draft adds the declared agent lane and separates agentic shopping from agentic checkout.","url":"https://agenthandelstandard.se/changelog/","inLanguage":"en","datePublished":"2026-12-04","dateModified":"2026-12-04","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agenthandelstandard.se/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agenthandelstandard.se/#website"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agenthandelstandard.se/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agenthandelstandard.se/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://agenthandelstandard.se/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/changelog/#article","headline":"Changelog","name":"SACP changelog","description":"Changes in each version of the AgentHandel Standard (SACP). 1.3.0-draft adds the REST profile and an OpenAPI 3.1 document.","url":"https://agenthandelstandard.se/changelog/","inLanguage":"en","datePublished":"2026-12-05","dateModified":"2026-12-05","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agenthandelstandard.se/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agenthandelstandard.se/#website"}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
   <div class="top-meta">
-    <span class="draft">SACP · 1.2.0-draft</span>
+    <span class="draft">SACP · 1.3.0-draft</span>
     <nav class="langs" aria-label="Language">
       <a href="/changelog/" lang="en" hreflang="en" aria-current="page">English</a>
       <a href="/sv/changelog/" lang="sv" hreflang="sv">Svenska</a>
@@ -54,7 +54,8 @@
     <a href="/">Overview</a>
     <a href="/architecture/">Architecture</a>
     <a href="/nwip/">NWIP</a>
-    <a href="/spec/">API skeleton</a>
+    <a href="/spec/">OpenAPI</a>
+    <a href="/api/">REST profile</a>
     <a href="/discovery/">Discovery</a>
     <a href="/intent-binding/">Approved terms</a>
     <a href="/authority/">Authority</a>
@@ -70,6 +71,25 @@
     <p class="kicker">Document 11</p>
     <h1>Changelog</h1>
     <p class="lede">What changed in each version.</p>
+    <h2 id="v1-3-0">1.3.0-draft · 2026-12-05</h2>
+    <p>Minor version. Additive. A shop that does not advertise <code>rest.profile</code> behaves as in 1.2.0. One field is deprecated, none is removed.</p>
+    <ul class="clean">
+      <li>Added the <a href="/api/">REST profile</a>: transport and TLS, versioning and deprecation, HTTP Message Signatures (RFC 9421) with key discovery through JWKS and a replay defence, <code>Idempotency-Key</code>, RFC 9457 problem+json errors with an <a href="/api/#error-registry">error code registry</a>, cursor pagination, rate-limit headers, ETag with <code>If-Match</code>, formats for money, time and country, signed webhooks, security and privacy rules, and the conformance levels <code>rest-core</code>, <code>rest-checkout</code> and <code>rest-enterprise</code>.</li>
+      <li>Added the OpenAPI 3.1 document <a href="/openapi.yaml"><code>/openapi.yaml</code></a> and <a href="/openapi.json"><code>/openapi.json</code></a>, with request and response schemas, security schemes, error responses and webhooks. It replaces the skeleton and is also served at <code>/openapi/sacp-v1.yaml</code>. It passes <code>redocly lint</code> with no warnings.</li>
+      <li>Added three checkout calls and the checkout resource: <code>GET /checkout/{checkout_id}</code>, <code>POST /checkout/{checkout_id}/confirm</code> (autonomous checkout only) and <code>POST /checkout/{checkout_id}/cancel</code>, with the states <code>awaiting_human</code>, <code>ready_to_confirm</code>, <code>confirmed</code>, <code>expired</code>, <code>cancelled</code> and <code>failed</code>.</li>
+      <li>Added JSON Schemas <a href="/schemas/rest.schema.json"><code>rest.schema.json</code></a>, <a href="/schemas/problem.schema.json"><code>problem.schema.json</code></a> and <a href="/schemas/discovery.schema.json"><code>discovery.schema.json</code></a>, the <a href="/files/sacp-error-registry.json">error registry</a> and signature test vectors.</li>
+      <li>Changed the error bodies of 1.1.0 and 1.2.0: they are now also <code>application/problem+json</code> and carry <code>type</code>, <code>title</code> and <code>status</code>. Every existing member stays.</li>
+      <li>Changed <code>POST /checkout/prepare</code>: the answer carries <code>checkout_id</code> and <code>status</code>, and <code>handoff</code> is present only for <code>human_handoff</code>.</li>
+      <li>Deprecated a plain number as <code>max_price</code> in catalog search. Use a money object with a decimal-string amount and an ISO 4217 currency.</li>
+      <li>Changed the discovery example: capabilities <code>checkout.status</code> and <code>rest.profile</code>, the extension <code>extensions.rest</code>, and the endpoints for status, cancel and keys.</li>
+      <li>Added answers to <a href="/aeo/#how-agent-authenticates">the FAQ</a>.</li>
+      <li>Added from community feedback: <a href="/authority/#standing-mandates">standing mandates and batch approval</a>, with limits per order, per day, per supplier and per category, escalation to <code>human_handoff</code> outside the policy, exception-only review and a per-mandate audit log. New optional mandate member <code>standing</code>, new reason <code>outside_standing_policy</code>, new capability <code>authority.standing</code>.</li>
+      <li>Added from community feedback: the <a href="/api/#agent-reference">agent reference</a> (<code>key_id</code>, <code>mandate_id</code>, <code>checkout_id</code>, <code>ref</code>) as a critical data element. It is required on every checkout answer, order and webhook event, in the schemas and the OpenAPI document, and must be kept through settlement and reconciliation (requirement <code>C-5</code>).</li>
+      <li>Added from community feedback: <a href="/phases/#agent-typologies">agent behaviour typologies</a>. Fraud and AML monitoring should score declared agent traffic against agent-specific baselines, per mandate and per agent key. The signals a shop can pass to PSP or bank screening are listed.</li>
+      <li>Added from community feedback: <a href="/authority/#signed-token">the mandate as a signed, scoped, expiring token</a>, verified through JWKS and bound to the agent key.</li>
+      <li>Added from community feedback: <a href="/phases/#discovery-first">discovery first</a>. A shop can implement the shopping phase alone and claim <code>rest-core</code>.</li>
+      <li>Fixed in the site review: the Content-Security-Policy no longer lists a hash for each JSON-LD block (a data block is never executed, so the hashes were not needed), which keeps the header well under the 2000-character limit of the host. The pages that listed Verification mark twice in the menu no longer do.</li>
+    </ul>
     <h2 id="v1-2-0">1.2.0-draft · 2026-12-04</h2>
     <p>Minor version. Additive. Every new field is optional. A shop that does not advertise <code>agent.lane</code> behaves as in 1.1.0.</p>
     <ul class="clean">

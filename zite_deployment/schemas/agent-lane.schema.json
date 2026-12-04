@@ -47,7 +47,11 @@
       "then": {
         "required": [
           "checkout_mode"
-        ]
+        ],
+        "properties": {
+          "checkout_mode": true
+        },
+        "additionalProperties": true
       }
     }
   ]

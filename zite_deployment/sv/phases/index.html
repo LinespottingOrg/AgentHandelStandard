@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agentdriven shopping och agentdriven kassa — AgentHandel Standard</title>
-<meta name="description" content="SACP 1.2.0-draft skiljer agentdriven shopping från agentdriven kassa i det deklarerade, maskinläsbara agentspåret. Varje anrop bär agent_phase. Shopping har identifiering och anropsgränser. Kassan lägger till bindning till villkor, behörighet och bedrägerisignaler.">
+<meta name="description" content="Agentspåret i SACP (tillagt i 1.2.0) skiljer agentdriven shopping från agentdriven kassa i det deklarerade, maskinläsbara agentspåret. Varje anrop bär agent_phase. Shopping har identifiering och anropsgränser. Kassan lägger till bindning till villkor, behörighet och bedrägerisignaler.">
 <meta name="author" content="LineSpotting AB">
 <link rel="canonical" href="https://agenthandelstandard.se/sv/phases/">
 <link rel="alternate" hreflang="en" href="https://agenthandelstandard.se/phases/">
@@ -12,7 +12,7 @@
 <link rel="alternate" hreflang="x-default" href="https://agenthandelstandard.se/phases/">
 <link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
 <meta property="og:title" content="Agentdriven shopping och agentdriven kassa — AgentHandel Standard">
-<meta property="og:description" content="SACP 1.2.0-draft skiljer agentdriven shopping från agentdriven kassa i det deklarerade, maskinläsbara agentspåret. Varje anrop bär agent_phase. Shopping har identifiering och anropsgränser. Kassan lägger till bindning till villkor, behörighet och bedrägerisignaler.">
+<meta property="og:description" content="Agentspåret i SACP (tillagt i 1.2.0) skiljer agentdriven shopping från agentdriven kassa i det deklarerade, maskinläsbara agentspåret. Varje anrop bär agent_phase. Shopping har identifiering och anropsgränser. Kassan lägger till bindning till villkor, behörighet och bedrägerisignaler.">
 <meta property="og:image" content="https://agenthandelstandard.se/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -24,7 +24,7 @@
 <meta property="og:locale:alternate" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Agentdriven shopping och agentdriven kassa — AgentHandel Standard">
-<meta name="twitter:description" content="SACP 1.2.0-draft skiljer agentdriven shopping från agentdriven kassa i det deklarerade, maskinläsbara agentspåret. Varje anrop bär agent_phase. Shopping har identifiering och anropsgränser. Kassan lägger till bindning till villkor, behörighet och bedrägerisignaler.">
+<meta name="twitter:description" content="Agentspåret i SACP (tillagt i 1.2.0) skiljer agentdriven shopping från agentdriven kassa i det deklarerade, maskinläsbara agentspåret. Varje anrop bär agent_phase. Shopping har identifiering och anropsgränser. Kassan lägger till bindning till villkor, behörighet och bedrägerisignaler.">
 <meta name="twitter:image" content="https://agenthandelstandard.se/og.png">
 <meta name="twitter:image:alt" content="AgentHandel Standard, Swedish Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -34,14 +34,14 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#163A5F">
 <link rel="stylesheet" href="/css/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agenthandelstandard.se/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agenthandelstandard.se/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://agenthandelstandard.se/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/sv/phases/#article","headline":"Agentdriven shopping och agentdriven kassa","name":"SACP agentdriven shopping och agentdriven kassa","description":"SACP 1.2.0-draft skiljer agentdriven shopping från agentdriven kassa i det deklarerade, maskinläsbara agentspåret. Varje anrop bär agent_phase. Shopping har identifiering och anropsgränser. Kassan lägger till bindning till villkor, behörighet och bedrägerisignaler.","url":"https://agenthandelstandard.se/sv/phases/","inLanguage":"sv","datePublished":"2026-12-04","dateModified":"2026-12-04","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agenthandelstandard.se/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agenthandelstandard.se/#website"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad är skillnaden mellan agentdriven shopping och agentdriven kassa?","acceptedAnswer":{"@type":"Answer","text":"Agentdriven shopping är upptäckt, visning, jämförelse, att bygga en kundvagn och rekommendation. Den skapar ingen ekonomisk förpliktelse. Agentdriven kassa är att agenten genomför eller inleder en betalning eller en orderbekräftelse. I SACP börjar det vid POST /checkout/prepare. De två faserna märks var för sig i det deklarerade agentspåret."}},{"@type":"Question","name":"Hur deklarerar en agent vilken fas den är i?","acceptedAnswer":{"@type":"Answer","text":"Varje anrop i spåret bär agent_phase, satt till shopping eller checkout, som JSON-fältet agent.agent_phase eller huvudet SACP-Agent-Phase. Ett kassaanrop deklarerar också checkout_mode: human_handoff, som lämnar ut en adress för en person att bekräfta, eller autonomous, som bara tillåts när butiken erbjuder det och ett mandat täcker exakt de villkoren."}},{"@type":"Question","name":"Varför ska bedrägeriteam poängsätta shopping och kassa var för sig?","acceptedAnswer":{"@type":"Answer","text":"Ett shoppinganrop är inte ett betalningsförsök. Ett kassaanrop är det. Bedrägeriteam ska märka varje händelse med fasen och hålla skilda poäng, trösklar och handböcker. En hög shoppingvolym är inte i sig en kassarisk. En saknad, felaktig eller motstridig fas är i sig en risksignal."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agenthandelstandard.se/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agenthandelstandard.se/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://agenthandelstandard.se/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/sv/phases/#article","headline":"Agentdriven shopping och agentdriven kassa","name":"SACP agentdriven shopping och agentdriven kassa","description":"Agentspåret i SACP (tillagt i 1.2.0) skiljer agentdriven shopping från agentdriven kassa i det deklarerade, maskinläsbara agentspåret. Varje anrop bär agent_phase. Shopping har identifiering och anropsgränser. Kassan lägger till bindning till villkor, behörighet och bedrägerisignaler.","url":"https://agenthandelstandard.se/sv/phases/","inLanguage":"sv","datePublished":"2026-12-04","dateModified":"2026-12-05","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agenthandelstandard.se/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agenthandelstandard.se/#website"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad är skillnaden mellan agentdriven shopping och agentdriven kassa?","acceptedAnswer":{"@type":"Answer","text":"Agentdriven shopping är upptäckt, visning, jämförelse, att bygga en kundvagn och rekommendation. Den skapar ingen ekonomisk förpliktelse. Agentdriven kassa är att agenten genomför eller inleder en betalning eller en orderbekräftelse. I SACP börjar det vid POST /checkout/prepare. De två faserna märks var för sig i det deklarerade agentspåret."}},{"@type":"Question","name":"Hur deklarerar en agent vilken fas den är i?","acceptedAnswer":{"@type":"Answer","text":"Varje anrop i spåret bär agent_phase, satt till shopping eller checkout, som JSON-fältet agent.agent_phase eller huvudet SACP-Agent-Phase. Ett kassaanrop deklarerar också checkout_mode: human_handoff, som lämnar ut en adress för en person att bekräfta, eller autonomous, som bara tillåts när butiken erbjuder det och ett mandat täcker exakt de villkoren."}},{"@type":"Question","name":"Varför ska bedrägeriteam poängsätta shopping och kassa var för sig?","acceptedAnswer":{"@type":"Answer","text":"Ett shoppinganrop är inte ett betalningsförsök. Ett kassaanrop är det. Bedrägeriteam ska märka varje händelse med fasen och hålla skilda poäng, trösklar och handböcker. En hög shoppingvolym är inte i sig en kassarisk. En saknad, felaktig eller motstridig fas är i sig en risksignal."}},{"@type":"Question","name":"Ska bedrägeri- och penningtvättsövervakning behandla agenttrafik som mänsklig trafik?","acceptedAnswer":{"@type":"Answer","text":"Nej. Agenter skiljer sig i fart, volym och korgmönster. Bedrägeri- och penningtvättsövervakning bör poängsätta deklarerad agenttrafik mot agentspecifika baslinjer, per mandat och per agentnyckel, och inte mot mänskliga baslinjer. En butik kan skicka agentens nyckel-id, mandat-id, fas och kassaläge till betaltjänstleverantörens eller bankens screening."}},{"@type":"Question","name":"Kan en butik stödja enbart agentdriven shopping och inte kassa?","acceptedAnswer":{"@type":"Answer","text":"Ja. En butik kan implementera enbart shoppingfasen (katalog, produkt, tillgänglighet, fraktoffert och läsbara villkor) och hävda efterlevnadsnivån rest-core i REST-profilen. Den annonserar inte checkout.handoff och kan lägga till kassa senare."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Hoppa till innehållet</a>
 <header class="top">
   <a class="brand" href="/sv/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
   <div class="top-meta">
-    <span class="draft">SACP · 1.2.0-draft</span>
+    <span class="draft">SACP · 1.3.0-draft</span>
     <nav class="langs" aria-label="Språk">
       <a href="/phases/" lang="en" hreflang="en">English</a>
       <a href="/sv/phases/" lang="sv" hreflang="sv" aria-current="page">Svenska</a>
@@ -54,7 +54,8 @@
     <a href="/sv/">Översikt</a>
     <a href="/sv/architecture/">Arkitektur</a>
     <a href="/sv/nwip/">NWIP</a>
-    <a href="/sv/spec/">API-skelett</a>
+    <a href="/sv/spec/">OpenAPI</a>
+    <a href="/sv/api/">REST-profil</a>
     <a href="/sv/discovery/">Upptäckt</a>
     <a href="/sv/intent-binding/">Godkända villkor</a>
     <a href="/sv/authority/">Behörighet</a>
@@ -112,6 +113,14 @@
       </tbody>
     </table>
     <p>Autonom kassa ändrar inte vem som är ansvarig säljare, och den låter inte API:t bära ett kortnummer eller en privat nyckel. Betalningsuppgiften stannar hos butiken eller den betaltjänst mandatet anger.</p>
+    <h2 id="discovery-first">Upptäckt först: shopping utan kassa</h2>
+    <p>En butik behöver inte bygga kassa för att delta. Den kan implementera enbart shoppingfasen: upptäckt, katalog, produkt, tillgänglighet, fraktoffert och de aktuella villkor en agent kan läsa. Det är efterlevnadsnivån <code>rest-core</code> i <a href="/sv/api/#conformance">REST-profilen</a>. Tillagt i <code>1.3.0-draft</code> efter synpunkter från communityn.</p>
+    <ul class="clean">
+      <li>Butiken annonserar <code>catalog.search</code>, <code>catalog.product</code> och, om den har dem, <code>shipping.quote</code>. Den annonserar inte <code>checkout.handoff</code>.</li>
+      <li>Inga signaturer, inget mandat och ingen idempotens krävs för shopping. Butiken behöver ändå TLS, problem+json-fel, paginering och anropsgränser.</li>
+      <li>En agent får inte anropa kassan hos en sådan butik. Ett anrop som ändå kommer svarar <code>404 not_found</code>.</li>
+      <li>Butiken kan lägga till kassa senare genom att gå till <code>rest-checkout</code>. Inget i shoppinganropen ändras.</li>
+    </ul>
     <h2 id="shopping-rules">Vad shopping kräver</h2>
     <ul class="clean">
       <li>Agenten måste identifiera sig. Anonym skrapning av HTML-butiken ligger utanför spåret.</li>
@@ -139,6 +148,25 @@
       <li>I kassan ska teamet också väga villkorshashen, mandatet, godkännandebeviset och läget. Autonom kassa är en händelse med högre krav och bör ha en strängare handbok än överlämning till person.</li>
     </ul>
     <p>SACP definierar ingen formel för riskpoäng och namnger ingen bedrägerileverantör. Standarden definierar fasetiketterna och de signaler en butik ska lämna till sin egen bedrägeriprocess, eller till vilken leverantör den redan använder.</p>
+    <h2 id="agent-typologies">Agentbeteende är inte mänskligt beteende</h2>
+    <p>Agenter skiljer sig från människor i fart, volym och korgens form: skurar av anrop, många små återkommande order, maskinjämn rytm, exakt återkommande korgar som följer ett pristak, och ingen surfsession. En mänsklig baslinje ger falsklarm på ärliga agenter och kan missa missbruk som är typiskt för agenter. Tillagt i <code>1.3.0-draft</code> efter synpunkter från communityn.</p>
+    <ul class="clean">
+      <li>Bedrägeri- och penningtvättsövervakning <strong>bör</strong> poängsätta deklarerad agenttrafik mot agentspecifika baslinjer, per mandat och per agentnyckel (och per fas), inte mot mänskliga baslinjer.</li>
+      <li>Trafik som ser automatisk ut men inte är deklarerad poängsätts fortsatt som odeklarerad automation. Det är en signal i sig.</li>
+      <li>En deklarerad nyckel kan ges anropsgräns, granskas eller blockeras för sig, utan att andra agenter hos samma operatör påverkas.</li>
+      <li>SACP sätter inga tröskelvärden och ger ingen juridisk rådgivning. Skyldigheterna ligger kvar hos den som har dem.</li>
+    </ul>
+    <p>En butik <strong>bör</strong> skicka dessa signaler till sin betaltjänstleverantörs eller banks screening, i referens- eller metadatafältet som leverantören erbjuder:</p>
+    <table>
+      <thead><tr><th scope="col">Signal</th><th scope="col">Varifrån den kommer</th><th scope="col">Användning</th></tr></thead>
+      <tbody>
+        <tr><td>Agentens nyckel-id</td><td><code>agent_reference.key_id</code></td><td>Baslinje och gräns per agentnyckel.</td></tr>
+        <tr><td>Mandat-id</td><td><code>agent_reference.mandate_id</code></td><td>Baslinje per mandat. Kopplar betalningen till behörigheten.</td></tr>
+        <tr><td>Fas</td><td><code>agent_phase</code></td><td>Shopping och kassa poängsätts var för sig.</td></tr>
+        <tr><td>Kassaläge</td><td><code>checkout_mode</code></td><td>Autonom kassa får en striktare rutin än överlämning till person.</td></tr>
+        <tr><td>Kompakt referens</td><td><code>agent_reference.ref</code></td><td>En sträng som ryms i en betalningsreferens. Se <a href="/sv/api/#agent-reference">agentreferensen</a>.</td></tr>
+      </tbody>
+    </table>
     <h2 id="binding">Kopplingen till godkända villkor och behörighet</h2>
     <p>En ögonblicksbild av villkoren kan byggas under shopping. En kund, eller en godkännare, kan godkänna den då. Godkännandet förblir bundet till <code>terms_hash</code>. Det blir en bekräftelse av köp först i kassan, när butiken hämtar en ny offert och jämför de aktuella villkoren med ögonblicksbilden. Se <a href="/sv/intent-binding/#requote">ny offert i kassan</a>.</p>
     <p>Ett mandat kan redan visas upp under shopping, så att agenten bara ser varor inom sin omfattning. Butiken får inte behandla den visningen som behörighet att förbinda köparen. Mandatet kontrolleras mot exakt de bundna villkoren vid <code>/checkout/prepare</code> och igen vid bekräftelsen. Se <a href="/sv/authority/#execution">genomförande som följer policyn</a>.</p>
@@ -194,7 +222,13 @@
     </table>
     <p>Exempel på en 400 när <code>/checkout/prepare</code> är märkt shopping:</p>
     <pre><code>{
+  "type": "https://agenthandelstandard.se/api/#err-phase_mismatch",
+  "title": "Phase mismatch",
+  "status": 400,
   "code": "phase_mismatch",
+  "detail": "The request declared agent_phase shopping on a checkout endpoint.",
+  "instance": "/checkout/prepare",
+  "retryable": false,
   "declared": "shopping",
   "required": "checkout",
   "path": "/checkout/prepare"
@@ -237,14 +271,18 @@
     <p>Varje anrop i spåret bär agent_phase, satt till shopping eller checkout, som JSON-fältet agent.agent_phase eller huvudet SACP-Agent-Phase. Ett kassaanrop deklarerar också checkout_mode: human_handoff, som lämnar ut en adress för en person att bekräfta, eller autonomous, som bara tillåts när butiken erbjuder det och ett mandat täcker exakt de villkoren.</p>
     <h3 id="fraud-score-phases-separately">Varför ska bedrägeriteam poängsätta shopping och kassa var för sig?</h3>
     <p>Ett shoppinganrop är inte ett betalningsförsök. Ett kassaanrop är det. Bedrägeriteam ska märka varje händelse med fasen och hålla skilda poäng, trösklar och handböcker. En hög shoppingvolym är inte i sig en kassarisk. En saknad, felaktig eller motstridig fas är i sig en risksignal.</p>
+    <h3 id="agent-traffic-baselines">Ska bedrägeri- och penningtvättsövervakning behandla agenttrafik som mänsklig trafik?</h3>
+    <p>Nej. Agenter skiljer sig i fart, volym och korgmönster. Bedrägeri- och penningtvättsövervakning bör poängsätta deklarerad agenttrafik mot agentspecifika baslinjer, per mandat och per agentnyckel, och inte mot mänskliga baslinjer. En butik kan skicka agentens nyckel-id, mandat-id, fas och kassaläge till betaltjänstleverantörens eller bankens screening.</p>
+    <h3 id="shopping-only-conformance">Kan en butik stödja enbart agentdriven shopping och inte kassa?</h3>
+    <p>Ja. En butik kan implementera enbart shoppingfasen (katalog, produkt, tillgänglighet, fraktoffert och läsbara villkor) och hävda efterlevnadsnivån rest-core i REST-profilen. Den annonserar inte checkout.handoff och kan lägga till kassa senare.</p>
     <p class="note">Utkast december 2026. Inte en ISO-standard. Den engelska texten är den som gäller. Se <code>docs/phases.md</code> i LinespottingOrg/AgentHandelStandard.</p>
   </main>
 </div>
 <footer>
   <span>LineSpotting AB · December 2026</span>
-  <nav aria-label="Legal">
-    <a href="/tos/">Terms</a>
-    <a href="https://linespotting.com/privacy-policy/">Privacy</a>
+  <nav aria-label="Juridik">
+    <a href="/sv/tos/">Villkor</a>
+    <a href="https://linespotting.com/privacy-policy/">Integritet</a>
     <a href="https://github.com/LinespottingOrg/AgentHandelStandard">GitHub</a>
     <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>
   </nav>
