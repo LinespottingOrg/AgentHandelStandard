@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Behörighet och mandat — AgentHandel Standard</title>
+<meta name="description" content="Behörighetslagret i SACP 1.1.0-draft: ett signerat mandat skiljer en agents förmåga att betala från dess behörighet att förbinda köparen, med delegering, gränser, godkännandematris, återkallelse, loggspår och två nivåer.">
+<meta name="author" content="LineSpotting AB">
+<link rel="canonical" href="https://agenthandelstandard.se/sv/authority/">
+<link rel="alternate" hreflang="en" href="https://agenthandelstandard.se/authority/">
+<link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/sv/authority/">
+<link rel="alternate" hreflang="x-default" href="https://agenthandelstandard.se/authority/">
+<link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
+<meta property="og:title" content="Behörighet och mandat — AgentHandel Standard">
+<meta property="og:description" content="Behörighetslagret i SACP 1.1.0-draft: ett signerat mandat skiljer en agents förmåga att betala från dess behörighet att förbinda köparen, med delegering, gränser, godkännandematris, återkallelse, loggspår och två nivåer.">
+<meta property="og:image" content="https://agenthandelstandard.se/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AgentHandel Standard, Swedish Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
+<meta property="og:url" content="https://agenthandelstandard.se/sv/authority/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgentHandel Standard">
+<meta property="og:locale" content="sv_SE">
+<meta property="og:locale:alternate" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Behörighet och mandat — AgentHandel Standard">
+<meta name="twitter:description" content="Behörighetslagret i SACP 1.1.0-draft: ett signerat mandat skiljer en agents förmåga att betala från dess behörighet att förbinda köparen, med delegering, gränser, godkännandematris, återkallelse, loggspår och två nivåer.">
+<meta name="twitter:image" content="https://agenthandelstandard.se/og.png">
+<meta name="twitter:image:alt" content="AgentHandel Standard, Swedish Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#163A5F">
+<link rel="stylesheet" href="/css/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agenthandelstandard.se/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agenthandelstandard.se/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://agenthandelstandard.se/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/sv/authority/#article","headline":"Behörighet och mandat","name":"SACP behörighet och mandat","description":"Behörighetslagret i SACP 1.1.0-draft: ett signerat mandat skiljer en agents förmåga att betala från dess behörighet att förbinda köparen, med delegering, gränser, godkännandematris, återkallelse, loggspår och två nivåer.","url":"https://agenthandelstandard.se/sv/authority/","inLanguage":"sv","datePublished":"2026-12-04","dateModified":"2026-12-04","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agenthandelstandard.se/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agenthandelstandard.se/#website"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Hur skiljer SACP en agents förmåga att betala från dess behörighet att förbinda köparen?","acceptedAnswer":{"@type":"Answer","text":"Förmåga betyder att agenten kan anropa butikens API. Behörighet är ett signerat mandat som anger huvudman, vem som delegerat, tillåtna kategorier och säljare, utgiftsgränser och giltighet. Butiken eller betalsidan kontrollerar att mandatet täcker just den transaktionen innan den förbinder köparen. En giltig API-nyckel är aldrig behörighet i sig."}},{"@type":"Question","name":"Vad är ett mandat i SACP?","acceptedAnswer":{"@type":"Answer","text":"Ett mandat är ett signerat objekt som anger huvudman, delegeringskedja, agent, omfattning, gränser per transaktion och period, en hänvisning till godkännandepolicy, en statusadress för återkallelse och en giltighetstid. Det är det enda SACP godtar som behörighet att förbinda köparen."}},{"@type":"Question","name":"Vad händer när ett köp ligger över en godkännandegräns?","acceptedAnswer":{"@type":"Answer","text":"Butiken svarar 428 approval_required och anger vilka godkännare som krävs. Namngivna personer signerar ett godkännande som är bundet till villkorshashen. Utan tillräckligt många giltiga godkännanden lämnas ingen överlämning ut."}},{"@type":"Question","name":"Kan SACP samverka med en extern behörighets- eller styrningsleverantör?","acceptedAnswer":{"@type":"Answer","text":"Ja. SACP definierar bara anspråken, signaturformatet och kontrollresultatet. Vilken leverantör som helst kan utfärda mandat, hålla godkännandematrisen och köra policymotorn, så länge butiken litar på utfärdaren. Ingen leverantör är ett beroende."}},{"@type":"Question","name":"Hur återkallas ett mandat?","acceptedAnswer":{"@type":"Answer","text":"Mandatet har en statusadress. Återkallelsen gäller direkt för varje ny bekräftelse av köp. Kontrollanten måste läsa en status som inte är äldre än max_check_age_seconds och avslår om statusen inte går att läsa."}},{"@type":"Question","name":"Vilka behörighetsnivåer finns i SACP?","acceptedAnswer":{"@type":"Answer","text":"Konsumentnivå: en person, en signerad gräns och giltighetstid samt godkännande vid överlämningen. Företagsnivå: delegeringskedja, omfattning, periodgränser, en godkännandematris med namngivna godkännare, signerade godkännandebevis, färsk kontroll av återkallelse och ett loggspår som bara kan byggas på. En butik som inte annonserar någon nivå fungerar som i 1.0.0."}}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Hoppa till innehållet</a>
+<header class="top">
+  <a class="brand" href="/sv/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
+  <div class="top-meta">
+    <span class="draft">SACP · 1.1.0-draft</span>
+    <nav class="langs" aria-label="Språk">
+      <a href="/authority/" lang="en" hreflang="en">English</a>
+      <a href="/sv/authority/" lang="sv" hreflang="sv" aria-current="page">Svenska</a>
+    </nav>
+  </div>
+</header>
+<div class="sheet">
+  <nav aria-label="Dokument">
+    <p>Dokument</p>
+    <a href="/sv/">Översikt</a>
+    <a href="/sv/architecture/">Arkitektur</a>
+    <a href="/sv/nwip/">NWIP</a>
+    <a href="/sv/spec/">API-skelett</a>
+    <a href="/sv/discovery/">Upptäckt</a>
+    <a href="/sv/intent-binding/">Godkända villkor</a>
+    <a href="/sv/authority/" aria-current="page">Behörighet</a>
+    <a href="/aeo/">AEO</a>
+    <a href="/plugins/">Insticksprogram</a>
+    <a href="/verification/">Verifieringsmärke</a>
+    <a href="/article/">Artikel</a>
+    <a href="/related-standards/">Närliggande standarder</a>
+    <a href="/sv/changelog/">Ändringslogg</a>
+  </nav>
+  <main id="main">
+    <p class="kicker">Dokument 10 · Tillagt i 1.1.0-draft</p>
+    <h1>Behörighet och mandat</h1>
+    <p class="lede">En agent som kan anropa kassan får inte därmed förbinda köparen. SACP skiljer förmåga från behörighet. Behörighet är ett signerat mandat som butiken eller betalsidan kontrollerar innan den förbinder köparen.</p>
+    <h2 id="capability-authority">Förmåga är inte behörighet</h2>
+    <p><strong>Förmåga</strong> är teknisk: agenten har en nyckel eller token och kan anropa <code>/checkout/prepare</code>. <strong>Behörighet</strong> är organisatorisk: någon som får förbinda köparen har tillåtit just den här agenten att göra den här sortens köp, upp till det här beloppet, hos de här säljarna, under den här tiden. En överlämning till kassan bekräftar betalning. Företagsinköp kräver också godkännanderegler, delegerad behörighet, genomförande som följer policyn och bevis efteråt.</p>
+    <p>En butik får aldrig behandla en giltig API-nyckel, OAuth-token eller session som behörighet. Tillagt i <code>1.1.0-draft</code>. Fälten är valfria och en butik annonserar stöd i upptäcktsdokumentet som <code>authority.mandate</code>.</p>
+    <h2 id="mandate">Mandatet</h2>
+    <p>Ett mandat är ett JSON-objekt, signerat som en JWS. Schema: <a href="/schemas/mandate.schema.json"><code>/schemas/mandate.schema.json</code></a>.</p>
+    <table>
+      <thead><tr><th scope="col">Fält</th><th scope="col">Betydelse</th></tr></thead>
+      <tbody>
+        <tr><td><code>mandate_id</code>, <code>level</code></td><td>Id, och <code>consumer</code> eller <code>enterprise</code>.</td></tr>
+        <tr><td><code>issuer</code></td><td>Vem som signerat: <code>id</code>, <code>kid</code> och valfri <code>jwks_uri</code>.</td></tr>
+        <tr><td><code>principal</code></td><td>Köparen som förbinds: en person eller en organisation.</td></tr>
+        <tr><td><code>delegated_by</code>, <code>delegation_chain[]</code></td><td>Vem som delegerat till vem, från huvudmannen ned till agenten.</td></tr>
+        <tr><td><code>agent</code></td><td>Agentens <code>id</code> och tumavtrycket (RFC 7638) för nyckeln den signerar med.</td></tr>
+        <tr><td><code>scope</code></td><td>Tillåtna <code>categories</code>, <code>merchants</code>, <code>countries</code> och <code>currencies</code>. En lista som saknas betyder att inget är tillåtet i den dimensionen, inte allt.</td></tr>
+        <tr><td><code>limits</code></td><td><code>per_transaction</code>, <code>per_period[]</code> (dag, vecka, månad, kvartal, år), <code>max_transactions_per_period</code> och valfri <code>counter_uri</code>.</td></tr>
+        <tr><td><code>approval_policy</code></td><td>En hänvisning (<code>ref</code> och <code>sha256</code>) till godkännandematrisen, och <code>thresholds[]</code> som eskalerar till namngivna godkännare.</td></tr>
+        <tr><td><code>revocation</code></td><td><code>status_uri</code> och <code>max_check_age_seconds</code> (standard 300).</td></tr>
+        <tr><td><code>validity</code></td><td><code>not_before</code> och <code>not_after</code>.</td></tr>
+      </tbody>
+    </table>
+    <h2 id="delegation">Delegering</h2>
+    <p>Varje länk i <code>delegation_chain</code> får bara snäva in det den fått. En mottagare kan inte ge högre gräns, bredare omfattning eller längre giltighet än den som delegerade har. Föreslaget största djup är 5. En kedja som vidgar något är <code>delegation_invalid</code>.</p>
+    <h2 id="limits">Omfattning och gränser</h2>
+    <p>Butiken kontrollerar kategorin för varje vara, säljaren, fraktlandet och valutan mot <code>scope</code>. Totalsumman i villkoren kontrolleras mot <code>per_transaction</code> och mot periodgränserna. En periodgräns som spänner över flera säljare kräver att en part håller räknaren. Mandatet pekar ut den i <code>limits.counter_uri</code>. Kontrollanten reserverar beloppet där före bekräftelsen och bekräftar eller släpper det efteråt. Utan <code>counter_uri</code> räknar kontrollanten bara sin egen försäljning, och mandatet är då begränsat per säljare.</p>
+    <h2 id="approval">Godkännandematris och godkännandebevis</h2>
+    <p>Godkännandematrisen hör till köparens organisation. SACP definierar den inte. Mandatet pekar på den med <code>approval_policy.ref</code> och en hash, och listar <code>thresholds[]</code>. Över en gräns måste en namngiven person, eller flera, godkänna just de här villkoren.</p>
+    <p>Ett godkännande är ett signerat objekt. Det är bundet till en <code>terms_hash</code> och ett <code>mandate_id</code>, så det kan inte återanvändas för andra villkor. Om butikens nya offert ändrar hashen upphör godkännandet att gälla. Schema: <a href="/schemas/approval.schema.json"><code>/schemas/approval.schema.json</code></a>.</p>
+    <pre><code>{
+  "sacp_approval_version": "1.1",
+  "approval_id": "apr_2026_12_9917",
+  "mandate_id": "mnd_2026_12_0042",
+  "terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb",
+  "decision": "approved",
+  "approver": {
+    "id": "person:budget-owner-3",
+    "role": "budget-owner"
+  },
+  "decided_at": "2026-12-04T09:06:12Z",
+  "authentication": {
+    "method": "bankid",
+    "assurance": "high"
+  },
+  "policy_ref": "https://authority.example.org/policies/purchasing-2026-q4",
+  "signature": "&lt;detached JWS over approval_id, mandate_id, terms_hash, decision and decided_at&gt;"
+}</code></pre>
+    <p>Godkännaren legitimerar sig med den identitetsöverlämning butiken eller behörighetsleverantören erbjuder, till exempel BankID. Det är identitet, inte en betalning. Godkännaren får inte vara agenten. På företagsnivå får godkännaren inte heller vara den som bad agenten köpa (funktionsuppdelning).</p>
+    <h2 id="execution">Genomförande som följer policyn</h2>
+    <p>Butiken eller betalsidan kontrollerar mandatet vid två tillfällen: när den lämnar ut överlämningen (<code>/checkout/prepare</code>), och vid bekräftelsen, alltså när en order skapas eller en betalning godkänns. Den andra kontrollen använder färsk status och färska räknare.</p>
+    <table>
+      <thead><tr><th scope="col">Kontroll</th><th scope="col">Konsument</th><th scope="col">Företag</th></tr></thead>
+      <tbody>
+        <tr><td>Signatur giltig, utfärdare betrodd</td><td>Krävs</td><td>Krävs, utfärdaren finns på butikens lista över betrodda</td></tr>
+        <tr><td>Giltighetstid</td><td>Krävs</td><td>Krävs</td></tr>
+        <tr><td>Agentens nyckel stämmer med <code>agent.key_thumbprint</code></td><td>Krävs</td><td>Krävs</td></tr>
+        <tr><td>Delegeringskedjan snävar bara in</td><td>Används inte</td><td>Krävs</td></tr>
+        <tr><td>Omfattning</td><td>Säljare och valuta</td><td>Kategorier, säljare, länder, valutor</td></tr>
+        <tr><td>Gräns per transaktion</td><td>Krävs</td><td>Krävs</td></tr>
+        <tr><td>Periodgränser och antal</td><td>Valfritt</td><td>Krävs</td></tr>
+        <tr><td>Godkännande</td><td>Personen bekräftar vid överlämningen</td><td>Matrisens gränser, signerade godkännanden bundna till <code>terms_hash</code></td></tr>
+        <tr><td>Funktionsuppdelning</td><td>Används inte</td><td>Krävs</td></tr>
+        <tr><td>Återkallelsestatus</td><td>Bör kontrolleras</td><td>Krävs, inte äldre än <code>max_check_age_seconds</code></td></tr>
+        <tr><td>Loggpost</td><td>Bör sparas</td><td>Krävs, bara tillägg, med export av bevis</td></tr>
+      </tbody>
+    </table>
+    <p>Bindning till godkända villkor gäller på båda nivåerna. Mandatet kontrolleras mot exakt de bundna villkoren, så den totalsumma som kontrolleras är totalsumman i den bundna ögonblicksbilden.</p>
+    <table>
+      <thead><tr><th scope="col">Utfall</th><th scope="col">HTTP</th><th scope="col">Kropp</th></tr></thead>
+      <tbody>
+        <tr><td>Täckt</td><td>200</td><td>Överlämning, plus <code>authority_check.status: "covered"</code> och ett <code>audit_event_id</code>.</td></tr>
+        <tr><td>Godkännande krävs</td><td>428</td><td><code>approval_required</code> med vilka godkännare som behövs, en <code>approval_request_uri</code> och <code>expires_at</code>.</td></tr>
+        <tr><td>Inte täckt</td><td>403</td><td><code>authority_denied</code> med <code>reasons[]</code>, till exempel <code>limit_per_transaction</code>, <code>scope_merchant</code>, <code>mandate_expired</code>, <code>mandate_revoked</code>.</td></tr>
+        <tr><td>Villkoren ändrade</td><td>409</td><td><code>terms_changed</code>, se <a href="/sv/intent-binding/#requote">godkända villkor</a>.</td></tr>
+      </tbody>
+    </table>
+    <pre><code>{
+  "code": "approval_required",
+  "terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb",
+  "mandate_id": "mnd_2026_12_0042",
+  "threshold": {
+    "above": "1000.00",
+    "currency": "SEK"
+  },
+  "required": {
+    "approvals": 1,
+    "approver_roles": [
+      "budget-owner"
+    ]
+  },
+  "approval_request_uri": "https://authority.example.org/approvals/requests/ar_7731",
+  "expires_at": "2026-12-04T09:15:00Z"
+}</code></pre>
+    <h2 id="revocation">Återkallelse</h2>
+    <p>Huvudmannen, eller någon högre upp i delegeringskedjan, kan när som helst återkalla eller pausa ett mandat. Utfärdaren eller behörighetsleverantören visar statusen på <code>revocation.status_uri</code> som <code>active</code>, <code>suspended</code> eller <code>revoked</code>, med <code>as_of</code> (schema: <code>$defs/MandateStatus</code> i <a href="/schemas/mandate.schema.json"><code>mandate.schema.json</code></a>). Återkallelsen gäller direkt för varje ny bekräftelse. Går statusen inte att läsa, eller är äldre än <code>max_check_age_seconds</code>, avslår kontrollanten med <code>status_unavailable</code>. Återkallelsen ångrar inte ett köp som redan bekräftats.</p>
+    <h2 id="audit">Loggspår och bevis</h2>
+    <p>Varje behörighetsbeslut, godkänt eller inte, skrivs till en post som bara kan byggas på. Varje post pekar på hashen av den förra, så en lucka eller en ändring syns.</p>
+    <pre><code>{
+  "event_id": "evt_0001873",
+  "time": "2026-12-04T09:07:40Z",
+  "verifier": "shop.example.se",
+  "mandate_id": "mnd_2026_12_0042",
+  "terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb",
+  "agent_id": "agent:buyer-agent-7",
+  "decision": "covered",
+  "reasons": [],
+  "approval_ids": [
+    "apr_2026_12_9917"
+  ],
+  "policy_ref": "https://authority.example.org/policies/purchasing-2026-q4",
+  "status_checked_at": "2026-12-04T09:07:39Z",
+  "prev_event_hash": "sha256:&lt;hash of the previous record&gt;"
+}</code></pre>
+    <p>På laglig begäran kan butiken exportera ett bevispaket för en villkorshash: ögonblicksbilden, mandatet som det visades upp, statuskontrollerna, godkännandena, beslutet och tidsstämplarna. En butik kan visa det på <code>GET /authority/evidence/{terms_hash}</code>, bakom sin egen åtkomstkontroll. Posterna sparas minst så länge tillämplig lag kräver.</p>
+    <h2 id="levels">Nivåer av överensstämmelse</h2>
+    <table>
+      <thead><tr><th scope="col">Nivå</th><th scope="col">Betydelse</th></tr></thead>
+      <tbody>
+        <tr><td>Inget behörighetslager</td><td>Bara förmåga. Människan bekräftar vid överlämningen, som i 1.0.0. Butiken annonserar ingenting.</td></tr>
+        <tr><td><code>consumer</code></td><td>En person är huvudman. Mandatet har gräns per transaktion, omfattning för säljare och valuta, och giltighetstid. Personen bekräftar exakta villkor vid överlämningen. Återkallelse och loggspår rekommenderas.</td></tr>
+        <tr><td><code>enterprise</code></td><td>Allt i tabellen ovan krävs: delegeringskedja, full omfattning, periodgränser, godkännandematris med namngivna godkännare, signerade godkännandebevis bundna till villkorshashen, färsk återkallelsekontroll, funktionsuppdelning och ett loggspår med export av bevis.</td></tr>
+      </tbody>
+    </table>
+    <h2 id="providers">Externa behörighets- och styrningsleverantörer</h2>
+    <p>SACP definierar anspråken i ett mandat, signaturformatet och resultatet av en kontroll. Det definierar inte vem som utfärdar mandat eller hur en godkännandematris förs. En organisation kan köra en egen behörighetstjänst, eller använda vilken extern behörighets- eller styrningsleverantör som helst, så länge butiken litar på utfärdaren. Mandatet kan också bäras i ett annat intygsformat, till exempel en signerad token eller ett verifierbart intyg, om SACP-anspråken kan avbildas ett till ett. En kontrollant kan kontrollera lokalt med utfärdarens publicerade nycklar, eller be leverantören verifiera. Ingen leverantör är ett beroende i den här standarden.</p>
+    <p>Upptäcktsdokumentet annonserar betrodda utfärdare:</p>
+    <pre><code>{
+  "capabilities": [
+    "terms.binding",
+    "authority.mandate"
+  ],
+  "extensions": {
+    "terms_binding": {
+      "hash": "sha256",
+      "canonicalization": "jcs-rfc8785",
+      "max_validity_seconds": 900,
+      "signed_quotes": false
+    },
+    "authority": {
+      "levels": [
+        "consumer",
+        "enterprise"
+      ],
+      "mandate_formats": [
+        "jws"
+      ],
+      "trusted_issuers": [
+        "https://authority.example.org"
+      ]
+    }
+  }
+}</code></pre>
+    <h2 id="example">Exempel på mandat</h2>
+    <p>Innehållet i den signerade JWS:en (mediatyp <code>application/sacp-mandate+jwt</code> i det här utkastet):</p>
+    <pre><code>{
+  "sacp_mandate_version": "1.1",
+  "mandate_id": "mnd_2026_12_0042",
+  "level": "enterprise",
+  "issuer": {
+    "id": "https://authority.example.org",
+    "kid": "2026-12-a"
+  },
+  "principal": {
+    "type": "organization",
+    "id": "org:example-buyer-ab",
+    "name": "Example Buyer AB"
+  },
+  "delegated_by": {
+    "id": "person:procurement-lead",
+    "role": "procurement-lead"
+  },
+  "delegation_chain": [
+    {
+      "delegator": "org:example-buyer-ab",
+      "delegate": "person:procurement-lead",
+      "max_per_transaction": {
+        "amount": "50000.00",
+        "currency": "SEK"
+      }
+    },
+    {
+      "delegator": "person:procurement-lead",
+      "delegate": "agent:buyer-agent-7",
+      "max_per_transaction": {
+        "amount": "10000.00",
+        "currency": "SEK"
+      }
+    }
+  ],
+  "agent": {
+    "id": "agent:buyer-agent-7",
+    "key_thumbprint": "NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs"
+  },
+  "scope": {
+    "categories": [
+      "office-supplies",
+      "it-accessories"
+    ],
+    "merchants": [
+      "shop.example.se"
+    ],
+    "countries": [
+      "SE"
+    ],
+    "currencies": [
+      "SEK"
+    ]
+  },
+  "limits": {
+    "per_transaction": {
+      "amount": "10000.00",
+      "currency": "SEK"
+    },
+    "per_period": [
+      {
+        "period": "month",
+        "amount": "50000.00",
+        "currency": "SEK"
+      }
+    ],
+    "max_transactions_per_period": 40,
+    "counter_uri": "https://authority.example.org/mandates/mnd_2026_12_0042/spend"
+  },
+  "approval_policy": {
+    "ref": "https://authority.example.org/policies/purchasing-2026-q4",
+    "sha256": "4a7c7df5b8488acc7c0443ca4eb74251b558cf041adf575e177f6db4c9b1459e",
+    "thresholds": [
+      {
+        "above": "1000.00",
+        "currency": "SEK",
+        "require": {
+          "approvals": 1,
+          "approver_roles": [
+            "budget-owner"
+          ]
+        }
+      },
+      {
+        "above": "7500.00",
+        "currency": "SEK",
+        "require": {
+          "approvals": 2,
+          "approver_roles": [
+            "budget-owner",
+            "finance-controller"
+          ]
+        }
+      }
+    ]
+  },
+  "revocation": {
+    "status_uri": "https://authority.example.org/mandates/mnd_2026_12_0042/status",
+    "max_check_age_seconds": 300
+  },
+  "validity": {
+    "not_before": "2026-12-01T00:00:00Z",
+    "not_after": "2026-12-31T23:59:59Z"
+  }
+}</code></pre>
+    <p>Anropet till <code>POST /checkout/prepare</code> bär mandatet och godkännandena bredvid <code>approved_terms</code>, som i <a href="/sv/intent-binding/#example">exemplet</a>. Ett svar där mandatet täcker köpet:</p>
+    <pre><code>{
+  "handoff": {
+    "type": "swish",
+    "url": "https://shop.example.se/pay/h_41c9"
+  },
+  "terms_check": {
+    "status": "match",
+    "terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb"
+  },
+  "authority_check": {
+    "status": "covered",
+    "mandate_id": "mnd_2026_12_0042",
+    "level": "enterprise",
+    "approvals_verified": [
+      "apr_2026_12_9917"
+    ],
+    "audit_event_id": "evt_0001873"
+  }
+}</code></pre>
+    <h2 id="conformance">Överensstämmelse</h2>
+    <ul class="clean">
+      <li>En butik som annonserar <code>authority.mandate</code> måste kontrollera mandatet mot exakt de bundna villkoren innan den lämnar ut en överlämning och igen vid bekräftelsen, och får aldrig behandla förmåga som behörighet.</li>
+      <li>Den måste svara 403 eller 428 med kropparna ovan och skriva en loggpost för varje beslut.</li>
+      <li>En agent måste visa upp sitt eget mandat, aldrig en annan agents, och får inte vidga det.</li>
+    </ul>
+    <h2 id="faq">Frågor</h2>
+    <h3 id="capability-vs-authority">Hur skiljer SACP en agents förmåga att betala från dess behörighet att förbinda köparen?</h3>
+    <p>Förmåga betyder att agenten kan anropa butikens API. Behörighet är ett signerat mandat som anger huvudman, vem som delegerat, tillåtna kategorier och säljare, utgiftsgränser och giltighet. Butiken eller betalsidan kontrollerar att mandatet täcker just den transaktionen innan den förbinder köparen. En giltig API-nyckel är aldrig behörighet i sig.</p>
+    <h3 id="what-is-a-mandate">Vad är ett mandat i SACP?</h3>
+    <p>Ett mandat är ett signerat objekt som anger huvudman, delegeringskedja, agent, omfattning, gränser per transaktion och period, en hänvisning till godkännandepolicy, en statusadress för återkallelse och en giltighetstid. Det är det enda SACP godtar som behörighet att förbinda köparen.</p>
+    <h3 id="approval-threshold">Vad händer när ett köp ligger över en godkännandegräns?</h3>
+    <p>Butiken svarar 428 approval_required och anger vilka godkännare som krävs. Namngivna personer signerar ett godkännande som är bundet till villkorshashen. Utan tillräckligt många giltiga godkännanden lämnas ingen överlämning ut.</p>
+    <h3 id="external-authority-provider">Kan SACP samverka med en extern behörighets- eller styrningsleverantör?</h3>
+    <p>Ja. SACP definierar bara anspråken, signaturformatet och kontrollresultatet. Vilken leverantör som helst kan utfärda mandat, hålla godkännandematrisen och köra policymotorn, så länge butiken litar på utfärdaren. Ingen leverantör är ett beroende.</p>
+    <h3 id="mandate-revocation">Hur återkallas ett mandat?</h3>
+    <p>Mandatet har en statusadress. Återkallelsen gäller direkt för varje ny bekräftelse av köp. Kontrollanten måste läsa en status som inte är äldre än max_check_age_seconds och avslår om statusen inte går att läsa.</p>
+    <h3 id="authority-levels">Vilka behörighetsnivåer finns i SACP?</h3>
+    <p>Konsumentnivå: en person, en signerad gräns och giltighetstid samt godkännande vid överlämningen. Företagsnivå: delegeringskedja, omfattning, periodgränser, en godkännandematris med namngivna godkännare, signerade godkännandebevis, färsk kontroll av återkallelse och ett loggspår som bara kan byggas på. En butik som inte annonserar någon nivå fungerar som i 1.0.0.</p>
+    <p class="note">Utkast december 2026. Inte en ISO-standard. Den engelska texten är den som gäller. Se <code>docs/authority.md</code> i LinespottingOrg/AgentHandelStandard.</p>
+  </main>
+</div>
+<footer>
+  <span>LineSpotting AB · December 2026</span>
+  <nav aria-label="Legal">
+    <a href="/tos/">Terms</a>
+    <a href="https://linespotting.com/privacy-policy/">Privacy</a>
+    <a href="https://github.com/LinespottingOrg/AgentHandelStandard">GitHub</a>
+    <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>
+  </nav>
+</footer>
+</body>
+</html>

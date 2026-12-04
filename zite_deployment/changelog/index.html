@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changelog — AgentHandel Standard</title>
+<meta name="description" content="Changes in each version of the AgentHandel Standard (SACP). 1.1.0-draft adds approved terms and the authority layer.">
+<meta name="author" content="LineSpotting AB">
+<link rel="canonical" href="https://agenthandelstandard.se/changelog/">
+<link rel="alternate" hreflang="en" href="https://agenthandelstandard.se/changelog/">
+<link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/sv/changelog/">
+<link rel="alternate" hreflang="x-default" href="https://agenthandelstandard.se/changelog/">
+<link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
+<meta property="og:title" content="Changelog — AgentHandel Standard">
+<meta property="og:description" content="Changes in each version of the AgentHandel Standard (SACP). 1.1.0-draft adds approved terms and the authority layer.">
+<meta property="og:image" content="https://agenthandelstandard.se/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AgentHandel Standard, Swedish Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
+<meta property="og:url" content="https://agenthandelstandard.se/changelog/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgentHandel Standard">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="sv_SE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Changelog — AgentHandel Standard">
+<meta name="twitter:description" content="Changes in each version of the AgentHandel Standard (SACP). 1.1.0-draft adds approved terms and the authority layer.">
+<meta name="twitter:image" content="https://agenthandelstandard.se/og.png">
+<meta name="twitter:image:alt" content="AgentHandel Standard, Swedish Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#163A5F">
+<link rel="stylesheet" href="/css/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agenthandelstandard.se/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agenthandelstandard.se/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://agenthandelstandard.se/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/changelog/#article","headline":"Changelog","name":"SACP changelog","description":"Changes in each version of the AgentHandel Standard (SACP). 1.1.0-draft adds approved terms and the authority layer.","url":"https://agenthandelstandard.se/changelog/","inLanguage":"en","datePublished":"2026-12-04","dateModified":"2026-12-04","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agenthandelstandard.se/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agenthandelstandard.se/#website"}}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
+  <div class="top-meta">
+    <span class="draft">SACP · 1.1.0-draft</span>
+    <nav class="langs" aria-label="Language">
+      <a href="/changelog/" lang="en" hreflang="en" aria-current="page">English</a>
+      <a href="/sv/changelog/" lang="sv" hreflang="sv">Svenska</a>
+    </nav>
+  </div>
+</header>
+<div class="sheet">
+  <nav aria-label="Documents">
+    <p>Documents</p>
+    <a href="/">Overview</a>
+    <a href="/architecture/">Architecture</a>
+    <a href="/nwip/">NWIP</a>
+    <a href="/spec/">API skeleton</a>
+    <a href="/discovery/">Discovery</a>
+    <a href="/intent-binding/">Approved terms</a>
+    <a href="/authority/">Authority</a>
+    <a href="/aeo/">AEO</a>
+    <a href="/plugins/">Plugins</a>
+    <a href="/verification/">Verification mark</a>
+    <a href="/article/">The automated future</a>
+    <a href="/related-standards/">Related Standards</a>
+    <a href="/changelog/" aria-current="page">Changelog</a>
+  </nav>
+  <main id="main">
+    <p class="kicker">Document 11</p>
+    <h1>Changelog</h1>
+    <p class="lede">What changed in each version.</p>
+    <h2 id="v1-1-0">1.1.0-draft · 2026-12-04</h2>
+    <p>Minor version. Additive. Every new field is optional. A shop that does not advertise the new capabilities behaves as in 1.0.0.</p>
+    <ul class="clean">
+      <li>Added <a href="/intent-binding/">approved terms (intent binding)</a>: a hashed terms snapshot, a re-quote at checkout, a tolerance policy that defaults to zero for price increases, the <code>terms_changed</code> answer with a diff, and a rule that the customer confirmation shows exactly the bound terms.</li>
+      <li>Added the <a href="/authority/">authority layer</a>: a signed mandate that separates capability from authority, delegation, scope and spend limits, an approval matrix with named approvers, approval evidence bound to the terms hash, policy-bound execution, revocation, an audit trail, and the levels <code>consumer</code> and <code>enterprise</code>. Compatible with any external authority or governance provider.</li>
+      <li>Added JSON Schemas under <a href="/schemas/terms-snapshot.schema.json"><code>/schemas/</code></a> and examples under <code>/files/example-*.json</code>.</li>
+      <li>Changed <code>POST /checkout/prepare</code> in the OpenAPI skeleton: optional <code>approved_terms</code> and <code>authority</code> in the request, and the answers 403, 409 and 428.</li>
+      <li>Changed the discovery example: capabilities <code>terms.binding</code> and <code>authority.mandate</code>, and the extensions <code>terms_binding</code> and <code>authority</code>.</li>
+      <li>Added answers to <a href="/aeo/#price-change-before-checkout">the FAQ</a>.</li>
+    </ul>
+    <h2 id="v1-0-0">1.0.0-draft · 2026-12-02</h2>
+    <p>First public draft. Catalog search, shipping quotes, negotiation, item collection and the purchase handoff. On 2026-12-03 the text named negotiation, item collection and purchase without a version change.</p>
+    <p class="note">Rendered from <code>CHANGELOG.md</code> in LinespottingOrg/AgentHandelStandard.</p>
+  </main>
+</div>
+<footer>
+  <span>LineSpotting AB · December 2026</span>
+  <nav aria-label="Legal">
+    <a href="/tos/">Terms</a>
+    <a href="https://linespotting.com/privacy-policy/">Privacy</a>
+    <a href="https://github.com/LinespottingOrg/AgentHandelStandard">GitHub</a>
+    <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>
+  </nav>
+</footer>
+</body>
+</html>

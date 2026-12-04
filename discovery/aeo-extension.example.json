@@ -1,8 +1,8 @@
 {
   "protocol": "sacp",
-  "version": "1.0.0-draft",
+  "version": "1.1.0-draft",
   "name": "AgentHandel Standard",
-  "capabilities": ["catalog.search", "catalog.product", "shipping.quote", "negotiation.offer", "collection.items", "checkout.handoff"],
+  "capabilities": ["catalog.search", "catalog.product", "shipping.quote", "negotiation.offer", "collection.items", "checkout.handoff", "terms.binding", "authority.mandate"],
   "endpoints": {
     "catalog_search": "/wp-json/agent-commerce/v1/catalog/search",
     "shipping_quote": "/wp-json/agent-commerce/v1/shipping/quote",
@@ -14,6 +14,8 @@
   "identity_handoff": ["bankid"],
   "extensions": {
     "future_rails": ["ekrona", "digital_euro"],
+    "terms_binding": {"hash": "sha256", "canonicalization": "jcs-rfc8785", "max_validity_seconds": 900, "signed_quotes": false},
+    "authority": {"levels": ["consumer", "enterprise"], "mandate_formats": ["jws"], "trusted_issuers": ["https://authority.example.org"]},
     "aeo": {
       "llms_txt": "/llms.txt",
       "faq": "/aeo/"

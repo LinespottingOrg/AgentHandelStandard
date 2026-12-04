@@ -1,6 +1,6 @@
 {
   "protocol": "sacp",
-  "version": "1.0.0-draft",
+  "version": "1.1.0-draft",
   "name": "AgentHandel Standard",
   "role": "specification",
   "description": "Swedish Agent Commerce Protocol. This host publishes the draft standard, not a merchant catalog.",
@@ -10,6 +10,10 @@
     "openapi": "https://agenthandelstandard.se/openapi/sacp-v1.yaml",
     "discovery_example": "https://agenthandelstandard.se/files/example-well-known-sacp.json",
     "llms": "https://agenthandelstandard.se/llms.txt",
+    "approved_terms": "https://agenthandelstandard.se/intent-binding/",
+    "authority": "https://agenthandelstandard.se/authority/",
+    "schemas": "https://agenthandelstandard.se/schemas/",
+    "changelog": "https://agenthandelstandard.se/changelog/",
     "repository": "https://github.com/LinespottingOrg/AgentHandelStandard"
   },
   "publisher": {

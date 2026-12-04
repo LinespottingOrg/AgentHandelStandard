@@ -1,14 +1,14 @@
 # AgentHandel Standard (SACP)
 
-> AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. The draft names negotiation, item collection, and purchase. Purchase is a checkout handoff for Swish, IBAN, card, or crypto. A shop may name another service. BankID is identity, not a payment. The API does not carry a card number or a private key. Draft 1.0.0, December 2026. Not an ISO standard. The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card.
+> AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. The draft names negotiation, item collection, and purchase. Purchase is a checkout handoff for Swish, IBAN, card, or crypto. A shop may name another service. BankID is identity, not a payment. The API does not carry a card number or a private key. Draft 1.1.0, December 2026. Not an ISO standard. The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card.
 
 Published by LineSpotting AB. Contact: info@linespotting.com
-Version: 1.0.0-draft. License: Apache-2.0.
+Version: 1.1.0-draft. License: Apache-2.0.
 
 Live documentation host: https://agenthandelstandard.se
 Canonical host: https://agenthandelstandard.se
 
-Answer-engine support is a draft extension: /llms.txt, quotable answers, FAQPage markup, and crawler permission. It does not change the canonical discovery example. The three discovery names are not unified. The OpenAPI skeleton has no response schemas.
+Answer-engine support is a draft extension: /llms.txt, quotable answers, FAQPage markup, and crawler permission. It does not change the canonical discovery example. The three discovery names are not unified. The OpenAPI skeleton has no success response schemas. Version 1.1.0 adds JSON Schemas for the 403, 409 and 428 bodies of POST /checkout/prepare.
 
 ## Docs
 
@@ -25,6 +25,9 @@ Answer-engine support is a draft extension: /llms.txt, quotable answers, FAQPage
 - [20-year architecture](https://agenthandelstandard.se/architecture/)
 - [OpenAPI skeleton (HTML)](https://agenthandelstandard.se/spec/)
 - [Discovery document (HTML)](https://agenthandelstandard.se/discovery/)
+- [Approved terms (intent binding)](https://agenthandelstandard.se/intent-binding/): New in 1.1.0. A hashed snapshot of the exact offer, a re-quote at checkout, a tolerance policy that defaults to zero, and a diff when price, stock, shipping or merchant change.
+- [Authority and mandates](https://agenthandelstandard.se/authority/): New in 1.1.0. A signed mandate separates an agent's ability to pay from its authority to commit. Delegation, limits, approval matrix, revocation, audit trail, consumer and enterprise levels.
+- [Changelog](https://agenthandelstandard.se/changelog/)
 - [Terms](https://agenthandelstandard.se/tos/)
 
 ## Who the open standard is for
@@ -35,7 +38,13 @@ Shop platforms counted on Swedish sites in 2026, not five named company websites
 
 The draft pages, /llms.txt, /robots.txt, the OpenAPI skeleton, and the discovery example are open. The draft is Apache-2.0. It is not an ISO standard.
 
-Open API names, with no response schema: GET /.well-known/sacp, POST /catalog/search, GET /catalog/product/{id}, POST /shipping/quote, POST /negotiation/offer, POST /collection/items, POST /checkout/prepare. Purchase is a handoff. It does not create an order and it does not charge a card. Handoff names are swish, iban, card, and crypto. A shop may add another name.
+Open API names, with no success response schema: GET /.well-known/sacp, POST /catalog/search, GET /catalog/product/{id}, POST /shipping/quote, POST /negotiation/offer, POST /collection/items, POST /checkout/prepare. Purchase is a handoff. It does not create an order and it does not charge a card. Handoff names are swish, iban, card, and crypto. A shop may add another name.
+
+## Approved terms and authority (1.1.0)
+
+Q: What if the price changes before checkout? A: The approval is void. The shop re-quotes at checkout and compares with the approved terms. Under the default tolerance of zero, any price increase returns 409 terms_changed with a diff and no handoff URL. The customer must approve the new terms. https://agenthandelstandard.se/intent-binding/#requote
+
+Q: How does SACP separate an agent's ability to pay from its authority to commit? A: Capability is that the agent can call the shop API. Authority is a signed mandate that names the principal, who delegated, allowed categories and merchants, spend limits and validity. The shop or payment side verifies that the mandate covers the exact transaction before it commits. A valid API key alone is never authority. https://agenthandelstandard.se/authority/#capability-authority
 
 ## Verification mark
 
@@ -55,6 +64,13 @@ Ten shop plugins each cost 5 USD. LineSpotting AB sells them only at https://age
 - [Discovery alias](https://agenthandelstandard.se/.well-known/agent-commerce)
 - [Discovery alias without suffix](https://agenthandelstandard.se/.well-known/sacp)
 - [Merchant discovery example](https://agenthandelstandard.se/files/example-well-known-sacp.json)
+- [JSON Schema: terms snapshot](https://agenthandelstandard.se/schemas/terms-snapshot.schema.json)
+- [JSON Schema: checkout outcomes (terms_changed, approval_required, authority_denied)](https://agenthandelstandard.se/schemas/checkout-outcomes.schema.json)
+- [JSON Schema: mandate](https://agenthandelstandard.se/schemas/mandate.schema.json)
+- [JSON Schema: approval evidence](https://agenthandelstandard.se/schemas/approval.schema.json)
+- [Example terms snapshot](https://agenthandelstandard.se/files/example-terms-snapshot.json)
+- [Example mandate](https://agenthandelstandard.se/files/example-mandate.json)
+- [Example approval](https://agenthandelstandard.se/files/example-approval.json)
 - [This file](https://agenthandelstandard.se/llms.txt)
 
 ## Optional

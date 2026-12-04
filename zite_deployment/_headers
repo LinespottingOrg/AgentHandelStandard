@@ -3,7 +3,7 @@
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
-  Content-Security-Policy: default-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; script-src 'self' 'sha256-fczgQv8Tbx4q/VDhq9StYh7XTASPco2VW0H+BWWs3Mc=' 'sha256-KwhM066v/FStOhSsI0XxBU7TLvrfnvVjyh9l43Niu28=' 'sha256-zhgzdsn8qb43VSsW9MOQtg8Em/JAqK82Mtw49TqUd1U=' 'sha256-WMumDXVFjFOJq7eaqH22ti81auqzEyEZJIMzhAfXWWs=' 'sha256-agAImEjm5uGKjGfI7KNhPUEb6nLc3GbKtJoe6UcF1Zo=' 'sha256-0HRE/54FKkKIFMG2a5mDdWePUVGpnKF0oI+KCGylnOo=' 'sha256-MbgWnY80KTZI7CLoHMpk4qiKQ5ag7j2+p8oFGgq3QtE=' 'sha256-EtRYGp0Q0O0RA23jaQ4iL68YeetIJJmb4GIr17Ei7dQ=' 'sha256-/68QBOj/LVbcnu10MJio8w5vwEsKC7PCYjAN14nzmSI=' 'sha256-+HWJM+oRSsL0LlIYDxyBCW1gVFzg9rBHmxVZBF+JzUg=' 'sha256-0tP6ciZ3N4sEMlXQi2UhOxrKpJXRcomCowSjNbhbIbI=' 'sha256-oOgjF0Xcyf0zHQ3Hhuc8jHEgpCHbapiN6HACyGccvEg=' 'sha256-i8I33l76ySRfoK7uvXBuHOPAoZZ0N1BIxTUs9FWR46Q=' 'sha256-anh5R7UouS8RvBJI19qiZ+J9CdwWD4UAvU3ITrNFrgA=' 'sha256-p26RPFl/XGbcaGEEaMHfvH8GZ/GgaLC2mFvauZOP7iw=' 'sha256-Z6122Lbem6pPN4vJYtI7dM9pv65Hlk3T/Webwx12LCo=' 'sha256-yoKrljegGTwPXV97gUjlTMuoKWWi20lcY4H99L0bZIM=' 'sha256-rP6O0xnzI5wbtOk4gIzfBLy8CcjVYY451Hi8LCPMreY=' 'sha256-ExizxG08xSPRq6q+a8YIxSt5TcSC4UG2NSod6dcYXvM='; base-uri 'self'; form-action 'self' https://checkout.stripe.com; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; script-src 'self' 'sha256-/68QBOj/LVbcnu10MJio8w5vwEsKC7PCYjAN14nzmSI=' 'sha256-/fsuQBG40NZEdCX9dIKIeCPnLT52CSi2dDozzkQc/aI=' 'sha256-0U09UcQCUcRnKp6k1uJxPR4aonR5VeF6ru5MniqBfs0=' 'sha256-0tP6ciZ3N4sEMlXQi2UhOxrKpJXRcomCowSjNbhbIbI=' 'sha256-6S7Lkm0bzP8yM1NxYnDDe5YUEZ/O20gTkcYdQGQrA50=' 'sha256-6Tl8KE0iwos6I9OBX0nQNmp7iterY2akTIo+oLP3o04=' 'sha256-8Z9It9fPzcmskNXvbySdnnZJzpyaj/pSKBELm+GEuE0=' 'sha256-Ae7e4UgF1Co/qABRnVhW5bL6YL8ikY1X4BsxIJhf9vk=' 'sha256-CK0tExCImKycnmxF6PTqP5Ni4SJYLxa91YalNwAd6LA=' 'sha256-CVNVI/1V5DeBvgSY4spbWzfpAorcaIVFEjGjD5puRto=' 'sha256-DrvLyS47WdDD6iJX1KA9cFxt0sDMDEUEA0X0kpJQkjE=' 'sha256-EtRYGp0Q0O0RA23jaQ4iL68YeetIJJmb4GIr17Ei7dQ=' 'sha256-FtO14QozWSKvhtGu1jrzDtkJ4MWi249F/9wsSVoUOww=' 'sha256-HHz87QUYuRTc0+AkftkH1vAn+QWKYtcRk92vQ5DSmwQ=' 'sha256-Ixy83N2tHH+yAvSYvmzTVDebl2vqWFm01Nkst1j4DPA=' 'sha256-MbgWnY80KTZI7CLoHMpk4qiKQ5ag7j2+p8oFGgq3QtE=' 'sha256-OKrasZ5oCs5pZhOcW4RA+BeqmzPQEgoWFIYw6gEDoho=' 'sha256-PcQo8KQ6OscYoPsHia2NO4UlzLWk4X0RMpsBg6adI3I=' 'sha256-XyhFsa5j6BjLXCzbl6H+6cSESyBI1nxjHvK8biZZ0/4=' 'sha256-a1DzCG5YP0NXSM6wMK7gyOKhQSAwqXwvsTlTw5ROxHg=' 'sha256-ghjFn1l72aS/vIJFaoaRp4yV8q5sWQIVxOISnyzbcg8=' 'sha256-hl05SPpH7xb+ZQnc3hQcLR3fiWeD3pOofRrLY8LZklA=' 'sha256-lg8P7AwwJUPf1lW2c5/q1yMJL0Ytc4MJcsztQu8dANY=' 'sha256-mVGWDXvjMv1TPcUHCZIIvGD1gRln/nfcsRKw6LUMT3k=' 'sha256-nZtxaij7ObuPUZV8w8m5cDyEIqaWhrI+oirBaK8jQMw=' 'sha256-oFrBrVCLOFDr2vs2hJSMsP59uyLAixdBrxXUysX5cKI=' 'sha256-tm0Lja+mfak3vRycFoGBlIpzMtlFmrrr75T2AVKD4T0=' 'sha256-wMtcXRSwx1SJ+GGFtCbcV3wp0I3R84CTJF4rPITyNLw=' 'sha256-xVYaVfSGuYoeWu/Q6aTbqsQIDTzRIS8QF1ntUD2yTCs='; base-uri 'self'; form-action 'self' https://checkout.stripe.com; frame-ancestors 'none'; upgrade-insecure-requests
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
   X-Permitted-Cross-Domain-Policies: none
@@ -97,6 +97,51 @@
 /sv/discovery/
   Content-Type: text/html; charset=utf-8
   Cache-Control: public, max-age=300, must-revalidate
+
+/intent-binding/
+  Content-Type: text/html; charset=utf-8
+  Cache-Control: public, max-age=300, must-revalidate
+
+/sv/intent-binding/
+  Content-Type: text/html; charset=utf-8
+  Cache-Control: public, max-age=300, must-revalidate
+
+/authority/
+  Content-Type: text/html; charset=utf-8
+  Cache-Control: public, max-age=300, must-revalidate
+
+/sv/authority/
+  Content-Type: text/html; charset=utf-8
+  Cache-Control: public, max-age=300, must-revalidate
+
+/changelog/
+  Content-Type: text/html; charset=utf-8
+  Cache-Control: public, max-age=300, must-revalidate
+
+/sv/changelog/
+  Content-Type: text/html; charset=utf-8
+  Cache-Control: public, max-age=300, must-revalidate
+
+/schemas/*
+  Content-Type: application/schema+json; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300, must-revalidate
+
+/files/example-terms-snapshot.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/files/example-mandate.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/files/example-approval.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/files/example-terms-changed.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
 
 /tos/
   Content-Type: text/html; charset=utf-8

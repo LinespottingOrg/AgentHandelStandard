@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approved terms (intent binding) — AgentHandel Standard</title>
+<meta name="description" content="SACP 1.1.0-draft approved terms: a hashed snapshot of the exact offer, a re-quote at checkout, a tolerance policy that defaults to zero, and a diff when price, stock, shipping or merchant change.">
+<meta name="author" content="LineSpotting AB">
+<link rel="canonical" href="https://agenthandelstandard.se/intent-binding/">
+<link rel="alternate" hreflang="en" href="https://agenthandelstandard.se/intent-binding/">
+<link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/sv/intent-binding/">
+<link rel="alternate" hreflang="x-default" href="https://agenthandelstandard.se/intent-binding/">
+<link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
+<meta property="og:title" content="Approved terms (intent binding) — AgentHandel Standard">
+<meta property="og:description" content="SACP 1.1.0-draft approved terms: a hashed snapshot of the exact offer, a re-quote at checkout, a tolerance policy that defaults to zero, and a diff when price, stock, shipping or merchant change.">
+<meta property="og:image" content="https://agenthandelstandard.se/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AgentHandel Standard, Swedish Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
+<meta property="og:url" content="https://agenthandelstandard.se/intent-binding/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgentHandel Standard">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="sv_SE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Approved terms (intent binding) — AgentHandel Standard">
+<meta name="twitter:description" content="SACP 1.1.0-draft approved terms: a hashed snapshot of the exact offer, a re-quote at checkout, a tolerance policy that defaults to zero, and a diff when price, stock, shipping or merchant change.">
+<meta name="twitter:image" content="https://agenthandelstandard.se/og.png">
+<meta name="twitter:image:alt" content="AgentHandel Standard, Swedish Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#163A5F">
+<link rel="stylesheet" href="/css/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agenthandelstandard.se/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agenthandelstandard.se/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://agenthandelstandard.se/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/intent-binding/#article","headline":"Approved terms (intent binding)","name":"SACP approved terms (intent binding)","description":"SACP 1.1.0-draft approved terms: a hashed snapshot of the exact offer, a re-quote at checkout, a tolerance policy that defaults to zero, and a diff when price, stock, shipping or merchant change.","url":"https://agenthandelstandard.se/intent-binding/","inLanguage":"en","datePublished":"2026-12-04","dateModified":"2026-12-04","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agenthandelstandard.se/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agenthandelstandard.se/#website"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What if the price changes before checkout?","acceptedAnswer":{"@type":"Answer","text":"The approval is void. The shop re-quotes at checkout and compares the result with the approved terms. Under the default tolerance of zero, any price increase returns 409 terms_changed with a diff and issues no handoff URL. The customer must approve the new terms."}},{"@type":"Question","name":"What are approved terms in SACP?","acceptedAnswer":{"@type":"Answer","text":"Approved terms are a snapshot of the exact offer the customer approved: merchant, items, quantity, unit price, taxes, shipping method, cost and ETA, total, currency and validity window. The agent hashes it with SHA-256 over canonical JSON, and the shop checks that hash again at checkout."}},{"@type":"Question","name":"How does the customer verify what they are approving?","acceptedAnswer":{"@type":"Answer","text":"The confirmation screen must show exactly the bound terms, plus a short form of the terms hash and the expiry time. If anything differs from what was approved, the screen shows a diff and asks again. An agent's summary never replaces that screen."}},{"@type":"Question","name":"Can a customer allow small price changes?","acceptedAnswer":{"@type":"Answer","text":"Yes, through the tolerance policy inside the snapshot. The default is zero for price increases. The principal may set a maximum percent, amount or total increase. A change of merchant, item, quantity or currency is never tolerated."}}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
+  <div class="top-meta">
+    <span class="draft">SACP · 1.1.0-draft</span>
+    <nav class="langs" aria-label="Language">
+      <a href="/intent-binding/" lang="en" hreflang="en" aria-current="page">English</a>
+      <a href="/sv/intent-binding/" lang="sv" hreflang="sv">Svenska</a>
+    </nav>
+  </div>
+</header>
+<div class="sheet">
+  <nav aria-label="Documents">
+    <p>Documents</p>
+    <a href="/">Overview</a>
+    <a href="/architecture/">Architecture</a>
+    <a href="/nwip/">NWIP</a>
+    <a href="/spec/">API skeleton</a>
+    <a href="/discovery/">Discovery</a>
+    <a href="/intent-binding/" aria-current="page">Approved terms</a>
+    <a href="/authority/">Authority</a>
+    <a href="/aeo/">AEO</a>
+    <a href="/plugins/">Plugins</a>
+    <a href="/verification/">Verification mark</a>
+    <a href="/article/">The automated future</a>
+    <a href="/related-standards/">Related Standards</a>
+    <a href="/changelog/">Changelog</a>
+  </nav>
+  <main id="main">
+    <p class="kicker">Document 09 · Added in 1.1.0-draft</p>
+    <h1>Approved terms (intent binding)</h1>
+    <p class="lede">The customer approves exact terms, not a general wish. The agent binds those terms to a hash. The shop re-quotes at checkout. If a material term changed, the approval is void, no handoff is issued, and the customer sees a diff.</p>
+    <h2 id="problem">The gap this closes</h2>
+    <p>An agent may pick the right product, and then price, availability, shipping terms or the merchant change before checkout. The checkout handoff confirms a payment. It does not by itself prove that the customer approved what is about to be charged. Intent binding keeps the customer's original intent intact from the first proposal to the payment.</p>
+    <p>Added in <code>1.1.0-draft</code>. The fields are optional. A shop that does not advertise <code>terms.binding</code> in its discovery document behaves as in 1.0.0, and an agent must not assume binding there.</p>
+    <h2 id="snapshot">Terms snapshot</h2>
+    <p>The snapshot is one JSON object. It holds every term the customer approves. Amounts are decimal strings, never floating point numbers. Times are RFC 3339 in UTC. Schema: <a href="/schemas/terms-snapshot.schema.json"><code>/schemas/terms-snapshot.schema.json</code></a>.</p>
+    <table>
+      <thead><tr><th scope="col">Field</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>quote_id</code></td><td>The shop's identifier for the quote.</td></tr>
+        <tr><td><code>merchant</code></td><td><code>id</code>, <code>name</code> and <code>origin</code> of the merchant of record.</td></tr>
+        <tr><td><code>items[]</code></td><td><code>id</code>, <code>name</code>, <code>qty</code>, <code>unit_price</code>, <code>line_total</code>, <code>availability</code> (<code>in_stock</code>, <code>backorder</code>, <code>made_to_order</code>) and optional <code>available_from</code>.</td></tr>
+        <tr><td><code>currency</code></td><td>ISO 4217 code. One currency for the whole snapshot.</td></tr>
+        <tr><td><code>subtotal</code>, <code>total</code></td><td>Items before shipping, and the amount the customer pays.</td></tr>
+        <tr><td><code>taxes[]</code></td><td><code>type</code>, <code>rate</code>, <code>amount</code> and <code>included</code>.</td></tr>
+        <tr><td><code>shipping</code></td><td><code>method</code>, <code>carrier</code>, <code>cost</code>, <code>eta_date</code> and a <code>destination</code> with country and an optional postcode area.</td></tr>
+        <tr><td><code>valid_from</code>, <code>valid_until</code></td><td>The validity window of the quote.</td></tr>
+        <tr><td><code>tolerance</code></td><td>Optional. How much change the customer allows. See below. Missing means zero.</td></tr>
+      </tbody>
+    </table>
+    <h2 id="hash">Hash and signature</h2>
+    <ul class="clean">
+      <li><code>terms_hash</code> is <code>sha256:</code> followed by the hex SHA-256 of the snapshot in canonical JSON (RFC 8785). Any change to any term gives another hash.</li>
+      <li>A shop may sign its quote. The signature is a detached JWS (RFC 7515, RFC 7797) over the hash, in <code>quote_signature</code>, with a key from the shop's published JWKS. A shop that signs is advertised as <code>signed_quotes: true</code> in discovery.</li>
+      <li>The shop may return a ready snapshot and hash with its quote. The agent must not edit it. If the agent builds the snapshot itself, it must copy the values from the shop's own quote.</li>
+      <li>The customer's approval, and later any approver's approval, is bound to the hash. See <a href="/authority/#approval">approval evidence</a>.</li>
+    </ul>
+    <h2 id="flow">Flow</h2>
+    <ol class="clean">
+      <li>The agent collects items and gets a shipping quote.</li>
+      <li>The agent builds the snapshot and its <code>terms_hash</code>.</li>
+      <li>The customer is shown exactly those terms and approves them. The approval is bound to the hash.</li>
+      <li>The agent calls <code>POST /checkout/prepare</code> with <code>approved_terms</code>.</li>
+      <li>The shop re-quotes the same items and compares the result with the snapshot.</li>
+      <li>If the terms match, or any change is inside the tolerance, the shop issues the handoff URL. If not, it answers 409 <code>terms_changed</code> and issues nothing.</li>
+    </ol>
+    <h2 id="requote">Re-quote at checkout</h2>
+    <p>A shop that advertises <code>terms.binding</code> must re-quote on every <code>/checkout/prepare</code> that carries <code>approved_terms</code>. It must not trust the submitted prices. It compares the live quote with the snapshot term by term.</p>
+    <table>
+      <thead><tr><th scope="col">Result</th><th scope="col">HTTP</th><th scope="col">What the shop does</th></tr></thead>
+      <tbody>
+        <tr><td>Match</td><td>200</td><td>Issues the handoff. Returns <code>terms_check.status: "match"</code> and the hash.</td></tr>
+        <tr><td>Changed, inside tolerance</td><td>200</td><td>Issues the handoff. Returns <code>terms_check.status: "within_tolerance"</code> and the list of changes. The amount charged never exceeds the approved total plus the tolerance.</td></tr>
+        <tr><td>Material change</td><td>409</td><td>Returns <code>terms_changed</code> with the diff and the current terms. No handoff URL.</td></tr>
+        <tr><td>Quote expired</td><td>409</td><td>Same as a material change. The code is <code>terms_changed</code> and the diff names <code>valid_until</code>.</td></tr>
+        <tr><td>No <code>approved_terms</code> sent</td><td>200</td><td>The shop behaves as in 1.0.0. It must not claim the terms were checked.</td></tr>
+      </tbody>
+    </table>
+    <h2 id="material">What counts as a material change</h2>
+    <table>
+      <thead><tr><th scope="col">Term</th><th scope="col">A change is material when</th><th scope="col">Default tolerance</th></tr></thead>
+      <tbody>
+        <tr><td>Unit price, line total, subtotal</td><td>The price goes up beyond the allowance.</td><td>Zero for increases</td></tr>
+        <tr><td>Taxes</td><td>The tax amount goes up, or <code>included</code> flips.</td><td>Inside <code>total_increase_max</code></td></tr>
+        <tr><td>Shipping cost</td><td>The cost goes up beyond the allowance.</td><td>Zero</td></tr>
+        <tr><td>Shipping method, carrier, ETA</td><td>The method or carrier changes, or the ETA is later than allowed.</td><td>Zero days</td></tr>
+        <tr><td>Availability</td><td>An item becomes backorder, made to order, later or unavailable.</td><td>None</td></tr>
+        <tr><td>Total</td><td>The total goes up beyond <code>total_increase_max</code>.</td><td>Zero</td></tr>
+        <tr><td>Merchant, item, quantity, currency</td><td>Any change. Never tolerated.</td><td>None</td></tr>
+        <tr><td>Validity window</td><td><code>valid_until</code> has passed.</td><td>None</td></tr>
+      </tbody>
+    </table>
+    <p>A price decrease is not material. The shop shows it as a change, and charges the lower amount.</p>
+    <h2 id="tolerance">Tolerance policy</h2>
+    <p>Tolerance is a policy field inside the snapshot, so it is covered by the hash and a shop cannot loosen it. A shop may be stricter. The default is zero for price increases.</p>
+    <pre><code>{
+  "price_increase_max_percent": "0",
+  "price_increase_max_amount": "0.00",
+  "shipping_cost_increase_max": "0.00",
+  "eta_delay_max_days": 0,
+  "total_increase_max": "0.00"
+}</code></pre>
+    <p>A change is inside the tolerance only if every changed term is inside its own allowance and the total increase is not above <code>total_increase_max</code>. The principal sets the tolerance. An agent must not raise it on its own.</p>
+    <h2 id="diff">The diff</h2>
+    <p>Each entry names a <code>path</code> in the snapshot, the <code>approved</code> value, the <code>current</code> value, the kind of <code>change</code> (<code>increase</code>, <code>decrease</code>, <code>changed</code>, <code>unavailable</code>, <code>added</code>, <code>removed</code>) and whether it is <code>material</code>. The customer must be shown this diff in plain words, next to the approved and the current total.</p>
+    <h2 id="confirmation">Customer confirmation</h2>
+    <p>The confirmation screen is where the customer approves. It must show exactly the bound terms:</p>
+    <ul class="clean">
+      <li>Merchant, every item with quantity and unit price, taxes, shipping method, cost and ETA, total and currency.</li>
+      <li>The validity time left, and the first 8 characters of the <code>terms_hash</code> so that the customer can compare them with what the agent reported.</li>
+      <li>No price, discount or line that is not in the snapshot. If the live terms differ, the screen shows the diff and asks again.</li>
+      <li>An agent's own summary never replaces this screen. If the agent shows the terms before checkout, it must render the snapshot fields, not a paraphrase.</li>
+    </ul>
+    <h2 id="validity">Validity window</h2>
+    <p>A snapshot is valid between <code>valid_from</code> and <code>valid_until</code>. A shop publishes <code>max_validity_seconds</code> in discovery. The suggested value is 900. After that the shop must re-quote and the customer must approve again.</p>
+    <h2 id="errors">Error bodies</h2>
+    <p>Schema: <a href="/schemas/checkout-outcomes.schema.json"><code>/schemas/checkout-outcomes.schema.json</code></a>. Example of a 409 after the unit price rose from 1290.00 to 1390.00:</p>
+    <pre><code>{
+  "code": "terms_changed",
+  "approved_terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb",
+  "current_terms_hash": "sha256:04a669ab1d22ffccdd4bc5e6e2a4b997a72b38c8a7ab46b45f4ed627a435af7b",
+  "within_tolerance": false,
+  "reconfirm_required": true,
+  "diff": [
+    {
+      "path": "items[0].unit_price",
+      "approved": "1290.00",
+      "current": "1390.00",
+      "change": "increase",
+      "material": true
+    },
+    {
+      "path": "total",
+      "approved": "1349.00",
+      "current": "1449.00",
+      "change": "increase",
+      "material": true
+    }
+  ],
+  "current_terms": "&lt;the current terms snapshot&gt;"
+}</code></pre>
+    <h2 id="example">Example snapshot</h2>
+    <p>The hash below is the SHA-256 of this snapshot in canonical JSON, so an implementation can test itself against it.</p>
+    <pre><code>{
+  "sacp_terms_version": "1.1",
+  "quote_id": "q_8f3a2c71",
+  "merchant": {
+    "id": "shop.example.se",
+    "name": "Example Shop AB",
+    "origin": "https://shop.example.se"
+  },
+  "items": [
+    {
+      "id": "sku-1042",
+      "name": "Trail running shoes, size 43",
+      "qty": 1,
+      "unit_price": "1290.00",
+      "line_total": "1290.00",
+      "availability": "in_stock"
+    }
+  ],
+  "currency": "SEK",
+  "subtotal": "1290.00",
+  "taxes": [
+    {
+      "type": "vat",
+      "rate": "0.25",
+      "amount": "269.80",
+      "included": true
+    }
+  ],
+  "shipping": {
+    "method": "home-delivery",
+    "carrier": "Example Carrier",
+    "cost": "59.00",
+    "eta_date": "2026-12-09",
+    "destination": {
+      "country": "SE"
+    }
+  },
+  "total": "1349.00",
+  "valid_from": "2026-12-04T09:00:00Z",
+  "valid_until": "2026-12-04T09:15:00Z",
+  "tolerance": {
+    "price_increase_max_percent": "0",
+    "price_increase_max_amount": "0.00",
+    "shipping_cost_increase_max": "0.00",
+    "eta_delay_max_days": 0,
+    "total_increase_max": "0.00"
+  }
+}</code></pre>
+    <p><code>terms_hash</code>: <code>sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb</code></p>
+    <p>Request to <code>POST /checkout/prepare</code>:</p>
+    <pre><code>{
+  "items": [
+    {
+      "id": "sku-1042",
+      "qty": 1
+    }
+  ],
+  "payment_handoff": "swish",
+  "approved_terms": {
+    "snapshot": "&lt;the terms snapshot object&gt;",
+    "terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb",
+    "quote_signature": "&lt;optional detached JWS from the shop&gt;"
+  },
+  "authority": {
+    "mandate": "&lt;compact JWS of the mandate&gt;",
+    "approvals": [
+      "&lt;compact JWS of each approval&gt;"
+    ]
+  }
+}</code></pre>
+    <h2 id="conformance">Conformance</h2>
+    <ul class="clean">
+      <li>A shop that advertises <code>terms.binding</code> must re-quote, compare every material term, apply the tolerance, answer 409 <code>terms_changed</code> with a diff, and never issue a handoff for changed terms.</li>
+      <li>It must store the approved snapshot and hash with the order.</li>
+      <li>The confirmation screen must show the bound terms as described above.</li>
+      <li>An agent must send the snapshot it showed the customer, unchanged, and must not retry with edited terms without a new approval.</li>
+    </ul>
+    <h2 id="faq">Questions</h2>
+    <h3 id="price-change-before-checkout">What if the price changes before checkout?</h3>
+    <p>The approval is void. The shop re-quotes at checkout and compares the result with the approved terms. Under the default tolerance of zero, any price increase returns 409 terms_changed with a diff and issues no handoff URL. The customer must approve the new terms.</p>
+    <h3 id="approved-terms">What are approved terms in SACP?</h3>
+    <p>Approved terms are a snapshot of the exact offer the customer approved: merchant, items, quantity, unit price, taxes, shipping method, cost and ETA, total, currency and validity window. The agent hashes it with SHA-256 over canonical JSON, and the shop checks that hash again at checkout.</p>
+    <h3 id="customer-verifies-terms">How does the customer verify what they are approving?</h3>
+    <p>The confirmation screen must show exactly the bound terms, plus a short form of the terms hash and the expiry time. If anything differs from what was approved, the screen shows a diff and asks again. An agent's summary never replaces that screen.</p>
+    <h3 id="price-tolerance">Can a customer allow small price changes?</h3>
+    <p>Yes, through the tolerance policy inside the snapshot. The default is zero for price increases. The principal may set a maximum percent, amount or total increase. A change of merchant, item, quantity or currency is never tolerated.</p>
+    <p class="note">Rendered from <code>docs/intent-binding.md</code> in LinespottingOrg/AgentHandelStandard. December 2026 draft. Not an ISO standard.</p>
+  </main>
+</div>
+<footer>
+  <span>LineSpotting AB · December 2026</span>
+  <nav aria-label="Legal">
+    <a href="/tos/">Terms</a>
+    <a href="https://linespotting.com/privacy-policy/">Privacy</a>
+    <a href="https://github.com/LinespottingOrg/AgentHandelStandard">GitHub</a>
+    <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>
+  </nav>
+</footer>
+</body>
+</html>

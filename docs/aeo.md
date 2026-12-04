@@ -51,7 +51,7 @@ The OpenAPI skeleton names GET /.well-known/sacp, POST /catalog/search, GET /cat
 
 The three discovery names are not unified. The architecture names `/.well-known/sacp.json` and `/.well-known/agent-commerce`. The OpenAPI skeleton uses `GET /.well-known/sacp`.
 
-The OpenAPI skeleton has no response schemas. Responses are descriptions only.
+The OpenAPI skeleton has no success response schemas. Responses are descriptions only, except the 403, 409 and 428 bodies of POST /checkout/prepare, which have JSON Schemas from 1.1.0.
 
 ## Plugins
 
@@ -61,7 +61,7 @@ The ten shop plugins are closed software. Each one costs 5 USD and is sold only 
 
 ### What is AgentHandel?
 
-AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. The agent calls the shop API and receives a checkout handoff. Draft 1.0.0, December 2026. Not an ISO standard. The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card.
+AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. The agent calls the shop API and receives a checkout handoff. Draft 1.1.0, December 2026. Not an ISO standard. The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card.
 
 ### What does AEO mean here?
 
@@ -69,7 +69,7 @@ AEO here means Answer Engine Optimization: a machine-readable /llms.txt, a page 
 
 ### Is AgentHandel an ISO standard?
 
-No. AgentHandel Standard is draft 1.0.0, December 2026. It is not an ISO standard.
+No. AgentHandel Standard is draft 1.1.0, December 2026. It is not an ISO standard.
 
 ### Does this extension change the canonical discovery example?
 
@@ -81,7 +81,7 @@ No. The three discovery names are not unified. The architecture names /.well-kno
 
 ### Does the OpenAPI skeleton have response schemas?
 
-No. The OpenAPI skeleton has no response schemas. Responses are descriptions only.
+No. The OpenAPI skeleton has no success response schemas. Responses are descriptions only, except the 403, 409 and 428 bodies of POST /checkout/prepare, which have JSON Schemas from 1.1.0.
 
 ### Are the plugins part of this public draft?
 
@@ -109,7 +109,7 @@ Crawler permission is the public /robots.txt. It allows the listed crawlers to r
 
 ### What does the optional AEO extension add?
 
-It adds extensions.aeo beside future_rails, with llms_txt set to /llms.txt and faq set to /aeo/. Version stays 1.0.0-draft. payment_handoff is swish, iban, card, and crypto. identity_handoff is bankid.
+It adds extensions.aeo beside future_rails, with llms_txt set to /llms.txt and faq set to /aeo/. Version stays 1.1.0-draft. payment_handoff is swish, iban, card, and crypto. identity_handoff is bankid.
 
 ## Optional extension example
 
@@ -120,6 +120,46 @@ It repeats the canonical keys and adds `extensions.aeo` beside `future_rails`:
 - `llms_txt` is `/llms.txt`
 - `faq` is `/aeo/`
 
-The endpoints are the same as the canonical file. There is no `catalog_product` endpoint. `payment_handoff` stays `swish` and `bankid`. `version` is `1.0.0-draft`.
+The endpoints are the same as the canonical file. There is no `catalog_product` endpoint. `payment_handoff` stays `swish` and `bankid`. `version` is `1.1.0-draft`.
 
 JSON cannot carry a comment. This file does not add a `_note` key. That status is recorded only in this document, not in the canonical example.
+
+### What if the price changes before checkout?
+
+The approval is void. The shop re-quotes at checkout and compares the result with the approved terms. Under the default tolerance of zero, any price increase returns 409 terms_changed with a diff and issues no handoff URL. The customer must approve the new terms.
+
+### What are approved terms in SACP?
+
+Approved terms are a snapshot of the exact offer the customer approved: merchant, items, quantity, unit price, taxes, shipping method, cost and ETA, total, currency and validity window. The agent hashes it with SHA-256 over canonical JSON, and the shop checks that hash again at checkout.
+
+### How does the customer verify what they are approving?
+
+The confirmation screen must show exactly the bound terms, plus a short form of the terms hash and the expiry time. If anything differs from what was approved, the screen shows a diff and asks again. An agent's summary never replaces that screen.
+
+### Can a customer allow small price changes?
+
+Yes, through the tolerance policy inside the snapshot. The default is zero for price increases. The principal may set a maximum percent, amount or total increase. A change of merchant, item, quantity or currency is never tolerated.
+
+### How does SACP separate an agent's ability to pay from its authority to commit?
+
+Capability is that the agent can call the shop API. Authority is a signed mandate that names the principal, who delegated, the categories and merchants allowed, the spend limits and the validity. The shop or payment side verifies that the mandate covers the exact transaction before it commits. A valid API key alone is never authority.
+
+### What is a mandate in SACP?
+
+A mandate is a signed object that states the principal, the delegation chain, the agent, scope, per-transaction and period limits, an approval policy reference, a status address for revocation, and a validity window. It is the only thing SACP accepts as authority to commit the buyer.
+
+### What happens when a purchase is above an approval threshold?
+
+The shop answers 428 approval_required and names the approvers needed. Named human approvers sign an approval bound to the terms hash. Without enough valid approvals no handoff is issued.
+
+### Can SACP work with an external authority or governance provider?
+
+Yes. SACP defines only the claims, the signature format and the check result. Any provider can issue mandates, hold the approval matrix and run the policy engine, as long as the shop trusts the issuer. No vendor is a dependency.
+
+### How is a mandate revoked?
+
+The mandate carries a status address. Revocation applies at once to every new commit. The verifier must read a status no older than max_check_age_seconds, and refuses when the status cannot be read.
+
+### What are the SACP authority levels?
+
+Consumer level: one person, a signed limit and validity, and approval at the handoff. Enterprise level: a delegation chain, scope, period limits, an approval matrix with named approvers, signed approval evidence, a fresh revocation check and an append-only audit trail. A shop that advertises neither behaves as in 1.0.0.

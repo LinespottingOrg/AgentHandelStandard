@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Authority and mandates — AgentHandel Standard</title>
+<meta name="description" content="SACP 1.1.0-draft authority layer: a signed mandate separates an agent&#x27;s ability to pay from its authority to commit, with delegation, limits, approval matrix, revocation, audit trail and two conformance levels.">
+<meta name="author" content="LineSpotting AB">
+<link rel="canonical" href="https://agenthandelstandard.se/authority/">
+<link rel="alternate" hreflang="en" href="https://agenthandelstandard.se/authority/">
+<link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/sv/authority/">
+<link rel="alternate" hreflang="x-default" href="https://agenthandelstandard.se/authority/">
+<link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
+<meta property="og:title" content="Authority and mandates — AgentHandel Standard">
+<meta property="og:description" content="SACP 1.1.0-draft authority layer: a signed mandate separates an agent&#x27;s ability to pay from its authority to commit, with delegation, limits, approval matrix, revocation, audit trail and two conformance levels.">
+<meta property="og:image" content="https://agenthandelstandard.se/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AgentHandel Standard, Swedish Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
+<meta property="og:url" content="https://agenthandelstandard.se/authority/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgentHandel Standard">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="sv_SE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Authority and mandates — AgentHandel Standard">
+<meta name="twitter:description" content="SACP 1.1.0-draft authority layer: a signed mandate separates an agent&#x27;s ability to pay from its authority to commit, with delegation, limits, approval matrix, revocation, audit trail and two conformance levels.">
+<meta name="twitter:image" content="https://agenthandelstandard.se/og.png">
+<meta name="twitter:image:alt" content="AgentHandel Standard, Swedish Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#163A5F">
+<link rel="stylesheet" href="/css/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agenthandelstandard.se/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agenthandelstandard.se/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://agenthandelstandard.se/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/authority/#article","headline":"Authority and mandates","name":"SACP authority and mandates","description":"SACP 1.1.0-draft authority layer: a signed mandate separates an agent's ability to pay from its authority to commit, with delegation, limits, approval matrix, revocation, audit trail and two conformance levels.","url":"https://agenthandelstandard.se/authority/","inLanguage":"en","datePublished":"2026-12-04","dateModified":"2026-12-04","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agenthandelstandard.se/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agenthandelstandard.se/#website"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does SACP separate an agent's ability to pay from its authority to commit?","acceptedAnswer":{"@type":"Answer","text":"Capability is that the agent can call the shop API. Authority is a signed mandate that names the principal, who delegated, the categories and merchants allowed, the spend limits and the validity. The shop or payment side verifies that the mandate covers the exact transaction before it commits. A valid API key alone is never authority."}},{"@type":"Question","name":"What is a mandate in SACP?","acceptedAnswer":{"@type":"Answer","text":"A mandate is a signed object that states the principal, the delegation chain, the agent, scope, per-transaction and period limits, an approval policy reference, a status address for revocation, and a validity window. It is the only thing SACP accepts as authority to commit the buyer."}},{"@type":"Question","name":"What happens when a purchase is above an approval threshold?","acceptedAnswer":{"@type":"Answer","text":"The shop answers 428 approval_required and names the approvers needed. Named human approvers sign an approval bound to the terms hash. Without enough valid approvals no handoff is issued."}},{"@type":"Question","name":"Can SACP work with an external authority or governance provider?","acceptedAnswer":{"@type":"Answer","text":"Yes. SACP defines only the claims, the signature format and the check result. Any provider can issue mandates, hold the approval matrix and run the policy engine, as long as the shop trusts the issuer. No vendor is a dependency."}},{"@type":"Question","name":"How is a mandate revoked?","acceptedAnswer":{"@type":"Answer","text":"The mandate carries a status address. Revocation applies at once to every new commit. The verifier must read a status no older than max_check_age_seconds, and refuses when the status cannot be read."}},{"@type":"Question","name":"What are the SACP authority levels?","acceptedAnswer":{"@type":"Answer","text":"Consumer level: one person, a signed limit and validity, and approval at the handoff. Enterprise level: a delegation chain, scope, period limits, an approval matrix with named approvers, signed approval evidence, a fresh revocation check and an append-only audit trail. A shop that advertises neither behaves as in 1.0.0."}}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
+  <div class="top-meta">
+    <span class="draft">SACP · 1.1.0-draft</span>
+    <nav class="langs" aria-label="Language">
+      <a href="/authority/" lang="en" hreflang="en" aria-current="page">English</a>
+      <a href="/sv/authority/" lang="sv" hreflang="sv">Svenska</a>
+    </nav>
+  </div>
+</header>
+<div class="sheet">
+  <nav aria-label="Documents">
+    <p>Documents</p>
+    <a href="/">Overview</a>
+    <a href="/architecture/">Architecture</a>
+    <a href="/nwip/">NWIP</a>
+    <a href="/spec/">API skeleton</a>
+    <a href="/discovery/">Discovery</a>
+    <a href="/intent-binding/">Approved terms</a>
+    <a href="/authority/" aria-current="page">Authority</a>
+    <a href="/aeo/">AEO</a>
+    <a href="/plugins/">Plugins</a>
+    <a href="/verification/">Verification mark</a>
+    <a href="/article/">The automated future</a>
+    <a href="/related-standards/">Related Standards</a>
+    <a href="/changelog/">Changelog</a>
+  </nav>
+  <main id="main">
+    <p class="kicker">Document 10 · Added in 1.1.0-draft</p>
+    <h1>Authority and mandates</h1>
+    <p class="lede">An agent that can call the checkout is not thereby allowed to commit the buyer. SACP separates capability from authority. Authority is a signed mandate, checked by the shop or the payment side before it commits.</p>
+    <h2 id="capability-authority">Capability is not authority</h2>
+    <p><strong>Capability</strong> is technical: the agent holds a key or token and can call <code>/checkout/prepare</code>. <strong>Authority</strong> is organizational: someone entitled to bind the buyer has allowed this agent to commit this kind of purchase, up to this amount, at these merchants, for this time. A checkout handoff confirms payment. Enterprise purchasing also needs approval rules, delegated authority, execution that follows policy, and proof afterwards.</p>
+    <p>A shop must never treat a valid API key, OAuth token or session as authority. Added in <code>1.1.0-draft</code>. The fields are optional and a shop advertises support in discovery as <code>authority.mandate</code>.</p>
+    <h2 id="mandate">The mandate</h2>
+    <p>A mandate is a JSON object, signed as a JWS. Schema: <a href="/schemas/mandate.schema.json"><code>/schemas/mandate.schema.json</code></a>.</p>
+    <table>
+      <thead><tr><th scope="col">Field</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>mandate_id</code>, <code>level</code></td><td>Identifier, and <code>consumer</code> or <code>enterprise</code>.</td></tr>
+        <tr><td><code>issuer</code></td><td>Who signed it: <code>id</code>, <code>kid</code> and optional <code>jwks_uri</code>.</td></tr>
+        <tr><td><code>principal</code></td><td>The buyer that is bound: a person or an organization.</td></tr>
+        <tr><td><code>delegated_by</code>, <code>delegation_chain[]</code></td><td>Who delegated to whom, from the principal down to the agent.</td></tr>
+        <tr><td><code>agent</code></td><td>The agent <code>id</code> and the thumbprint (RFC 7638) of the key it signs with.</td></tr>
+        <tr><td><code>scope</code></td><td>Allowed <code>categories</code>, <code>merchants</code>, <code>countries</code> and <code>currencies</code>. A missing list means nothing is allowed for that dimension, not everything.</td></tr>
+        <tr><td><code>limits</code></td><td><code>per_transaction</code>, <code>per_period[]</code> (day, week, month, quarter, year), <code>max_transactions_per_period</code> and an optional <code>counter_uri</code>.</td></tr>
+        <tr><td><code>approval_policy</code></td><td>A reference (<code>ref</code> and <code>sha256</code>) to the approval matrix, and the <code>thresholds[]</code> that escalate to named approvers.</td></tr>
+        <tr><td><code>revocation</code></td><td><code>status_uri</code> and <code>max_check_age_seconds</code> (default 300).</td></tr>
+        <tr><td><code>validity</code></td><td><code>not_before</code> and <code>not_after</code>.</td></tr>
+      </tbody>
+    </table>
+    <h2 id="delegation">Delegation</h2>
+    <p>Each link in <code>delegation_chain</code> may only narrow what it received. A delegate cannot grant a higher limit, a wider scope or a longer validity than its delegator holds. The suggested maximum depth is 5. A chain that widens anything is <code>delegation_invalid</code>.</p>
+    <h2 id="limits">Scope and limits</h2>
+    <p>The shop checks the category of every item, the merchant, the shipping country and the currency against <code>scope</code>. The total of the terms is checked against <code>per_transaction</code> and against the period limits. A period limit that spans several merchants needs one party to hold the counter. The mandate names it in <code>limits.counter_uri</code>. The verifier reserves the amount there before the commit and confirms or releases it afterwards. Without a <code>counter_uri</code> the verifier counts only its own spend, and the mandate is then limited per merchant.</p>
+    <h2 id="approval">Approval matrix and approval evidence</h2>
+    <p>The approval matrix belongs to the buyer's organization. SACP does not define it. The mandate points to it with <code>approval_policy.ref</code> and a hash, and lists <code>thresholds[]</code>. Above a threshold a named human approver, or more than one, must approve these exact terms.</p>
+    <p>An approval is a signed object. It is bound to one <code>terms_hash</code> and one <code>mandate_id</code>, so it cannot be reused for other terms. If the shop's re-quote changes the hash, the approval is void. Schema: <a href="/schemas/approval.schema.json"><code>/schemas/approval.schema.json</code></a>.</p>
+    <pre><code>{
+  "sacp_approval_version": "1.1",
+  "approval_id": "apr_2026_12_9917",
+  "mandate_id": "mnd_2026_12_0042",
+  "terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb",
+  "decision": "approved",
+  "approver": {
+    "id": "person:budget-owner-3",
+    "role": "budget-owner"
+  },
+  "decided_at": "2026-12-04T09:06:12Z",
+  "authentication": {
+    "method": "bankid",
+    "assurance": "high"
+  },
+  "policy_ref": "https://authority.example.org/policies/purchasing-2026-q4",
+  "signature": "&lt;detached JWS over approval_id, mandate_id, terms_hash, decision and decided_at&gt;"
+}</code></pre>
+    <p>The approver identifies with the identity handoff the shop or the authority provider offers, for example BankID. That is identity, not a payment. The approver must not be the agent. At enterprise level the approver must also not be the person who asked the agent to buy (separation of duties).</p>
+    <h2 id="execution">Policy-bound execution</h2>
+    <p>The shop or the payment side verifies the mandate at two points: when it issues the handoff (<code>/checkout/prepare</code>), and at the commit point, which is when an order is created or a payment is authorized. The second check uses fresh status and fresh counters.</p>
+    <table>
+      <thead><tr><th scope="col">Check</th><th scope="col">Consumer</th><th scope="col">Enterprise</th></tr></thead>
+      <tbody>
+        <tr><td>Signature valid, issuer trusted</td><td>Required</td><td>Required, issuer on the shop's trusted list</td></tr>
+        <tr><td>Validity window</td><td>Required</td><td>Required</td></tr>
+        <tr><td>Agent key matches <code>agent.key_thumbprint</code></td><td>Required</td><td>Required</td></tr>
+        <tr><td>Delegation chain only narrows</td><td>Not used</td><td>Required</td></tr>
+        <tr><td>Scope</td><td>Merchant and currency</td><td>Categories, merchants, countries, currencies</td></tr>
+        <tr><td>Per-transaction limit</td><td>Required</td><td>Required</td></tr>
+        <tr><td>Period limits and count</td><td>Optional</td><td>Required</td></tr>
+        <tr><td>Approval</td><td>The person confirms at the handoff</td><td>Matrix thresholds, signed approvals bound to <code>terms_hash</code></td></tr>
+        <tr><td>Separation of duties</td><td>Not used</td><td>Required</td></tr>
+        <tr><td>Revocation status</td><td>Should check</td><td>Required, no older than <code>max_check_age_seconds</code></td></tr>
+        <tr><td>Audit record</td><td>Should keep</td><td>Required, append-only, with evidence export</td></tr>
+      </tbody>
+    </table>
+    <p>Intent binding applies at both levels. The mandate is checked against the exact terms, so the total checked is the total in the bound snapshot.</p>
+    <table>
+      <thead><tr><th scope="col">Outcome</th><th scope="col">HTTP</th><th scope="col">Body</th></tr></thead>
+      <tbody>
+        <tr><td>Covered</td><td>200</td><td>Handoff, plus <code>authority_check.status: "covered"</code> and an <code>audit_event_id</code>.</td></tr>
+        <tr><td>Approval needed</td><td>428</td><td><code>approval_required</code> with the approvers needed, an <code>approval_request_uri</code> and <code>expires_at</code>.</td></tr>
+        <tr><td>Not covered</td><td>403</td><td><code>authority_denied</code> with <code>reasons[]</code>, for example <code>limit_per_transaction</code>, <code>scope_merchant</code>, <code>mandate_expired</code>, <code>mandate_revoked</code>.</td></tr>
+        <tr><td>Terms changed</td><td>409</td><td><code>terms_changed</code>, see <a href="/intent-binding/#requote">approved terms</a>.</td></tr>
+      </tbody>
+    </table>
+    <pre><code>{
+  "code": "approval_required",
+  "terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb",
+  "mandate_id": "mnd_2026_12_0042",
+  "threshold": {
+    "above": "1000.00",
+    "currency": "SEK"
+  },
+  "required": {
+    "approvals": 1,
+    "approver_roles": [
+      "budget-owner"
+    ]
+  },
+  "approval_request_uri": "https://authority.example.org/approvals/requests/ar_7731",
+  "expires_at": "2026-12-04T09:15:00Z"
+}</code></pre>
+    <h2 id="revocation">Revocation</h2>
+    <p>The principal, or anyone higher in the delegation chain, can revoke or suspend a mandate at any time. The issuer or authority provider serves its status at <code>revocation.status_uri</code> as <code>active</code>, <code>suspended</code> or <code>revoked</code>, with <code>as_of</code> (schema: <code>$defs/MandateStatus</code> in <a href="/schemas/mandate.schema.json"><code>mandate.schema.json</code></a>). Revocation applies at once to every new commit. If the status cannot be read or is older than <code>max_check_age_seconds</code>, the verifier refuses with <code>status_unavailable</code>. Revoking does not undo a purchase already committed.</p>
+    <h2 id="audit">Audit trail and evidence</h2>
+    <p>Every authority decision, covered or not, is written to an append-only record. Each record points to the hash of the one before it, so a gap or an edit can be seen.</p>
+    <pre><code>{
+  "event_id": "evt_0001873",
+  "time": "2026-12-04T09:07:40Z",
+  "verifier": "shop.example.se",
+  "mandate_id": "mnd_2026_12_0042",
+  "terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb",
+  "agent_id": "agent:buyer-agent-7",
+  "decision": "covered",
+  "reasons": [],
+  "approval_ids": [
+    "apr_2026_12_9917"
+  ],
+  "policy_ref": "https://authority.example.org/policies/purchasing-2026-q4",
+  "status_checked_at": "2026-12-04T09:07:39Z",
+  "prev_event_hash": "sha256:&lt;hash of the previous record&gt;"
+}</code></pre>
+    <p>On a lawful request the shop can export an evidence package for a terms hash: the snapshot, the mandate as presented, the status checks, the approvals, the decision and the timestamps. A shop may serve it at <code>GET /authority/evidence/{terms_hash}</code>, behind its own access control. Records are kept for at least the period that applicable law requires.</p>
+    <h2 id="levels">Conformance levels</h2>
+    <table>
+      <thead><tr><th scope="col">Level</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><td>No authority layer</td><td>Capability only. The human confirms at the handoff, as in 1.0.0. The shop advertises nothing.</td></tr>
+        <tr><td><code>consumer</code></td><td>One person is the principal. The mandate carries a per-transaction limit, scope for merchant and currency, and a validity window. The person confirms the exact terms at the handoff. Revocation and audit are recommended.</td></tr>
+        <tr><td><code>enterprise</code></td><td>Everything in the table above is required: a delegation chain, full scope, period limits, an approval matrix with named approvers, signed approval evidence bound to the terms hash, a fresh revocation check, separation of duties and an append-only audit with evidence export.</td></tr>
+      </tbody>
+    </table>
+    <h2 id="providers">External authority and governance providers</h2>
+    <p>SACP defines the claims in a mandate, the signature format and the result of a check. It does not define who issues mandates or how an approval matrix is kept. An organization may run its own authority service, or use any external authority or governance provider, as long as the shop trusts the issuer. The mandate may also be carried inside another credential format, for example a signed token or a verifiable credential, if the SACP claims map one to one. A verifier may check locally, from the issuer's published keys, or ask the provider to verify. No vendor is a dependency of this standard.</p>
+    <p>Discovery advertises the trusted issuers:</p>
+    <pre><code>{
+  "capabilities": [
+    "terms.binding",
+    "authority.mandate"
+  ],
+  "extensions": {
+    "terms_binding": {
+      "hash": "sha256",
+      "canonicalization": "jcs-rfc8785",
+      "max_validity_seconds": 900,
+      "signed_quotes": false
+    },
+    "authority": {
+      "levels": [
+        "consumer",
+        "enterprise"
+      ],
+      "mandate_formats": [
+        "jws"
+      ],
+      "trusted_issuers": [
+        "https://authority.example.org"
+      ]
+    }
+  }
+}</code></pre>
+    <h2 id="example">Example mandate</h2>
+    <p>Payload of the signed JWS (media type <code>application/sacp-mandate+jwt</code> in this draft):</p>
+    <pre><code>{
+  "sacp_mandate_version": "1.1",
+  "mandate_id": "mnd_2026_12_0042",
+  "level": "enterprise",
+  "issuer": {
+    "id": "https://authority.example.org",
+    "kid": "2026-12-a"
+  },
+  "principal": {
+    "type": "organization",
+    "id": "org:example-buyer-ab",
+    "name": "Example Buyer AB"
+  },
+  "delegated_by": {
+    "id": "person:procurement-lead",
+    "role": "procurement-lead"
+  },
+  "delegation_chain": [
+    {
+      "delegator": "org:example-buyer-ab",
+      "delegate": "person:procurement-lead",
+      "max_per_transaction": {
+        "amount": "50000.00",
+        "currency": "SEK"
+      }
+    },
+    {
+      "delegator": "person:procurement-lead",
+      "delegate": "agent:buyer-agent-7",
+      "max_per_transaction": {
+        "amount": "10000.00",
+        "currency": "SEK"
+      }
+    }
+  ],
+  "agent": {
+    "id": "agent:buyer-agent-7",
+    "key_thumbprint": "NzbLsXh8uDCcd-6MNwXF4W_7noWXFZAfHkxZsRGC9Xs"
+  },
+  "scope": {
+    "categories": [
+      "office-supplies",
+      "it-accessories"
+    ],
+    "merchants": [
+      "shop.example.se"
+    ],
+    "countries": [
+      "SE"
+    ],
+    "currencies": [
+      "SEK"
+    ]
+  },
+  "limits": {
+    "per_transaction": {
+      "amount": "10000.00",
+      "currency": "SEK"
+    },
+    "per_period": [
+      {
+        "period": "month",
+        "amount": "50000.00",
+        "currency": "SEK"
+      }
+    ],
+    "max_transactions_per_period": 40,
+    "counter_uri": "https://authority.example.org/mandates/mnd_2026_12_0042/spend"
+  },
+  "approval_policy": {
+    "ref": "https://authority.example.org/policies/purchasing-2026-q4",
+    "sha256": "4a7c7df5b8488acc7c0443ca4eb74251b558cf041adf575e177f6db4c9b1459e",
+    "thresholds": [
+      {
+        "above": "1000.00",
+        "currency": "SEK",
+        "require": {
+          "approvals": 1,
+          "approver_roles": [
+            "budget-owner"
+          ]
+        }
+      },
+      {
+        "above": "7500.00",
+        "currency": "SEK",
+        "require": {
+          "approvals": 2,
+          "approver_roles": [
+            "budget-owner",
+            "finance-controller"
+          ]
+        }
+      }
+    ]
+  },
+  "revocation": {
+    "status_uri": "https://authority.example.org/mandates/mnd_2026_12_0042/status",
+    "max_check_age_seconds": 300
+  },
+  "validity": {
+    "not_before": "2026-12-01T00:00:00Z",
+    "not_after": "2026-12-31T23:59:59Z"
+  }
+}</code></pre>
+    <p>Request to <code>POST /checkout/prepare</code> carries the mandate and the approvals beside <code>approved_terms</code>, as in <a href="/intent-binding/#example">the example</a>. A covered answer:</p>
+    <pre><code>{
+  "handoff": {
+    "type": "swish",
+    "url": "https://shop.example.se/pay/h_41c9"
+  },
+  "terms_check": {
+    "status": "match",
+    "terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb"
+  },
+  "authority_check": {
+    "status": "covered",
+    "mandate_id": "mnd_2026_12_0042",
+    "level": "enterprise",
+    "approvals_verified": [
+      "apr_2026_12_9917"
+    ],
+    "audit_event_id": "evt_0001873"
+  }
+}</code></pre>
+    <h2 id="conformance">Conformance</h2>
+    <ul class="clean">
+      <li>A shop that advertises <code>authority.mandate</code> must verify the mandate against the exact bound terms before it issues a handoff and again at the commit point, and must never treat capability as authority.</li>
+      <li>It must answer 403 or 428 with the bodies above, and write an audit record for every decision.</li>
+      <li>An agent must present its own mandate, never another agent's, and must not widen it.</li>
+    </ul>
+    <h2 id="faq">Questions</h2>
+    <h3 id="capability-vs-authority">How does SACP separate an agent's ability to pay from its authority to commit?</h3>
+    <p>Capability is that the agent can call the shop API. Authority is a signed mandate that names the principal, who delegated, the categories and merchants allowed, the spend limits and the validity. The shop or payment side verifies that the mandate covers the exact transaction before it commits. A valid API key alone is never authority.</p>
+    <h3 id="what-is-a-mandate">What is a mandate in SACP?</h3>
+    <p>A mandate is a signed object that states the principal, the delegation chain, the agent, scope, per-transaction and period limits, an approval policy reference, a status address for revocation, and a validity window. It is the only thing SACP accepts as authority to commit the buyer.</p>
+    <h3 id="approval-threshold">What happens when a purchase is above an approval threshold?</h3>
+    <p>The shop answers 428 approval_required and names the approvers needed. Named human approvers sign an approval bound to the terms hash. Without enough valid approvals no handoff is issued.</p>
+    <h3 id="external-authority-provider">Can SACP work with an external authority or governance provider?</h3>
+    <p>Yes. SACP defines only the claims, the signature format and the check result. Any provider can issue mandates, hold the approval matrix and run the policy engine, as long as the shop trusts the issuer. No vendor is a dependency.</p>
+    <h3 id="mandate-revocation">How is a mandate revoked?</h3>
+    <p>The mandate carries a status address. Revocation applies at once to every new commit. The verifier must read a status no older than max_check_age_seconds, and refuses when the status cannot be read.</p>
+    <h3 id="authority-levels">What are the SACP authority levels?</h3>
+    <p>Consumer level: one person, a signed limit and validity, and approval at the handoff. Enterprise level: a delegation chain, scope, period limits, an approval matrix with named approvers, signed approval evidence, a fresh revocation check and an append-only audit trail. A shop that advertises neither behaves as in 1.0.0.</p>
+    <p class="note">Rendered from <code>docs/authority.md</code> in LinespottingOrg/AgentHandelStandard. December 2026 draft. Not an ISO standard.</p>
+  </main>
+</div>
+<footer>
+  <span>LineSpotting AB · December 2026</span>
+  <nav aria-label="Legal">
+    <a href="/tos/">Terms</a>
+    <a href="https://linespotting.com/privacy-policy/">Privacy</a>
+    <a href="https://github.com/LinespottingOrg/AgentHandelStandard">GitHub</a>
+    <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>
+  </nav>
+</footer>
+</body>
+</html>
