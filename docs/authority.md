@@ -2,6 +2,8 @@
 
 An agent that can call the checkout is not thereby allowed to commit the buyer. SACP separates capability from authority. Authority is a signed mandate, checked by the shop or the payment side before it commits.
 
+A mandate may be presented during [agentic shopping](https://agenthandelstandard.se/phases/) so the agent only sees in-scope items. The shop must not treat that presentation as a commit. Authority is checked at agentic checkout.
+
 ## Capability is not authority
 
 **Capability** is technical: the agent holds a key or token and can call `/checkout/prepare`. **Authority** is organizational: someone entitled to bind the buyer has allowed this agent to commit this kind of purchase, up to this amount, at these merchants, for this time. A checkout handoff confirms payment. Enterprise purchasing also needs approval rules, delegated authority, execution that follows policy, and proof afterwards.

@@ -42,9 +42,10 @@
 <header class="top">
   <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
   <div class="top-meta">
-    <span class="draft">SACP · 1.1.0-draft</span>
+    <span class="draft">SACP · 1.2.0-draft</span>
     <nav class="langs" aria-label="Language">
       <a href="/authority/" lang="en" hreflang="en" aria-current="page">English</a>
+      <a href="/phases/">Shopping and checkout</a>
       <a href="/sv/authority/" lang="sv" hreflang="sv">Svenska</a>
     </nav>
   </div>
@@ -70,6 +71,7 @@
     <p class="kicker">Document 10 · Added in 1.1.0-draft</p>
     <h1>Authority and mandates</h1>
     <p class="lede">An agent that can call the checkout is not thereby allowed to commit the buyer. SACP separates capability from authority. Authority is a signed mandate, checked by the shop or the payment side before it commits.</p>
+    <p>A mandate may be presented during <a href="/phases/">agentic shopping</a> so the agent only sees in-scope items. The shop must not treat that presentation as a commit. Authority is checked at agentic checkout.</p>
     <h2 id="capability-authority">Capability is not authority</h2>
     <p><strong>Capability</strong> is technical: the agent holds a key or token and can call <code>/checkout/prepare</code>. <strong>Authority</strong> is organizational: someone entitled to bind the buyer has allowed this agent to commit this kind of purchase, up to this amount, at these merchants, for this time. A checkout handoff confirms payment. Enterprise purchasing also needs approval rules, delegated authority, execution that follows policy, and proof afterwards.</p>
     <p>A shop must never treat a valid API key, OAuth token or session as authority. Added in <code>1.1.0-draft</code>. The fields are optional and a shop advertises support in discovery as <code>authority.mandate</code>.</p>

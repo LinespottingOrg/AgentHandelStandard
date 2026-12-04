@@ -42,9 +42,10 @@
 <header class="top">
   <a class="brand" href="/sv/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
   <div class="top-meta">
-    <span class="draft">SACP · 1.1.0-draft</span>
+    <span class="draft">SACP · 1.2.0-draft</span>
     <nav class="langs" aria-label="Språk">
       <a href="/authority/" lang="en" hreflang="en">English</a>
+      <a href="/phases/">Shopping and checkout</a>
       <a href="/sv/authority/" lang="sv" hreflang="sv" aria-current="page">Svenska</a>
     </nav>
   </div>
@@ -70,6 +71,7 @@
     <p class="kicker">Dokument 10 · Tillagt i 1.1.0-draft</p>
     <h1>Behörighet och mandat</h1>
     <p class="lede">En agent som kan anropa kassan får inte därmed förbinda köparen. SACP skiljer förmåga från behörighet. Behörighet är ett signerat mandat som butiken eller betalsidan kontrollerar innan den förbinder köparen.</p>
+    <p>Ett mandat kan visas upp under <a href="/sv/phases/">agentdriven shopping</a> så att agenten bara ser tillåtna varor. Butiken får inte behandla den visningen som en bekräftelse av köp. Behörigheten kontrolleras vid agentdriven kassa.</p>
     <h2 id="capability-authority">Förmåga är inte behörighet</h2>
     <p><strong>Förmåga</strong> är teknisk: agenten har en nyckel eller token och kan anropa <code>/checkout/prepare</code>. <strong>Behörighet</strong> är organisatorisk: någon som får förbinda köparen har tillåtit just den här agenten att göra den här sortens köp, upp till det här beloppet, hos de här säljarna, under den här tiden. En överlämning till kassan bekräftar betalning. Företagsinköp kräver också godkännanderegler, delegerad behörighet, genomförande som följer policyn och bevis efteråt.</p>
     <p>En butik får aldrig behandla en giltig API-nyckel, OAuth-token eller session som behörighet. Tillagt i <code>1.1.0-draft</code>. Fälten är valfria och en butik annonserar stöd i upptäcktsdokumentet som <code>authority.mandate</code>.</p>

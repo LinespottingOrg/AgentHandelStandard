@@ -16,11 +16,11 @@
  */
 const SPEC_DISCOVERY = {
   protocol: "sacp",
-  version: "1.1.0-draft",
+  version: "1.2.0-draft",
   name: "AgentHandel Standard",
   role: "specification",
   description:
-    "Online API trade standard so an AI agent can buy on its own. Draft 1.1.0, not an ISO standard. This host publishes the specification, not a merchant catalog. Checkout is a handoff URL. It does not create an order and it does not charge a card.",
+    "Online API trade standard so an AI agent can buy on its own. Draft 1.2.0, not an ISO standard. This host publishes the specification, not a merchant catalog. Checkout is a handoff URL. It does not create an order and it does not charge a card.",
   specification: {
     html: "https://agenthandelstandard.se/",
     html_sv: "https://agenthandelstandard.se/sv/",
@@ -33,6 +33,7 @@ const SPEC_DISCOVERY = {
     authority: "https://agenthandelstandard.se/authority/",
     schemas: "https://agenthandelstandard.se/schemas/",
     changelog: "https://agenthandelstandard.se/changelog/",
+    phases: "https://agenthandelstandard.se/phases/",
     plugins: "https://agenthandelstandard.se/plugins/",
     verification: "https://agenthandelstandard.se/verification/",
     related_standards: "https://agenthandelstandard.se/related-standards/",

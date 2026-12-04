@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic shopping and agentic checkout — AgentHandel Standard</title>
+<meta name="description" content="SACP 1.2.0-draft separates agentic shopping from agentic checkout in the declared, machine-readable agent lane. Each request carries agent_phase. Shopping has identification and rate limits. Checkout adds intent binding, authority and fraud signals.">
+<meta name="author" content="LineSpotting AB">
+<link rel="canonical" href="https://agenthandelstandard.se/phases/">
+<link rel="alternate" hreflang="en" href="https://agenthandelstandard.se/phases/">
+<link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/sv/phases/">
+<link rel="alternate" hreflang="x-default" href="https://agenthandelstandard.se/phases/">
+<link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
+<meta property="og:title" content="Agentic shopping and agentic checkout — AgentHandel Standard">
+<meta property="og:description" content="SACP 1.2.0-draft separates agentic shopping from agentic checkout in the declared, machine-readable agent lane. Each request carries agent_phase. Shopping has identification and rate limits. Checkout adds intent binding, authority and fraud signals.">
+<meta property="og:image" content="https://agenthandelstandard.se/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AgentHandel Standard, Swedish Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
+<meta property="og:url" content="https://agenthandelstandard.se/phases/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AgentHandel Standard">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="sv_SE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Agentic shopping and agentic checkout — AgentHandel Standard">
+<meta name="twitter:description" content="SACP 1.2.0-draft separates agentic shopping from agentic checkout in the declared, machine-readable agent lane. Each request carries agent_phase. Shopping has identification and rate limits. Checkout adds intent binding, authority and fraud signals.">
+<meta name="twitter:image" content="https://agenthandelstandard.se/og.png">
+<meta name="twitter:image:alt" content="AgentHandel Standard, Swedish Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#163A5F">
+<link rel="stylesheet" href="/css/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agenthandelstandard.se/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agenthandelstandard.se/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://agenthandelstandard.se/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/phases/#article","headline":"Agentic shopping and agentic checkout","name":"SACP agentic shopping and agentic checkout","description":"SACP 1.2.0-draft separates agentic shopping from agentic checkout in the declared, machine-readable agent lane. Each request carries agent_phase. Shopping has identification and rate limits. Checkout adds intent binding, authority and fraud signals.","url":"https://agenthandelstandard.se/phases/","inLanguage":"en","datePublished":"2026-12-04","dateModified":"2026-12-04","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agenthandelstandard.se/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agenthandelstandard.se/#website"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the difference between agentic shopping and agentic checkout?","acceptedAnswer":{"@type":"Answer","text":"Agentic shopping is discovery, browsing, comparison, cart building and recommendation. It creates no financial obligation. Agentic checkout is the agent executing or initiating a payment or an order commitment. In SACP that begins at POST /checkout/prepare. The two phases are labelled separately in the declared agent lane."}},{"@type":"Question","name":"How does an agent declare which phase it is in?","acceptedAnswer":{"@type":"Answer","text":"Every request in the lane carries agent_phase, set to shopping or checkout, as the JSON field agent.agent_phase or the header SACP-Agent-Phase. A checkout request also declares checkout_mode: human_handoff, which issues a URL for a person to confirm, or autonomous, which is allowed only when the shop offers it and a mandate covers the exact terms."}},{"@type":"Question","name":"Why should fraud teams score shopping and checkout separately?","acceptedAnswer":{"@type":"Answer","text":"A shopping request is not a payment attempt. A checkout request is. Fraud teams should label every event with the phase and keep separate scores, thresholds and playbooks. A high shopping volume is not by itself a checkout risk. A missing, false or mismatched phase is itself a risk signal."}}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
+  <div class="top-meta">
+    <span class="draft">SACP · 1.2.0-draft</span>
+    <nav class="langs" aria-label="Language">
+      <a href="/phases/" lang="en" hreflang="en" aria-current="page">English</a>
+      <a href="/sv/phases/" lang="sv" hreflang="sv">Svenska</a>
+    </nav>
+  </div>
+</header>
+<div class="sheet">
+  <nav aria-label="Documents">
+    <p>Documents</p>
+    <a href="/">Overview</a>
+    <a href="/architecture/">Architecture</a>
+    <a href="/nwip/">NWIP</a>
+    <a href="/spec/">API skeleton</a>
+    <a href="/discovery/">Discovery</a>
+    <a href="/intent-binding/">Approved terms</a>
+    <a href="/authority/">Authority</a>
+    <a href="/phases/" aria-current="page">Shopping and checkout</a>
+    <a href="/aeo/">AEO</a>
+    <a href="/plugins/">Plugins</a>
+    <a href="/verification/">Verification mark</a>
+    <a href="/article/">The automated future</a>
+    <a href="/related-standards/">Related Standards</a>
+    <a href="/changelog/">Changelog</a>
+  </nav>
+  <main id="main">
+    <p class="kicker">Document 12 · Added in 1.2.0-draft</p>
+    <h1>Agentic shopping and agentic checkout</h1>
+    <p class="lede">An agent that browses is not thereby checking out. SACP separates agentic shopping from agentic checkout. Every request in the declared, machine-readable agent lane carries a phase, so a shop and its fraud team can label and score the two activities separately.</p>
+    <h2 id="phases">The two phases</h2>
+    <p><strong>Agentic shopping</strong> is discovery, browsing, comparison, building a cart and recommendation. It creates no financial obligation. In this draft it covers <code>GET /.well-known/sacp</code>, <code>POST /catalog/search</code>, <code>GET /catalog/product/{id}</code>, <code>POST /shipping/quote</code>, <code>POST /negotiation/offer</code> and <code>POST /collection/items</code>. A shipping quote and an item collection are still shopping: they prepare a proposal, they do not commit the buyer.</p>
+    <p><strong>Agentic checkout</strong> is the agent executing or initiating a payment or an order commitment. In SACP it begins at <code>POST /checkout/prepare</code>. It also covers any later commit point, when an order is created or a payment is authorized. A shopping call must never create an order or charge a card.</p>
+    <p>Added in <code>1.2.0-draft</code>. The fields are optional. A shop that does not advertise <code>agent.lane</code> in its discovery document behaves as in 1.1.0, and an agent must not assume a declared lane there.</p>
+    <h2 id="lane">The declared agent lane</h2>
+    <p>The agent lane is the shop API itself, used by an agent that identifies as an agent. The agent does not pretend to be a person browsing the HTML store. Every request in that lane declares who the agent is and which phase it is in. Schema: <a href="/schemas/agent-lane.schema.json"><code>/schemas/agent-lane.schema.json</code></a>.</p>
+    <p>On <code>POST</code> the declaration is the object <code>agent</code> in the JSON body, the headers, or both. On <code>GET</code> it is the headers. If a body and a header are both present, they must match or the shop answers 400 <code>phase_conflict</code>.</p>
+    <table>
+      <thead><tr><th scope="col">Field or header</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>agent.id</code> / <code>SACP-Agent-Id</code></td><td>A stable identifier for this agent. Required when the shop advertises <code>agent.lane</code>.</td></tr>
+        <tr><td><code>agent.agent_phase</code> / <code>SACP-Agent-Phase</code></td><td><code>shopping</code> or <code>checkout</code>. Required on every lane request.</td></tr>
+        <tr><td><code>agent.checkout_mode</code> / <code>SACP-Checkout-Mode</code></td><td>Required when the phase is <code>checkout</code>. <code>human_handoff</code> or <code>autonomous</code>.</td></tr>
+        <tr><td><code>agent.name</code></td><td>Optional display name.</td></tr>
+      </tbody>
+    </table>
+    <p>Example headers on a catalog search:</p>
+    <pre><code>{
+  "SACP-Agent-Id": "agent:buyer-agent-7",
+  "SACP-Agent-Phase": "shopping"
+}</code></pre>
+    <p>The same declaration in a <code>POST</code> body:</p>
+    <pre><code>{
+  "agent": {
+    "id": "agent:buyer-agent-7",
+    "name": "Example Buyer Agent",
+    "agent_phase": "shopping",
+    "checkout_mode": "human_handoff"
+  },
+  "query": "trail running shoes",
+  "max_price": 1500
+}</code></pre>
+    <h2 id="modes">Human handoff and autonomous checkout</h2>
+    <p>A checkout request must declare <code>checkout_mode</code>.</p>
+    <table>
+      <thead><tr><th scope="col">Mode</th><th scope="col">What happens</th></tr></thead>
+      <tbody>
+        <tr><td><code>human_handoff</code></td><td>The shop issues a handoff URL for Swish, IBAN, card, crypto, or another name it declares. A person confirms the payment. This is the default, and the only mode in 1.0.0 and 1.1.0. The API does not carry a card number or a private key.</td></tr>
+        <tr><td><code>autonomous</code></td><td>The agent asks the shop to commit without a further human payment confirmation. A shop may offer this only when it advertises the capability <code>checkout.autonomous</code>, the request carries approved terms, and a mandate covers those exact terms. See <a href="/intent-binding/">approved terms</a> and <a href="/authority/">authority</a>. A shop that does not advertise the capability answers 403 <code>autonomous_not_offered</code>.</td></tr>
+      </tbody>
+    </table>
+    <p>Autonomous checkout does not change who is merchant of record, and it does not let the API carry a card number or a private key. The payment credential stays with the shop or the payment service the mandate names.</p>
+    <h2 id="shopping-rules">What shopping requires</h2>
+    <ul class="clean">
+      <li>The agent must identify itself. Anonymous scraping of the HTML store is outside the lane.</li>
+      <li>The shop publishes a shopping rate limit in discovery, as requests per minute per agent and a burst. Exceeding it returns 429 <code>rate_limited</code> with <code>retry_after_seconds</code>. A shop may set a stricter limit than it does for a person.</li>
+      <li>A shopping call must not create an order, must not charge a card, and must not be labelled <code>checkout</code>.</li>
+      <li>Intent binding and the authority check are not required in this phase. A shop may still accept a mandate on a shopping call so the catalog is limited to in-scope items, but that presentation is not a commit.</li>
+      <li>A shop may collect fraud or risk signals during shopping. It must label them <code>shopping</code>, and must not feed them into a checkout score as if they were a payment attempt.</li>
+    </ul>
+    <h2 id="checkout-rules">What checkout requires</h2>
+    <ul class="clean">
+      <li>The agent must identify itself, and <code>agent_phase</code> must be <code>checkout</code>. A call to <code>/checkout/prepare</code> labelled <code>shopping</code> is refused with 400 <code>phase_mismatch</code>. A shopping path that would commit is refused the same way.</li>
+      <li>Intent binding applies. The request carries <code>approved_terms</code>, the shop re-quotes, and a material change voids the approval and issues no handoff. See <a href="/intent-binding/">approved terms</a>.</li>
+      <li>Authority applies where the shop advertises it. The mandate must cover the exact bound terms before the handoff is issued and again at the commit point. See <a href="/authority/">authority</a>.</li>
+      <li><code>checkout_mode</code> must be declared. <code>autonomous</code> additionally requires the capability <code>checkout.autonomous</code> and a covering mandate.</li>
+      <li>Fraud and risk signals are required at checkout. The shop, or the fraud process it uses, records at least the agent id, the phase, the checkout mode, the terms hash, the mandate id when one is present, the request origin and timing, and any risk score the shop already uses for a person. These records are labelled <code>checkout</code>.</li>
+    </ul>
+    <p>A shop that advertises neither <code>terms.binding</code> nor <code>authority.mandate</code> still requires the phase declaration if it advertises <code>agent.lane</code>, and still issues a human handoff as in 1.0.0.</p>
+    <h2 id="fraud">How fraud teams label and score the phases</h2>
+    <p>A request in the shopping phase is not a payment attempt. A request in the checkout phase is. Merchants' fraud teams should treat them as two different events.</p>
+    <ul class="clean">
+      <li>Label every event with <code>agent_phase</code> and, at checkout, <code>checkout_mode</code>.</li>
+      <li>Keep separate risk scores, thresholds and playbooks for shopping and for checkout. A high shopping volume is not by itself a checkout risk. A checkout with no preceding shopping trail may itself be a signal.</li>
+      <li>Treat a missing, false or mismatched phase as a risk signal: <code>phase_undeclared</code>, <code>phase_mismatch</code> or <code>phase_conflict</code>. Labelling a checkout as shopping is always a mismatch, not a normal step.</li>
+      <li>A shopping session may later open a checkout request. That sequence is expected. It is not a flip.</li>
+      <li>At checkout, also score the terms hash, the mandate, the approval evidence and the mode. Autonomous checkout is a higher-assurance event and should use a stricter playbook than a human handoff.</li>
+    </ul>
+    <p>SACP does not define a risk-score formula and does not name a fraud vendor. It defines the phase labels and the signals a shop should pass to its own fraud process, or to any provider it already uses.</p>
+    <h2 id="binding">How this ties to approved terms and authority</h2>
+    <p>A terms snapshot may be built during shopping. A customer, or an approver, may approve it then. That approval stays bound to the <code>terms_hash</code>. It becomes a commit only at checkout, when the shop re-quotes and compares the live terms with the snapshot. See <a href="/intent-binding/#requote">re-quote at checkout</a>.</p>
+    <p>A mandate may already be presented during shopping, so the agent only sees items inside its scope. The shop must not treat that presentation as authority to commit. The mandate is checked against the exact bound terms at <code>/checkout/prepare</code> and again at the commit point. See <a href="/authority/#execution">policy-bound execution</a>.</p>
+    <h2 id="discovery">Discovery</h2>
+    <p>A shop advertises the lane as the capability <code>agent.lane</code>. Autonomous checkout is a separate capability, <code>checkout.autonomous</code>. A shop that omits it offers only <code>human_handoff</code>.</p>
+    <pre><code>{
+  "capabilities": [
+    "catalog.search",
+    "catalog.product",
+    "shipping.quote",
+    "negotiation.offer",
+    "collection.items",
+    "checkout.handoff",
+    "terms.binding",
+    "authority.mandate",
+    "agent.lane"
+  ],
+  "extensions": {
+    "agent_lane": {
+      "phases": [
+        "shopping",
+        "checkout"
+      ],
+      "checkout_modes": [
+        "human_handoff"
+      ],
+      "identification": [
+        "body.agent",
+        "SACP-Agent-Id"
+      ],
+      "shopping_rate_limit": {
+        "requests_per_minute": 60,
+        "burst": 20
+      },
+      "checkout_rate_limit": {
+        "requests_per_minute": 10,
+        "burst": 3
+      }
+    }
+  }
+}</code></pre>
+    <h2 id="errors">Error bodies</h2>
+    <p>Schema: <a href="/schemas/agent-lane-outcomes.schema.json"><code>/schemas/agent-lane-outcomes.schema.json</code></a>.</p>
+    <table>
+      <thead><tr><th scope="col">Result</th><th scope="col">HTTP</th><th scope="col">Body</th></tr></thead>
+      <tbody>
+        <tr><td>Path and phase do not match</td><td>400</td><td><code>phase_mismatch</code></td></tr>
+        <tr><td>Shop advertises the lane, no phase sent</td><td>400</td><td><code>phase_undeclared</code></td></tr>
+        <tr><td>Header and body disagree</td><td>400</td><td><code>phase_conflict</code></td></tr>
+        <tr><td>Rate limit exceeded</td><td>429</td><td><code>rate_limited</code></td></tr>
+        <tr><td>Autonomous checkout not offered</td><td>403</td><td><code>autonomous_not_offered</code></td></tr>
+      </tbody>
+    </table>
+    <p>Example of a 400 when <code>/checkout/prepare</code> is labelled shopping:</p>
+    <pre><code>{
+  "code": "phase_mismatch",
+  "declared": "shopping",
+  "required": "checkout",
+  "path": "/checkout/prepare"
+}</code></pre>
+    <h2 id="example">Example checkout declaration</h2>
+    <p>Headers:</p>
+    <pre><code>{
+  "SACP-Agent-Id": "agent:buyer-agent-7",
+  "SACP-Agent-Phase": "checkout",
+  "SACP-Checkout-Mode": "human_handoff"
+}</code></pre>
+    <p>Body, beside <code>approved_terms</code> and <code>authority</code>:</p>
+    <pre><code>{
+  "agent": {
+    "id": "agent:buyer-agent-7",
+    "name": "Example Buyer Agent",
+    "agent_phase": "checkout",
+    "checkout_mode": "human_handoff"
+  },
+  "payment_handoff": "swish",
+  "approved_terms": {
+    "terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb"
+  },
+  "authority": {
+    "mandate": "&lt;compact JWS of the mandate&gt;"
+  }
+}</code></pre>
+    <h2 id="conformance">Conformance</h2>
+    <ul class="clean">
+      <li>A shop that advertises <code>agent.lane</code> must read the phase on every lane request, refuse a mismatch or a missing declaration, apply the published rate limits, and pass the phase label to its fraud process.</li>
+      <li>It must never treat a shopping call as a payment attempt, and must never issue a handoff or create an order on a request labelled <code>shopping</code>.</li>
+      <li>If it advertises <code>checkout.autonomous</code>, it must still require approved terms and a covering mandate, and it must not carry a card number or a private key on the API.</li>
+      <li>An agent in the lane must declare the phase on every request, must not label a checkout as shopping, and must set <code>checkout_mode</code> on every checkout call.</li>
+      <li>A shop that does not advertise <code>agent.lane</code> behaves as in 1.1.0.</li>
+    </ul>
+    <h2 id="faq">Questions</h2>
+    <h3 id="shopping-vs-checkout">What is the difference between agentic shopping and agentic checkout?</h3>
+    <p>Agentic shopping is discovery, browsing, comparison, cart building and recommendation. It creates no financial obligation. Agentic checkout is the agent executing or initiating a payment or an order commitment. In SACP that begins at POST /checkout/prepare. The two phases are labelled separately in the declared agent lane.</p>
+    <h3 id="declare-agent-phase">How does an agent declare which phase it is in?</h3>
+    <p>Every request in the lane carries agent_phase, set to shopping or checkout, as the JSON field agent.agent_phase or the header SACP-Agent-Phase. A checkout request also declares checkout_mode: human_handoff, which issues a URL for a person to confirm, or autonomous, which is allowed only when the shop offers it and a mandate covers the exact terms.</p>
+    <h3 id="fraud-score-phases-separately">Why should fraud teams score shopping and checkout separately?</h3>
+    <p>A shopping request is not a payment attempt. A checkout request is. Fraud teams should label every event with the phase and keep separate scores, thresholds and playbooks. A high shopping volume is not by itself a checkout risk. A missing, false or mismatched phase is itself a risk signal.</p>
+    <p class="note">Rendered from <code>docs/phases.md</code> in LinespottingOrg/AgentHandelStandard. December 2026 draft. Not an ISO standard.</p>
+  </main>
+</div>
+<footer>
+  <span>LineSpotting AB · December 2026</span>
+  <nav aria-label="Legal">
+    <a href="/tos/">Terms</a>
+    <a href="https://linespotting.com/privacy-policy/">Privacy</a>
+    <a href="https://github.com/LinespottingOrg/AgentHandelStandard">GitHub</a>
+    <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>
+  </nav>
+</footer>
+</body>
+</html>

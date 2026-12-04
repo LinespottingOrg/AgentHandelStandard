@@ -36,7 +36,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
-  <span class="draft">SACP · 1.1.0-draft</span>
+  <span class="draft">SACP · 1.2.0-draft</span>
 </header>
 <div class="sheet">
   <nav aria-label="Documents">
@@ -49,6 +49,7 @@
     <a href="/discovery/">Discovery</a>
     <a href="/intent-binding/">Approved terms</a>
     <a href="/authority/">Authority</a>
+    <a href="/phases/">Shopping and checkout</a>
     <a href="/aeo/">AEO</a>
     <a href="/plugins/">Plugins</a>
     <a href="/verification/">Verification mark</a>
@@ -61,7 +62,7 @@
     <p class="lede">Buying is becoming a job for software. An AI agent will call the shop, read the offer, and hand a person a checkout. AgentHandel is the draft for that call.</p>
     <p>The shop counter is moving. A person used to open a page, search, compare, and pay. That sequence is work an agent can do. The agent does not need a new storefront. It needs the shop to answer a small set of calls the same way every time.</p>
     <h2>The call</h2>
-    <p>AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. Draft 1.1.0, December 2026. The agent finds a product, checks price and stock, asks for a shipping quote, and receives a checkout URL. A person still pays. The merchant stays merchant of record.</p>
+    <p>AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. Draft 1.2.0, December 2026. The agent finds a product, checks price and stock, asks for a shipping quote, and receives a checkout URL. A person still pays. The merchant stays merchant of record.</p>
     <p>The calls named in this draft are discovery, catalog search, one product, a shipping quote, negotiation, item collection, and checkout prepare. Checkout prepare returns a handoff. It does not create an order and it does not charge a card. Swish, IBAN, card, and crypto are names for that handoff. A shop may name another service. BankID is identity, not a payment. The API does not carry a card number or a private key. The person completes payment with the merchant.</p>
     <h2>What stays with the merchant</h2>
     <p>The shop still owns the goods, the price, the stock, and the customer. The agent is a buyer. It is not the seller. A reference plugin returns the checkout URL. It does not take the payment.</p>

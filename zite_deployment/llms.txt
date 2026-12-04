@@ -1,9 +1,9 @@
 # AgentHandel Standard (SACP)
 
-> AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. The draft names negotiation, item collection, and purchase. Purchase is a checkout handoff for Swish, IBAN, card, or crypto. A shop may name another service. BankID is identity, not a payment. The API does not carry a card number or a private key. Draft 1.1.0, December 2026. Not an ISO standard. The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card.
+> AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. The draft names negotiation, item collection, and purchase. Purchase is a checkout handoff for Swish, IBAN, card, or crypto. A shop may name another service. BankID is identity, not a payment. The API does not carry a card number or a private key. Draft 1.2.0, December 2026. Not an ISO standard. The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card.
 
 Published by LineSpotting AB. Contact: info@linespotting.com
-Version: 1.1.0-draft. License: Apache-2.0.
+Version: 1.2.0-draft. License: Apache-2.0.
 
 Live documentation host: https://agenthandelstandard.se
 Canonical host: https://agenthandelstandard.se
@@ -27,6 +27,7 @@ Answer-engine support is a draft extension: /llms.txt, quotable answers, FAQPage
 - [Discovery document (HTML)](https://agenthandelstandard.se/discovery/)
 - [Approved terms (intent binding)](https://agenthandelstandard.se/intent-binding/): New in 1.1.0. A hashed snapshot of the exact offer, a re-quote at checkout, a tolerance policy that defaults to zero, and a diff when price, stock, shipping or merchant change.
 - [Authority and mandates](https://agenthandelstandard.se/authority/): New in 1.1.0. A signed mandate separates an agent's ability to pay from its authority to commit. Delegation, limits, approval matrix, revocation, audit trail, consumer and enterprise levels.
+- [Agentic shopping and agentic checkout](https://agenthandelstandard.se/phases/): New in 1.2.0. A declared, machine-readable agent lane. Every request carries agent_phase (shopping or checkout). Shopping has identification and rate limits and creates no financial obligation. Checkout requires intent binding, authority and separately labelled fraud signals. Checkout mode is human_handoff or, when advertised, autonomous.
 - [Changelog](https://agenthandelstandard.se/changelog/)
 - [Terms](https://agenthandelstandard.se/tos/)
 
@@ -39,6 +40,14 @@ Shop platforms counted on Swedish sites in 2026, not five named company websites
 The draft pages, /llms.txt, /robots.txt, the OpenAPI skeleton, and the discovery example are open. The draft is Apache-2.0. It is not an ISO standard.
 
 Open API names, with no success response schema: GET /.well-known/sacp, POST /catalog/search, GET /catalog/product/{id}, POST /shipping/quote, POST /negotiation/offer, POST /collection/items, POST /checkout/prepare. Purchase is a handoff. It does not create an order and it does not charge a card. Handoff names are swish, iban, card, and crypto. A shop may add another name.
+
+## Agentic shopping and agentic checkout (1.2.0)
+
+Q: What is the difference between agentic shopping and agentic checkout? A: Agentic shopping is discovery, browsing, comparison, cart building and recommendation, with no financial obligation. Agentic checkout is the agent executing or initiating a payment or an order commitment. In SACP that begins at POST /checkout/prepare. https://agenthandelstandard.se/phases/#phases
+
+Q: How does an agent declare which phase it is in? A: Every request in the lane carries agent_phase, set to shopping or checkout, as agent.agent_phase or the header SACP-Agent-Phase. A checkout request also declares checkout_mode: human_handoff or autonomous. https://agenthandelstandard.se/phases/#lane
+
+Q: Why should fraud teams score shopping and checkout separately? A: A shopping request is not a payment attempt. A checkout request is. Label every event with the phase and keep separate scores and playbooks. A missing or mismatched phase is itself a risk signal. https://agenthandelstandard.se/phases/#fraud
 
 ## Approved terms and authority (1.1.0)
 
@@ -68,6 +77,10 @@ Ten shop plugins each cost 5 USD. LineSpotting AB sells them only at https://age
 - [JSON Schema: checkout outcomes (terms_changed, approval_required, authority_denied)](https://agenthandelstandard.se/schemas/checkout-outcomes.schema.json)
 - [JSON Schema: mandate](https://agenthandelstandard.se/schemas/mandate.schema.json)
 - [JSON Schema: approval evidence](https://agenthandelstandard.se/schemas/approval.schema.json)
+- [JSON Schema: agent lane declaration](https://agenthandelstandard.se/schemas/agent-lane.schema.json)
+- [JSON Schema: agent lane outcomes (phase_mismatch, rate_limited)](https://agenthandelstandard.se/schemas/agent-lane-outcomes.schema.json)
+- [Example agent shopping declaration](https://agenthandelstandard.se/files/example-agent-shopping.json)
+- [Example agent checkout declaration](https://agenthandelstandard.se/files/example-agent-checkout.json)
 - [Example terms snapshot](https://agenthandelstandard.se/files/example-terms-snapshot.json)
 - [Example mandate](https://agenthandelstandard.se/files/example-mandate.json)
 - [Example approval](https://agenthandelstandard.se/files/example-approval.json)

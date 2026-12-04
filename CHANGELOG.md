@@ -2,6 +2,17 @@
 
 What changed in each version of the AgentHandel Standard (SACP).
 
+## 1.2.0-draft · 2026-12-04
+
+Minor version. Additive. Every new field is optional. A shop that does not advertise `agent.lane` behaves as in 1.1.0.
+
+- Added [agentic shopping and agentic checkout](https://agenthandelstandard.se/phases/): a declared, machine-readable agent lane. Every request carries `agent_phase` (`shopping` or `checkout`) and, at checkout, `checkout_mode` (`human_handoff` or `autonomous`).
+- Shopping (discovery, browsing, comparison, cart building, recommendation) creates no financial obligation and requires identification and rate limits. Checkout (executing or initiating a payment or an order commitment) requires intent binding, authority where advertised, and fraud and risk signals labelled separately from shopping.
+- Merchants' fraud teams should label and score the two phases separately. A shopping volume is not by itself a checkout risk. A missing or mismatched phase is itself a risk signal.
+- Added JSON Schemas [`agent-lane.schema.json`](https://agenthandelstandard.se/schemas/agent-lane.schema.json) and [`agent-lane-outcomes.schema.json`](https://agenthandelstandard.se/schemas/agent-lane-outcomes.schema.json), and the answers 400, 403 and 429 for phase and rate-limit errors.
+- Changed the discovery example: capability `agent.lane` and the extension `agent_lane`. Autonomous checkout is a separate, optional capability, `checkout.autonomous`.
+- Added answers to [the FAQ](https://agenthandelstandard.se/aeo/#shopping-vs-checkout).
+
 ## 1.1.0-draft · 2026-12-04
 
 Minor version. Additive. Every new field is optional. A shop that does not advertise the new capabilities behaves as in 1.0.0.

@@ -2,6 +2,8 @@
 
 The customer approves exact terms, not a general wish. The agent binds those terms to a hash. The shop re-quotes at checkout. If a material term changed, the approval is void, no handoff is issued, and the customer sees a diff.
 
+A terms snapshot may be built during [agentic shopping](https://agenthandelstandard.se/phases/). It becomes a commit only at agentic checkout, when the shop re-quotes.
+
 ## The gap this closes
 
 An agent may pick the right product, and then price, availability, shipping terms or the merchant change before checkout. The checkout handoff confirms a payment. It does not by itself prove that the customer approved what is about to be charged. Intent binding keeps the customer's original intent intact from the first proposal to the payment.

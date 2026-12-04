@@ -1,0 +1,6 @@
+{
+  "code": "phase_mismatch",
+  "declared": "shopping",
+  "required": "checkout",
+  "path": "/checkout/prepare"
+}

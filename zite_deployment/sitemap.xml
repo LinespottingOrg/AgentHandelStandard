@@ -143,4 +143,18 @@
     <xhtml:link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/sv/changelog/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://agenthandelstandard.se/changelog/"/>
   </url>
+  <url>
+    <loc>https://agenthandelstandard.se/phases/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agenthandelstandard.se/phases/"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/sv/phases/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agenthandelstandard.se/phases/"/>
+  </url>
+  <url>
+    <loc>https://agenthandelstandard.se/sv/phases/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agenthandelstandard.se/phases/"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/sv/phases/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agenthandelstandard.se/phases/"/>
+  </url>
 </urlset>

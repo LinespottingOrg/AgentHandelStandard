@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>API-skelett — AgentHandel Standard</title>
-<meta name="description" content="OpenAPI-skelett för SACP 1.1.0-draft: upptäckt, katalogsökning, produktuppslag, fraktvillkor och checkout-överlämning. Kroppsschemana är ännu öppna.">
+<meta name="description" content="OpenAPI-skelett för SACP 1.2.0-draft: upptäckt, katalogsökning, produktuppslag, fraktvillkor och checkout-överlämning. Kroppsschemana är ännu öppna.">
 <meta name="author" content="LineSpotting AB">
 <link rel="canonical" href="https://agenthandelstandard.se/sv/spec/">
 <link rel="alternate" hreflang="en" href="https://agenthandelstandard.se/spec/">
@@ -12,7 +12,7 @@
 <link rel="alternate" hreflang="x-default" href="https://agenthandelstandard.se/spec/">
 <link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
 <meta property="og:title" content="API-skelett — AgentHandel Standard">
-<meta property="og:description" content="OpenAPI-skelett för SACP 1.1.0-draft: upptäckt, katalogsökning, produktuppslag, fraktvillkor och checkout-överlämning. Kroppsschemana är ännu öppna.">
+<meta property="og:description" content="OpenAPI-skelett för SACP 1.2.0-draft: upptäckt, katalogsökning, produktuppslag, fraktvillkor och checkout-överlämning. Kroppsschemana är ännu öppna.">
 <meta property="og:image" content="https://agenthandelstandard.se/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -24,7 +24,7 @@
 <meta property="og:locale:alternate" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="API-skelett — AgentHandel Standard">
-<meta name="twitter:description" content="OpenAPI-skelett för SACP 1.1.0-draft: upptäckt, katalogsökning, produktuppslag, fraktvillkor och checkout-överlämning. Kroppsschemana är ännu öppna.">
+<meta name="twitter:description" content="OpenAPI-skelett för SACP 1.2.0-draft: upptäckt, katalogsökning, produktuppslag, fraktvillkor och checkout-överlämning. Kroppsschemana är ännu öppna.">
 <meta name="twitter:image" content="https://agenthandelstandard.se/og.png">
 <meta name="twitter:image:alt" content="AgentHandel Standard, svensk agenthandelsstandard. Utkast från LineSpotting AB. Katalog, frakt och betalningsöverlämning. Inga priser.">
 <link rel="alternate" type="application/yaml" href="https://agenthandelstandard.se/openapi/sacp-v1.yaml" title="OpenAPI skeleton">
@@ -35,14 +35,14 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#163A5F">
 <link rel="stylesheet" href="/css/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agenthandelstandard.se/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agenthandelstandard.se/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://agenthandelstandard.se/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/sv/spec/#article","headline":"API-skelett","name":"SACP OpenAPI skeleton","description":"OpenAPI-skelett för SACP 1.1.0-draft: upptäckt, katalogsökning, produktuppslag, fraktvillkor och checkout-överlämning. Kroppsschemana är ännu öppna.","url":"https://agenthandelstandard.se/sv/spec/","inLanguage":"sv","datePublished":"2026-12-02","dateModified":"2026-12-04","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agenthandelstandard.se/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agenthandelstandard.se/#website"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agenthandelstandard.se/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agenthandelstandard.se/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://agenthandelstandard.se/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/sv/spec/#article","headline":"API-skelett","name":"SACP OpenAPI skeleton","description":"OpenAPI-skelett för SACP 1.2.0-draft: upptäckt, katalogsökning, produktuppslag, fraktvillkor och checkout-överlämning. Kroppsschemana är ännu öppna.","url":"https://agenthandelstandard.se/sv/spec/","inLanguage":"sv","datePublished":"2026-12-02","dateModified":"2026-12-04","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agenthandelstandard.se/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agenthandelstandard.se/#website"}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Hoppa till innehållet</a>
 <header class="top">
   <a class="brand" href="/sv/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
   <div class="top-meta">
-    <span class="draft">SACP · 1.1.0-draft</span>
+    <span class="draft">SACP · 1.2.0-draft</span>
     <nav class="langs" aria-label="Språk">
       <a href="/spec/" lang="en" hreflang="en">English</a>
       <a href="/sv/spec/" lang="sv" hreflang="sv" aria-current="page">Svenska</a>
@@ -59,6 +59,7 @@
     <a href="/sv/discovery/">Upptäckt</a>
     <a href="/sv/intent-binding/">Godkända villkor</a>
     <a href="/sv/authority/">Behörighet</a>
+    <a href="/sv/phases/">Shopping och kassa</a>
     <a href="/aeo/">AEO</a>
     <a href="/plugins/">Insticksprogram</a>
     <a href="/verification/">Verifieringsmärke</a>
@@ -111,6 +112,7 @@
       <p>Förbered checkout-överlämning. JSON-kropp krävs. Kroppsschemat är ett öppet objekt i detta utkast.</p>
       <p>Svar 200: en handoff-URL för Swish, IBAN, kort, krypto, eller ett annat namn butiken anger. Inget kortnummer. Ingen privat nyckel. Inget svarsschema.</p>
       <p>Nytt i 1.1.0-draft, båda valfria. <code>approved_terms</code> bär ögonblicksbilden av de villkor kunden godkänt och dess hash. Butiken hämtar ny offert och svarar 409 <code>terms_changed</code> med en skillnadslista om ett väsentligt villkor ändrats. Se <a href="/sv/intent-binding/">godkända villkor</a>. <code>authority</code> bär ett signerat mandat och signerade godkännanden. Butiken svarar 403 <code>authority_denied</code> eller 428 <code>approval_required</code> om mandatet inte täcker exakt de villkoren. Se <a href="/sv/authority/">behörighet</a>. Kropparna för 403, 409 och 428 har JSON-scheman i <a href="/schemas/checkout-outcomes.schema.json"><code>/schemas/</code></a>.</p>
+      <p>Nytt i 1.2.0-draft. När butiken annonserar <code>agent.lane</code> bär anropet också <code>agent</code> (eller huvudena <code>SACP-Agent-Id</code>, <code>SACP-Agent-Phase</code> och <code>SACP-Checkout-Mode</code>). <code>agent_phase</code> måste vara <code>checkout</code>. Fel märkning eller en saknad deklaration ger 400. Autonom kassa erbjuds bara när butiken annonserar <code>checkout.autonomous</code>. Se <a href="/sv/phases/">agentdriven shopping och agentdriven kassa</a>.</p>
     </article>
     <p class="note">Butiken förblir merchant of record. Betalningsauktorisering förblir en överlämning med människa i loopen. Återgivet från <code>openapi/sacp-v1.yaml</code>.</p>
   </main>

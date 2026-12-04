@@ -84,7 +84,7 @@ Not in the IANA Well-Known URIs registry fetched on 2 December 2026. The missing
 
 The skeleton file declares `openapi: 3.1.0`. That version string is the [OpenAPI Specification v3.1.0](https://spec.openapis.org/oas/v3.1.0), a language-agnostic description of HTTP APIs. Read the rendered skeleton at [/spec/](https://agenthandelstandard.se/spec/) and the file at [/files/sacp-v1.yaml](https://agenthandelstandard.se/files/sacp-v1.yaml). This page does not invent schemas.
 
-The file info title is AgentHandel Standard / SACP API, version 1.1.0-draft. Its description says catalog search, shipping quotes, and payment handoff. The server URL is `https://example.com/wp-json/agent-commerce/v1`. Success responses are descriptions only. There is no response content and no response schema.
+The file info title is AgentHandel Standard / SACP API, version 1.2.0-draft. Its description says catalog search, shipping quotes, and payment handoff. The server URL is `https://example.com/wp-json/agent-commerce/v1`. Success responses are descriptions only. There is no response content and no response schema.
 
 ### Which OpenAPI version does the file declare?
 

@@ -1,8 +1,8 @@
 {
   "protocol": "sacp",
-  "version": "1.1.0-draft",
+  "version": "1.2.0-draft",
   "name": "AgentHandel Standard",
-  "capabilities": ["catalog.search", "catalog.product", "shipping.quote", "negotiation.offer", "collection.items", "checkout.handoff", "terms.binding", "authority.mandate"],
+  "capabilities": ["catalog.search", "catalog.product", "shipping.quote", "negotiation.offer", "collection.items", "checkout.handoff", "terms.binding", "authority.mandate", "agent.lane"],
   "endpoints": {
     "catalog_search": "/wp-json/agent-commerce/v1/catalog/search",
     "catalog_product": "/wp-json/agent-commerce/v1/catalog/product/{id}",
@@ -16,6 +16,7 @@
   "extensions": {
     "future_rails": ["ekrona", "digital_euro"],
     "terms_binding": {"hash": "sha256", "canonicalization": "jcs-rfc8785", "max_validity_seconds": 900, "signed_quotes": false},
-    "authority": {"levels": ["consumer", "enterprise"], "mandate_formats": ["jws"], "trusted_issuers": ["https://authority.example.org"]}
+    "authority": {"levels": ["consumer", "enterprise"], "mandate_formats": ["jws"], "trusted_issuers": ["https://authority.example.org"]},
+    "agent_lane": {"phases": ["shopping", "checkout"], "checkout_modes": ["human_handoff"], "identification": ["body.agent", "SACP-Agent-Id"], "shopping_rate_limit": {"requests_per_minute": 60, "burst": 20}, "checkout_rate_limit": {"requests_per_minute": 10, "burst": 3}}
   }
 }

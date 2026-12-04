@@ -42,7 +42,7 @@
 <header class="top">
   <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
   <div class="top-meta">
-    <span class="draft">SACP · 1.1.0-draft</span>
+    <span class="draft">SACP · 1.2.0-draft</span>
     <nav class="langs" aria-label="Language">
       <a href="/intent-binding/" lang="en" hreflang="en" aria-current="page">English</a>
       <a href="/sv/intent-binding/" lang="sv" hreflang="sv">Svenska</a>
@@ -59,6 +59,7 @@
     <a href="/discovery/">Discovery</a>
     <a href="/intent-binding/" aria-current="page">Approved terms</a>
     <a href="/authority/">Authority</a>
+    <a href="/phases/">Shopping and checkout</a>
     <a href="/aeo/">AEO</a>
     <a href="/plugins/">Plugins</a>
     <a href="/verification/">Verification mark</a>
@@ -70,6 +71,7 @@
     <p class="kicker">Document 09 · Added in 1.1.0-draft</p>
     <h1>Approved terms (intent binding)</h1>
     <p class="lede">The customer approves exact terms, not a general wish. The agent binds those terms to a hash. The shop re-quotes at checkout. If a material term changed, the approval is void, no handoff is issued, and the customer sees a diff.</p>
+    <p>A terms snapshot may be built during <a href="/phases/">agentic shopping</a>. It becomes a commit only at agentic checkout, when the shop re-quotes.</p>
     <h2 id="problem">The gap this closes</h2>
     <p>An agent may pick the right product, and then price, availability, shipping terms or the merchant change before checkout. The checkout handoff confirms a payment. It does not by itself prove that the customer approved what is about to be charged. Intent binding keeps the customer's original intent intact from the first proposal to the payment.</p>
     <p>Added in <code>1.1.0-draft</code>. The fields are optional. A shop that does not advertise <code>terms.binding</code> in its discovery document behaves as in 1.0.0, and an agent must not assume binding there.</p>

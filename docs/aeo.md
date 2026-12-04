@@ -61,7 +61,7 @@ The ten shop plugins are closed software. Each one costs 5 USD and is sold only 
 
 ### What is AgentHandel?
 
-AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. The agent calls the shop API and receives a checkout handoff. Draft 1.1.0, December 2026. Not an ISO standard. The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card.
+AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. The agent calls the shop API and receives a checkout handoff. Draft 1.2.0, December 2026. Not an ISO standard. The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card.
 
 ### What does AEO mean here?
 
@@ -69,7 +69,7 @@ AEO here means Answer Engine Optimization: a machine-readable /llms.txt, a page 
 
 ### Is AgentHandel an ISO standard?
 
-No. AgentHandel Standard is draft 1.1.0, December 2026. It is not an ISO standard.
+No. AgentHandel Standard is draft 1.2.0, December 2026. It is not an ISO standard.
 
 ### Does this extension change the canonical discovery example?
 
@@ -109,7 +109,7 @@ Crawler permission is the public /robots.txt. It allows the listed crawlers to r
 
 ### What does the optional AEO extension add?
 
-It adds extensions.aeo beside future_rails, with llms_txt set to /llms.txt and faq set to /aeo/. Version stays 1.1.0-draft. payment_handoff is swish, iban, card, and crypto. identity_handoff is bankid.
+It adds extensions.aeo beside future_rails, with llms_txt set to /llms.txt and faq set to /aeo/. Version stays 1.2.0-draft. payment_handoff is swish, iban, card, and crypto. identity_handoff is bankid.
 
 ## Optional extension example
 
@@ -163,3 +163,15 @@ The mandate carries a status address. Revocation applies at once to every new co
 ### What are the SACP authority levels?
 
 Consumer level: one person, a signed limit and validity, and approval at the handoff. Enterprise level: a delegation chain, scope, period limits, an approval matrix with named approvers, signed approval evidence, a fresh revocation check and an append-only audit trail. A shop that advertises neither behaves as in 1.0.0.
+
+### What is the difference between agentic shopping and agentic checkout?
+
+Agentic shopping is discovery, browsing, comparison, cart building and recommendation. It creates no financial obligation. Agentic checkout is the agent executing or initiating a payment or an order commitment. In SACP that begins at POST /checkout/prepare. The two phases are labelled separately in the declared agent lane.
+
+### How does an agent declare which phase it is in?
+
+Every request in the lane carries agent_phase, set to shopping or checkout, as the JSON field agent.agent_phase or the header SACP-Agent-Phase. A checkout request also declares checkout_mode: human_handoff, which issues a URL for a person to confirm, or autonomous, which is allowed only when the shop offers it and a mandate covers the exact terms.
+
+### Why should fraud teams score shopping and checkout separately?
+
+A shopping request is not a payment attempt. A checkout request is. Fraud teams should label every event with the phase and keep separate scores, thresholds and playbooks. A high shopping volume is not by itself a checkout risk. A missing, false or mismatched phase is itself a risk signal.

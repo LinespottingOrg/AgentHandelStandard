@@ -2,19 +2,20 @@
 
 AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. The agent calls the shop API. A person does not have to browse the store.
 
-**Goal**: The draft names negotiation, item collection, and purchase. Purchase is a checkout handoff for Swish, IBAN, card, or crypto. A shop may name another service. BankID is identity, not a payment. The API does not carry a card number or a private key. Draft 1.1.0. Not an ISO standard. Version 1.1.0 adds approved terms (intent binding) and an authority layer. See the [changelog](CHANGELOG.md). The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card.
+**Goal**: The draft names negotiation, item collection, and purchase. Purchase is a checkout handoff for Swish, IBAN, card, or crypto. A shop may name another service. BankID is identity, not a payment. The API does not carry a card number or a private key. Draft 1.2.0. Not an ISO standard. Version 1.1.0 adds approved terms (intent binding) and an authority layer. Version 1.2.0 adds the declared agent lane and separates agentic shopping from agentic checkout. See the [changelog](CHANGELOG.md). The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card.
 
 ## Status
 - Research complete: no existing ISO standard covers agentic commerce protocols.
 - Proposed as a New Work Item to ISO/TC 321 via SIS (draft in this repository; not yet submitted).
 - The ten shop plugins are closed software. They are not in this repository. Each one costs 5 USD at https://agenthandelstandard.se/plugins/ .
-- This draft is licensed under the [Apache License 2.0](LICENSE). Version `1.1.0-draft`. Not an ISO standard. The plugins are not.
+- This draft is licensed under the [Apache License 2.0](LICENSE). Version `1.2.0-draft`. Not an ISO standard. The plugins are not.
 
 ## Documents
 
 - [The automated future](docs/article.md)
 - [Approved terms (intent binding)](docs/intent-binding.md)
 - [Authority and mandates](docs/authority.md)
+- [Agentic shopping and agentic checkout](docs/phases.md)
 - [Changelog](CHANGELOG.md)
 - [JSON Schemas](schemas/)
 - [Examples](examples/)
@@ -37,7 +38,7 @@ The public hostname is https://agenthandelstandard.se. The Cloudflare zone is ac
 
 - `/.well-known/sacp.json`, `/.well-known/sacp`, and `/.well-known/agent-commerce` — specification discovery (JSON)
 - `/openapi/sacp-v1.yaml` — OpenAPI 3.1 skeleton (`application/yaml`)
-- `/schemas/*.schema.json` — JSON Schemas for the terms snapshot, checkout outcomes, mandate and approval (1.1.0)
+- `/schemas/*.schema.json` — JSON Schemas for the terms snapshot, checkout outcomes, mandate, approval (1.1.0), and the agent lane (1.2.0)
 - `/llms.txt` — short index for language models
 - `/sitemap.xml`, `/robots.txt`
 
