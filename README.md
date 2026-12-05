@@ -33,7 +33,7 @@ Live site: https://agentictradestandard.org
 
 The public site is the static tree in `zite_deployment/`, deployed as the Cloudflare Worker `2026-12-02-sacp-linespotting` (Pages project quota on this account is full).
 
-The canonical hostname is https://agentictradestandard.org. The Swedish pages stay on https://agenthandelstandard.se/sv/. `www.agentictradestandard.org`, `www.agenthandelstandard.se` and `sacp.linespotting.com` 301 GET and HEAD requests to the same path on the canonical host (Swedish paths to the .se host). `agenttradestandard.org` (and `standardagentcommerceprotocol.org` once attached) 301 to the same path on `agentictradestandard.org` through the redirect Worker in `redirect-worker/`. The Stripe webhook stays on `https://sacp.linespotting.com/api/stripe/webhook` and is not redirected. robots.txt does not disallow the old hosts.
+The canonical hostname is https://agentictradestandard.org. The Swedish pages stay on https://agenthandelstandard.se/sv/. `www.agentictradestandard.org`, `www.agenthandelstandard.se` and `sacp.linespotting.com` 301 GET and HEAD requests to the same path on the canonical host (Swedish paths to the .se host). `agenttradestandard.org` (and `standardagentcommerceprotocol.org` once attached) 301 to the same path on `agentictradestandard.org` in `worker.js`. The Stripe webhook stays on `https://sacp.linespotting.com/api/stripe/webhook` and is not redirected. robots.txt does not disallow the old hosts.
 
 ### Machine-readable URLs
 

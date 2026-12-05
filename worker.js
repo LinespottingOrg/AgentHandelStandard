@@ -619,10 +619,18 @@ const JSON_HEADERS = {
   "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
 };
 
+// Alias domains: 301 to the same path on the canonical home.
+const ALIAS_HOSTS = new Set(["agenttradestandard.org", "www.agenttradestandard.org", "standardagentcommerceprotocol.org", "www.standardagentcommerceprotocol.org"]);
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    if (ALIAS_HOSTS.has(url.hostname) && (request.method === "GET" || request.method === "HEAD")) {
+      url.hostname = "agentictradestandard.org";
+      url.protocol = "https:";
+      return Response.redirect(url.toString(), 301);
+    }
     if (url.hostname === "www.agentictradestandard.org" && (request.method === "GET" || request.method === "HEAD")) {
       url.hostname = "agentictradestandard.org";
       url.protocol = "https:";

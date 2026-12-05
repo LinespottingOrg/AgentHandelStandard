@@ -7,9 +7,9 @@
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
-    // Only invoke the Worker first on well-known paths so ordinary HTML,
-    // CSS and images stay free unlimited static-asset requests.
-    "run_worker_first": ["/.well-known/*", "/verification", "/verification/*", "/verify", "/verify/*", "/mark/*", "/api/*", "/plugins/complete", "/plugins/order/*", "/download/*"]
+    // The Worker runs first on every request so alias and www hosts can 301
+    // before an asset is served. Assets are then fetched through env.ASSETS.
+    "run_worker_first": true
   },
   "r2_buckets": [
     {
@@ -29,6 +29,8 @@
     { "pattern": "agenthandelstandard.se", "custom_domain": true },
     { "pattern": "www.agenthandelstandard.se", "custom_domain": true },
     { "pattern": "agentictradestandard.org", "custom_domain": true },
-    { "pattern": "www.agentictradestandard.org", "custom_domain": true }
+    { "pattern": "www.agentictradestandard.org", "custom_domain": true },
+    { "pattern": "agenttradestandard.org", "custom_domain": true },
+    { "pattern": "www.agenttradestandard.org", "custom_domain": true }
   ]
 }

@@ -1,9 +1,0 @@
-{
-  "name": "sacp-alias-redirect",
-  "main": "worker.js",
-  "compatibility_date": "2026-12-02",
-  "routes": [
-    { "pattern": "agenttradestandard.org", "custom_domain": true },
-    { "pattern": "www.agenttradestandard.org", "custom_domain": true }
-  ]
-}
