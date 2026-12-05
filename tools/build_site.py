@@ -80,14 +80,14 @@ def build_nav():
         if sv:
             if not re.search(r'Ändringslogg</a>\n[ ]*<a href="/sv/versioner/">', s):
                 s = re.sub(r'(\n[ ]*)(<a href="/sv/changelog/"[^>]*>Ändringslogg</a>)', r'\1\2\1<a href="/sv/versioner/">Versioner</a>', s, count=1)
-            if '<a href="/sv/versioner/">Versioner</a>\n    <a href="/sv/tos/">' not in s:
+            if not re.search(r'<a href="/sv/versioner/">Versioner</a>\n[ ]*<a href="/sv/tos/">', s):
                 s = re.sub(r'(\n[ ]*)(<a href="/sv/tos/">Villkor</a>)', r'\1<a href="/sv/versioner/">Versioner</a>\1\2', s, count=1)
             # English switch goes straight to the main site
             s = re.sub(r'<a href="(/[^"]*)" lang="en" hreflang="en"', lambda m: '<a href="%s%s" lang="en" hreflang="en"' % (EN_HOST, m.group(1)), s)
         else:
             if not re.search(r'Changelog</a>\n[ ]*<a href="/versions/">Versions</a>', s):
                 s = re.sub(r'(\n[ ]*)(<a href="/changelog/"[^>]*>Changelog</a>)', r'\1\2\1<a href="/versions/">Versions</a>\1<a href="/faq/">FAQ</a>', s, count=1)
-            if '<a href="/versions/">Versions</a>\n    <a href="/tos/">' not in s:
+            if not re.search(r'<a href="/versions/">Versions</a>\n[ ]*<a href="/tos/">', s):
                 s = re.sub(r'(\n[ ]*)(<a href="/tos/">Terms</a>)', r'\1<a href="/versions/">Versions</a>\1\2', s, count=1)
             s = re.sub(r'<a href="(/sv/[^"]*)" lang="sv" hreflang="sv"', lambda m: '<a href="%s%s" lang="sv" hreflang="sv"' % (SV_HOST, m.group(1)), s)
         if s != o:
