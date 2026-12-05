@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://agentictradestandard.org/schemas/terms-snapshot.schema.json",
+  "$id": "https://standardagentcommerceprotocol.org/schemas/terms-snapshot.schema.json",
   "title": "SACP terms snapshot",
   "description": "The exact terms a customer approves. Hash it with SHA-256 over RFC 8785 canonical JSON. Added in SACP 1.1.0-draft.",
   "type": "object",

@@ -33,9 +33,10 @@
     { "pattern": "agenttradestandard.org", "custom_domain": true },
     { "pattern": "www.agenttradestandard.org", "custom_domain": true },
     { "pattern": "agentictradestandard.com", "custom_domain": true },
-    { "pattern": "www.agentictradestandard.com", "custom_domain": true }
-    // When standardagentcommerceprotocol.org is registered, add (the Worker already 301s both hosts to /versions/):
-    //   { "pattern": "standardagentcommerceprotocol.org", "custom_domain": true },
-    //   { "pattern": "www.standardagentcommerceprotocol.org", "custom_domain": true }
+    { "pattern": "www.agentictradestandard.com", "custom_domain": true },
+    { "pattern": "standardagentcommerceprotocol.org", "custom_domain": true },
+    { "pattern": "www.standardagentcommerceprotocol.org", "custom_domain": true },
+    { "pattern": "standardagentcommerceprotocol.com", "custom_domain": true },
+    { "pattern": "www.standardagentcommerceprotocol.com", "custom_domain": true }
   ]
 }

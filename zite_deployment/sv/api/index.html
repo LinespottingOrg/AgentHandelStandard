@@ -3,30 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>REST-profil — AgentHandel Standard</title>
+<title>REST-profil — Agenthandelstandard</title>
 <meta name="description" content="SACP REST-profil 1.3.0-draft: transport, versionshantering, begärandesignaturer (RFC 9421), idempotens, problem+json-fel med kodregister, paginering, anropsgränser, ETag-samtidighet, signerade webhooks och efterlevnadsnivåer. Ett OpenAPI 3.1-dokument publiceras.">
 <meta name="author" content="LineSpotting AB">
 <link rel="canonical" href="https://agenthandelstandard.se/sv/api/">
-<link rel="alternate" hreflang="en" href="https://agentictradestandard.org/api/">
+<link rel="alternate" hreflang="en" href="https://standardagentcommerceprotocol.org/api/">
 <link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/sv/api/">
-<link rel="alternate" hreflang="x-default" href="https://agentictradestandard.org/api/">
+<link rel="alternate" hreflang="x-default" href="https://standardagentcommerceprotocol.org/api/">
 <link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
-<meta property="og:title" content="REST-profil — AgentHandel Standard">
+<meta property="og:title" content="REST-profil — Agenthandelstandard">
 <meta property="og:description" content="SACP REST-profil 1.3.0-draft: transport, versionshantering, begärandesignaturer (RFC 9421), idempotens, problem+json-fel med kodregister, paginering, anropsgränser, ETag-samtidighet, signerade webhooks och efterlevnadsnivåer. Ett OpenAPI 3.1-dokument publiceras.">
-<meta property="og:image" content="https://agentictradestandard.org/og.png">
+<meta property="og:image" content="https://standardagentcommerceprotocol.org/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="AgentHandel Standard, Standard Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
+<meta property="og:image:alt" content="Agenthandelstandard, Standard Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
 <meta property="og:url" content="https://agenthandelstandard.se/sv/api/">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="AgentHandel Standard">
+<meta property="og:site_name" content="Agenthandelstandard">
 <meta property="og:locale" content="sv_SE">
 <meta property="og:locale:alternate" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="REST-profil — AgentHandel Standard">
+<meta name="twitter:title" content="REST-profil — Agenthandelstandard">
 <meta name="twitter:description" content="SACP REST-profil 1.3.0-draft: transport, versionshantering, begärandesignaturer (RFC 9421), idempotens, problem+json-fel med kodregister, paginering, anropsgränser, ETag-samtidighet, signerade webhooks och efterlevnadsnivåer. Ett OpenAPI 3.1-dokument publiceras.">
-<meta name="twitter:image" content="https://agentictradestandard.org/og.png">
-<meta name="twitter:image:alt" content="AgentHandel Standard, Standard Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
+<meta name="twitter:image" content="https://standardagentcommerceprotocol.org/og.png">
+<meta name="twitter:image:alt" content="Agenthandelstandard, Standard Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
@@ -34,17 +34,17 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#163A5F">
 <link rel="stylesheet" href="/css/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agentictradestandard.org/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agentictradestandard.org/#website","name":"AgentHandel Standard","alternateName":"Standard Agent Commerce Protocol","url":"https://agentictradestandard.org/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/sv/api/#article","headline":"REST-profil","name":"SACP REST-profil","description":"SACP REST-profil 1.3.0-draft: transport, versionshantering, begärandesignaturer (RFC 9421), idempotens, problem+json-fel med kodregister, paginering, anropsgränser, ETag-samtidighet, signerade webhooks och efterlevnadsnivåer. Ett OpenAPI 3.1-dokument publiceras.","url":"https://agenthandelstandard.se/sv/api/","inLanguage":"sv","datePublished":"2026-12-05","dateModified":"2026-12-05","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agentictradestandard.org/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agentictradestandard.org/#website"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://standardagentcommerceprotocol.org/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://standardagentcommerceprotocol.org/#website","name":"Agenthandelstandard","alternateName":"Standard Agent Commerce Protocol","url":"https://standardagentcommerceprotocol.org/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/sv/api/#article","headline":"REST-profil","name":"SACP REST-profil","description":"SACP REST-profil 1.3.0-draft: transport, versionshantering, begärandesignaturer (RFC 9421), idempotens, problem+json-fel med kodregister, paginering, anropsgränser, ETag-samtidighet, signerade webhooks och efterlevnadsnivåer. Ett OpenAPI 3.1-dokument publiceras.","url":"https://agenthandelstandard.se/sv/api/","inLanguage":"sv","datePublished":"2026-12-05","dateModified":"2026-12-05","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://standardagentcommerceprotocol.org/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://standardagentcommerceprotocol.org/#website"}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Hur autentiserar sig en agent mot en SACP-butik?","acceptedAnswer":{"@type":"Answer","text":"Med HTTP-meddelandesignaturer (RFC 9421) eller ömsesidig TLS. Varje kassaanrop signeras över metoden, mål-URI:n, kroppens digest, agent-id och idempotensnyckeln, med ett fönster på högst 300 sekunder och en engångsnonce. Nyckelns tumavtryck måste stämma med mandatet. En giltig signatur identifierar agenten. Den är aldrig behörighet att förbinda."}},{"@type":"Question","name":"Hur hindrar SACP att ett nytt försök köper två gånger?","acceptedAnswer":{"@type":"Answer","text":"Varje tillståndsändrande POST bär en Idempotency-Key. Butiken lagrar det första svaret och returnerar det igen, med Idempotent-Replayed: true, för samma nyckel och begäran. En annan begäran med samma nyckel får 422 idempotency_key_reuse, och en begäran som fortfarande körs får 409 idempotency_in_progress. En kassa genomförs dessutom högst en gång."}},{"@type":"Question","name":"Vilket felformat använder SACP?","acceptedAnswer":{"@type":"Answer","text":"RFC 9457 problem+json. Varje fel har type, title, status och en stabil code från SACP:s felregister, till exempel terms_changed, approval_required, rate_limited eller precondition_failed. Typen är en adress på den här webbplatsen som förklarar koden. Registret finns på /api/#error-registry och /files/sacp-error-registry.json."}},{"@type":"Question","name":"Vad händer om priset ändras mellan prepare och confirm?","acceptedAnswer":{"@type":"Answer","text":"Två kontroller körs. If-Match med kassans ETag fångar en kassa som ändrats efter att den lästs (412 precondition_failed). terms_hash i confirm-kroppen jämförs med en ny offert och fångar ett ändrat pris (409 terms_changed med en skillnadslista). Under standardtoleransen noll är varje prishöjning väsentlig, och inget genomförs."}},{"@type":"Question","name":"Finns det ett OpenAPI-dokument för SACP?","acceptedAnswer":{"@type":"Answer","text":"Ja. SACP 1.3.0-draft publicerar ett OpenAPI 3.1-dokument på /openapi.yaml och /openapi.json med begäran- och svarsscheman, säkerhetsscheman, felsvar och webhooks. Det klarar redocly lint utan varningar. REST-profilen för människor finns på /api/."}},{"@type":"Question","name":"Vilka är SACP:s REST-efterlevnadsnivåer?","acceptedAnswer":{"@type":"Answer","text":"rest-core är shopping: TLS, versionshantering, problem+json, format, paginering och anropsgränser. rest-checkout lägger till signaturer, idempotens, ETag med If-Match, kassaresursen och villkorskontrollen vid confirm. rest-enterprise lägger till signaturer eller ömsesidig TLS på varje anrop, signerade webhooks, regler för nyckelrotation, revisions-id och det valfria autonoma confirm-anropet. En butik deklarerar sin nivå i extensions.rest.level."}},{"@type":"Question","name":"Vad är SACP:s agentreferens och varför måste en butik spara den?","acceptedAnswer":{"@type":"Answer","text":"Agentreferensen är key_id, mandate_id och checkout_id, plus en kompakt ref-sträng. Varje kassasvar, order och webhookhändelse måste bära den, och butiken måste spara den genom avräkning och avstämning. Den låter en handlare, en betaltjänstleverantör eller en revisor koppla en order till den exakta agentnyckeln och mandatet."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Hoppa till innehållet</a>
 <header class="top">
-  <a class="brand" href="/sv/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
+  <a class="brand" href="/sv/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Agenthandelstandard</a>
   <div class="top-meta">
     <span class="draft">SACP · 1.3.0-draft</span>
     <nav class="langs" aria-label="Språk">
-      <a href="https://agentictradestandard.org/api/" lang="en" hreflang="en">English</a>
+      <a href="https://standardagentcommerceprotocol.org/api/" lang="en" hreflang="en">English</a>
       <a href="/sv/api/" lang="sv" hreflang="sv" aria-current="page">Svenska</a>
     </nav>
   </div>
@@ -124,7 +124,7 @@
       <li>Retention: minst 24 timmar (<code>retention_seconds</code> i upptäckten) och högst 30 dagar. Därefter MUST det lagrade svaret raderas. Ett 5xx-svar SHOULD NOT lagras, så att ett nytt försök kan lyckas.</li>
     </ul>
     <h2 id="errors">Fel</h2>
-    <p>Varje fel är <code>application/problem+json</code> (RFC 9457) med medlemmarna <code>type</code>, <code>title</code>, <code>status</code> och <code>code</code>. <code>code</code> är en stabil sträng från registret nedan, och <code>type</code> är <code>https://agentictradestandard.org/api/#err-{code}</code>, som leder till raden för den koden. Kodspecifika medlemmar från tidigare versioner (<code>diff</code>, <code>reasons</code>, <code>required</code>, <code>retry_after_seconds</code>) finns kvar som tilläggsmedlemmar. Schemat är <a href="/schemas/problem.schema.json"><code>problem.schema.json</code></a>.</p>
+    <p>Varje fel är <code>application/problem+json</code> (RFC 9457) med medlemmarna <code>type</code>, <code>title</code>, <code>status</code> och <code>code</code>. <code>code</code> är en stabil sträng från registret nedan, och <code>type</code> är <code>https://standardagentcommerceprotocol.org/api/#err-{code}</code>, som leder till raden för den koden. Kodspecifika medlemmar från tidigare versioner (<code>diff</code>, <code>reasons</code>, <code>required</code>, <code>retry_after_seconds</code>) finns kvar som tilläggsmedlemmar. Schemat är <a href="/schemas/problem.schema.json"><code>problem.schema.json</code></a>.</p>
     <ul class="clean">
       <li><code>detail</code> MUST NOT innehålla personuppgifter, hemligheter, stackspår eller interna värdnamn. <code>trace_id</code> SHOULD finnas.</li>
       <li>Klienten avgör på <code>code</code> och <code>retryable</code>, aldrig på <code>detail</code>. Ett fel med <code>retryable</code> får provas igen med samma <code>Idempotency-Key</code>, efter <code>Retry-After</code> när det finns, med exponentiell backoff och jitter.</li>
@@ -523,7 +523,7 @@ Signature: sacp1=:…:
 Content-Type: application/problem+json
 
 {
-  "type": "https://agentictradestandard.org/api/#err-terms_changed",
+  "type": "https://standardagentcommerceprotocol.org/api/#err-terms_changed",
   "title": "Terms changed",
   "status": 409,
   "code": "terms_changed",
@@ -603,7 +603,7 @@ Content-Type: application/problem+json
 Content-Type: application/problem+json
 
 {
-  "type": "https://agentictradestandard.org/api/#err-precondition_failed",
+  "type": "https://standardagentcommerceprotocol.org/api/#err-precondition_failed",
   "title": "Precondition failed",
   "status": 412,
   "code": "precondition_failed",
@@ -624,7 +624,7 @@ HTTP/1.1 422 Unprocessable Content
 Content-Type: application/problem+json
 
 {
-  "type": "https://agentictradestandard.org/api/#err-idempotency_key_reuse",
+  "type": "https://standardagentcommerceprotocol.org/api/#err-idempotency_key_reuse",
   "title": "Idempotency-Key reused",
   "status": 422,
   "code": "idempotency_key_reuse",
@@ -639,7 +639,7 @@ RateLimit-Policy: "shopping";q=60;w=60
 RateLimit: "shopping";r=0;t=30
 
 {
-  "type": "https://agentictradestandard.org/api/#err-rate_limited",
+  "type": "https://standardagentcommerceprotocol.org/api/#err-rate_limited",
   "title": "Rate limited",
   "status": 429,
   "code": "rate_limited",
@@ -737,7 +737,7 @@ Signature: sacpwh=:KJGBvPCfASnL2ZgnBUNSzkqZnaSEX0QQD5HulDouZg9RboorQ9FNM3BtZxJYP
       "versions": [
         "1"
       ],
-      "openapi": "https://agentictradestandard.org/openapi.json",
+      "openapi": "https://standardagentcommerceprotocol.org/openapi.json",
       "jwks_uri": "/.well-known/jwks.json",
       "signature": {
         "algorithms": [

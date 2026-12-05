@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://agentictradestandard.org/schemas/checkout-outcomes.schema.json",
+  "$id": "https://standardagentcommerceprotocol.org/schemas/checkout-outcomes.schema.json",
   "title": "SACP checkout outcomes",
   "description": "Bodies a shop returns from POST /checkout/prepare and POST /checkout/{checkout_id}/confirm. Error bodies are problem+json (RFC 9457) members plus the members below. Added in SACP 1.1.0-draft, extended in 1.3.0-draft.",
   "oneOf": [

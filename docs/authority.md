@@ -2,7 +2,7 @@
 
 An agent that can call the checkout is not thereby allowed to commit the buyer. SACP separates capability from authority. Authority is a signed mandate, checked by the shop or the payment side before it commits.
 
-A mandate may be presented during [agentic shopping](https://agentictradestandard.org/phases/) so the agent only sees in-scope items. The shop must not treat that presentation as a commit. Authority is checked at agentic checkout.
+A mandate may be presented during [agentic shopping](https://standardagentcommerceprotocol.org/phases/) so the agent only sees in-scope items. The shop must not treat that presentation as a commit. Authority is checked at agentic checkout.
 
 ## Capability is not authority
 
@@ -12,7 +12,7 @@ A shop must never treat a valid API key, OAuth token or session as authority. Ad
 
 ## The mandate
 
-A mandate is a JSON object, signed as a JWS. Schema: [`/schemas/mandate.schema.json`](https://agentictradestandard.org/schemas/mandate.schema.json).
+A mandate is a JSON object, signed as a JWS. Schema: [`/schemas/mandate.schema.json`](https://standardagentcommerceprotocol.org/schemas/mandate.schema.json).
 
 | Field | Meaning |
 |---|---|
@@ -34,7 +34,7 @@ A mandate is not a bearer password. It is a token with five properties, and the 
 - **Signed.** The mandate is a JWS (compact serialization) over the mandate JSON. The algorithm is `EdDSA` or `ES256`. A verifier must reject `none` and every shared-secret (HMAC) algorithm. The header `kid` selects the key in the issuer's JWKS at `issuer.jwks_uri`, or in a trusted issuer listed in the shop's discovery document.
 - **Scoped.** `scope` and `limits` name what is allowed. A missing list means nothing is allowed. Each link in the delegation chain can only narrow.
 - **Expiring.** `validity.not_before` and `validity.not_after` are required. A mandate outside its window is refused with `mandate_expired` or `mandate_not_yet_valid`. A short window is safer than a long one.
-- **Bound to its holder.** `agent.key_thumbprint` must equal the RFC 7638 thumbprint of the key that signs the request ([REST profile](https://agentictradestandard.org/api/#identification)). A copied mandate is useless without that key.
+- **Bound to its holder.** `agent.key_thumbprint` must equal the RFC 7638 thumbprint of the key that signs the request ([REST profile](https://standardagentcommerceprotocol.org/api/#identification)). A copied mandate is useless without that key.
 - **Revocable.** The shop reads the status at `revocation.status_uri` and refuses a mandate it cannot confirm as `active`.
 
 ## Delegation
@@ -49,7 +49,7 @@ The shop checks the category of every item, the merchant, the shipping country a
 
 The approval matrix belongs to the buyer's organization. SACP does not define it. The mandate points to it with `approval_policy.ref` and a hash, and lists `thresholds[]`. Above a threshold a named human approver, or more than one, must approve these exact terms.
 
-An approval is a signed object. It is bound to one `terms_hash` and one `mandate_id`, so it cannot be reused for other terms. If the shop's re-quote changes the hash, the approval is void. Schema: [`/schemas/approval.schema.json`](https://agentictradestandard.org/schemas/approval.schema.json).
+An approval is a signed object. It is bound to one `terms_hash` and one `mandate_id`, so it cannot be reused for other terms. If the shop's re-quote changes the hash, the approval is void. Schema: [`/schemas/approval.schema.json`](https://standardagentcommerceprotocol.org/schemas/approval.schema.json).
 
 ```json
 {
@@ -99,7 +99,7 @@ Intent binding applies at both levels. The mandate is checked against the exact 
 | Covered | 200 | Handoff, plus `authority_check.status: "covered"` and an `audit_event_id`. |
 | Approval needed | 428 | `approval_required` with the approvers needed, an `approval_request_uri` and `expires_at`. |
 | Not covered | 403 | `authority_denied` with `reasons[]`, for example `limit_per_transaction`, `scope_merchant`, `mandate_expired`, `mandate_revoked`. |
-| Terms changed | 409 | `terms_changed`, see [approved terms](https://agentictradestandard.org/intent-binding/#requote). |
+| Terms changed | 409 | `terms_changed`, see [approved terms](https://standardagentcommerceprotocol.org/intent-binding/#requote). |
 
 ```json
 {
@@ -123,11 +123,11 @@ Intent binding applies at both levels. The mandate is checked against the exact 
 
 ## Revocation
 
-The principal, or anyone higher in the delegation chain, can revoke or suspend a mandate at any time. The issuer or authority provider serves its status at `revocation.status_uri` as `active`, `suspended` or `revoked`, with `as_of` (schema: `$defs/MandateStatus` in [`mandate.schema.json`](https://agentictradestandard.org/schemas/mandate.schema.json)). Revocation applies at once to every new commit. If the status cannot be read or is older than `max_check_age_seconds`, the verifier refuses with `status_unavailable`. Revoking does not undo a purchase already committed.
+The principal, or anyone higher in the delegation chain, can revoke or suspend a mandate at any time. The issuer or authority provider serves its status at `revocation.status_uri` as `active`, `suspended` or `revoked`, with `as_of` (schema: `$defs/MandateStatus` in [`mandate.schema.json`](https://standardagentcommerceprotocol.org/schemas/mandate.schema.json)). Revocation applies at once to every new commit. If the status cannot be read or is older than `max_check_age_seconds`, the verifier refuses with `status_unavailable`. Revoking does not undo a purchase already committed.
 
 ## Standing mandates and batch approval
 
-Asking a person to approve every checkout does not scale. A person entitled to bind the buyer can instead approve a **policy** once. The policy travels in the mandate, in the optional object `standing` (added in `1.3.0-draft` from community feedback, schema: [`mandate.schema.json`](https://agentictradestandard.org/schemas/mandate.schema.json), example: [`example-standing-mandate.json`](https://agentictradestandard.org/files/example-standing-mandate.json)). A checkout inside the policy may run with `checkout_mode` `autonomous`. Anything outside the policy escalates to `human_handoff`, where a person approves that one checkout.
+Asking a person to approve every checkout does not scale. A person entitled to bind the buyer can instead approve a **policy** once. The policy travels in the mandate, in the optional object `standing` (added in `1.3.0-draft` from community feedback, schema: [`mandate.schema.json`](https://standardagentcommerceprotocol.org/schemas/mandate.schema.json), example: [`example-standing-mandate.json`](https://standardagentcommerceprotocol.org/files/example-standing-mandate.json)). A checkout inside the policy may run with `checkout_mode` `autonomous`. Anything outside the policy escalates to `human_handoff`, where a person approves that one checkout.
 
 | Field | Meaning |
 |---|---|
@@ -143,10 +143,10 @@ Asking a person to approve every checkout does not scale. A person entitled to b
 | `audit_log_uri` | The per-mandate audit log. Required. |
 
 - A shop that accepts a standing mandate must check every checkout against every limit in the policy and against the mandate's own `scope` and `limits`, and keep the day counters. It advertises the capability `authority.standing`.
-- Inside the policy, no per-checkout approval is needed. The terms are still bound: the `terms_hash` of [confirm](https://agentictradestandard.org/api/#concurrency) applies, and a price change outside the tolerance is still `409 terms_changed`. A threshold in `approval_policy` still wins over the standing policy.
+- Inside the policy, no per-checkout approval is needed. The terms are still bound: the `terms_hash` of [confirm](https://standardagentcommerceprotocol.org/api/#concurrency) applies, and a price change outside the tolerance is still `409 terms_changed`. A threshold in `approval_policy` still wins over the standing policy.
 - Outside the policy (a limit is passed, the supplier or category is not listed, the window has closed) the shop must not run the checkout autonomously. It answers `403 authority_denied` with the reason `outside_standing_policy` and the specific reason, for example `limit_per_period`. The agent may prepare the same items again as `human_handoff`.
 - **Exception-only review.** The reviewer sees escalations, denials and anomalies, not every order: a checkout that escalated, a policy used up to 80 percent or more, a refund, a denied mandate. Everything else goes into a digest. Review by exception is a choice in the mandate, not a way to skip the log.
-- **Per-mandate audit log.** Every decision under the mandate, inside the policy or not, is appended to an append-only log keyed by `mandate_id` and chained by hash as in [the audit trail](#audit). The principal and the reviewer can read it at `audit_log_uri`. Each record carries the [agent reference](https://agentictradestandard.org/api/#agent-reference).
+- **Per-mandate audit log.** Every decision under the mandate, inside the policy or not, is appended to an append-only log keyed by `mandate_id` and chained by hash as in [the audit trail](#audit). The principal and the reviewer can read it at `audit_log_uri`. Each record carries the [agent reference](https://standardagentcommerceprotocol.org/api/#agent-reference).
 - Revocation or suspension of the mandate stops the standing policy at once for every new checkout.
 
 The numbers an issuer puts in a policy are its own. SACP sets no limit.
@@ -332,7 +332,7 @@ Payload of the signed JWS (media type `application/sacp-mandate+jwt` in this dra
 }
 ```
 
-Request to `POST /checkout/prepare` carries the mandate and the approvals beside `approved_terms`, as in [the example](https://agentictradestandard.org/intent-binding/#example). A covered answer:
+Request to `POST /checkout/prepare` carries the mandate and the approvals beside `approved_terms`, as in [the example](https://standardagentcommerceprotocol.org/intent-binding/#example). A covered answer:
 
 ```json
 {

@@ -1,6 +1,6 @@
 # New Work Item Proposal (NWIP) – Draft for SIS / ISO
 
-**Proposed title**: Transaction assurance in E-commerce — Principles and framework for AI agent-assisted commerce (SACP / AgentHandel Standard)
+**Proposed title**: Transaction assurance in E-commerce — Principles and framework for AI agent-assisted commerce (SACP / Standard Agent Commerce Protocol)
 
 **Proposed committee**: ISO/TC 321 (Transaction assurance in E-commerce), Working Group 5 (AI application)
 

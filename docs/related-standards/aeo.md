@@ -1,8 +1,8 @@
 # AEO standards
 
-Canonical: https://agentictradestandard.org/related-standards/aeo/
+Canonical: https://standardagentcommerceprotocol.org/related-standards/aeo/
 
-> Note from 1.3.0-draft: this page analyses the 1.0.0 OpenAPI skeleton (no response schemas, bodies as open objects). The OpenAPI document of 1.3.0-draft supersedes it: see [OpenAPI](https://agentictradestandard.org/spec/) and the [REST profile](https://agentictradestandard.org/api/). Statements below about the skeleton describe 1.0.0.
+> Note from 1.3.0-draft: this page analyses the 1.0.0 OpenAPI skeleton (no response schemas, bodies as open objects). The OpenAPI document of 1.3.0-draft supersedes it: see [OpenAPI](https://standardagentcommerceprotocol.org/spec/) and the [REST profile](https://standardagentcommerceprotocol.org/api/). Statements below about the skeleton describe 1.0.0.
 
 Kicker: Related Standards
 
@@ -22,11 +22,11 @@ llms.txt is a community proposal for a markdown file that gives an agent a short
 
 Publish the file only if you want agents to start from a curated map. The proposal, read at https://llmstxt.org/, uses the filename `llms.txt` at the origin root or at a path that covers the pages under that path. The only section it treats as required is an H1 naming the site. A blockquote summary, an optional base-URL line, and H2 sections of links may follow. Links should point at markdown the agent can read. The proposal also suggests two link relations: an alternate markdown version of a page, and a described-by link to the `llms.txt` that covers that page. Those relations can be HTML link elements or an HTTP Link header.
 
-On this documentation host the root location the proposal names is `https://agentictradestandard.org/llms.txt`. A missing file is not a fault in this draft. A file under a deeper path covers that path, and the more specific file wins when two could apply. That is the proposal’s own rule, summarized here, not a rule this draft adds.
+On this documentation host the root location the proposal names is `https://standardagentcommerceprotocol.org/llms.txt`. A missing file is not a fault in this draft. A file under a deeper path covers that path, and the more specific file wins when two could apply. That is the proposal’s own rule, summarized here, not a rule this draft adds.
 
 ### What it is not
 
-It is not a law, not an IETF standard, and not an ISO standard. The proposal page presents it as a proposal, with a public repository for discussion. It is not `robots.txt`: that file is a crawl preference, while `llms.txt` is a map an agent reads when it needs a topic. It is not a sitemap. A sitemap lists addresses for indexing. This file is a short guide, and the detail stays behind the links. It is not a substitute for the pages themselves. It is not required for AgentHandel discovery, catalog, shipping, or payment handoff.
+It is not a law, not an IETF standard, and not an ISO standard. The proposal page presents it as a proposal, with a public repository for discussion. It is not `robots.txt`: that file is a crawl preference, while `llms.txt` is a map an agent reads when it needs a topic. It is not a sitemap. A sitemap lists addresses for indexing. This file is a short guide, and the detail stays behind the links. It is not a substitute for the pages themselves. It is not required for SACP discovery, catalog, shipping, or payment handoff.
 
 ### Is llms.txt an RFC?
 
@@ -78,7 +78,7 @@ Publish a named group only when you want a preference that differs from the star
 
 ### What it is not
 
-The seven names are not a registry inside RFC 9309, not an ISO list, and not a single robot. Blocking one does not block the others. A training token is not a search token. Google-Extended and Applebot-Extended are controls on later use of crawled data. They are not proof that a separate crawler with that name fetched the page. A user-triggered token is not a promise that `robots.txt` will be honored. None of these tokens is AgentHandel, and none of them charges a card or changes who the merchant of record is.
+The seven names are not a registry inside RFC 9309, not an ISO list, and not a single robot. Blocking one does not block the others. A training token is not a search token. Google-Extended and Applebot-Extended are controls on later use of crawled data. They are not proof that a separate crawler with that name fetched the page. A user-triggered token is not a promise that `robots.txt` will be honored. None of these tokens is SACP, and none of them charges a card or changes who the merchant of record is.
 
 ### If a site names one token, has it named them all?
 
@@ -153,7 +153,7 @@ A merchant should serve the discovery document at the path that merchant’s imp
 
 ### What it is not
 
-The prefix is not a format. RFC 8615 does not define the JSON inside an AgentHandel file. The three names are not one registered suffix, and this page does not claim that any of them has been registered. They are not `robots.txt` and they are not `llms.txt`. The llms.txt proposal discusses well-known URIs and rejects that location for its own file, because a well-known URI sits at the origin root and many publishers control only a path. That is why a markdown map and a discovery file can both exist and still mean different things. A well-known file does not charge a card and does not make the agent the merchant of record.
+The prefix is not a format. RFC 8615 does not define the JSON inside an SACP file. The three names are not one registered suffix, and this page does not claim that any of them has been registered. They are not `robots.txt` and they are not `llms.txt`. The llms.txt proposal discusses well-known URIs and rejects that location for its own file, because a well-known URI sits at the origin root and many publishers control only a path. That is why a markdown map and a discovery file can both exist and still mean different things. A well-known file does not charge a card and does not make the agent the merchant of record.
 
 ### Why do discovery files use /.well-known/?
 
@@ -171,7 +171,7 @@ https://schema.org/speakable
 
 ### What a site should publish
 
-Nothing, unless the merchant chooses to mark a short passage that is already on the page. The property is used on Article and WebPage. The value can be a URL that points at an element id, or a SpeakableSpecification that carries a CSS selector or an XPath. The page read for this note is schema.org’s own page for the property, including its development view of the vocabulary. It documents the property. It does not say every merchant page must carry it, and it does not define an AgentHandel field.
+Nothing, unless the merchant chooses to mark a short passage that is already on the page. The property is used on Article and WebPage. The value can be a URL that points at an element id, or a SpeakableSpecification that carries a CSS selector or an XPath. The page read for this note is schema.org’s own page for the property, including its development view of the vocabulary. It documents the property. It does not say every merchant page must carry it, and it does not define an SACP field.
 
 ### What it is not
 
@@ -215,7 +215,7 @@ https://www.rfc-editor.org/rfc/rfc6596
 
 ### What a site should publish
 
-The memo is informational, from April 2012. It is not a standards-track specification. Declare one canonical relation per resource, as an HTML link or as an HTTP Link header. The target should be the same content or a superset of it, and it may be the page itself. This page’s canonical link is `https://agentictradestandard.org/related-standards/aeo/`. Do not chain the target at a permanent redirect or at an error page. The rest of how this site uses canonical links is on the SEO page.
+The memo is informational, from April 2012. It is not a standards-track specification. Declare one canonical relation per resource, as an HTML link or as an HTTP Link header. The target should be the same content or a superset of it, and it may be the page itself. This page’s canonical link is `https://standardagentcommerceprotocol.org/related-standards/aeo/`. Do not chain the target at a permanent redirect or at an error page. The rest of how this site uses canonical links is on the SEO page.
 
 ### What it is not
 
@@ -251,17 +251,17 @@ No. This page does not define an answer-engine response schema. It points at voc
 
 ### Where is /llms.txt?
 
-The proposal uses the filename llms.txt at the origin root, or at a deeper path that covers only the pages under that path. On this documentation host the root URL is https://agentictradestandard.org/llms.txt. Publishing the file is optional.
+The proposal uses the filename llms.txt at the origin root, or at a deeper path that covers only the pages under that path. On this documentation host the root URL is https://standardagentcommerceprotocol.org/llms.txt. Publishing the file is optional.
 
 ### Where is /aeo/?
 
-The documents menu points the answer-engines note at https://agentictradestandard.org/aeo/. This standards page is https://agentictradestandard.org/related-standards/aeo/.
+The documents menu points the answer-engines note at https://standardagentcommerceprotocol.org/aeo/. This standards page is https://standardagentcommerceprotocol.org/related-standards/aeo/.
 
 ### May answer engines crawl this documentation site?
 
 Yes. The published robots.txt has one group, User-agent: *, with Allow: /. That group does not ask answer-engine crawlers to stay away. The file is a request, not a lock.
 
-### Is AgentHandel an adopted ISO standard?
+### Is the Standard Agent Commerce Protocol an adopted ISO standard?
 
 No. This is a December 2026 draft. It is not an adopted ISO standard.
 

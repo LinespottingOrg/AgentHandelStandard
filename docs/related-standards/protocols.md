@@ -1,15 +1,15 @@
-# Protocol standards — AgentHandel Standard
+# Protocol standards — Standard Agent Commerce Protocol
 
 Related Standards. December 2026 draft. Not an adopted ISO standard.
 
-> Note from 1.3.0-draft: this page analyses the 1.0.0 OpenAPI skeleton (no response schemas, bodies as open objects). The OpenAPI document of 1.3.0-draft supersedes it: see [OpenAPI](https://agentictradestandard.org/spec/) and the [REST profile](https://agentictradestandard.org/api/). Statements below about the skeleton describe 1.0.0.
+> Note from 1.3.0-draft: this page analyses the 1.0.0 OpenAPI skeleton (no response schemas, bodies as open objects). The OpenAPI document of 1.3.0-draft supersedes it: see [OpenAPI](https://standardagentcommerceprotocol.org/spec/) and the [REST profile](https://standardagentcommerceprotocol.org/api/). Statements below about the skeleton describe 1.0.0.
 
 This December 2026 draft names discovery, catalog, shipping quote, and checkout handoff. It is not an adopted ISO standard.
 
-- https://agentictradestandard.org/related-standards/
-- https://agentictradestandard.org/related-standards/aeo/
-- https://agentictradestandard.org/related-standards/seo/
-- https://agentictradestandard.org/related-standards/protocols/
+- https://standardagentcommerceprotocol.org/related-standards/
+- https://standardagentcommerceprotocol.org/related-standards/aeo/
+- https://standardagentcommerceprotocol.org/related-standards/seo/
+- https://standardagentcommerceprotocol.org/related-standards/protocols/
 
 ## What this draft specifies
 
@@ -44,13 +44,13 @@ No. The path key is `/.well-known/sacp` and the server URL is `https://example.c
 
 ## Canonical discovery example
 
-The example file is [example-well-known-sacp.json](https://agentictradestandard.org/files/example-well-known-sacp.json). These are the keys it actually sets. No response schemas are added here.
+The example file is [example-well-known-sacp.json](https://standardagentcommerceprotocol.org/files/example-well-known-sacp.json). These are the keys it actually sets. No response schemas are added here.
 
 | Key | Value in the example |
 | --- | --- |
 | `protocol` | sacp |
 | `version` | 1.1.0-draft |
-| `name` | AgentHandel Standard |
+| `name` | Standard Agent Commerce Protocol |
 | `capabilities` | catalog.search, catalog.product, shipping.quote, checkout.handoff |
 | `endpoints.catalog_search` | `/wp-json/agent-commerce/v1/catalog/search` |
 | `endpoints.shipping_quote` | `/wp-json/agent-commerce/v1/shipping/quote` |
@@ -84,13 +84,13 @@ Not in the IANA Well-Known URIs registry fetched on 2 December 2026. The missing
 
 ## OpenAPI 3.1
 
-The skeleton file declares `openapi: 3.1.0`. That version string is the [OpenAPI Specification v3.1.0](https://spec.openapis.org/oas/v3.1.0), a language-agnostic description of HTTP APIs. Read the rendered skeleton at [/spec/](https://agentictradestandard.org/spec/) and the file at [/files/sacp-v1.yaml](https://agentictradestandard.org/files/sacp-v1.yaml). This page does not invent schemas.
+The skeleton file declares `openapi: 3.1.0`. That version string is the [OpenAPI Specification v3.1.0](https://spec.openapis.org/oas/v3.1.0), a language-agnostic description of HTTP APIs. Read the rendered skeleton at [/spec/](https://standardagentcommerceprotocol.org/spec/) and the file at [/files/sacp-v1.yaml](https://standardagentcommerceprotocol.org/files/sacp-v1.yaml). This page does not invent schemas.
 
-The file info title is AgentHandel Standard / SACP API, version 1.3.0-draft. Its description says catalog search, shipping quotes, and payment handoff. The server URL is `https://example.com/wp-json/agent-commerce/v1`. Success responses are descriptions only. There is no response content and no response schema.
+The file info title is Standard Agent Commerce Protocol (SACP) API, version 1.3.0-draft. Its description says catalog search, shipping quotes, and payment handoff. The server URL is `https://example.com/wp-json/agent-commerce/v1`. Success responses are descriptions only. There is no response content and no response schema.
 
 ### Which OpenAPI version does the file declare?
 
-`openapi: 3.1.0`. The human page is [/spec/](https://agentictradestandard.org/spec/) and the file is [/files/sacp-v1.yaml](https://agentictradestandard.org/files/sacp-v1.yaml).
+`openapi: 3.1.0`. The human page is [/spec/](https://standardagentcommerceprotocol.org/spec/) and the file is [/files/sacp-v1.yaml](https://standardagentcommerceprotocol.org/files/sacp-v1.yaml).
 
 ### Are response schemas in the file?
 
@@ -124,13 +124,13 @@ No. The draft files do not contain ACP, UCP, or AP2 message formats, so this pag
 
 ## ISO/TC 321
 
-The NWIP is a proposal via SIS. It is not published by ISO. LineSpotting AB prepared it in December 2026 and points the next step at [SIS](https://www.sis.se/delta-och-paverka/), which would assess national interest and route toward ISO/TC 321. The proposal text is on [/nwip/](https://agentictradestandard.org/nwip/).
+The NWIP is a proposal via SIS. It is not published by ISO. LineSpotting AB prepared it in December 2026 and points the next step at [SIS](https://www.sis.se/delta-och-paverka/), which would assess national interest and route toward ISO/TC 321. The proposal text is on [/nwip/](https://standardagentcommerceprotocol.org/nwip/).
 
 [ISO/TC 321](https://www.iso.org/committee/7145156.html) exists. Its title is Transaction assurance in E-commerce. The public roster includes Working Group 5, AI application, which is the working group the NWIP names. That fact does not make this draft an ISO work item or an adopted standard.
 
 ### Is the NWIP an ISO standard?
 
-No. It is a proposal prepared by LineSpotting AB in December 2026 for submission via SIS. Read it at [/nwip/](https://agentictradestandard.org/nwip/).
+No. It is a proposal prepared by LineSpotting AB in December 2026 for submission via SIS. Read it at [/nwip/](https://standardagentcommerceprotocol.org/nwip/).
 
 ### Does TC 321 exist?
 
@@ -138,7 +138,7 @@ Yes. ISO/TC 321 is Transaction assurance in E-commerce. Its public page lists Wo
 
 ## HTTP methods in the skeleton
 
-These are the only operations in [sacp-v1.yaml](https://agentictradestandard.org/files/sacp-v1.yaml). The server URL is `https://example.com/wp-json/agent-commerce/v1`.
+These are the only operations in [sacp-v1.yaml](https://standardagentcommerceprotocol.org/files/sacp-v1.yaml). The server URL is `https://example.com/wp-json/agent-commerce/v1`.
 
 ### GET /.well-known/sacp
 
@@ -192,7 +192,7 @@ No claim of that kind is made here. The discovery example only names ekrona, dig
 
 ## Mini FAQ
 
-### Is AgentHandel Standard an adopted ISO standard?
+### Is Standard Agent Commerce Protocol an adopted ISO standard?
 
 No. This is a December 2026 draft from LineSpotting AB. The NWIP is a proposal via SIS. ISO has not published this document.
 
@@ -214,7 +214,7 @@ No. They are not unified. The architecture says /.well-known/sacp.json or /.well
 
 ### What keys does the canonical discovery example set?
 
-protocol is sacp, version is 1.1.0-draft, and name is AgentHandel Standard. capabilities include negotiation.offer, collection.items, and checkout.handoff. payment_handoff is swish, iban, card, and crypto. identity_handoff is bankid. extensions.future_rails is ekrona and digital_euro.
+protocol is sacp, version is 1.1.0-draft, and name is Standard Agent Commerce Protocol. capabilities include negotiation.offer, collection.items, and checkout.handoff. payment_handoff is swish, iban, card, and crypto. identity_handoff is bankid. extensions.future_rails is ekrona and digital_euro.
 
 ### Does the discovery example include a product endpoint?
 

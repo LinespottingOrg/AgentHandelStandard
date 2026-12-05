@@ -1,13 +1,13 @@
-# AgentHandel Standard / SACP (Standard Agent Commerce Protocol)
+# Standard Agent Commerce Protocol (SACP)
 
-AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. The agent calls the shop API. A person does not have to browse the store.
+The Standard Agent Commerce Protocol (SACP) is an online API trade standard so an AI agent can buy on its own. The agent calls the shop API. A person does not have to browse the store. The Swedish edition is called Agenthandelstandard.
 
 **Goal**: The draft names negotiation, item collection, and purchase. Purchase is a checkout handoff for Swish, IBAN, card, or crypto. A shop may name another service. BankID is identity, not a payment. The API does not carry a card number or a private key. Draft 1.3.0. Not an ISO standard. Version 1.1.0 adds approved terms (intent binding) and an authority layer. Version 1.2.0 adds the declared agent lane and separates agentic shopping from agentic checkout. See the [changelog](CHANGELOG.md). The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card.
 
 ## Status
 - Research complete: no existing ISO standard covers agentic commerce protocols.
 - Proposed as a New Work Item to ISO/TC 321 via SIS (draft in this repository; not yet submitted).
-- The ten shop plugins are closed software. They are not in this repository. Each one costs 5 USD at https://agentictradestandard.org/plugins/ .
+- The ten shop plugins are closed software. They are not in this repository. Each one costs 5 USD at https://standardagentcommerceprotocol.org/plugins/ .
 - This draft is licensed under the [Apache License 2.0](LICENSE). Version `1.3.0-draft`. Not an ISO standard. The plugins are not.
 
 ## Documents
@@ -29,11 +29,11 @@ AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its
 
 ## Hosted documentation
 
-Live site: https://agentictradestandard.org
+Live site: https://standardagentcommerceprotocol.org
 
 The public site is the static tree in `zite_deployment/`, deployed as the Cloudflare Worker `2026-12-02-sacp-linespotting` (Pages project quota on this account is full).
 
-The canonical hostname is https://agentictradestandard.org. The Swedish edition is https://agenthandelstandard.se/sv/ (`agentictradestandard.org/sv/*` 301s there, path kept). `www.agentictradestandard.org`, `www.agenthandelstandard.se` and `sacp.linespotting.com` 301 GET and HEAD requests to the same path on the canonical host (the `sacp.linespotting.com` rule is a Cloudflare redirect rule in the linespotting.com zone). `agenttradestandard.org`, `agentictradestandard.com` and `www.agentictradestandard.com` 301 to the same path and query on `agentictradestandard.org` in `worker.js`. `standardagentcommerceprotocol.org` and its `www` host 301 to https://agentictradestandard.org/versions/ once attached as custom domains (see the commented routes in `wrangler.jsonc`). The Stripe webhook stays on `https://sacp.linespotting.com/api/stripe/webhook` and is not redirected. robots.txt does not disallow the old hosts.
+The canonical hostname is https://standardagentcommerceprotocol.org. The Swedish edition is https://agenthandelstandard.se/sv/ (`standardagentcommerceprotocol.org/sv/*` 301s there, path kept). These hosts 301 to the same path and query on `standardagentcommerceprotocol.org`: `agentictradestandard.org`, `www.agentictradestandard.org`, `agentictradestandard.com`, `www.agentictradestandard.com`, `agenttradestandard.org`, `www.agenttradestandard.org`, `www.standardagentcommerceprotocol.org`, `standardagentcommerceprotocol.com`, `www.standardagentcommerceprotocol.com`, and `sacp.linespotting.com`. `www.agenthandelstandard.se` 301s GET and HEAD to the Swedish host for `/sv/` and to the canonical host otherwise. POST `/api/stripe/webhook` is not redirected on any host, so a webhook configured on `sacp.linespotting.com` or `agentictradestandard.org` still arrives. robots.txt does not disallow the old hosts.
 
 ### Machine-readable URLs
 
@@ -53,4 +53,4 @@ Contact: info@linespotting.com
 - `python tools/build_site.py` adds the public name, FAQ, `/versions/` pages, navigation links, sitemap and `llms.txt` entries. It is idempotent. Frozen copies under `zite_deployment/versions/<version>/` are written once from the commit named in `tools/versions.json` and never rewritten.
 - `python tools/check_site.py` (needs `pip install pyyaml jsonschema`) validates the JSON Schemas and examples, the OpenAPI document, the frozen copies against git, the HTML pages and every internal link.
 - GitHub Actions runs both on every push and pull request (`.github/workflows/ci.yml`).
-- Releases: every version has a git tag `v<version>` and a GitHub prerelease with SHA-256 checksums. See https://agentictradestandard.org/versions/ .
+- Releases: every version has a git tag `v<version>` and a GitHub prerelease with SHA-256 checksums. See https://standardagentcommerceprotocol.org/versions/ .

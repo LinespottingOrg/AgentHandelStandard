@@ -1,5 +1,5 @@
 {
-  "type": "https://agentictradestandard.org/api/#err-phase_mismatch",
+  "type": "https://standardagentcommerceprotocol.org/api/#err-phase_mismatch",
   "title": "Phase mismatch",
   "status": 400,
   "code": "phase_mismatch",

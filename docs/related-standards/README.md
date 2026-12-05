@@ -1,8 +1,8 @@
 # Related standards
 
-AgentHandel / SACP is a December 2026 draft beside these specifications. It is not a replacement for them, and it is not an ISO publication.
+SACP is a December 2026 draft beside these specifications. It is not a replacement for them, and it is not an ISO publication.
 
-> Note from 1.3.0-draft: this page analyses the 1.0.0 OpenAPI skeleton (no response schemas, bodies as open objects). The OpenAPI document of 1.3.0-draft supersedes it: see [OpenAPI](https://agentictradestandard.org/spec/) and the [REST profile](https://agentictradestandard.org/api/). Statements below about the skeleton describe 1.0.0.
+> Note from 1.3.0-draft: this page analyses the 1.0.0 OpenAPI skeleton (no response schemas, bodies as open objects). The OpenAPI document of 1.3.0-draft supersedes it: see [OpenAPI](https://standardagentcommerceprotocol.org/spec/) and the [REST profile](https://standardagentcommerceprotocol.org/api/). Statements below about the skeleton describe 1.0.0.
 
 This hub opens the longer notes on answer engines, search, and discovery. The three subpages hold those notes. If a subpage is not published yet, this page is the summary.
 
@@ -86,7 +86,7 @@ The ten shop plugins are closed software. Each one costs 5 USD and is sold only 
 
 ### What does Related Standards mean?
 
-Related Standards is the map of public specifications this December 2026 draft sits beside. It is not a claim that AgentHandel or SACP replaces those specifications.
+Related Standards is the map of public specifications this December 2026 draft sits beside. It is not a claim that SACP replaces those specifications.
 
 ### What is AEO?
 
@@ -96,9 +96,9 @@ Answer engine optimization is the practice of writing a page so an answer engine
 
 Search engine optimization is the practice of making a page easy for a crawler to fetch and understand. On this site that means titles, descriptions, canonical URLs, and visible text. It is not a promise of rank.
 
-### Is the AgentHandel Standard an ISO standard?
+### Is the Standard Agent Commerce Protocol an ISO standard?
 
-No. AgentHandel / SACP is a December 2026 draft. It is not an adopted ISO standard and it is not an ISO publication.
+No. SACP is a December 2026 draft. It is not an adopted ISO standard and it is not an ISO publication.
 
 ### Where is llms.txt?
 

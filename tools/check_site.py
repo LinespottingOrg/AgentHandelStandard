@@ -130,7 +130,7 @@ for path, p in pages.items():
     for h in p.links:
         if h.startswith(SKIP) and not h.startswith('#'):
             host = re.match(r'https://([^/]+)', h)
-            if host and host.group(1) in ('agentictradestandard.org', 'agenthandelstandard.se'):
+            if host and host.group(1) in ('standardagentcommerceprotocol.org', 'agenthandelstandard.se'):
                 h = re.sub(r'^https://[^/]+', '', h) or '/'
             else:
                 continue
@@ -159,9 +159,14 @@ for f in all_html() + [ROOT + '/README.md']:
         if not re.search(r'\b(not|no|never|inte|ingen|isn\'t|whether|if)\b', ctx, re.I):
             fail('possible ISO claim in %s: %r' % (os.path.relpath(f, ROOT), ctx))
 
-# ---- worker syntax
+# ---- worker syntax and host redirects
 r = subprocess.run(['node', '--check', ROOT + '/worker.js'], capture_output=True, text=True)
 (ok if r.returncode == 0 else fail)('worker.js syntax')
+r = subprocess.run(['node', ROOT + '/tools/test_redirects.mjs'], capture_output=True, text=True)
+if r.returncode != 0:
+    fail('host redirects: ' + (r.stdout + r.stderr).strip().replace('\n', ' | ')[-500:])
+else:
+    ok('host redirects: ' + [ln for ln in r.stdout.splitlines() if ln.startswith('ok') or 'passed' in ln][-1])
 
 print('\n%d problem(s)' % len(errors))
 sys.exit(1 if errors else 0)

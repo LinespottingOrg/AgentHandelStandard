@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://agentictradestandard.org/schemas/agent-lane.schema.json",
+  "$id": "https://standardagentcommerceprotocol.org/schemas/agent-lane.schema.json",
   "title": "SACP agent lane declaration",
   "description": "How an agent identifies itself and declares its phase in the machine-readable agent lane. Added in SACP 1.2.0-draft. Sent as the request property agent, or as the headers SACP-Agent-Id, SACP-Agent-Phase and SACP-Checkout-Mode. If both are present they must match.",
   "type": "object",

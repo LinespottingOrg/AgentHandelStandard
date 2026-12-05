@@ -1,11 +1,12 @@
 /**
- * Docs site Worker for AgentHandel Standard / SACP.
+ * Docs site Worker for the Standard Agent Commerce Protocol (SACP).
  *
- * Canonical origin: https://agentictradestandard.org
+ * Canonical origin: https://standardagentcommerceprotocol.org
  *
- * sacp.linespotting.com stays attached so old links 301 to the same path
- * on the apex (Swedish /sv/ paths go straight to agenthandelstandard.se). GET and HEAD redirect. POST stays, so the Stripe webhook
- * on /api/stripe/webhook is not redirected. www redirects to the apex.
+ * Alias hosts 301 to the same path and query on the canonical origin.
+ * POST /api/stripe/webhook is not redirected on any host, so a webhook
+ * configured on sacp.linespotting.com or agentictradestandard.org still arrives.
+ * Swedish /sv/ paths on the canonical host 301 to agenthandelstandard.se.
  *
  * Static page views are served from Assets (free and unlimited) with
  * headers from zite_deployment/_headers. The Worker runs first for
@@ -17,29 +18,29 @@
 const SPEC_DISCOVERY = {
   protocol: "sacp",
   version: "1.3.0-draft",
-  name: "AgentHandel Standard",
+  name: "Standard Agent Commerce Protocol",
   role: "specification",
   description:
     "Online API trade standard so an AI agent can buy on its own. Draft 1.3.0, not an ISO standard. This host publishes the specification, not a merchant catalog. Checkout is a handoff URL. It does not create an order and it does not charge a card.",
   specification: {
-    html: "https://agentictradestandard.org/",
+    html: "https://standardagentcommerceprotocol.org/",
     html_sv: "https://agenthandelstandard.se/sv/",
-    openapi: "https://agentictradestandard.org/openapi.yaml",
-    openapi_json: "https://agentictradestandard.org/openapi.json",
-    rest_profile: "https://agentictradestandard.org/api/",
-    error_registry: "https://agentictradestandard.org/files/sacp-error-registry.json",
+    openapi: "https://standardagentcommerceprotocol.org/openapi.yaml",
+    openapi_json: "https://standardagentcommerceprotocol.org/openapi.json",
+    rest_profile: "https://standardagentcommerceprotocol.org/api/",
+    error_registry: "https://standardagentcommerceprotocol.org/files/sacp-error-registry.json",
     discovery_example:
-      "https://agentictradestandard.org/files/example-well-known-sacp.json",
-    llms: "https://agentictradestandard.org/llms.txt",
-    aeo: "https://agentictradestandard.org/aeo/",
-    approved_terms: "https://agentictradestandard.org/intent-binding/",
-    authority: "https://agentictradestandard.org/authority/",
-    schemas: "https://agentictradestandard.org/schemas/",
-    changelog: "https://agentictradestandard.org/changelog/",
-    phases: "https://agentictradestandard.org/phases/",
-    plugins: "https://agentictradestandard.org/plugins/",
-    verification: "https://agentictradestandard.org/verification/",
-    related_standards: "https://agentictradestandard.org/related-standards/",
+      "https://standardagentcommerceprotocol.org/files/example-well-known-sacp.json",
+    llms: "https://standardagentcommerceprotocol.org/llms.txt",
+    aeo: "https://standardagentcommerceprotocol.org/aeo/",
+    approved_terms: "https://standardagentcommerceprotocol.org/intent-binding/",
+    authority: "https://standardagentcommerceprotocol.org/authority/",
+    schemas: "https://standardagentcommerceprotocol.org/schemas/",
+    changelog: "https://standardagentcommerceprotocol.org/changelog/",
+    phases: "https://standardagentcommerceprotocol.org/phases/",
+    plugins: "https://standardagentcommerceprotocol.org/plugins/",
+    verification: "https://standardagentcommerceprotocol.org/verification/",
+    related_standards: "https://standardagentcommerceprotocol.org/related-standards/",
     repository: "https://github.com/LinespottingOrg/AgentHandelStandard",
   },
   publisher: {
@@ -49,7 +50,7 @@ const SPEC_DISCOVERY = {
   },
   license: "Apache-2.0",
   contact: "info@linespotting.com",
-  intended_host: "https://agentictradestandard.org",
+  intended_host: "https://standardagentcommerceprotocol.org",
 };
 
 const WELL_KNOWN = new Set([
@@ -58,7 +59,7 @@ const WELL_KNOWN = new Set([
   "/.well-known/agent-commerce",
 ]);
 
-const AUTHORITY = "https://agentictradestandard.org";
+const AUTHORITY = "https://standardagentcommerceprotocol.org";
 
 function esc(value) {
   return String(value).replace(/[&<>"]/g, (ch) => ({
@@ -113,7 +114,7 @@ function page(title, description, main, path = "/verification/", label = "Verifi
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
-  <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
+  <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>SACP</a>
   <span class="draft">${esc(label)}</span>
 </header>
 <div class="sheet">
@@ -153,10 +154,10 @@ function verificationPage(error) {
   const notice = error ? `<p class="note">${esc(error)}</p>` : "";
   return page(
     "Verification mark — 5 USD",
-    "The AgentHandel Verification Mark costs 5 USD and is issued only on this site. A certificate is valid only while this site lists its id.",
+    "The SACP Verification Mark costs 5 USD and is issued only on this site. A certificate is valid only while this site lists its id.",
     `<p class="kicker">Certificate</p>
     <h1>Verification mark</h1>
-    <p class="lede">The AgentHandel Verification Mark costs 5 USD. LineSpotting AB issues it only on this site. A certificate is valid only while this site lists that certificate id. A copied image is not a certificate.</p>
+    <p class="lede">The SACP Verification Mark costs 5 USD. LineSpotting AB issues it only on this site. A certificate is valid only while this site lists that certificate id. A copied image is not a certificate.</p>
     <p>It is not an ISO certification. The open standard stays free to read. The plugins stay closed. Each plugin costs 5 USD on the plugins page. This mark is a separate paid certificate.</p>
     ${notice}
     <form class="buy" method="post" action="/api/verification/checkout">
@@ -244,7 +245,7 @@ function markSvg(record) {
   <rect width="240" height="240" rx="28" fill="#163A5F"/>
   <circle cx="120" cy="92" r="46" fill="none" stroke="#c6a15b" stroke-width="6"/>
   <path d="M100 92 l14 14 26-30" fill="none" stroke="#f7f4ee" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="120" y="162" text-anchor="middle" fill="#f7f4ee" font-family="Georgia, serif" font-size="18">AgentHandel</text>
+  <text x="120" y="162" text-anchor="middle" fill="#f7f4ee" font-family="Georgia, serif" font-size="18">SACP</text>
   <text x="120" y="184" text-anchor="middle" fill="#c6a15b" font-family="Segoe UI, sans-serif" font-size="13">${label}</text>
   <text x="120" y="206" text-anchor="middle" fill="#f7f4ee" font-family="Segoe UI, sans-serif" font-size="11">${shop}</text>
   <text x="120" y="224" text-anchor="middle" fill="#d9d0c2" font-family="Consolas, monospace" font-size="9">${id}</text>
@@ -383,14 +384,14 @@ async function handleVerification(request, env, url) {
     if (path.startsWith("/api/") || request.headers.get("accept") === "application/json") {
       return new Response(JSON.stringify(body), { status: 200, headers: JSON_HEADERS });
     }
-    const embed = `<a href="${AUTHORITY}/verify/${record.id}"><img src="${AUTHORITY}/mark/${record.id}.svg" width="240" height="240" alt="AgentHandel Verification Mark"></a>`;
+    const embed = `<a href="${AUTHORITY}/verify/${record.id}"><img src="${AUTHORITY}/mark/${record.id}.svg" width="240" height="240" alt="SACP Verification Mark"></a>`;
     return page(
       "Certificate " + record.id,
-      record.shop_name + " holds an AgentHandel Verification Mark. It is valid only on this site.",
+      record.shop_name + " holds an SACP Verification Mark. It is valid only on this site.",
       `<p class="kicker">Valid</p>
       <h1>${esc(record.shop_name)}</h1>
       <p class="lede">This certificate is valid. It is valid only on this site.</p>
-      <p><img src="/mark/${esc(record.id)}.svg" width="240" height="240" alt="AgentHandel Verification Mark"></p>
+      <p><img src="/mark/${esc(record.id)}.svg" width="240" height="240" alt="SACP Verification Mark"></p>
       <ul class="clean">
         <li>Id: <code>${esc(record.id)}</code></li>
         <li>Shop: <a href="${esc(record.shop_url)}">${esc(record.shop_url)}</a></li>
@@ -753,21 +754,39 @@ const JSON_HEADERS = {
   "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
 };
 
-// Alias domains: 301 to the same path on the canonical home.
+// Alias domains: 301 to the same path and query on the canonical home.
+// standardagentcommerceprotocol.org itself is not an alias; it serves the site.
 const ALIAS_HOSTS = new Set([
-  "agenttradestandard.org",
-  "www.agenttradestandard.org",
-  // Registered later (see wrangler.jsonc): the .com alias keeps the path.
+  "agentictradestandard.org",
+  "www.agentictradestandard.org",
   "agentictradestandard.com",
   "www.agentictradestandard.com",
+  "agenttradestandard.org",
+  "www.agenttradestandard.org",
+  "www.standardagentcommerceprotocol.org",
+  "standardagentcommerceprotocol.com",
+  "www.standardagentcommerceprotocol.com",
+  "sacp.linespotting.com",
 ]);
-// The long-name domain is the official record of versions: 301 to the versions page.
-const VERSIONS_HOSTS = new Set(["standardagentcommerceprotocol.org", "www.standardagentcommerceprotocol.org"]);
-const CANONICAL_HOST = "agentictradestandard.org";
+const CANONICAL_HOST = "standardagentcommerceprotocol.org";
 const SWEDISH_HOST = "agenthandelstandard.se";
 
 function isSwedishPath(pathname) {
   return pathname === "/sv" || pathname.startsWith("/sv/");
+}
+
+// Server-to-server calls are never 301'd, on the canonical host or on any alias:
+// Stripe posts the webhook here, and the shop.linespotting.com Worker calls /api/shop/*
+// on agentictradestandard.org with a bearer token (a redirect would drop the body and the token).
+function isServerToServer(request, url) {
+  if (request.method === "POST" && url.pathname === "/api/stripe/webhook") return true;
+  return url.pathname.startsWith("/api/shop/");
+}
+
+function redirectTo(url, hostname) {
+  url.hostname = hostname;
+  url.protocol = "https:";
+  return Response.redirect(url.toString(), 301);
 }
 
 export default {
@@ -775,33 +794,18 @@ export default {
     const url = new URL(request.url);
     const readOnly = request.method === "GET" || request.method === "HEAD";
 
-    if (VERSIONS_HOSTS.has(url.hostname) && readOnly) {
-      return Response.redirect("https://" + CANONICAL_HOST + "/versions/", 301);
-    }
-    if (ALIAS_HOSTS.has(url.hostname) && readOnly) {
-      url.hostname = CANONICAL_HOST;
-      url.protocol = "https:";
-      return Response.redirect(url.toString(), 301);
-    }
-    if (url.hostname === "www." + CANONICAL_HOST && readOnly) {
-      url.hostname = CANONICAL_HOST;
-      url.protocol = "https:";
-      return Response.redirect(url.toString(), 301);
-    }
-    // The Swedish edition lives on the .se host: /sv/* on the canonical host 301s there, path kept.
-    if (url.hostname === CANONICAL_HOST && isSwedishPath(url.pathname) && readOnly) {
-      url.hostname = SWEDISH_HOST;
-      url.protocol = "https:";
-      if (url.pathname === "/sv") url.pathname = "/sv/";
-      return Response.redirect(url.toString(), 301);
-    }
-    const oldHost = url.hostname === "www.agenthandelstandard.se" || url.hostname === "sacp.linespotting.com";
-    const webhook = url.hostname === "sacp.linespotting.com" && url.pathname === "/api/stripe/webhook";
-    if (oldHost && !webhook && (request.method === "GET" || request.method === "HEAD")) {
-      // Swedish pages stay on the .se host; everything else goes to the canonical .org home, path kept.
-      url.hostname = isSwedishPath(url.pathname) ? SWEDISH_HOST : CANONICAL_HOST;
-      url.protocol = "https:";
-      return Response.redirect(url.toString(), 301);
+    if (!isServerToServer(request, url)) {
+      if (ALIAS_HOSTS.has(url.hostname)) {
+        return redirectTo(url, CANONICAL_HOST);
+      }
+      if (url.hostname === "www." + SWEDISH_HOST && readOnly) {
+        return redirectTo(url, isSwedishPath(url.pathname) ? SWEDISH_HOST : CANONICAL_HOST);
+      }
+      // The Swedish edition lives on the .se host: /sv/* on the canonical host 301s there, path kept.
+      if (url.hostname === CANONICAL_HOST && isSwedishPath(url.pathname) && readOnly) {
+        if (url.pathname === "/sv") url.pathname = "/sv/";
+        return redirectTo(url, SWEDISH_HOST);
+      }
     }
     if (WELL_KNOWN.has(url.pathname)) {
       if (request.method === "OPTIONS") {
