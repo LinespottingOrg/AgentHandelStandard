@@ -12,7 +12,7 @@ Added in `1.2.0-draft`. The fields are optional. A shop that does not advertise 
 
 ## The declared agent lane
 
-The agent lane is the shop API itself, used by an agent that identifies as an agent. The agent does not pretend to be a person browsing the HTML store. Every request in that lane declares who the agent is and which phase it is in. Schema: [`/schemas/agent-lane.schema.json`](https://agentictradestandard.org/schemas/agent-lane.schema.json).
+The agent lane is the shop API itself, used by an agent that identifies as an agent. The agent does not pretend to be a person browsing the HTML store. Every request in that lane declares who the agent is and which phase it is in. Schema: [`/schemas/agent-lane.schema.json`](https://standardagentcommerceprotocol.org/schemas/agent-lane.schema.json).
 
 On `POST` the declaration is the object `agent` in the JSON body, the headers, or both. On `GET` it is the headers. If a body and a header are both present, they must match or the shop answers 400 `phase_conflict`.
 
@@ -54,13 +54,13 @@ A checkout request must declare `checkout_mode`.
 | Mode | What happens |
 |---|---|
 | `human_handoff` | The shop issues a handoff URL for Swish, IBAN, card, crypto, or another name it declares. A person confirms the payment. This is the default, and the only mode in 1.0.0 and 1.1.0. The API does not carry a card number or a private key. |
-| `autonomous` | The agent asks the shop to commit without a further human payment confirmation. A shop may offer this only when it advertises the capability `checkout.autonomous`, the request carries approved terms, and a mandate covers those exact terms. See [approved terms](https://agentictradestandard.org/intent-binding/) and [authority](https://agentictradestandard.org/authority/). A shop that does not advertise the capability answers 403 `autonomous_not_offered`. |
+| `autonomous` | The agent asks the shop to commit without a further human payment confirmation. A shop may offer this only when it advertises the capability `checkout.autonomous`, the request carries approved terms, and a mandate covers those exact terms. See [approved terms](https://standardagentcommerceprotocol.org/intent-binding/) and [authority](https://standardagentcommerceprotocol.org/authority/). A shop that does not advertise the capability answers 403 `autonomous_not_offered`. |
 
 Autonomous checkout does not change who is merchant of record, and it does not let the API carry a card number or a private key. The payment credential stays with the shop or the payment service the mandate names.
 
 ## Discovery first: shopping without checkout
 
-A shop does not have to build checkout to take part. It can implement the shopping phase alone: discovery, catalog, product, availability, the shipping quote and the current terms an agent can read. That is conformance level `rest-core` of the [REST profile](https://agentictradestandard.org/api/#conformance). Added in `1.3.0-draft` from community feedback.
+A shop does not have to build checkout to take part. It can implement the shopping phase alone: discovery, catalog, product, availability, the shipping quote and the current terms an agent can read. That is conformance level `rest-core` of the [REST profile](https://standardagentcommerceprotocol.org/api/#conformance). Added in `1.3.0-draft` from community feedback.
 
 - The shop advertises `catalog.search`, `catalog.product` and, if it has them, `shipping.quote`. It does not advertise `checkout.handoff`.
 - No signatures, no mandate and no idempotency are required for shopping. The shop still needs TLS, problem+json errors, pagination and rate limits.
@@ -78,8 +78,8 @@ A shop does not have to build checkout to take part. It can implement the shoppi
 ## What checkout requires
 
 - The agent must identify itself, and `agent_phase` must be `checkout`. A call to `/checkout/prepare` labelled `shopping` is refused with 400 `phase_mismatch`. A shopping path that would commit is refused the same way.
-- Intent binding applies. The request carries `approved_terms`, the shop re-quotes, and a material change voids the approval and issues no handoff. See [approved terms](https://agentictradestandard.org/intent-binding/).
-- Authority applies where the shop advertises it. The mandate must cover the exact bound terms before the handoff is issued and again at the commit point. See [authority](https://agentictradestandard.org/authority/).
+- Intent binding applies. The request carries `approved_terms`, the shop re-quotes, and a material change voids the approval and issues no handoff. See [approved terms](https://standardagentcommerceprotocol.org/intent-binding/).
+- Authority applies where the shop advertises it. The mandate must cover the exact bound terms before the handoff is issued and again at the commit point. See [authority](https://standardagentcommerceprotocol.org/authority/).
 - `checkout_mode` must be declared. `autonomous` additionally requires the capability `checkout.autonomous` and a covering mandate.
 - Fraud and risk signals are required at checkout. The shop, or the fraud process it uses, records at least the agent id, the phase, the checkout mode, the terms hash, the mandate id when one is present, the request origin and timing, and any risk score the shop already uses for a person. These records are labelled `checkout`.
 
@@ -114,13 +114,13 @@ A shop **should** pass these signals to its PSP or bank screening, in the refere
 | Mandate id | `agent_reference.mandate_id` | Baseline per mandate. Links the payment to the authority. |
 | Phase | `agent_phase` | Shopping and checkout are scored apart. |
 | Checkout mode | `checkout_mode` | Autonomous checkout gets a stricter playbook than human handoff. |
-| Compact reference | `agent_reference.ref` | One string that fits a payment reference. See the [agent reference](https://agentictradestandard.org/api/#agent-reference). |
+| Compact reference | `agent_reference.ref` | One string that fits a payment reference. See the [agent reference](https://standardagentcommerceprotocol.org/api/#agent-reference). |
 
 ## How this ties to approved terms and authority
 
-A terms snapshot may be built during shopping. A customer, or an approver, may approve it then. That approval stays bound to the `terms_hash`. It becomes a commit only at checkout, when the shop re-quotes and compares the live terms with the snapshot. See [re-quote at checkout](https://agentictradestandard.org/intent-binding/#requote).
+A terms snapshot may be built during shopping. A customer, or an approver, may approve it then. That approval stays bound to the `terms_hash`. It becomes a commit only at checkout, when the shop re-quotes and compares the live terms with the snapshot. See [re-quote at checkout](https://standardagentcommerceprotocol.org/intent-binding/#requote).
 
-A mandate may already be presented during shopping, so the agent only sees items inside its scope. The shop must not treat that presentation as authority to commit. The mandate is checked against the exact bound terms at `/checkout/prepare` and again at the commit point. See [policy-bound execution](https://agentictradestandard.org/authority/#execution).
+A mandate may already be presented during shopping, so the agent only sees items inside its scope. The shop must not treat that presentation as authority to commit. The mandate is checked against the exact bound terms at `/checkout/prepare` and again at the commit point. See [policy-bound execution](https://standardagentcommerceprotocol.org/authority/#execution).
 
 ## Discovery
 
@@ -167,7 +167,7 @@ A shop advertises the lane as the capability `agent.lane`. Autonomous checkout i
 
 ## Error bodies
 
-Schema: [`/schemas/agent-lane-outcomes.schema.json`](https://agentictradestandard.org/schemas/agent-lane-outcomes.schema.json).
+Schema: [`/schemas/agent-lane-outcomes.schema.json`](https://standardagentcommerceprotocol.org/schemas/agent-lane-outcomes.schema.json).
 
 | Result | HTTP | Body |
 |---|---|---|
@@ -181,7 +181,7 @@ Example of a 400 when `/checkout/prepare` is labelled shopping:
 
 ```json
 {
-  "type": "https://agentictradestandard.org/api/#err-phase_mismatch",
+  "type": "https://standardagentcommerceprotocol.org/api/#err-phase_mismatch",
   "title": "Phase mismatch",
   "status": 400,
   "code": "phase_mismatch",

@@ -165,9 +165,9 @@ def build_pages():
         body = '%s\n    <h2 id="verify">%s</h2>\n    <p>%s</p>\n    <h2 id="stamp-holders">%s</h2>\n    <p>%s</p>\n    <h2 id="machines">%s</h2>\n    <p>%s</p>' % (
             table, how_t, how, stamp_t, stamp, mach_t, mach)
         if lang == 'en':
-            out = page('en', '/versions/', 'Versions — Agentic Trade Standard (SACP)',
+            out = page('en', '/versions/', 'Versions — Standard Agent Commerce Protocol (SACP)',
                        'All released drafts of the Standard Agent Commerce Protocol (SACP), also called Agentic Trade Standard: status, date, changelog, git tag and SHA-256 checksums of the frozen specification files.',
-                       'Version history', intro, body, h1='Versions', graph_name='SACP versions', site_name='Agentic Trade Standard',
+                       'Version history', intro, body, h1='Versions', graph_name='SACP versions', site_name='Standard Agent Commerce Protocol',
                        alt={'en': EN_HOST + '/versions/', 'sv': SV_HOST + '/sv/versioner/', 'x-default': EN_HOST + '/versions/'},
                        note='LineSpotting AB · Open draft. Not an ISO standard. License: Apache License 2.0.')
             wr(Z + '/versions/index.html', out)
@@ -195,11 +195,11 @@ def build_pages():
             (' ' + esc(v['note_en'])) if v['note_en'] else '')
         warn = ('' if ver == cur else '    <p class="note">This version is superseded. The current draft is <a href="/versions/%s/">%s</a>.</p>\n' % (cur, cur))
         body = '%s%s\n    <h2 id="files">Files and SHA-256 checksums</h2>\n%s\n    <p><a href="/versions/">All versions</a></p>' % (warn, meta, table)
-        out = page('en', '/versions/%s/' % ver, 'Frozen copy of %s — Agentic Trade Standard (SACP)' % ver,
+        out = page('en', '/versions/%s/' % ver, 'Frozen copy of %s — Standard Agent Commerce Protocol (SACP)' % ver,
                    'Frozen, permanent copy of the Standard Agent Commerce Protocol (SACP) %s with SHA-256 checksums of every specification file. Open draft. Not an ISO standard.' % ver,
                    'Frozen copy · %s' % status(v, cur, 'en'),
                    'A permanent copy of the specification files of %s, as committed at the tagged commit. It is never edited. Open draft. Not an ISO standard.' % ver,
-                   body, h1=ver, graph_name='SACP %s frozen copy' % ver, site_name='Agentic Trade Standard',
+                   body, h1=ver, graph_name='SACP %s frozen copy' % ver, site_name='Standard Agent Commerce Protocol',
                    alt={'en': EN_HOST + '/versions/%s/' % ver},
                    note='LineSpotting AB · Apache License 2.0.')
         wr('%s/%s/index.html' % (VDIR, ver), out)

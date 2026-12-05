@@ -4,7 +4,7 @@ import glob, html, json, os, re, subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 Z = os.path.join(ROOT, 'zite_deployment')
-EN_HOST = 'https://agentictradestandard.org'
+EN_HOST = 'https://standardagentcommerceprotocol.org'
 SV_HOST = 'https://agenthandelstandard.se'
 GH = 'https://github.com/LinespottingOrg/AgentHandelStandard'
 VERSION = open(os.path.join(ROOT, 'VERSION'), encoding='utf-8').read().strip()
@@ -57,7 +57,7 @@ def footer_block(lang):
 
 
 def page(lang, path, title, desc, kicker, lede, body, *, h1=None, alt=None, faq=None, graph_name=None, note='', og_title=None,
-         site_name='AgentHandel Standard'):
+         site_name=None):
     """Render a page in the same template as the generated pages. `alt` maps hreflang -> absolute URL."""
     host = SV_HOST if lang == 'sv' else EN_HOST
     canon = host + path
@@ -65,18 +65,21 @@ def page(lang, path, title, desc, kicker, lede, body, *, h1=None, alt=None, faq=
     nav_label = 'Dokument' if lang == 'sv' else 'Documents'
     skip = 'Hoppa till innehållet' if lang == 'sv' else 'Skip to content'
     home = '/sv/' if lang == 'sv' else '/'
+    brand = 'Agenthandelstandard' if lang == 'sv' else 'SACP'
+    if site_name is None:
+        site_name = 'Agenthandelstandard' if lang == 'sv' else 'Standard Agent Commerce Protocol'
     t = og_title or title
-    og_alt = ('AgentHandel Standard. En online-API-handelsstandard så att en AI-agent kan köpa på egen hand. Utkast. Inga priser.'
+    og_alt = ('Agenthandelstandard. En online-API-handelsstandard så att en AI-agent kan köpa på egen hand. Utkast. Inga priser.'
               if lang == 'sv' else
-              'Agentic Trade Standard, Standard Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.')
+              'Standard Agent Commerce Protocol (SACP). A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.')
     alts = ''
     if alt:
         alts = '\n'.join('<link rel="alternate" hreflang="%s" href="%s">' % (k, v) for k, v in alt.items()) + '\n'
     org = {"@type": "Organization", "@id": "https://linespotting.com/#organization", "name": "LineSpotting AB",
            "url": "https://linespotting.com", "email": "info@linespotting.com", "logo": EN_HOST + "/apple-touch-icon.png",
            "sameAs": ["https://github.com/LinespottingOrg"]}
-    site = {"@type": "WebSite", "@id": EN_HOST + "/#website", "name": "Agentic Trade Standard",
-            "alternateName": ["Standard Agent Commerce Protocol", "SACP", "AgentHandel Standard"], "url": EN_HOST + "/",
+    site = {"@type": "WebSite", "@id": EN_HOST + "/#website", "name": "Standard Agent Commerce Protocol",
+            "alternateName": ["SACP", "Agentic Trade Standard", "Agenthandelstandard"], "url": EN_HOST + "/",
             "inLanguage": ["en", "sv"], "publisher": {"@id": "https://linespotting.com/#organization"}}
     art = {"@type": "TechArticle", "@id": canon + "#article", "headline": title, "name": graph_name or title, "description": desc,
            "url": canon, "inLanguage": lang, "datePublished": TODAY, "dateModified": TODAY, "isAccessibleForFree": True,
@@ -139,7 +142,7 @@ def page(lang, path, title, desc, kicker, lede, body, *, h1=None, alt=None, faq=
 <body>
 <a class="skip" href="#main">%(skip)s</a>
 <header class="top">
-  <a class="brand" href="%(home)s"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
+  <a class="brand" href="%(home)s"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>%(brand)s</a>
   <div class="top-meta">
     <span class="draft">SACP · %(version)s</span>
     <nav class="langs" aria-label="%(lang_label)s">
@@ -159,7 +162,7 @@ def page(lang, path, title, desc, kicker, lede, body, *, h1=None, alt=None, faq=
 %(footer)s
 </body>
 </html>
-''' % dict(lang=lang, t_esc=esc(t), d_esc=esc(desc), canon=canon, alts=alts, en=EN_HOST, og_alt=og_alt, site_name=site_name,
+''' % dict(lang=lang, t_esc=esc(t), d_esc=esc(desc), canon=canon, alts=alts, en=EN_HOST, og_alt=og_alt, site_name=site_name, brand=brand,
            locale=locale, loc_alt=loc_alt, ld=ld, skip=skip, home=home, version=VERSION, lang_label=lang_label, langs=langs,
            nav=nav, kicker=kicker, h1=html.escape(h1 or title.split(' — ')[0]), lede=lede, body=body, note_html=note_html,
            footer=footer_block(lang))

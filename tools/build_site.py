@@ -14,39 +14,55 @@ def build_home():
     # English home: public name next to the long name.
     p = Z + '/index.html'
     s = rd(p)
-    title = 'Agentic Trade Standard (SACP) — Standard Agent Commerce Protocol for AI agents'
+    title = 'Standard Agent Commerce Protocol (SACP)'
     s = re.sub(r'<title>.*?</title>', '<title>%s</title>' % esc(title), s, count=1)
     s = re.sub(r'(<meta (?:property="og:title"|name="twitter:title") content=")[^"]*(")', lambda m: m.group(1) + esc(title) + m.group(2), s)
-    s = s.replace('<p class="kicker">Standard Agent Commerce Protocol</p>\n    <h1>AgentHandel Standard</h1>\n    <p class="lede">An online API trade standard so an AI agent can buy on its own.',
-                  '<p class="kicker">Standard Agent Commerce Protocol (SACP)</p>\n    <h1>Agentic Trade Standard</h1>\n    <p class="lede">An open draft API standard so an AI agent can buy on its own. The Standard Agent Commerce Protocol (SACP), also called the Agentic Trade Standard, is published by LineSpotting AB. The Swedish edition is called AgentHandel Standard.')
-    s = s.replace('"@type":"WebSite","@id":"https://agentictradestandard.org/#website","name":"AgentHandel Standard","alternateName":"Standard Agent Commerce Protocol"',
-                  '"@type":"WebSite","@id":"https://agentictradestandard.org/#website","name":"Agentic Trade Standard","alternateName":["Standard Agent Commerce Protocol","SACP","AgentHandel Standard"]')
-    s = s.replace('"headline":"AgentHandel Standard","name":"Standard Agent Commerce Protocol"', '"headline":"Agentic Trade Standard","name":"Standard Agent Commerce Protocol (SACP)"')
-    s = s.replace('content="AgentHandel Standard. An online API trade standard so an AI agent can buy on its own. Draft. No prices."',
-                  'content="Agentic Trade Standard, Standard Agent Commerce Protocol. An open draft so an AI agent can buy on its own. No prices."')
-    s = s.replace('<meta property="og:site_name" content="AgentHandel Standard">', '<meta property="og:site_name" content="Agentic Trade Standard">')
-    s = s.replace('The public host is https://agentictradestandard.org.</p>',
-                  'The main site is https://agentictradestandard.org. The Swedish edition is at <a href="https://agenthandelstandard.se/sv/">agenthandelstandard.se/sv/</a>. Questions and answers are on the <a href="/faq/">FAQ</a>. Every version is listed on <a href="/versions/">Versions</a>.</p>')
+    s = s.replace('<h1>Agentic Trade Standard</h1>', '<h1>Standard Agent Commerce Protocol</h1>')
+    s = s.replace('<h1>AgentHandel Standard</h1>', '<h1>Standard Agent Commerce Protocol</h1>')
+    s = s.replace('"name":"Agentic Trade Standard"', '"name":"Standard Agent Commerce Protocol"')
+    s = s.replace('"name":"AgentHandel Standard"', '"name":"Standard Agent Commerce Protocol"')
+    s = s.replace('"headline":"Agentic Trade Standard"', '"headline":"Standard Agent Commerce Protocol"')
+    s = s.replace('"headline":"AgentHandel Standard"', '"headline":"Standard Agent Commerce Protocol"')
+    s = s.replace('"alternateName":["Standard Agent Commerce Protocol","SACP","AgentHandel Standard"]',
+                  '"alternateName":["SACP","Agentic Trade Standard","Agenthandelstandard"]')
+    s = s.replace('<meta property="og:site_name" content="Agentic Trade Standard">',
+                  '<meta property="og:site_name" content="Standard Agent Commerce Protocol">')
+    s = s.replace('<meta property="og:site_name" content="AgentHandel Standard">',
+                  '<meta property="og:site_name" content="Standard Agent Commerce Protocol">')
+    s = s.replace('The Swedish edition is called AgentHandel Standard.',
+                  'The Swedish edition is called Agenthandelstandard.')
+    s = s.replace('>AgentHandel</a>', '>SACP</a>')
+    s = s.replace('content="Agentic Trade Standard, Standard Agent Commerce Protocol. An open draft so an AI agent can buy on its own. No prices."',
+                  'content="Standard Agent Commerce Protocol (SACP). An open draft so an AI agent can buy on its own. No prices."')
+    s = s.replace('The public host is https://standardagentcommerceprotocol.org.</p>',
+                  'The main site is https://standardagentcommerceprotocol.org. The Swedish edition is at <a href="https://agenthandelstandard.se/sv/">agenthandelstandard.se/sv/</a>. Questions and answers are on the <a href="/faq/">FAQ</a>. Every version is listed on <a href="/versions/">Versions</a>.</p>')
     wr(p, s)
 
     # Swedish home: plugin status as on the English page, footer note names the main site.
     p = Z + '/sv/index.html'
     s = rd(p)
     s = s.replace('      <li>Referensimplementation planeras som ett tillägg till WordPress / WooCommerce.</li>\n',
-                  '      <li>De tio butiksinsticksprogrammen (referensimplementationer för tio plattformar) är sluten programvara. Vart och ett kostar 5 USD och säljs bara på <a href="https://agentictradestandard.org/plugins/">agentictradestandard.org</a>.</li>\n'
-                  '      <li>Verifieringsmärket kostar 5 USD och utfärdas bara på agentictradestandard.org. Ett certifikat gäller bara så länge den webbplatsen listar dess id.</li>\n')
+                  '      <li>De tio butiksinsticksprogrammen (referensimplementationer för tio plattformar) är sluten programvara. Vart och ett kostar 5 USD och säljs bara på <a href="https://standardagentcommerceprotocol.org/plugins/">standardagentcommerceprotocol.org</a>.</li>\n'
+                  '      <li>Verifieringsmärket kostar 5 USD och utfärdas bara på standardagentcommerceprotocol.org. Ett certifikat gäller bara så länge den webbplatsen listar dess id.</li>\n')
     s = s.replace('      <li>Licens: <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>. Version 1.3.0-draft. December 2026.</li>',
                   '      <li>Licens: <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>. Version %s. December 2026. Inte en ISO-standard.</li>' % VERSION)
     s = s.replace('Det publika värdnamnet är agenthandelstandard.se.</p>',
-                  'Huvudsajten är <a href="https://agentictradestandard.org/">agentictradestandard.org</a>. Den svenska utgåvan finns på agenthandelstandard.se/sv/. Alla versioner listas på <a href="/sv/versioner/">Versioner</a>.</p>')
-    s = s.replace('<p class="kicker">Standard Agent Commerce Protocol</p>', '<p class="kicker">Standard Agent Commerce Protocol (SACP) · Agentic Trade Standard</p>')
+                  'Huvudsajten är <a href="https://standardagentcommerceprotocol.org/">standardagentcommerceprotocol.org</a>. Den svenska utgåvan finns på agenthandelstandard.se/sv/. Alla versioner listas på <a href="/sv/versioner/">Versioner</a>.</p>')
+    s = s.replace('<h1>AgentHandel Standard</h1>', '<h1>Agenthandelstandard</h1>')
+    s = s.replace('>AgentHandel</a>', '>Agenthandelstandard</a>')
+    s = s.replace('<meta property="og:site_name" content="AgentHandel Standard">',
+                  '<meta property="og:site_name" content="Agenthandelstandard">')
+    s = s.replace('AgentHandel (SACP)', 'Agenthandelstandard (SACP)')
+    s = s.replace('(AgentHandel Standard på svenska)', '(Agenthandelstandard på svenska)')
+    s = s.replace('"headline":"AgentHandel Standard"', '"headline":"Agenthandelstandard"')
+    s = s.replace('"name":"AgentHandel Standard"', '"name":"Agenthandelstandard"')
     wr(p, s)
 
 
 # ----------------------------------------------------------------------------- FAQ
 FAQ = [
  ('what-is-sacp', 'What is the Standard Agent Commerce Protocol (SACP)?',
-  'SACP, also called the Agentic Trade Standard, is an open draft specification published by LineSpotting AB. An AI agent calls a shop\'s API to search a catalog, get a shipping quote, negotiate, collect items and start a purchase. The purchase is a checkout handoff for Swish, IBAN, card or crypto. The current draft is %s. The Swedish edition is called AgentHandel Standard.' % VERSION),
+  'SACP, also called the Agentic Trade Standard, is an open draft specification published by LineSpotting AB. An AI agent calls a shop\'s API to search a catalog, get a shipping quote, negotiate, collect items and start a purchase. The purchase is a checkout handoff for Swish, IBAN, card or crypto. The current draft is %s. The Swedish edition is called Agenthandelstandard.' % VERSION),
  ('acp-difference', 'How is SACP different from the Agentic Commerce Protocol (ACP) by Stripe and OpenAI?',
   'They are separate protocols from different publishers, and SACP is not affiliated with Stripe or OpenAI. The <a href="https://github.com/agentic-commerce-protocol/agentic-commerce-protocol">Agentic Commerce Protocol (ACP)</a> is described by its maintainers as an open standard, maintained by OpenAI and Stripe, under the Apache 2.0 license; it powers Instant Checkout in ChatGPT and is built so that an agent passes a secure payment token to the business. In SACP the purchase is a checkout handoff: the API returns a checkout URL, carries no card number, creates no order, and a person confirms the payment unless a shop offers autonomous checkout under a signed mandate. See <a href="/related-standards/protocols/">related standards</a>.'),
  ('iso', 'Is SACP an ISO standard?',
@@ -64,9 +80,9 @@ def build_faq():
         body.append('    <h2 id="%s">%s</h2>\n    <p>%s</p>' % (i, esc(q), a))
     desc = ('Answers about the Standard Agent Commerce Protocol (SACP), also called Agentic Trade Standard: what it is, how it differs '
             'from the Agentic Commerce Protocol by Stripe and OpenAI, that it is not an ISO standard, its license and how to give feedback.')
-    out = page('en', '/faq/', 'FAQ — Agentic Trade Standard (SACP)', desc, 'Questions',
+    out = page('en', '/faq/', 'FAQ — Standard Agent Commerce Protocol (SACP)', desc, 'Questions',
                'Short answers about the Standard Agent Commerce Protocol (SACP), also called the Agentic Trade Standard. An open draft. Not an ISO standard.',
-               '\n'.join(body), h1='FAQ', faq=FAQ, graph_name='SACP FAQ', site_name='Agentic Trade Standard',
+               '\n'.join(body), h1='FAQ', faq=FAQ, graph_name='SACP FAQ', site_name='Standard Agent Commerce Protocol',
                note='LineSpotting AB · %s. Open draft. Not an ISO standard.' % VERSION)
     wr(Z + '/faq/index.html', out)
 

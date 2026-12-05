@@ -1,6 +1,6 @@
 {
-  "name": "AgentHandel Standard",
-  "short_name": "AgentHandel",
+  "name": "Standard Agent Commerce Protocol",
+  "short_name": "SACP",
   "description": "Online API trade standard so an AI agent can buy on its own. Draft 1.3.0, not an ISO standard.",
   "icons": [
     {
@@ -20,5 +20,5 @@
   "start_url": "/",
   "scope": "/",
   "lang": "en",
-  "id": "https://agentictradestandard.org/"
+  "id": "https://standardagentcommerceprotocol.org/"
 }

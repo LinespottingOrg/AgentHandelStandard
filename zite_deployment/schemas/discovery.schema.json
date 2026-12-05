@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://agentictradestandard.org/schemas/discovery.schema.json",
+  "$id": "https://standardagentcommerceprotocol.org/schemas/discovery.schema.json",
   "title": "SACP discovery document",
   "description": "Shop discovery document served at /.well-known/sacp.json (alias /.well-known/agent-commerce). Added in SACP 1.3.0-draft. Unknown members are allowed so that extensions do not break clients.",
   "type": "object",

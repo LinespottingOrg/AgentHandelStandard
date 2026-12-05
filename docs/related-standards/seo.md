@@ -1,10 +1,10 @@
-# SEO standards — AgentHandel Standard
+# SEO standards — Standard Agent Commerce Protocol
 
-Canonical: https://agentictradestandard.org/related-standards/seo/
+Canonical: https://standardagentcommerceprotocol.org/related-standards/seo/
 
-> Note from 1.3.0-draft: this page analyses the 1.0.0 OpenAPI skeleton (no response schemas, bodies as open objects). The OpenAPI document of 1.3.0-draft supersedes it: see [OpenAPI](https://agentictradestandard.org/spec/) and the [REST profile](https://agentictradestandard.org/api/). Statements below about the skeleton describe 1.0.0.
+> Note from 1.3.0-draft: this page analyses the 1.0.0 OpenAPI skeleton (no response schemas, bodies as open objects). The OpenAPI document of 1.3.0-draft supersedes it: see [OpenAPI](https://standardagentcommerceprotocol.org/spec/) and the [REST profile](https://standardagentcommerceprotocol.org/api/). Statements below about the skeleton describe 1.0.0.
 
-Description: SEO for the AgentHandel draft: sitemaps, robots.txt, canonical URLs, preview tags, and structured data. A December 2026 draft, not a ranking claim.
+Description: SEO for the SACP draft: sitemaps, robots.txt, canonical URLs, preview tags, and structured data. A December 2026 draft, not a ranking claim.
 
 Kicker: Related Standards
 
@@ -28,7 +28,7 @@ Publish one sitemap at the root of the host you want crawled, list only real htt
 
 ### What this draft does
 
-This site publishes `/sitemap.xml`. The file is a 0.9 urlset. It lists six `loc` values and no optional tags: the home page, architecture, NWIP, the API skeleton, discovery, and terms, all on `https://agentictradestandard.org/`. `/robots.txt` points at that sitemap. The file is far under the 50,000-URL and 50MB limits. Adding a document, including this page, does not by itself rewrite the sitemap.
+This site publishes `/sitemap.xml`. The file is a 0.9 urlset. It lists six `loc` values and no optional tags: the home page, architecture, NWIP, the API skeleton, discovery, and terms, all on `https://standardagentcommerceprotocol.org/`. `/robots.txt` points at that sitemap. The file is far under the 50,000-URL and 50MB limits. Adding a document, including this page, does not by itself rewrite the sitemap.
 
 ### Mini FAQ
 
@@ -78,13 +78,13 @@ On each real HTML document, publish one `link rel="canonical"` to the preferred 
 
 ### What this draft does
 
-The canonical host is `https://agentictradestandard.org/` until agenthandelstandard.se resolves. This page does not claim that the .se name is live. Document pages on this host publish a self-referential canonical. This page canonical is `https://agentictradestandard.org/related-standards/seo/`. The Open Graph `og:url` uses the same address.
+The canonical host is `https://standardagentcommerceprotocol.org/` until agenthandelstandard.se resolves. This page does not claim that the .se name is live. Document pages on this host publish a self-referential canonical. This page canonical is `https://standardagentcommerceprotocol.org/related-standards/seo/`. The Open Graph `og:url` uses the same address.
 
 ### Mini FAQ
 
 #### Should I switch the canonical to the .se name now?
 
-No. Keep `https://agentictradestandard.org/` until that other name resolves. A canonical must identify content people can fetch.
+No. Keep `https://standardagentcommerceprotocol.org/` until that other name resolves. A canonical must identify content people can fetch.
 
 #### Does a canonical merge two different articles?
 
@@ -126,7 +126,7 @@ Publish the four required Open Graph properties with absolute https URLs, plus a
 
 ### What this draft does
 
-Document pages send `og:title`, `og:type`, `og:image`, `og:url`, `og:description`, and `og:site_name`. The image is `https://agentictradestandard.org/og.png`. The home page uses type `website` and also declares image width 1200 and height 630. Those two numbers are a declaration on the home page, not a size this page remeasured, and not an Open Graph minimum. Document pages such as architecture, and this page, use type `article` and do not repeat the width and height tags. This draft does not set `og:locale` or `og:locale:alternate`, because there is no second locale edition. It does not set `twitter:site`, because it does not attach a social account. The card remains a preview, not a rank claim.
+Document pages send `og:title`, `og:type`, `og:image`, `og:url`, `og:description`, and `og:site_name`. The image is `https://standardagentcommerceprotocol.org/og.png`. The home page uses type `website` and also declares image width 1200 and height 630. Those two numbers are a declaration on the home page, not a size this page remeasured, and not an Open Graph minimum. Document pages such as architecture, and this page, use type `article` and do not repeat the width and height tags. This draft does not set `og:locale` or `og:locale:alternate`, because there is no second locale edition. It does not set `twitter:site`, because it does not attach a social account. The card remains a preview, not a rank claim.
 
 ### Mini FAQ
 
@@ -150,7 +150,7 @@ Mark a technical document as `TechArticle` when that is what it is, and name the
 
 ### What this draft does
 
-The home page is a `TechArticle` named AgentHandel Standard, in language `en`, dated 2026-12-02, with author and publisher `Organization` LineSpotting AB. It does not state a telephone number or an email address. The plugin price and the mark price are stated on their own pages. This page is a `FAQPage`. The OpenAPI skeleton describes catalog search, a product path, shipping quotes, and checkout handoff. Its success responses are descriptions only. It does not define a response schema, so this draft does not invent product JSON. The reference plugins do not create an order and they do not charge a card. See Plugins.
+The home page is a `TechArticle` named Standard Agent Commerce Protocol, in language `en`, dated 2026-12-02, with author and publisher `Organization` LineSpotting AB. It does not state a telephone number or an email address. The plugin price and the mark price are stated on their own pages. This page is a `FAQPage`. The OpenAPI skeleton describes catalog search, a product path, shipping quotes, and checkout handoff. Its success responses are descriptions only. It does not define a response schema, so this draft does not invent product JSON. The reference plugins do not create an order and they do not charge a card. See Plugins.
 
 ### Mini FAQ
 
@@ -222,7 +222,7 @@ Write the title a person would use to recognize the page, then one h1, then head
 
 ### What this draft does
 
-This document's title is "SEO standards — AgentHandel Standard". The h1 is "SEO standards". Each practice on this page is an h2. The four parts under it are h3 lines. The two questions in each section are h4 lines. The page-level questions are h3 lines under one h2, and they are the only questions copied into the FAQPage script.
+This document's title is "SEO standards — Standard Agent Commerce Protocol". The h1 is "SEO standards". Each practice on this page is an h2. The four parts under it are h3 lines. The two questions in each section are h4 lines. The page-level questions are h3 lines under one h2, and they are the only questions copied into the FAQPage script.
 
 ### Mini FAQ
 
@@ -294,7 +294,7 @@ Link a real icon set and a manifest from the head, using the site's own name.
 
 ### What this draft does
 
-This site ships `/favicon.ico`, 32-pixel and 16-pixel PNG icons, an Apple touch icon, `/android-chrome-192x192.png`, and `/site.webmanifest`, which names AgentHandel Standard and starts at the home page.
+This site ships `/favicon.ico`, 32-pixel and 16-pixel PNG icons, an Apple touch icon, `/android-chrome-192x192.png`, and `/site.webmanifest`, which names Standard Agent Commerce Protocol and starts at the home page.
 
 ### Mini FAQ
 
@@ -316,7 +316,7 @@ SEO is not AEO. This page is about sitemaps, crawler rules, canonical URLs, prev
 
 No. This December 2026 draft does not claim a rank, a score, or a place in any result list.
 
-### Is the AgentHandel draft an ISO standard?
+### Is the SACP draft an ISO standard?
 
 No. It is a December 2026 draft. It is not an adopted ISO standard.
 
@@ -346,7 +346,7 @@ No. RFC 9309 says these rules are not access authorization. This docs site allow
 
 ### Which host is canonical for this draft?
 
-The canonical host is https://agentictradestandard.org/ until agenthandelstandard.se resolves. This page does not claim that the .se name is live.
+The canonical host is https://standardagentcommerceprotocol.org/ until agenthandelstandard.se resolves. This page does not claim that the .se name is live.
 
 ### Does the English home page open in Swedish?
 

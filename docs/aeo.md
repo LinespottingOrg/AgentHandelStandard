@@ -1,31 +1,31 @@
 # Answer engines
 
-AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. AEO here means Answer Engine Optimization: a machine-readable `/llms.txt`, a page of quotable answers, FAQPage JSON-LD, and crawler permission. It is a draft extension. It does not change the canonical discovery example.
+The Standard Agent Commerce Protocol (SACP) is an online API trade standard so an AI agent can buy on its own. AEO here means Answer Engine Optimization: a machine-readable `/llms.txt`, a page of quotable answers, FAQPage JSON-LD, and crawler permission. It is a draft extension. It does not change the canonical discovery example.
 
 Det här är ett utkast för svarsmotorer, inte en ISO-standard.
 
-Public page: https://agentictradestandard.org/aeo/
+Public page: https://standardagentcommerceprotocol.org/aeo/
 
 The HTML page marks that Swedish sentence with `lang="sv"`.
 
 ## Links
 
-- [/](https://agentictradestandard.org/)
+- [/](https://standardagentcommerceprotocol.org/)
 - [/sv/](https://agenthandelstandard.se/sv/)
-- [/llms.txt](https://agentictradestandard.org/llms.txt)
-- [/robots.txt](https://agentictradestandard.org/robots.txt)
-- [/architecture/](https://agentictradestandard.org/architecture/)
-- [/nwip/](https://agentictradestandard.org/nwip/)
-- [/spec/](https://agentictradestandard.org/spec/)
-- [/openapi/sacp-v1.yaml](https://agentictradestandard.org/openapi/sacp-v1.yaml)
-- [/discovery/](https://agentictradestandard.org/discovery/)
-- [/.well-known/sacp.json](https://agentictradestandard.org/.well-known/sacp.json)
-- [/related-standards/](https://agentictradestandard.org/related-standards/)
-- [/related-standards/aeo/](https://agentictradestandard.org/related-standards/aeo/)
-- [/related-standards/seo/](https://agentictradestandard.org/related-standards/seo/)
-- [/related-standards/protocols/](https://agentictradestandard.org/related-standards/protocols/)
-- [/tos/](https://agentictradestandard.org/tos/)
-- [/plugins/](https://agentictradestandard.org/plugins/)
+- [/llms.txt](https://standardagentcommerceprotocol.org/llms.txt)
+- [/robots.txt](https://standardagentcommerceprotocol.org/robots.txt)
+- [/architecture/](https://standardagentcommerceprotocol.org/architecture/)
+- [/nwip/](https://standardagentcommerceprotocol.org/nwip/)
+- [/spec/](https://standardagentcommerceprotocol.org/spec/)
+- [/openapi/sacp-v1.yaml](https://standardagentcommerceprotocol.org/openapi/sacp-v1.yaml)
+- [/discovery/](https://standardagentcommerceprotocol.org/discovery/)
+- [/.well-known/sacp.json](https://standardagentcommerceprotocol.org/.well-known/sacp.json)
+- [/related-standards/](https://standardagentcommerceprotocol.org/related-standards/)
+- [/related-standards/aeo/](https://standardagentcommerceprotocol.org/related-standards/aeo/)
+- [/related-standards/seo/](https://standardagentcommerceprotocol.org/related-standards/seo/)
+- [/related-standards/protocols/](https://standardagentcommerceprotocol.org/related-standards/protocols/)
+- [/tos/](https://standardagentcommerceprotocol.org/tos/)
+- [/plugins/](https://standardagentcommerceprotocol.org/plugins/)
 
 ## Open material
 
@@ -59,17 +59,17 @@ The ten shop plugins are closed software. Each one costs 5 USD and is sold only 
 
 ## Questions
 
-### What is AgentHandel?
+### What is the Standard Agent Commerce Protocol (SACP)?
 
-AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. The agent calls the shop API and receives a checkout handoff. Draft 1.3.0, December 2026. Not an ISO standard. The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card.
+The Standard Agent Commerce Protocol (SACP) is an online API trade standard so an AI agent can buy on its own. The agent calls the shop API and receives a checkout handoff. Draft 1.3.0, December 2026. Not an ISO standard. The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card.
 
 ### What does AEO mean here?
 
 AEO here means Answer Engine Optimization: a machine-readable /llms.txt, a page of quotable answers, FAQPage JSON-LD, and crawler permission. It is a draft extension. It does not change the canonical discovery example.
 
-### Is AgentHandel an ISO standard?
+### Is the Standard Agent Commerce Protocol an ISO standard?
 
-No. AgentHandel Standard is draft 1.2.0, December 2026. It is not an ISO standard.
+No. Standard Agent Commerce Protocol is draft 1.2.0, December 2026. It is not an ISO standard.
 
 ### Does this extension change the canonical discovery example?
 
@@ -97,7 +97,7 @@ The draft pages, /llms.txt, /robots.txt, the OpenAPI document, the JSON Schemas,
 
 ### What does the Verification Mark cost?
 
-The AgentHandel Verification Mark costs 5 USD. LineSpotting AB issues it only on this site. A certificate is valid only while this site lists that certificate id. A copied image is not a certificate. It is not an ISO certification.
+The SACP Verification Mark costs 5 USD. LineSpotting AB issues it only on this site. A certificate is valid only while this site lists that certificate id. A copied image is not a certificate. It is not an ISO certification.
 
 ### Who stays merchant of record?
 

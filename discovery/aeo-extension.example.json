@@ -1,7 +1,7 @@
 {
   "protocol": "sacp",
   "version": "1.3.0-draft",
-  "name": "AgentHandel Standard",
+  "name": "Standard Agent Commerce Protocol",
   "capabilities": ["catalog.search", "catalog.product", "shipping.quote", "negotiation.offer", "collection.items", "checkout.handoff", "terms.binding", "authority.mandate", "agent.lane"],
   "endpoints": {
     "catalog_search": "/wp-json/agent-commerce/v1/catalog/search",

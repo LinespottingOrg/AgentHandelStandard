@@ -1,4 +1,4 @@
-# 20-Year Architecture for AgentHandel Standard / SACP
+# 20-Year Architecture for Standard Agent Commerce Protocol (SACP)
 
 Designed for longevity (2026–2046+) with room for e-krona, new AI capabilities, regulatory changes, and future payment methods.
 

@@ -3,30 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agentic shopping and agentic checkout — AgentHandel Standard</title>
+<title>Agentic shopping and agentic checkout — Standard Agent Commerce Protocol</title>
 <meta name="description" content="SACP 1.2.0-draft separates agentic shopping from agentic checkout in the declared, machine-readable agent lane. Each request carries agent_phase. Shopping has identification and rate limits. Checkout adds intent binding, authority and fraud signals.">
 <meta name="author" content="LineSpotting AB">
-<link rel="canonical" href="https://agentictradestandard.org/phases/">
-<link rel="alternate" hreflang="en" href="https://agentictradestandard.org/phases/">
+<link rel="canonical" href="https://standardagentcommerceprotocol.org/phases/">
+<link rel="alternate" hreflang="en" href="https://standardagentcommerceprotocol.org/phases/">
 <link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/sv/phases/">
-<link rel="alternate" hreflang="x-default" href="https://agentictradestandard.org/phases/">
+<link rel="alternate" hreflang="x-default" href="https://standardagentcommerceprotocol.org/phases/">
 <link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
-<meta property="og:title" content="Agentic shopping and agentic checkout — AgentHandel Standard">
+<meta property="og:title" content="Agentic shopping and agentic checkout — Standard Agent Commerce Protocol">
 <meta property="og:description" content="SACP 1.2.0-draft separates agentic shopping from agentic checkout in the declared, machine-readable agent lane. Each request carries agent_phase. Shopping has identification and rate limits. Checkout adds intent binding, authority and fraud signals.">
-<meta property="og:image" content="https://agentictradestandard.org/og.png">
+<meta property="og:image" content="https://standardagentcommerceprotocol.org/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="AgentHandel Standard, Standard Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
-<meta property="og:url" content="https://agentictradestandard.org/phases/">
+<meta property="og:image:alt" content="Standard Agent Commerce Protocol (SACP). A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
+<meta property="og:url" content="https://standardagentcommerceprotocol.org/phases/">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="AgentHandel Standard">
+<meta property="og:site_name" content="Standard Agent Commerce Protocol">
 <meta property="og:locale" content="en_GB">
 <meta property="og:locale:alternate" content="sv_SE">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Agentic shopping and agentic checkout — AgentHandel Standard">
+<meta name="twitter:title" content="Agentic shopping and agentic checkout — Standard Agent Commerce Protocol">
 <meta name="twitter:description" content="SACP 1.2.0-draft separates agentic shopping from agentic checkout in the declared, machine-readable agent lane. Each request carries agent_phase. Shopping has identification and rate limits. Checkout adds intent binding, authority and fraud signals.">
-<meta name="twitter:image" content="https://agentictradestandard.org/og.png">
-<meta name="twitter:image:alt" content="AgentHandel Standard, Standard Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
+<meta name="twitter:image" content="https://standardagentcommerceprotocol.org/og.png">
+<meta name="twitter:image:alt" content="Standard Agent Commerce Protocol (SACP). A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
@@ -34,12 +34,12 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#163A5F">
 <link rel="stylesheet" href="/css/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agentictradestandard.org/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agentictradestandard.org/#website","name":"AgentHandel Standard","alternateName":"Standard Agent Commerce Protocol","url":"https://agentictradestandard.org/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agentictradestandard.org/phases/#article","headline":"Agentic shopping and agentic checkout","name":"SACP agentic shopping and agentic checkout","description":"SACP 1.2.0-draft separates agentic shopping from agentic checkout in the declared, machine-readable agent lane. Each request carries agent_phase. Shopping has identification and rate limits. Checkout adds intent binding, authority and fraud signals.","url":"https://agentictradestandard.org/phases/","inLanguage":"en","datePublished":"2026-12-04","dateModified":"2026-12-05","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agentictradestandard.org/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agentictradestandard.org/#website"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the difference between agentic shopping and agentic checkout?","acceptedAnswer":{"@type":"Answer","text":"Agentic shopping is discovery, browsing, comparison, cart building and recommendation. It creates no financial obligation. Agentic checkout is the agent executing or initiating a payment or an order commitment. In SACP that begins at POST /checkout/prepare. The two phases are labelled separately in the declared agent lane."}},{"@type":"Question","name":"How does an agent declare which phase it is in?","acceptedAnswer":{"@type":"Answer","text":"Every request in the lane carries agent_phase, set to shopping or checkout, as the JSON field agent.agent_phase or the header SACP-Agent-Phase. A checkout request also declares checkout_mode: human_handoff, which issues a URL for a person to confirm, or autonomous, which is allowed only when the shop offers it and a mandate covers the exact terms."}},{"@type":"Question","name":"Why should fraud teams score shopping and checkout separately?","acceptedAnswer":{"@type":"Answer","text":"A shopping request is not a payment attempt. A checkout request is. Fraud teams should label every event with the phase and keep separate scores, thresholds and playbooks. A high shopping volume is not by itself a checkout risk. A missing, false or mismatched phase is itself a risk signal."}},{"@type":"Question","name":"Should fraud and AML monitoring treat agent traffic like human traffic?","acceptedAnswer":{"@type":"Answer","text":"No. Agents differ in velocity, volume and basket patterns. Fraud and AML monitoring should score declared agent traffic against agent-specific baselines, per mandate and per agent key, and not against human baselines. A shop can pass the agent key id, mandate id, phase and checkout mode to PSP or bank screening."}},{"@type":"Question","name":"Can a shop support only agentic shopping and not checkout?","acceptedAnswer":{"@type":"Answer","text":"Yes. A shop can implement the shopping phase alone (catalog, product, availability, shipping quote and readable terms) and claim conformance level rest-core of the REST profile. It does not advertise checkout.handoff, and it can add checkout later."}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://standardagentcommerceprotocol.org/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://standardagentcommerceprotocol.org/#website","name":"Standard Agent Commerce Protocol","alternateName":["SACP","Agenthandelstandard"],"url":"https://standardagentcommerceprotocol.org/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://standardagentcommerceprotocol.org/phases/#article","headline":"Agentic shopping and agentic checkout","name":"SACP agentic shopping and agentic checkout","description":"SACP 1.2.0-draft separates agentic shopping from agentic checkout in the declared, machine-readable agent lane. Each request carries agent_phase. Shopping has identification and rate limits. Checkout adds intent binding, authority and fraud signals.","url":"https://standardagentcommerceprotocol.org/phases/","inLanguage":"en","datePublished":"2026-12-04","dateModified":"2026-12-05","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://standardagentcommerceprotocol.org/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://standardagentcommerceprotocol.org/#website"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the difference between agentic shopping and agentic checkout?","acceptedAnswer":{"@type":"Answer","text":"Agentic shopping is discovery, browsing, comparison, cart building and recommendation. It creates no financial obligation. Agentic checkout is the agent executing or initiating a payment or an order commitment. In SACP that begins at POST /checkout/prepare. The two phases are labelled separately in the declared agent lane."}},{"@type":"Question","name":"How does an agent declare which phase it is in?","acceptedAnswer":{"@type":"Answer","text":"Every request in the lane carries agent_phase, set to shopping or checkout, as the JSON field agent.agent_phase or the header SACP-Agent-Phase. A checkout request also declares checkout_mode: human_handoff, which issues a URL for a person to confirm, or autonomous, which is allowed only when the shop offers it and a mandate covers the exact terms."}},{"@type":"Question","name":"Why should fraud teams score shopping and checkout separately?","acceptedAnswer":{"@type":"Answer","text":"A shopping request is not a payment attempt. A checkout request is. Fraud teams should label every event with the phase and keep separate scores, thresholds and playbooks. A high shopping volume is not by itself a checkout risk. A missing, false or mismatched phase is itself a risk signal."}},{"@type":"Question","name":"Should fraud and AML monitoring treat agent traffic like human traffic?","acceptedAnswer":{"@type":"Answer","text":"No. Agents differ in velocity, volume and basket patterns. Fraud and AML monitoring should score declared agent traffic against agent-specific baselines, per mandate and per agent key, and not against human baselines. A shop can pass the agent key id, mandate id, phase and checkout mode to PSP or bank screening."}},{"@type":"Question","name":"Can a shop support only agentic shopping and not checkout?","acceptedAnswer":{"@type":"Answer","text":"Yes. A shop can implement the shopping phase alone (catalog, product, availability, shipping quote and readable terms) and claim conformance level rest-core of the REST profile. It does not advertise checkout.handoff, and it can add checkout later."}}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
-  <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
+  <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>SACP</a>
   <div class="top-meta">
     <span class="draft">SACP · 1.3.0-draft</span>
     <nav class="langs" aria-label="Language">
@@ -224,7 +224,7 @@
     </table>
     <p>Example of a 400 when <code>/checkout/prepare</code> is labelled shopping:</p>
     <pre><code>{
-  "type": "https://agentictradestandard.org/api/#err-phase_mismatch",
+  "type": "https://standardagentcommerceprotocol.org/api/#err-phase_mismatch",
   "title": "Phase mismatch",
   "status": 400,
   "code": "phase_mismatch",

@@ -1,20 +1,20 @@
 {
   "protocol": "sacp",
   "version": "1.3.0-draft",
-  "name": "AgentHandel Standard",
+  "name": "Standard Agent Commerce Protocol",
   "role": "specification",
   "description": "Online API trade standard so an AI agent can buy on its own. Draft 1.3.0, not an ISO standard. This host publishes the specification, not a merchant catalog. Checkout is a handoff URL. It does not create an order and it does not charge a card.",
   "specification": {
-    "html": "https://agentictradestandard.org/",
+    "html": "https://standardagentcommerceprotocol.org/",
     "html_sv": "https://agenthandelstandard.se/sv/",
-    "openapi": "https://agentictradestandard.org/openapi/sacp-v1.yaml",
-    "discovery_example": "https://agentictradestandard.org/files/example-well-known-sacp.json",
-    "llms": "https://agentictradestandard.org/llms.txt",
-    "approved_terms": "https://agentictradestandard.org/intent-binding/",
-    "authority": "https://agentictradestandard.org/authority/",
-    "schemas": "https://agentictradestandard.org/schemas/",
-    "changelog": "https://agentictradestandard.org/changelog/",
-    "phases": "https://agentictradestandard.org/phases/",
+    "openapi": "https://standardagentcommerceprotocol.org/openapi/sacp-v1.yaml",
+    "discovery_example": "https://standardagentcommerceprotocol.org/files/example-well-known-sacp.json",
+    "llms": "https://standardagentcommerceprotocol.org/llms.txt",
+    "approved_terms": "https://standardagentcommerceprotocol.org/intent-binding/",
+    "authority": "https://standardagentcommerceprotocol.org/authority/",
+    "schemas": "https://standardagentcommerceprotocol.org/schemas/",
+    "changelog": "https://standardagentcommerceprotocol.org/changelog/",
+    "phases": "https://standardagentcommerceprotocol.org/phases/",
     "repository": "https://github.com/LinespottingOrg/AgentHandelStandard"
   },
   "publisher": {
@@ -24,5 +24,5 @@
   },
   "license": "Apache-2.0",
   "contact": "info@linespotting.com",
-  "intended_host": "https://agentictradestandard.org"
+  "intended_host": "https://standardagentcommerceprotocol.org"
 }
