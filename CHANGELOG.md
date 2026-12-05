@@ -2,6 +2,17 @@
 
 What changed in each version of the AgentHandel Standard (SACP).
 
+## 2026-12-05 · name, international home and verification
+
+No protocol change. Shops behave exactly as in 1.3.0-draft.
+
+- SACP now stands for **Secure Agent Commerce Protocol** (before: Swedish Agent Commerce Protocol). The acronym, the API, the schemas and every field name are unchanged. The standard originated in Sweden.
+- Public name **Agent Trade Standard (SACP)**, with its international home at https://agenttradestandard.org. https://agenthandelstandard.se stays the Swedish home. Both are served from one source.
+- Added the [SACP Verification Stamp](https://agenttradestandard.org/verification/) (10 USD plus VAT): an automated conformance test, a 1 USD shopping check and a card payment check, a signed record, and a stamp with id, version, levels, date and 12 months expiry. Rules in [docs/verification.md](docs/verification.md).
+- Added signed stamp verification for AI agents (`/api/verify`, `/api/revocations`, `/.well-known/jwks.json`), a free checker (`/check/`), a registry of verified shops (`/registry/`), a live badge that turns grey when a stamp expires or is revoked, and an [OpenAPI document](https://agenttradestandard.org/openapi/sacp-verification-v1.yaml) for them.
+- Added the Verification Terms, the Stamp Licence (EULA) and the Privacy Notice, version 2026-12-05.
+- Stamp and banner artwork in 34 languages under https://agenttradestandard.org/stamps/ .
+
 ## 1.3.0-draft · 2026-12-05
 
 Minor version. Additive. A shop that does not advertise `rest.profile` behaves as in 1.2.0. One field is deprecated, none is removed.

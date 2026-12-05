@@ -1,4 +1,4 @@
-# AgentHandel Standard (SACP)
+# Agent Trade Standard (SACP) / AgentHandel Standard
 
 > AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. The draft names negotiation, item collection, and purchase. Purchase is a checkout handoff for Swish, IBAN, card, or crypto. A shop may name another service. BankID is identity, not a payment. The API does not carry a card number or a private key. Draft 1.3.0, December 2026. Not an ISO standard. The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card.
 
@@ -7,6 +7,7 @@ Version: 1.3.0-draft. License: Apache-2.0.
 
 Live documentation host: https://agenthandelstandard.se
 Canonical host: https://agenthandelstandard.se
+International home: https://agenttradestandard.org (Agent Trade Standard). SACP stands for Secure Agent Commerce Protocol. It originated in Sweden.
 
 Answer-engine support is a draft extension: /llms.txt, quotable answers, FAQPage markup, and crawler permission. It does not change the canonical discovery example. The three discovery names are not unified. The OpenAPI document defines request and response schemas from 1.3.0.
 
@@ -90,7 +91,7 @@ Q: How does SACP separate an agent's ability to pay from its authority to commit
 
 ## Verification mark
 
-The AgentHandel Verification Mark costs 5 USD. LineSpotting AB issues it only at https://agenthandelstandard.se/verification/ . A certificate is valid only while https://agenthandelstandard.se/verify/{id} lists that id. A copied image is not a certificate. It is not an ISO certification. The open standard stays free to read. The plugins stay closed.
+The SACP Verification Stamp costs 10 USD plus VAT where it applies. LineSpotting AB issues it only at https://agenttradestandard.org/verification/ after an automated conformance test and a 1 USD shopping check. A stamp is valid for 12 months and only while https://agenttradestandard.org/verify/{id} lists it as valid. A copied image is not a stamp. It is not an ISO certification. The open standard stays free to read. The plugins stay closed.
 
 Check: https://agenthandelstandard.se/verify/{id}
 Machine-readable check: https://agenthandelstandard.se/api/verify/{id}
@@ -138,3 +139,12 @@ Ten shop plugins each cost 5 USD. LineSpotting AB sells them only at https://age
 
 - https://github.com/LinespottingOrg/AgentHandelStandard
 - License: https://www.apache.org/licenses/LICENSE-2.0
+
+## Verification (Agent Trade Standard)
+
+- [SACP Verification Stamp](https://agenttradestandard.org/verification/): 10 USD plus VAT. Automated SACP conformance test (rest-core, rest-checkout if advertised), a 1 USD shopping check, and a card payment check through the shop's own checkout (manual step, level payment-verified). Stamp valid 12 months.
+- [Verify a stamp, JSON](https://agenttradestandard.org/api/verify/{stamp_id}): signed with Ed25519 (JWS, EdDSA). Keys: https://agenttradestandard.org/.well-known/jwks.json . By domain: https://agenttradestandard.org/api/verify?domain={host} . Revocations: https://agenttradestandard.org/api/revocations . Accept only status valid, expires_at in the future, matching domain, not revoked.
+- [Free SACP checker](https://agenttradestandard.org/check/): basic discovery and rest-core checks; JSON at /api/check?domain=
+- [Registry of verified shops](https://agenttradestandard.org/registry/): JSON at /api/registry
+- [Verification rules](https://github.com/LinespottingOrg/AgentHandelStandard/blob/main/docs/verification.md) and [OpenAPI](https://agenttradestandard.org/openapi/sacp-verification-v1.yaml)
+- Terms: https://agenttradestandard.org/verification/terms/ · Stamp Licence: https://agenttradestandard.org/verification/eula/ · Privacy: https://agenttradestandard.org/verification/privacy/

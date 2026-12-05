@@ -1,4 +1,6 @@
-# AgentHandel Standard / SACP (Swedish Agent Commerce Protocol)
+# Agent Trade Standard (SACP) / AgentHandel Standard
+
+SACP stands for **Secure Agent Commerce Protocol** (renamed from "Swedish Agent Commerce Protocol" on 2026-12-05; the acronym is unchanged). International home: https://agenttradestandard.org. Swedish home, where the standard originated: https://agenthandelstandard.se.
 
 AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. The agent calls the shop API. A person does not have to browse the store.
 
@@ -46,3 +48,7 @@ The public hostname is https://agenthandelstandard.se. The Cloudflare zone is ac
 Swedish and English pages are published side by side (`/sv/…`) with `hreflang`.
 
 Contact: info@linespotting.com
+
+## Verification (Agent Trade Standard)
+
+Shops can buy the **SACP Verification Stamp** (10 USD plus VAT) at https://agenttradestandard.org/verification/ : an automated conformance test, a 1 USD shopping check, a card payment check and a signed stamp valid 12 months. AI agents verify stamps at `https://agenttradestandard.org/api/verify/{stamp_id}` (Ed25519, keys at `/.well-known/jwks.json`). Free checker: https://agenttradestandard.org/check/ . Registry: https://agenttradestandard.org/registry/ . Rules: [docs/verification.md](docs/verification.md). Code: `verification/`. Artwork: `art/`, `zite_deployment/stamps/`. Pilot: [pilots/miljosvampen/](pilots/miljosvampen/).

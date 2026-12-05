@@ -4,3 +4,4 @@ prompts.md
 api-passwords.md
 .wrangler/
 node_modules/
+.dev.vars

@@ -14,6 +14,8 @@
  * Certificates live in D1 binding CERTIFICATES. A mark is valid only
  * while that database lists the id.
  */
+import { handleService } from "./verification/service.js";
+
 const SPEC_DISCOVERY = {
   protocol: "sacp",
   version: "1.3.0-draft",
@@ -38,7 +40,10 @@ const SPEC_DISCOVERY = {
     changelog: "https://agenthandelstandard.se/changelog/",
     phases: "https://agenthandelstandard.se/phases/",
     plugins: "https://agenthandelstandard.se/plugins/",
-    verification: "https://agenthandelstandard.se/verification/",
+    verification: "https://agenttradestandard.org/verification/",
+    stamp_verify_api: "https://agenttradestandard.org/api/verify",
+    stamp_revocations: "https://agenttradestandard.org/api/revocations",
+    stamp_jwks: "https://agenttradestandard.org/.well-known/jwks.json",
     related_standards: "https://agenthandelstandard.se/related-standards/",
     repository: "https://github.com/LinespottingOrg/AgentHandelStandard",
   },
@@ -50,6 +55,7 @@ const SPEC_DISCOVERY = {
   license: "Apache-2.0",
   contact: "info@linespotting.com",
   intended_host: "https://agenthandelstandard.se",
+  international_home: "https://agenttradestandard.org",
 };
 
 const WELL_KNOWN = new Set([
@@ -620,8 +626,36 @@ const JSON_HEADERS = {
 };
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
+
+    // agenttradestandard.org is the international (English) home, agenthandelstandard.se the
+    // Swedish home. One Worker and one asset tree serve both, so the spec stays single-sourced.
+    if (url.hostname === "www.agenttradestandard.org" && (request.method === "GET" || request.method === "HEAD")) {
+      url.hostname = "agenttradestandard.org";
+      url.protocol = "https:";
+      return Response.redirect(url.toString(), 301);
+    }
+    if (url.hostname === "agentictradestandard.org" || url.hostname === "www.agentictradestandard.org") {
+      url.hostname = "agenttradestandard.org";
+      url.protocol = "https:";
+      url.port = "";
+      return Response.redirect(url.toString(), request.method === "GET" || request.method === "HEAD" ? 301 : 308);
+    }
+    if (url.hostname === "agenttradestandard.org" && (url.pathname === "/sitemap.xml" || url.pathname === "/robots.txt")) {
+      const asset = await env.ASSETS.fetch(new Request(new URL(url.pathname === "/sitemap.xml" ? "/sitemap-org.xml" : "/robots.txt", url), request));
+      if (url.pathname === "/sitemap.xml") return asset;
+      const txt = (await asset.text()).replace("Sitemap: https://agenthandelstandard.se/sitemap.xml", "Sitemap: https://agenttradestandard.org/sitemap.xml\nSitemap: https://agenthandelstandard.se/sitemap.xml");
+      return new Response(txt, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
+    }
+    const seHost = url.hostname === "agenthandelstandard.se";
+    if (seHost && (request.method === "GET" || request.method === "HEAD") && /^\/(verification(\/|$)|admin(\/|$)|stamp\/|verify\/SACP-)/.test(url.pathname)) {
+      url.hostname = "agenttradestandard.org";
+      return Response.redirect(url.toString(), 301);
+    }
+    if (url.pathname === "/api/verification/checkout") {
+      return new Response("Gone: the 5 USD mark was replaced by the SACP Verification Stamp at https://agenttradestandard.org/verification/", { status: 410 });
+    }
 
     const oldHost = url.hostname === "www.agenthandelstandard.se" || url.hostname === "sacp.linespotting.com";
     const webhook = url.hostname === "sacp.linespotting.com" && url.pathname === "/api/stripe/webhook";
@@ -643,6 +677,9 @@ export default {
       const body = request.method === "HEAD" ? null : JSON.stringify(SPEC_DISCOVERY);
       return new Response(body, { status: 200, headers: JSON_HEADERS });
     }
+
+    const service = await handleService(request, env, ctx, url);
+    if (service) return service;
 
     const verification = await handleVerification(request, env, url);
     if (verification) return verification;

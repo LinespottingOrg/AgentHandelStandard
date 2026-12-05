@@ -16,7 +16,7 @@
 <meta property="og:image" content="https://agenthandelstandard.se/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="AgentHandel Standard, Swedish Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
+<meta property="og:image:alt" content="AgentHandel Standard, Secure Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
 <meta property="og:url" content="https://agenthandelstandard.se/sv/changelog/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="AgentHandel Standard">
@@ -26,7 +26,7 @@
 <meta name="twitter:title" content="Ändringslogg — AgentHandel Standard">
 <meta name="twitter:description" content="Ändringar i varje version av AgentHandel Standard (SACP). 1.3.0-draft lägger till REST-profilen och ett OpenAPI 3.1-dokument.">
 <meta name="twitter:image" content="https://agenthandelstandard.se/og.png">
-<meta name="twitter:image:alt" content="AgentHandel Standard, Swedish Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
+<meta name="twitter:image:alt" content="AgentHandel Standard, Secure Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
@@ -34,7 +34,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#163A5F">
 <link rel="stylesheet" href="/css/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agenthandelstandard.se/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agenthandelstandard.se/#website","name":"AgentHandel Standard","alternateName":"Swedish Agent Commerce Protocol","url":"https://agenthandelstandard.se/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/sv/changelog/#article","headline":"Ändringslogg","name":"SACP ändringslogg","description":"Ändringar i varje version av AgentHandel Standard (SACP). 1.3.0-draft lägger till REST-profilen och ett OpenAPI 3.1-dokument.","url":"https://agenthandelstandard.se/sv/changelog/","inLanguage":"sv","datePublished":"2026-12-05","dateModified":"2026-12-05","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agenthandelstandard.se/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agenthandelstandard.se/#website"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agenthandelstandard.se/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agenthandelstandard.se/#website","name":"AgentHandel Standard","alternateName":"Secure Agent Commerce Protocol","url":"https://agenthandelstandard.se/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/sv/changelog/#article","headline":"Ändringslogg","name":"SACP ändringslogg","description":"Ändringar i varje version av AgentHandel Standard (SACP). 1.3.0-draft lägger till REST-profilen och ett OpenAPI 3.1-dokument.","url":"https://agenthandelstandard.se/sv/changelog/","inLanguage":"sv","datePublished":"2026-12-05","dateModified":"2026-12-05","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agenthandelstandard.se/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agenthandelstandard.se/#website"}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Hoppa till innehållet</a>
@@ -62,7 +62,7 @@
     <a href="/sv/phases/">Shopping och kassa</a>
     <a href="/aeo/">AEO</a>
     <a href="/plugins/">Insticksprogram</a>
-    <a href="/verification/">Verifieringsmärke</a>
+    <a href="/verification/">Verifieringsstämpel</a>
     <a href="/article/">Artikel</a>
     <a href="/related-standards/">Närliggande standarder</a>
     <a href="/sv/changelog/" aria-current="page">Ändringslogg</a>
@@ -71,7 +71,16 @@
     <p class="kicker">Dokument 11</p>
     <h1>Ändringslogg</h1>
     <p class="lede">Vad som ändrats i varje version.</p>
-    <h2 id="v1-3-0">1.3.0-draft · 2026-12-05</h2>
+    <h2 id="2026-12-05-verification">2026-12-05 · namn, internationellt hem och verifiering</h2>
+<p>Ingen protokolländring. Butiker fungerar precis som i 1.3.0-draft.</p>
+<ul>
+<li>SACP står nu för <strong>Secure Agent Commerce Protocol</strong> (tidigare Swedish Agent Commerce Protocol). Förkortningen, API:t, schemana och alla fältnamn är oförändrade. Standarden togs fram i Sverige.</li>
+<li>Publikt namn <strong>Agent Trade Standard (SACP)</strong>, internationellt hem <a href="https://agenttradestandard.org/">agenttradestandard.org</a>. agenthandelstandard.se är fortsatt det svenska hemmet. Båda byggs från samma källa.</li>
+<li>Ny <a href="https://agenttradestandard.org/verification/">SACP-verifieringsstämpel</a> (10 USD plus moms): automatiskt konformitetstest, köpkontroll för 1 USD och kortbetalningskontroll, signerat protokoll och en stämpel som gäller i 12 månader.</li>
+<li>Signerad stämpelverifiering för AI-agenter, en <a href="https://agenttradestandard.org/check/">gratis kontroll</a>, ett <a href="https://agenttradestandard.org/registry/">register över verifierade butiker</a> och en levande stämpelbild.</li>
+<li>Nya villkor: <a href="https://agenttradestandard.org/verification/terms/">Verification Terms</a>, <a href="https://agenttradestandard.org/verification/eula/">Stamp Licence</a> och <a href="https://agenttradestandard.org/verification/privacy/">Privacy Notice</a>, version 2026-12-05 (på engelska).</li>
+</ul>
+<h2 id="v1-3-0">1.3.0-draft · 2026-12-05</h2>
     <p>Mindre version. Bara tillägg. En butik som inte annonserar <code>rest.profile</code> fungerar som i 1.2.0. Ett fält är utfasat, inget är borttaget.</p>
     <ul class="clean">
       <li>Tillagt <a href="/sv/api/">REST-profilen</a>: transport och TLS, versionshantering och utfasning, HTTP-meddelandesignaturer (RFC 9421) med nyckelupptäckt via JWKS och skydd mot återuppspelning, <code>Idempotency-Key</code>, RFC 9457 problem+json-fel med ett <a href="/sv/api/#error-registry">felkodsregister</a>, markörpaginering, huvuden för anropsgränser, ETag med <code>If-Match</code>, format för pengar, tid och land, signerade webhooks, säkerhets- och integritetsregler samt efterlevnadsnivåerna <code>rest-core</code>, <code>rest-checkout</code> och <code>rest-enterprise</code>.</li>
