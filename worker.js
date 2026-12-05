@@ -775,9 +775,12 @@ function isSwedishPath(pathname) {
   return pathname === "/sv" || pathname.startsWith("/sv/");
 }
 
-// Stripe posts here. Never 301 it, on the canonical host or on any alias.
-function isStripeWebhook(request, url) {
-  return request.method === "POST" && url.pathname === "/api/stripe/webhook";
+// Server-to-server calls are never 301'd, on the canonical host or on any alias:
+// Stripe posts the webhook here, and the shop.linespotting.com Worker calls /api/shop/*
+// on agentictradestandard.org with a bearer token (a redirect would drop the body and the token).
+function isServerToServer(request, url) {
+  if (request.method === "POST" && url.pathname === "/api/stripe/webhook") return true;
+  return url.pathname.startsWith("/api/shop/");
 }
 
 function redirectTo(url, hostname) {
@@ -791,7 +794,7 @@ export default {
     const url = new URL(request.url);
     const readOnly = request.method === "GET" || request.method === "HEAD";
 
-    if (!isStripeWebhook(request, url)) {
+    if (!isServerToServer(request, url)) {
       if (ALIAS_HOSTS.has(url.hostname)) {
         return redirectTo(url, CANONICAL_HOST);
       }

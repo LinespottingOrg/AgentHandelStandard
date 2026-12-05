@@ -103,4 +103,14 @@ await check("POST to an alias page still 301s", async () => {
   assert.equal(location(response), `https://${CANON}/spec/`);
 });
 
+for (const host of ALIASES) {
+  await check(`/api/shop/* is not redirected on ${host}`, async () => {
+    for (const [method, path] of [["POST", "/api/shop/checkout"], ["GET", "/api/shop/test-item"], ["GET", "/api/shop/session/x"]]) {
+      const response = await worker.fetch(new Request(`https://${host}${path}`, { method, body: method === "POST" ? "{}" : undefined }), env);
+      assert.notEqual(response.status, 301, `${method} ${path}`);
+      assert.equal(location(response), null);
+    }
+  });
+}
+
 console.log(`\n${passed} redirect checks passed`);
