@@ -4,7 +4,7 @@
  * Canonical origin: https://agentictradestandard.org
  *
  * sacp.linespotting.com stays attached so old links 301 to the same path
- * on the apex. GET and HEAD redirect. POST stays, so the Stripe webhook
+ * on the apex (Swedish /sv/ paths go straight to agenthandelstandard.se). GET and HEAD redirect. POST stays, so the Stripe webhook
  * on /api/stripe/webhook is not redirected. www redirects to the apex.
  *
  * Static page views are served from Assets (free and unlimited) with
@@ -620,27 +620,52 @@ const JSON_HEADERS = {
 };
 
 // Alias domains: 301 to the same path on the canonical home.
-const ALIAS_HOSTS = new Set(["agenttradestandard.org", "www.agenttradestandard.org", "standardagentcommerceprotocol.org", "www.standardagentcommerceprotocol.org"]);
+const ALIAS_HOSTS = new Set([
+  "agenttradestandard.org",
+  "www.agenttradestandard.org",
+  // Registered later (see wrangler.jsonc): the .com alias keeps the path.
+  "agentictradestandard.com",
+  "www.agentictradestandard.com",
+]);
+// The long-name domain is the official record of versions: 301 to the versions page.
+const VERSIONS_HOSTS = new Set(["standardagentcommerceprotocol.org", "www.standardagentcommerceprotocol.org"]);
+const CANONICAL_HOST = "agentictradestandard.org";
+const SWEDISH_HOST = "agenthandelstandard.se";
+
+function isSwedishPath(pathname) {
+  return pathname === "/sv" || pathname.startsWith("/sv/");
+}
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const readOnly = request.method === "GET" || request.method === "HEAD";
 
-    if (ALIAS_HOSTS.has(url.hostname) && (request.method === "GET" || request.method === "HEAD")) {
-      url.hostname = "agentictradestandard.org";
+    if (VERSIONS_HOSTS.has(url.hostname) && readOnly) {
+      return Response.redirect("https://" + CANONICAL_HOST + "/versions/", 301);
+    }
+    if (ALIAS_HOSTS.has(url.hostname) && readOnly) {
+      url.hostname = CANONICAL_HOST;
       url.protocol = "https:";
       return Response.redirect(url.toString(), 301);
     }
-    if (url.hostname === "www.agentictradestandard.org" && (request.method === "GET" || request.method === "HEAD")) {
-      url.hostname = "agentictradestandard.org";
+    if (url.hostname === "www." + CANONICAL_HOST && readOnly) {
+      url.hostname = CANONICAL_HOST;
       url.protocol = "https:";
+      return Response.redirect(url.toString(), 301);
+    }
+    // The Swedish edition lives on the .se host: /sv/* on the canonical host 301s there, path kept.
+    if (url.hostname === CANONICAL_HOST && isSwedishPath(url.pathname) && readOnly) {
+      url.hostname = SWEDISH_HOST;
+      url.protocol = "https:";
+      if (url.pathname === "/sv") url.pathname = "/sv/";
       return Response.redirect(url.toString(), 301);
     }
     const oldHost = url.hostname === "www.agenthandelstandard.se" || url.hostname === "sacp.linespotting.com";
     const webhook = url.hostname === "sacp.linespotting.com" && url.pathname === "/api/stripe/webhook";
     if (oldHost && !webhook && (request.method === "GET" || request.method === "HEAD")) {
-      // Swedish pages stay on the .se host; everything else goes to the canonical .org home.
-      url.hostname = url.pathname === "/sv" || url.pathname.startsWith("/sv/") ? "agenthandelstandard.se" : "agentictradestandard.org";
+      // Swedish pages stay on the .se host; everything else goes to the canonical .org home, path kept.
+      url.hostname = isSwedishPath(url.pathname) ? SWEDISH_HOST : CANONICAL_HOST;
       url.protocol = "https:";
       return Response.redirect(url.toString(), 301);
     }
