@@ -613,6 +613,140 @@ async function handlePlugins(request, env, url) {
   return null;
 }
 
+// ---------------------------------------------------------------- shop.linespotting.com checkout
+// Server-to-server helper for the SACP catalog on shop.linespotting.com (a QA test site for the
+// verification service). The shop Worker has no Stripe key; it calls these routes with the shared
+// secret SHOP_CHECKOUT_TOKEN. The buyer still pays on Stripe's own page; nothing here charges a card.
+const SHOP_ORIGIN = "https://shop.linespotting.com";
+const TEST_ITEM = {
+  sku: "SACP-TEST-USD-1",
+  lookup_key: "sacp_test_item_usd_1",
+  name: "SACP verification test item (USD 1, no delivery)",
+  description: "Test purchase for the SACP Verification Stamp payment check. Nothing is delivered.",
+  unit_amount: 100,
+  currency: "usd",
+};
+
+function shopJson(body, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" },
+  });
+}
+
+function shopAuthorised(request, env) {
+  const token = env.SHOP_CHECKOUT_TOKEN || "";
+  const header = request.headers.get("authorization") || "";
+  return token.length >= 32 && timingSafeEqual(header, "Bearer " + token);
+}
+
+// Finds the USD 1 test price by its lookup key, creating the Stripe product and price once.
+async function testItemPrice(env) {
+  const found = await stripeRequest(env, "prices?active=true&limit=1&expand[]=data.product&lookup_keys[]=" + TEST_ITEM.lookup_key, null, "GET");
+  if (found && Array.isArray(found.data) && found.data[0]) return found.data[0];
+  if (found && found.error) return null;
+  const product = await stripeRequest(env, "products", new URLSearchParams({
+    name: TEST_ITEM.name,
+    description: TEST_ITEM.description,
+    "metadata[sku]": TEST_ITEM.sku,
+    "metadata[purpose]": "sacp-verification-payment-check",
+    "metadata[shop]": SHOP_ORIGIN,
+  }).toString());
+  if (!product || !product.id) return null;
+  const price = await stripeRequest(env, "prices", new URLSearchParams({
+    product: product.id,
+    unit_amount: String(TEST_ITEM.unit_amount),
+    currency: TEST_ITEM.currency,
+    lookup_key: TEST_ITEM.lookup_key,
+    "metadata[sku]": TEST_ITEM.sku,
+  }).toString());
+  if (!price || !price.id) return null;
+  price.product = product;
+  return price;
+}
+
+async function handleShop(request, env, url) {
+  const path = url.pathname;
+  if (path === "/api/shop/test-item" && (request.method === "GET" || request.method === "HEAD")) {
+    const price = await testItemPrice(env);
+    if (!price) return shopJson({ error: "unavailable" }, 503);
+    const product = typeof price.product === "object" ? price.product : { id: price.product };
+    return shopJson({
+      sku: TEST_ITEM.sku,
+      name: TEST_ITEM.name,
+      shop: SHOP_ORIGIN + "/",
+      price: { amount: (price.unit_amount / 100).toFixed(2), currency: String(price.currency).toUpperCase() },
+      stripe_product_id: product.id,
+      stripe_price_id: price.id,
+      livemode: !!price.livemode,
+    });
+  }
+  if (path === "/api/shop/checkout" && request.method === "POST") {
+    if (!shopAuthorised(request, env)) return shopJson({ error: "unauthorised" }, 401);
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return shopJson({ error: "invalid_json" }, 400);
+    }
+    const sku = String(body.sku || "");
+    const inShop = (u) => typeof u === "string" && u.startsWith(SHOP_ORIGIN + "/") && u.length < 500;
+    if (!inShop(body.success_url) || !inShop(body.cancel_url)) return shopJson({ error: "bad_return_url" }, 400);
+    const fields = new URLSearchParams();
+    fields.set("mode", "payment");
+    fields.set("line_items[0][quantity]", "1");
+    fields.set("metadata[channel]", "shop-sacp");
+    const meta = body.metadata && typeof body.metadata === "object" ? body.metadata : {};
+    for (const key of ["sacp_checkout_id", "sacp_agent_reference", "sacp_terms_hash"]) {
+      if (typeof meta[key] === "string") {
+        fields.set("metadata[" + key + "]", meta[key].slice(0, 200));
+        fields.set("payment_intent_data[metadata][" + key + "]", meta[key].slice(0, 200));
+      }
+    }
+    let success = body.success_url;
+    if (sku === TEST_ITEM.sku) {
+      const price = await testItemPrice(env);
+      if (!price) return shopJson({ error: "price_unavailable" }, 503);
+      fields.set("line_items[0][price]", price.id);
+      fields.set("metadata[kind]", "sacp_test");
+      fields.set("metadata[sku]", TEST_ITEM.sku);
+    } else {
+      const slug = sku.replace(/^plugin-/, "");
+      const product = pluginProduct(slug);
+      if (!product || !sku.startsWith("plugin-")) return shopJson({ error: "unknown_sku" }, 400);
+      fields.set("line_items[0][price_data][currency]", "usd");
+      fields.set("line_items[0][price_data][unit_amount]", "500");
+      fields.set("line_items[0][price_data][product_data][name]", product.name);
+      fields.set("metadata[kind]", "plugin");
+      fields.set("metadata[product]", slug);
+      // Plugin downloads are issued on this site after payment.
+      success = AUTHORITY + "/plugins/complete?session_id={CHECKOUT_SESSION_ID}";
+    }
+    const email = String(body.email || "").trim();
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fields.set("customer_email", email);
+    fields.set("cancel_url", body.cancel_url);
+    fields.set("success_url", success);
+    const session = await stripeRequest(env, "checkout/sessions", fields.toString());
+    if (!session || !session.url) return shopJson({ error: "stripe_failed" }, 502);
+    return shopJson({ url: session.url, session_id: session.id, amount_total: session.amount_total, currency: session.currency, livemode: !!session.livemode });
+  }
+  const sessionMatch = path.match(/^\/api\/shop\/session\/(cs_[A-Za-z0-9_]+)$/);
+  if (sessionMatch && request.method === "GET") {
+    if (!shopAuthorised(request, env)) return shopJson({ error: "unauthorised" }, 401);
+    const session = await stripeRequest(env, "checkout/sessions/" + sessionMatch[1], null, "GET");
+    if (!session || !session.id || !session.metadata || session.metadata.channel !== "shop-sacp") return shopJson({ error: "not_found" }, 404);
+    return shopJson({
+      session_id: session.id,
+      paid: session.payment_status === "paid",
+      amount_total: session.amount_total,
+      currency: String(session.currency || "").toUpperCase(),
+      sacp_checkout_id: session.metadata.sacp_checkout_id || null,
+      livemode: !!session.livemode,
+    });
+  }
+  return null;
+}
+
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
   "access-control-allow-origin": "*",
@@ -703,6 +837,9 @@ export default {
 
     const verification = await handleVerification(request, env, url);
     if (verification) return verification;
+
+    const shop = await handleShop(request, env, url);
+    if (shop) return shop;
 
     const pluginSale = await handlePlugins(request, env, url);
     if (pluginSale) return pluginSale;
