@@ -1,4 +1,4 @@
-# AgentHandel Standard / SACP (Swedish Agent Commerce Protocol)
+# AgentHandel Standard / SACP (Standard Agent Commerce Protocol)
 
 AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its own. The agent calls the shop API. A person does not have to browse the store.
 
