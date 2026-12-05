@@ -1,5 +1,5 @@
 # AgentHandel Standard / SACP
-# Canonical host is https://agenthandelstandard.se. sacp.linespotting.com redirects here. Do not disallow that host.
+# Canonical host is https://agentictradestandard.org. Swedish pages live on https://agenthandelstandard.se/sv/. sacp.linespotting.com redirects. Do not disallow those hosts.
 User-agent: *
 Allow: /
 
@@ -27,4 +27,4 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://agenthandelstandard.se/sitemap.xml
+Sitemap: https://agentictradestandard.org/sitemap.xml

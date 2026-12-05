@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://agenthandelstandard.se/schemas/mandate.schema.json",
+  "$id": "https://agentictradestandard.org/schemas/mandate.schema.json",
   "title": "SACP mandate",
   "description": "Authority to commit a buyer to a financial obligation, separate from the technical ability to call the shop API. Carried as the payload of a signed JWS. Added in SACP 1.1.0-draft.",
   "type": "object",

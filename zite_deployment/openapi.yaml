@@ -4,19 +4,19 @@ info:
   title: AgentHandel Standard / SACP API
   version: 1.3.0-draft
   summary: REST profile of the Standard Agent Commerce Protocol.
-  description: 'Standard Agent Commerce Protocol (SACP). The REST profile of 1.3.0-draft: catalog search, shipping quotes, negotiation, item collection, a purchase handoff and, where the shop offers it, autonomous confirmation. Human readable rules: https://agenthandelstandard.se/api/ . Handoff names are Swish, IBAN, card and crypto. A shop may name another service. BankID is identity, not a payment. The call does not carry a card number or a private key. Errors are RFC 9457 problem+json with the codes of https://agenthandelstandard.se/api/#error-registry . POST calls that change state need an Idempotency-Key. Checkout calls are signed with RFC 9421 or sent over mutual TLS. Money is a decimal string with an ISO 4217 currency. Timestamps are RFC 3339 in UTC. Every checkout, order and webhook carries agent_reference (agent key id, mandate id, checkout id), which the shop keeps through settlement and reconciliation. 1.1.0-draft added optional terms binding and an authority layer. 1.2.0-draft
+  description: 'Standard Agent Commerce Protocol (SACP). The REST profile of 1.3.0-draft: catalog search, shipping quotes, negotiation, item collection, a purchase handoff and, where the shop offers it, autonomous confirmation. Human readable rules: https://agentictradestandard.org/api/ . Handoff names are Swish, IBAN, card and crypto. A shop may name another service. BankID is identity, not a payment. The call does not carry a card number or a private key. Errors are RFC 9457 problem+json with the codes of https://agentictradestandard.org/api/#error-registry . POST calls that change state need an Idempotency-Key. Checkout calls are signed with RFC 9421 or sent over mutual TLS. Money is a decimal string with an ISO 4217 currency. Timestamps are RFC 3339 in UTC. Every checkout, order and webhook carries agent_reference (agent key id, mandate id, checkout id), which the shop keeps through settlement and reconciliation. 1.1.0-draft added optional terms binding and an authority layer. 1.2.0-draft
     added the declared agent lane. Not an ISO standard.'
-  termsOfService: https://agenthandelstandard.se/tos/
+  termsOfService: https://agentictradestandard.org/tos/
   contact:
     name: LineSpotting AB
     email: info@linespotting.com
-    url: https://agenthandelstandard.se/
+    url: https://agentictradestandard.org/
   license:
     name: Apache-2.0
     identifier: Apache-2.0
 externalDocs:
   description: SACP REST profile, human readable
-  url: https://agenthandelstandard.se/api/
+  url: https://agentictradestandard.org/api/
 servers:
 - url: https://{host}{basePath}
   description: A shop. The real paths are in the discovery document.
@@ -147,7 +147,7 @@ paths:
                     level: rest-checkout
                     versions:
                     - '1'
-                    openapi: https://agenthandelstandard.se/openapi.json
+                    openapi: https://agentictradestandard.org/openapi.json
                     jwks_uri: /.well-known/jwks.json
                     signature:
                       algorithms:
@@ -575,7 +575,7 @@ paths:
       tags:
       - Checkout
       summary: Prepare the purchase handoff
-      description: Creates a checkout resource. With human_handoff the answer carries a handoff URL and the status awaiting_human. With autonomous the status is ready_to_confirm and the agent calls confirm next. With approved_terms the shop re-quotes and compares the live terms with the approved snapshot (409 terms_changed on a material change). With authority it checks the mandate against the same terms (403, 428). A shop that advertises terms.binding or authority.mandate must follow https://agenthandelstandard.se/intent-binding/ and https://agenthandelstandard.se/authority/. When the shop advertises agent.lane, agent_phase must be checkout (https://agenthandelstandard.se/phases/). The call must be signed (RFC 9421) or sent over mutual TLS.
+      description: Creates a checkout resource. With human_handoff the answer carries a handoff URL and the status awaiting_human. With autonomous the status is ready_to_confirm and the agent calls confirm next. With approved_terms the shop re-quotes and compares the live terms with the approved snapshot (409 terms_changed on a material change). With authority it checks the mandate against the same terms (403, 428). A shop that advertises terms.binding or authority.mandate must follow https://agentictradestandard.org/intent-binding/ and https://agentictradestandard.org/authority/. When the shop advertises agent.lane, agent_phase must be checkout (https://agentictradestandard.org/phases/). The call must be signed (RFC 9421) or sent over mutual TLS.
       security:
       - sacpSignature: []
       - sacpMtls: []
@@ -1053,7 +1053,7 @@ components:
       type: apiKey
       in: header
       name: Signature
-      description: HTTP Message Signatures (RFC 9421). The Signature header is used together with Signature-Input and Content-Digest. The key id is the RFC 7638 thumbprint of the agent key. tag="sacp-1". See https://agenthandelstandard.se/api/#identification .
+      description: HTTP Message Signatures (RFC 9421). The Signature header is used together with Signature-Input and Content-Digest. The key id is the RFC 7638 thumbprint of the agent key. tag="sacp-1". See https://agentictradestandard.org/api/#identification .
     sacpMtls:
       type: mutualTLS
       description: Mutual TLS (RFC 8705 style certificate bound identity). An alternative to the signature for enterprise agents.
@@ -1074,7 +1074,7 @@ components:
       name: SACP-Agent-Phase
       in: header
       required: false
-      description: shopping or checkout. Required on every request when the shop advertises agent.lane. Equivalent to agent.agent_phase. GET requests declare the phase only with this header. See https://agenthandelstandard.se/phases/.
+      description: shopping or checkout. Required on every request when the shop advertises agent.lane. Equivalent to agent.agent_phase. GET requests declare the phase only with this header. See https://agentictradestandard.org/phases/.
       schema:
         type: string
         enum:
@@ -1204,7 +1204,7 @@ components:
             - $ref: '#/components/schemas/ProblemPhase'
             - $ref: '#/components/schemas/Problem'
           example:
-            type: https://agenthandelstandard.se/api/#err-phase_mismatch
+            type: https://agentictradestandard.org/api/#err-phase_mismatch
             title: Phase mismatch
             status: 400
             code: phase_mismatch
@@ -1220,7 +1220,7 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
           example:
-            type: https://agenthandelstandard.se/api/#err-signature_required
+            type: https://agentictradestandard.org/api/#err-signature_required
             title: Signature required
             status: 401
             code: signature_required
@@ -1237,7 +1237,7 @@ components:
             - $ref: '#/components/schemas/ProblemAuthorityDenied'
             - $ref: '#/components/schemas/ProblemAutonomousNotOffered'
           example:
-            type: https://agenthandelstandard.se/api/#err-autonomous_not_offered
+            type: https://agentictradestandard.org/api/#err-autonomous_not_offered
             title: Autonomous checkout not offered
             status: 403
             code: autonomous_not_offered
@@ -1250,7 +1250,7 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
           example:
-            type: https://agenthandelstandard.se/api/#err-not_found
+            type: https://agentictradestandard.org/api/#err-not_found
             title: Not found
             status: 404
             code: not_found
@@ -1264,7 +1264,7 @@ components:
             - $ref: '#/components/schemas/ProblemTermsChanged'
             - $ref: '#/components/schemas/Problem'
           example:
-            type: https://agenthandelstandard.se/api/#err-idempotency_in_progress
+            type: https://agentictradestandard.org/api/#err-idempotency_in_progress
             title: Idempotency in progress
             status: 409
             code: idempotency_in_progress
@@ -1280,7 +1280,7 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
           example:
-            type: https://agenthandelstandard.se/api/#err-checkout_expired
+            type: https://agentictradestandard.org/api/#err-checkout_expired
             title: Checkout expired
             status: 410
             code: checkout_expired
@@ -1292,7 +1292,7 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
           example:
-            type: https://agenthandelstandard.se/api/#err-precondition_failed
+            type: https://agentictradestandard.org/api/#err-precondition_failed
             title: Precondition failed
             status: 412
             code: precondition_failed
@@ -1304,7 +1304,7 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
           example:
-            type: https://agenthandelstandard.se/api/#err-validation_failed
+            type: https://agentictradestandard.org/api/#err-validation_failed
             title: Validation failed
             status: 422
             code: validation_failed
@@ -1321,7 +1321,7 @@ components:
             - $ref: '#/components/schemas/ProblemApprovalRequired'
             - $ref: '#/components/schemas/Problem'
           example:
-            type: https://agenthandelstandard.se/api/#err-precondition_required
+            type: https://agentictradestandard.org/api/#err-precondition_required
             title: Precondition required
             status: 428
             code: precondition_required
@@ -1333,7 +1333,7 @@ components:
           schema:
             $ref: '#/components/schemas/ProblemRateLimited'
           example:
-            type: https://agenthandelstandard.se/api/#err-rate_limited
+            type: https://agentictradestandard.org/api/#err-rate_limited
             title: Rate limited
             status: 429
             code: rate_limited
@@ -1354,7 +1354,7 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
           example:
-            type: https://agenthandelstandard.se/api/#err-service_unavailable
+            type: https://agentictradestandard.org/api/#err-service_unavailable
             title: Service unavailable
             status: 503
             code: service_unavailable
@@ -1377,7 +1377,7 @@ components:
         type:
           type: string
           format: uri
-          description: URI that identifies the problem type. For SACP codes it is https://agenthandelstandard.se/api/#err-{code}.
+          description: URI that identifies the problem type. For SACP codes it is https://agentictradestandard.org/api/#err-{code}.
         title:
           type: string
           description: Short summary. The same for every occurrence of the code.
@@ -1428,61 +1428,61 @@ components:
     ProblemTermsChanged:
       allOf:
       - $ref: '#/components/schemas/Problem'
-      - $ref: https://agenthandelstandard.se/schemas/checkout-outcomes.schema.json#/$defs/TermsChanged
+      - $ref: https://agentictradestandard.org/schemas/checkout-outcomes.schema.json#/$defs/TermsChanged
     ProblemApprovalRequired:
       allOf:
       - $ref: '#/components/schemas/Problem'
-      - $ref: https://agenthandelstandard.se/schemas/checkout-outcomes.schema.json#/$defs/ApprovalRequired
+      - $ref: https://agentictradestandard.org/schemas/checkout-outcomes.schema.json#/$defs/ApprovalRequired
     ProblemAuthorityDenied:
       allOf:
       - $ref: '#/components/schemas/Problem'
-      - $ref: https://agenthandelstandard.se/schemas/checkout-outcomes.schema.json#/$defs/AuthorityDenied
+      - $ref: https://agentictradestandard.org/schemas/checkout-outcomes.schema.json#/$defs/AuthorityDenied
     ProblemRateLimited:
       allOf:
       - $ref: '#/components/schemas/Problem'
-      - $ref: https://agenthandelstandard.se/schemas/agent-lane-outcomes.schema.json#/$defs/RateLimited
+      - $ref: https://agentictradestandard.org/schemas/agent-lane-outcomes.schema.json#/$defs/RateLimited
     ProblemPhase:
       allOf:
       - $ref: '#/components/schemas/Problem'
       - oneOf:
-        - $ref: https://agenthandelstandard.se/schemas/agent-lane-outcomes.schema.json#/$defs/PhaseMismatch
-        - $ref: https://agenthandelstandard.se/schemas/agent-lane-outcomes.schema.json#/$defs/PhaseUndeclared
-        - $ref: https://agenthandelstandard.se/schemas/agent-lane-outcomes.schema.json#/$defs/PhaseConflict
+        - $ref: https://agentictradestandard.org/schemas/agent-lane-outcomes.schema.json#/$defs/PhaseMismatch
+        - $ref: https://agentictradestandard.org/schemas/agent-lane-outcomes.schema.json#/$defs/PhaseUndeclared
+        - $ref: https://agentictradestandard.org/schemas/agent-lane-outcomes.schema.json#/$defs/PhaseConflict
     ProblemAutonomousNotOffered:
       allOf:
       - $ref: '#/components/schemas/Problem'
-      - $ref: https://agenthandelstandard.se/schemas/agent-lane-outcomes.schema.json#/$defs/AutonomousNotOffered
+      - $ref: https://agentictradestandard.org/schemas/agent-lane-outcomes.schema.json#/$defs/AutonomousNotOffered
     Money:
-      $ref: https://agenthandelstandard.se/schemas/rest.schema.json#/$defs/Money
+      $ref: https://agentictradestandard.org/schemas/rest.schema.json#/$defs/Money
     Product:
-      $ref: https://agenthandelstandard.se/schemas/rest.schema.json#/$defs/Product
+      $ref: https://agentictradestandard.org/schemas/rest.schema.json#/$defs/Product
     ProductList:
-      $ref: https://agenthandelstandard.se/schemas/rest.schema.json#/$defs/ProductList
+      $ref: https://agentictradestandard.org/schemas/rest.schema.json#/$defs/ProductList
     SearchRequest:
-      $ref: https://agenthandelstandard.se/schemas/rest.schema.json#/$defs/SearchRequest
+      $ref: https://agentictradestandard.org/schemas/rest.schema.json#/$defs/SearchRequest
     ShippingQuoteRequest:
-      $ref: https://agenthandelstandard.se/schemas/rest.schema.json#/$defs/ShippingQuoteRequest
+      $ref: https://agentictradestandard.org/schemas/rest.schema.json#/$defs/ShippingQuoteRequest
     ShippingQuoteResponse:
-      $ref: https://agenthandelstandard.se/schemas/rest.schema.json#/$defs/ShippingQuoteResponse
+      $ref: https://agentictradestandard.org/schemas/rest.schema.json#/$defs/ShippingQuoteResponse
     OfferRequest:
-      $ref: https://agenthandelstandard.se/schemas/rest.schema.json#/$defs/OfferRequest
+      $ref: https://agentictradestandard.org/schemas/rest.schema.json#/$defs/OfferRequest
     OfferResponse:
-      $ref: https://agenthandelstandard.se/schemas/rest.schema.json#/$defs/OfferResponse
+      $ref: https://agentictradestandard.org/schemas/rest.schema.json#/$defs/OfferResponse
     CollectionRequest:
-      $ref: https://agenthandelstandard.se/schemas/rest.schema.json#/$defs/CollectionRequest
+      $ref: https://agentictradestandard.org/schemas/rest.schema.json#/$defs/CollectionRequest
     CollectionResponse:
-      $ref: https://agenthandelstandard.se/schemas/rest.schema.json#/$defs/CollectionResponse
+      $ref: https://agentictradestandard.org/schemas/rest.schema.json#/$defs/CollectionResponse
     PrepareRequest:
-      $ref: https://agenthandelstandard.se/schemas/rest.schema.json#/$defs/PrepareRequest
+      $ref: https://agentictradestandard.org/schemas/rest.schema.json#/$defs/PrepareRequest
     Checkout:
-      $ref: https://agenthandelstandard.se/schemas/rest.schema.json#/$defs/Checkout
+      $ref: https://agentictradestandard.org/schemas/rest.schema.json#/$defs/Checkout
     ConfirmRequest:
-      $ref: https://agenthandelstandard.se/schemas/rest.schema.json#/$defs/ConfirmRequest
+      $ref: https://agentictradestandard.org/schemas/rest.schema.json#/$defs/ConfirmRequest
     CancelRequest:
-      $ref: https://agenthandelstandard.se/schemas/rest.schema.json#/$defs/CancelRequest
+      $ref: https://agentictradestandard.org/schemas/rest.schema.json#/$defs/CancelRequest
     WebhookEvent:
-      $ref: https://agenthandelstandard.se/schemas/rest.schema.json#/$defs/WebhookEvent
+      $ref: https://agentictradestandard.org/schemas/rest.schema.json#/$defs/WebhookEvent
     Jwks:
-      $ref: https://agenthandelstandard.se/schemas/rest.schema.json#/$defs/Jwks
+      $ref: https://agentictradestandard.org/schemas/rest.schema.json#/$defs/Jwks
     DiscoveryDocument:
-      $ref: https://agenthandelstandard.se/schemas/discovery.schema.json
+      $ref: https://agentictradestandard.org/schemas/discovery.schema.json

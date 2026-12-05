@@ -1,5 +1,5 @@
 {
-  "type": "https://agenthandelstandard.se/api/#err-terms_changed",
+  "type": "https://agentictradestandard.org/api/#err-terms_changed",
   "title": "Terms changed",
   "status": 409,
   "code": "terms_changed",

@@ -6,18 +6,18 @@
 <title>Approved terms (intent binding) — AgentHandel Standard</title>
 <meta name="description" content="SACP 1.1.0-draft approved terms: a hashed snapshot of the exact offer, a re-quote at checkout, a tolerance policy that defaults to zero, and a diff when price, stock, shipping or merchant change.">
 <meta name="author" content="LineSpotting AB">
-<link rel="canonical" href="https://agenthandelstandard.se/intent-binding/">
-<link rel="alternate" hreflang="en" href="https://agenthandelstandard.se/intent-binding/">
+<link rel="canonical" href="https://agentictradestandard.org/intent-binding/">
+<link rel="alternate" hreflang="en" href="https://agentictradestandard.org/intent-binding/">
 <link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/sv/intent-binding/">
-<link rel="alternate" hreflang="x-default" href="https://agenthandelstandard.se/intent-binding/">
+<link rel="alternate" hreflang="x-default" href="https://agentictradestandard.org/intent-binding/">
 <link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
 <meta property="og:title" content="Approved terms (intent binding) — AgentHandel Standard">
 <meta property="og:description" content="SACP 1.1.0-draft approved terms: a hashed snapshot of the exact offer, a re-quote at checkout, a tolerance policy that defaults to zero, and a diff when price, stock, shipping or merchant change.">
-<meta property="og:image" content="https://agenthandelstandard.se/og.png">
+<meta property="og:image" content="https://agentictradestandard.org/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="AgentHandel Standard, Standard Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
-<meta property="og:url" content="https://agenthandelstandard.se/intent-binding/">
+<meta property="og:url" content="https://agentictradestandard.org/intent-binding/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="AgentHandel Standard">
 <meta property="og:locale" content="en_GB">
@@ -25,7 +25,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Approved terms (intent binding) — AgentHandel Standard">
 <meta name="twitter:description" content="SACP 1.1.0-draft approved terms: a hashed snapshot of the exact offer, a re-quote at checkout, a tolerance policy that defaults to zero, and a diff when price, stock, shipping or merchant change.">
-<meta name="twitter:image" content="https://agenthandelstandard.se/og.png">
+<meta name="twitter:image" content="https://agentictradestandard.org/og.png">
 <meta name="twitter:image:alt" content="AgentHandel Standard, Standard Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -34,7 +34,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#163A5F">
 <link rel="stylesheet" href="/css/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agenthandelstandard.se/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agenthandelstandard.se/#website","name":"AgentHandel Standard","alternateName":"Standard Agent Commerce Protocol","url":"https://agenthandelstandard.se/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/intent-binding/#article","headline":"Approved terms (intent binding)","name":"SACP approved terms (intent binding)","description":"SACP 1.1.0-draft approved terms: a hashed snapshot of the exact offer, a re-quote at checkout, a tolerance policy that defaults to zero, and a diff when price, stock, shipping or merchant change.","url":"https://agenthandelstandard.se/intent-binding/","inLanguage":"en","datePublished":"2026-12-04","dateModified":"2026-12-05","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agenthandelstandard.se/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agenthandelstandard.se/#website"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agentictradestandard.org/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agentictradestandard.org/#website","name":"AgentHandel Standard","alternateName":"Standard Agent Commerce Protocol","url":"https://agentictradestandard.org/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agentictradestandard.org/intent-binding/#article","headline":"Approved terms (intent binding)","name":"SACP approved terms (intent binding)","description":"SACP 1.1.0-draft approved terms: a hashed snapshot of the exact offer, a re-quote at checkout, a tolerance policy that defaults to zero, and a diff when price, stock, shipping or merchant change.","url":"https://agentictradestandard.org/intent-binding/","inLanguage":"en","datePublished":"2026-12-04","dateModified":"2026-12-05","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agentictradestandard.org/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agentictradestandard.org/#website"}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What if the price changes before checkout?","acceptedAnswer":{"@type":"Answer","text":"The approval is void. The shop re-quotes at checkout and compares the result with the approved terms. Under the default tolerance of zero, any price increase returns 409 terms_changed with a diff and issues no handoff URL. The customer must approve the new terms."}},{"@type":"Question","name":"What are approved terms in SACP?","acceptedAnswer":{"@type":"Answer","text":"Approved terms are a snapshot of the exact offer the customer approved: merchant, items, quantity, unit price, taxes, shipping method, cost and ETA, total, currency and validity window. The agent hashes it with SHA-256 over canonical JSON, and the shop checks that hash again at checkout."}},{"@type":"Question","name":"How does the customer verify what they are approving?","acceptedAnswer":{"@type":"Answer","text":"The confirmation screen must show exactly the bound terms, plus a short form of the terms hash and the expiry time. If anything differs from what was approved, the screen shows a diff and asks again. An agent's summary never replaces that screen."}},{"@type":"Question","name":"Can a customer allow small price changes?","acceptedAnswer":{"@type":"Answer","text":"Yes, through the tolerance policy inside the snapshot. The default is zero for price increases. The principal may set a maximum percent, amount or total increase. A change of merchant, item, quantity or currency is never tolerated."}}]}</script>
 </head>
 <body>
@@ -160,7 +160,7 @@
     <h2 id="errors">Error bodies</h2>
     <p>Schema: <a href="/schemas/checkout-outcomes.schema.json"><code>/schemas/checkout-outcomes.schema.json</code></a>. Example of a 409 after the unit price rose from 1290.00 to 1390.00:</p>
     <pre><code>{
-  "type": "https://agenthandelstandard.se/api/#err-terms_changed",
+  "type": "https://agentictradestandard.org/api/#err-terms_changed",
   "title": "Terms changed",
   "status": 409,
   "code": "terms_changed",

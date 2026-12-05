@@ -6,10 +6,10 @@ A formal REST profile for the SACP calls. It says how an agent and a shop talk o
 
 The profile is new in 1.3.0-draft. It is additive. A shop advertises it with the capability `rest.profile` and the extension `extensions.rest` in its discovery document. A shop that does not advertise it keeps the 1.0.0, 1.1.0 and 1.2.0 behaviour. Nothing in the earlier layers is removed.
 
-The machine-readable form is an OpenAPI 3.1 document: [`/openapi.yaml`](https://agenthandelstandard.se/openapi.yaml) and [`/openapi.json`](https://agenthandelstandard.se/openapi.json). The request and response bodies are JSON Schemas under [`/schemas/`](https://agenthandelstandard.se/schemas/rest.schema.json). This page is the human-readable rules. If the page and the OpenAPI document disagree, report it. The page is normative for behaviour, the schemas for the shape of bodies.
+The machine-readable form is an OpenAPI 3.1 document: [`/openapi.yaml`](https://agentictradestandard.org/openapi.yaml) and [`/openapi.json`](https://agentictradestandard.org/openapi.json). The request and response bodies are JSON Schemas under [`/schemas/`](https://agentictradestandard.org/schemas/rest.schema.json). This page is the human-readable rules. If the page and the OpenAPI document disagree, report it. The page is normative for behaviour, the schemas for the shape of bodies.
 
 - Scope: the seven calls of 1.0.0 (discovery, catalog search, product, shipping quote, negotiation, item collection, checkout prepare) plus three new checkout calls: `GET /checkout/{checkout_id}`, `POST /checkout/{checkout_id}/confirm` and `POST /checkout/{checkout_id}/cancel`.
-- Confirm is optional. It exists only for autonomous checkout ([1.2.0](https://agenthandelstandard.se/phases/)), level `rest-enterprise`, and only when the shop advertises `checkout.autonomous`. In `human_handoff` a person confirms with the merchant, and the agent reads the result with GET or a webhook.
+- Confirm is optional. It exists only for autonomous checkout ([1.2.0](https://agentictradestandard.org/phases/)), level `rest-enterprise`, and only when the shop advertises `checkout.autonomous`. In `human_handoff` a person confirms with the merchant, and the agent reads the result with GET or a webhook.
 - The profile does not change who pays and who is merchant of record. The call carries no card number and no private key.
 
 ## Transport and TLS
@@ -26,11 +26,11 @@ The major version is the last segment of the base path, for example `/wp-json/ag
 
 - The request header `SACP-Version` (for example `1.3`) is optional. It names the minor version the agent was written for. If the shop cannot serve it, it answers 400 `version_unsupported` and lists `supported_versions`. Without the header the shop serves its latest minor version of that major version. The shop SHOULD send `SACP-Version` in every answer.
 - A deprecated operation MUST carry `Deprecation` (RFC 9745) and, when a removal date is set, `Sunset` (RFC 8594) with a `Link` to the replacement. Once a major version is final, a deprecated operation MUST keep working for at least 12 months after the Sunset date is announced.
-- While SACP is a draft (`-draft`), changes can come in any minor version. Every change is listed in the [changelog](https://agenthandelstandard.se/changelog/). One change in 1.3.0-draft is deprecated, not removed: a plain number as `max_price` in catalog search. Use a money object.
+- While SACP is a draft (`-draft`), changes can come in any minor version. Every change is listed in the [changelog](https://agentictradestandard.org/changelog/). One change in 1.3.0-draft is deprecated, not removed: a plain number as `max_price` in catalog search. Use a money object.
 
 ## Authentication and agent identification
 
-Two things are kept apart. **Identification** says which agent is calling (this section). **Authority** says what that agent may commit (the [mandate](https://agenthandelstandard.se/authority/)). A valid signature is never authority.
+Two things are kept apart. **Identification** says which agent is calling (this section). **Authority** says what that agent may commit (the [mandate](https://agentictradestandard.org/authority/)). A valid signature is never authority.
 
 ### HTTP Message Signatures (RFC 9421)
 
@@ -39,15 +39,15 @@ Two things are kept apart. **Identification** says which agent is calling (this 
 - Covered components, at least: `@method`, `@target-uri`, `content-type` and `content-digest` (when there is a body), `sacp-agent-id`, and, when present, `idempotency-key` and `if-match`. The body digest is `Content-Digest: sha-256=:…:` (RFC 9530). The shop MUST compute it over the received body bytes and compare.
 - Parameters: `created`, `expires`, `nonce`, `keyid`, `alg` and `tag="sacp-1"`. `expires` minus `created` MUST NOT exceed 300 seconds. The shop allows 60 seconds of clock skew. Outside the window it answers 401 `signature_expired`.
 - Replay protection: the shop MUST remember each `nonce` per key until `expires` plus the skew, and MUST answer 401 `replay_detected` for a repeat. Idempotency keys (below) and the checkout state machine are a second line, not a replacement.
-- `keyid` is the RFC 7638 thumbprint of the agent key. It MUST equal `agent.key_thumbprint` in the [mandate](https://agenthandelstandard.se/authority/) when a mandate is presented, and the key MUST be one the shop has accepted for that `SACP-Agent-Id`. A shop that cannot bind key and agent id answers 401 `signature_invalid`.
+- `keyid` is the RFC 7638 thumbprint of the agent key. It MUST equal `agent.key_thumbprint` in the [mandate](https://agentictradestandard.org/authority/) when a mandate is presented, and the key MUST be one the shop has accepted for that `SACP-Agent-Id`. A shop that cannot bind key and agent id answers 401 `signature_invalid`.
 
 ### Key discovery
 
 - Agent keys are published as a JSON Web Key Set (RFC 7517). The agent MAY send `Signature-Agent` with the HTTPS URL of its key directory (practice from the IETF web bot authentication work, still a draft). A shop MAY instead pre-register keys out of band. A shop MUST NOT fetch a key directory from a private or link-local address.
-- The shop publishes its own public keys at `jwks_uri` (default `/.well-known/jwks.json`). They verify `quote_signature` ([1.1.0](https://agenthandelstandard.se/intent-binding/)) and webhook signatures. When a key is replaced, the old key stays in the set for at least `max_validity_seconds` plus the idempotency retention.
+- The shop publishes its own public keys at `jwks_uri` (default `/.well-known/jwks.json`). They verify `quote_signature` ([1.1.0](https://agentictradestandard.org/intent-binding/)) and webhook signatures. When a key is replaced, the old key stays in the set for at least `max_validity_seconds` plus the idempotency retention.
 - A key that is lost or exposed is removed from the directory, and the issuer revokes the mandate that names its thumbprint. The shop checks the mandate status as in 1.1.0.
 
-A signed example with real values is in [`/files/example-signed-request.json`](https://agenthandelstandard.se/files/example-signed-request.json). It contains the signature base, so that an implementer can verify the signature with the public key. The key pair was generated for the example and the private key was discarded.
+A signed example with real values is in [`/files/example-signed-request.json`](https://agentictradestandard.org/files/example-signed-request.json). It contains the signature base, so that an implementer can verify the signature with the public key. The key pair was generated for the example and the private key was discarded.
 
 ## Idempotency
 
@@ -61,7 +61,7 @@ A network can fail after the shop acted and before the agent heard. A retry must
 
 ## Errors
 
-Every error is `application/problem+json` (RFC 9457) with the members `type`, `title`, `status` and `code`. The `code` is a stable string from the registry below, and `type` is `https://agenthandelstandard.se/api/#err-{code}`, which resolves to the row for that code. Code-specific members from earlier versions (`diff`, `reasons`, `required`, `retry_after_seconds`) stay as extension members. The schema is [`problem.schema.json`](https://agenthandelstandard.se/schemas/problem.schema.json).
+Every error is `application/problem+json` (RFC 9457) with the members `type`, `title`, `status` and `code`. The `code` is a stable string from the registry below, and `type` is `https://agentictradestandard.org/api/#err-{code}`, which resolves to the row for that code. Code-specific members from earlier versions (`diff`, `reasons`, `required`, `retry_after_seconds`) stay as extension members. The schema is [`problem.schema.json`](https://agentictradestandard.org/schemas/problem.schema.json).
 
 - `detail` MUST NOT contain personal data, secrets, a stack trace or an internal host name. `trace_id` SHOULD be present.
 - The client decides on `code` and `retryable`, never on `detail`. A `retryable` error may be retried with the same `Idempotency-Key`, after `Retry-After` when it is present, with exponential backoff and jitter.
@@ -69,7 +69,7 @@ Every error is `application/problem+json` (RFC 9457) with the members `type`, `t
 
 ### Error code registry
 
-The registry is machine-readable at [`/files/sacp-error-registry.json`](https://agenthandelstandard.se/files/sacp-error-registry.json). New codes are added in minor versions, with the version in the last column. A vendor extension MUST use a code with the prefix `x_`.
+The registry is machine-readable at [`/files/sacp-error-registry.json`](https://agentictradestandard.org/files/sacp-error-registry.json). New codes are added in minor versions, with the version in the last column. A vendor extension MUST use a code with the prefix `x_`.
 
 | Code | HTTP | Title | Retry | Meaning | Since |
 |---|---|---|---|---|---|
@@ -107,7 +107,7 @@ Lists use cursors, not offsets. The request carries `limit` (1 to 100, default 2
 
 ## Rate limits
 
-- Every answer SHOULD carry `RateLimit-Policy` and `RateLimit` (IETF structured header fields, a draft), for example `RateLimit-Policy: "checkout";q=10;w=60` and `RateLimit: "checkout";r=7;t=42`. The policy name is the agent phase (`shopping` or `checkout`), as in [1.2.0](https://agenthandelstandard.se/phases/).
+- Every answer SHOULD carry `RateLimit-Policy` and `RateLimit` (IETF structured header fields, a draft), for example `RateLimit-Policy: "checkout";q=10;w=60` and `RateLimit: "checkout";r=7;t=42`. The policy name is the agent phase (`shopping` or `checkout`), as in [1.2.0](https://agentictradestandard.org/phases/).
 - At the limit the shop MUST answer 429 `rate_limited` with `Retry-After` in whole seconds, and the body member `retry_after_seconds` with the same number. Overload and maintenance answer 503 `service_unavailable` with `Retry-After`.
 - The limits are counted per agent identity and phase. An agent that gets 429 MUST wait and MUST NOT rotate keys or identities to get around the limit.
 
@@ -118,7 +118,7 @@ Between `prepare` and `confirm` the world can change: a price, a stock level, a 
 | Check | Question | Answer on failure |
 |---|---|---|
 | `If-Match` with the checkout `ETag` | Is the checkout the agent holds still the current one? | 412 `precondition_failed` (428 `precondition_required` if the header is missing). Read the checkout again with GET. |
-| `terms_hash` in the confirm body | Do the live terms still equal the terms that were approved? | 409 `terms_changed` with a diff and the current terms. Under the default tolerance of zero any price increase is material. See [approved terms](https://agenthandelstandard.se/intent-binding/). |
+| `terms_hash` in the confirm body | Do the live terms still equal the terms that were approved? | 409 `terms_changed` with a diff and the current terms. Under the default tolerance of zero any price increase is material. See [approved terms](https://agentictradestandard.org/intent-binding/). |
 
 - Every checkout answer carries a strong `ETag`. It MUST change when `terms_hash`, `status` or `expires_at` changes. `GET` supports `If-None-Match` and answers 304.
 - On confirm the shop MUST re-quote and compare the live terms with `terms_hash` before it commits, even if `If-Match` matched. A price rise inside the tolerance of the approved snapshot is allowed. Nothing outside it is. The customer or the mandate never sees a silent change.
@@ -137,7 +137,7 @@ Between `prepare` and `confirm` the world can change: a price, a stock level, a 
 
 - `checkout_id` MUST be unguessable (at least 128 bits of randomness) and bound to the agent that created it. Another agent asking for it gets 404 `not_found`, not 403.
 - `expires_at` is never later than `valid_until` of the terms snapshot. After it the checkout answers 410 `checkout_expired` on confirm and shows `expired` on GET.
-- The confirm answer carries `authority_check` with `audit_event_id` when a mandate was checked, so that the [audit trail](https://agenthandelstandard.se/authority/) and the order can be joined.
+- The confirm answer carries `authority_check` with `audit_event_id` when a mandate was checked, so that the [audit trail](https://agentictradestandard.org/authority/) and the order can be joined.
 
 ## Formats
 
@@ -177,7 +177,7 @@ The agent reference is a critical data element. It answers one audit question: w
 
 ## Webhooks
 
-Webhooks are optional (`webhooks: true` in discovery). The agent gives a `webhook` object in `POST /checkout/prepare`: an HTTPS `url` and the `events` it wants: `checkout.confirmed`, `checkout.expired`, `checkout.cancelled`, `checkout.failed`. The body is the event envelope `WebhookEvent` of [`rest.schema.json`](https://agenthandelstandard.se/schemas/rest.schema.json) with the checkout resource.
+Webhooks are optional (`webhooks: true` in discovery). The agent gives a `webhook` object in `POST /checkout/prepare`: an HTTPS `url` and the `events` it wants: `checkout.confirmed`, `checkout.expired`, `checkout.cancelled`, `checkout.failed`. The body is the event envelope `WebhookEvent` of [`rest.schema.json`](https://agentictradestandard.org/schemas/rest.schema.json) with the checkout resource.
 
 - The shop MUST sign each delivery with RFC 9421 using a key from its `jwks_uri`: covered `@method`, `@target-uri`, `content-type`, `content-digest`, `sacp-webhook-id`; `tag="sacp-webhook-1"`; the same 300 second window. The receiver MUST verify the signature and the digest before it reads the body.
 - Delivery is at least once. `SACP-Webhook-Id` equals the event `id`. The receiver MUST deduplicate on it and MUST answer 2xx within 10 seconds. Order is not guaranteed: compare `created` or read the checkout with GET.
@@ -203,7 +203,7 @@ Webhooks are optional (`webhooks: true` in discovery). The agent gives a `webhoo
 - A shopping call carries no personal data. Destination is a country and, only when the carrier needs it, a postcode. No name, street, phone number or email address is sent in the agent lane.
 - The person gives name, address and payment details to the merchant on the handoff page. They never pass through the agent or this API.
 - The handoff URL MUST NOT contain personal data. Webhook payloads and error bodies carry none either. Logs of agent calls SHOULD hold the agent id, the phase, the status and the `trace_id`, and no request bodies from checkout calls.
-- Stored idempotency answers are kept for the retention time only (24 hours to 30 days) and then deleted. The audit trail of the [authority layer](https://agenthandelstandard.se/authority/) follows its own retention.
+- Stored idempotency answers are kept for the retention time only (24 hours to 30 days) and then deleted. The audit trail of the [authority layer](https://agentictradestandard.org/authority/) follows its own retention.
 
 ## Conformance levels
 
@@ -480,7 +480,7 @@ HTTP/1.1 409 Conflict
 Content-Type: application/problem+json
 
 {
-  "type": "https://agenthandelstandard.se/api/#err-terms_changed",
+  "type": "https://agentictradestandard.org/api/#err-terms_changed",
   "title": "Terms changed",
   "status": 409,
   "code": "terms_changed",
@@ -564,7 +564,7 @@ HTTP/1.1 412 Precondition Failed
 Content-Type: application/problem+json
 
 {
-  "type": "https://agenthandelstandard.se/api/#err-precondition_failed",
+  "type": "https://agentictradestandard.org/api/#err-precondition_failed",
   "title": "Precondition failed",
   "status": 412,
   "code": "precondition_failed",
@@ -589,7 +589,7 @@ HTTP/1.1 422 Unprocessable Content
 Content-Type: application/problem+json
 
 {
-  "type": "https://agenthandelstandard.se/api/#err-idempotency_key_reuse",
+  "type": "https://agentictradestandard.org/api/#err-idempotency_key_reuse",
   "title": "Idempotency-Key reused",
   "status": 422,
   "code": "idempotency_key_reuse",
@@ -608,7 +608,7 @@ RateLimit-Policy: "shopping";q=60;w=60
 RateLimit: "shopping";r=0;t=30
 
 {
-  "type": "https://agenthandelstandard.se/api/#err-rate_limited",
+  "type": "https://agentictradestandard.org/api/#err-rate_limited",
   "title": "Rate limited",
   "status": 429,
   "code": "rate_limited",
@@ -714,7 +714,7 @@ Signature: sacpwh=:KJGBvPCfASnL2ZgnBUNSzkqZnaSEX0QQD5HulDouZg9RboorQ9FNM3BtZxJYP
       "versions": [
         "1"
       ],
-      "openapi": "https://agenthandelstandard.se/openapi.json",
+      "openapi": "https://agentictradestandard.org/openapi.json",
       "jwks_uri": "/.well-known/jwks.json",
       "signature": {
         "algorithms": [
@@ -744,10 +744,10 @@ Signature: sacpwh=:KJGBvPCfASnL2ZgnBUNSzkqZnaSEX0QQD5HulDouZg9RboorQ9FNM3BtZxJYP
 
 ## Machine-readable files
 
-- [`/openapi.yaml`](https://agenthandelstandard.se/openapi.yaml) and [`/openapi.json`](https://agenthandelstandard.se/openapi.json): OpenAPI 3.1. The older name [`/openapi/sacp-v1.yaml`](https://agenthandelstandard.se/openapi/sacp-v1.yaml) serves the same document.
-- [`rest.schema.json`](https://agenthandelstandard.se/schemas/rest.schema.json), [`problem.schema.json`](https://agenthandelstandard.se/schemas/problem.schema.json), [`discovery.schema.json`](https://agenthandelstandard.se/schemas/discovery.schema.json): JSON Schema 2020-12.
-- [`/files/sacp-error-registry.json`](https://agenthandelstandard.se/files/sacp-error-registry.json): the error code registry.
-- [`/files/example-signed-request.json`](https://agenthandelstandard.se/files/example-signed-request.json) and [`/files/example-signed-webhook.json`](https://agenthandelstandard.se/files/example-signed-webhook.json): signature test vectors.
+- [`/openapi.yaml`](https://agentictradestandard.org/openapi.yaml) and [`/openapi.json`](https://agentictradestandard.org/openapi.json): OpenAPI 3.1. The older name [`/openapi/sacp-v1.yaml`](https://agentictradestandard.org/openapi/sacp-v1.yaml) serves the same document.
+- [`rest.schema.json`](https://agentictradestandard.org/schemas/rest.schema.json), [`problem.schema.json`](https://agentictradestandard.org/schemas/problem.schema.json), [`discovery.schema.json`](https://agentictradestandard.org/schemas/discovery.schema.json): JSON Schema 2020-12.
+- [`/files/sacp-error-registry.json`](https://agentictradestandard.org/files/sacp-error-registry.json): the error code registry.
+- [`/files/example-signed-request.json`](https://agentictradestandard.org/files/example-signed-request.json) and [`/files/example-signed-webhook.json`](https://agentictradestandard.org/files/example-signed-webhook.json): signature test vectors.
 - The OpenAPI document passes `redocly lint` with the recommended rules and no warnings, and its examples validate against the schemas.
 
 ## Questions

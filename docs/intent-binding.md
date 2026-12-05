@@ -2,7 +2,7 @@
 
 The customer approves exact terms, not a general wish. The agent binds those terms to a hash. The shop re-quotes at checkout. If a material term changed, the approval is void, no handoff is issued, and the customer sees a diff.
 
-A terms snapshot may be built during [agentic shopping](https://agenthandelstandard.se/phases/). It becomes a commit only at agentic checkout, when the shop re-quotes.
+A terms snapshot may be built during [agentic shopping](https://agentictradestandard.org/phases/). It becomes a commit only at agentic checkout, when the shop re-quotes.
 
 ## The gap this closes
 
@@ -12,7 +12,7 @@ Added in `1.1.0-draft`. The fields are optional. A shop that does not advertise 
 
 ## Terms snapshot
 
-The snapshot is one JSON object. It holds every term the customer approves. Amounts are decimal strings, never floating point numbers. Times are RFC 3339 in UTC. Schema: [`/schemas/terms-snapshot.schema.json`](https://agenthandelstandard.se/schemas/terms-snapshot.schema.json).
+The snapshot is one JSON object. It holds every term the customer approves. Amounts are decimal strings, never floating point numbers. Times are RFC 3339 in UTC. Schema: [`/schemas/terms-snapshot.schema.json`](https://agentictradestandard.org/schemas/terms-snapshot.schema.json).
 
 | Field | Meaning |
 |---|---|
@@ -31,7 +31,7 @@ The snapshot is one JSON object. It holds every term the customer approves. Amou
 - `terms_hash` is `sha256:` followed by the hex SHA-256 of the snapshot in canonical JSON (RFC 8785). Any change to any term gives another hash.
 - A shop may sign its quote. The signature is a detached JWS (RFC 7515, RFC 7797) over the hash, in `quote_signature`, with a key from the shop's published JWKS. A shop that signs is advertised as `signed_quotes: true` in discovery.
 - The shop may return a ready snapshot and hash with its quote. The agent must not edit it. If the agent builds the snapshot itself, it must copy the values from the shop's own quote.
-- The customer's approval, and later any approver's approval, is bound to the hash. See [approval evidence](https://agenthandelstandard.se/authority/#approval).
+- The customer's approval, and later any approver's approval, is bound to the hash. See [approval evidence](https://agentictradestandard.org/authority/#approval).
 
 ## Flow
 
@@ -104,11 +104,11 @@ A snapshot is valid between `valid_from` and `valid_until`. A shop publishes `ma
 
 ## Error bodies
 
-Schema: [`/schemas/checkout-outcomes.schema.json`](https://agenthandelstandard.se/schemas/checkout-outcomes.schema.json). Example of a 409 after the unit price rose from 1290.00 to 1390.00:
+Schema: [`/schemas/checkout-outcomes.schema.json`](https://agentictradestandard.org/schemas/checkout-outcomes.schema.json). Example of a 409 after the unit price rose from 1290.00 to 1390.00:
 
 ```json
 {
-  "type": "https://agenthandelstandard.se/api/#err-terms_changed",
+  "type": "https://agentictradestandard.org/api/#err-terms_changed",
   "title": "Terms changed",
   "status": 409,
   "code": "terms_changed",

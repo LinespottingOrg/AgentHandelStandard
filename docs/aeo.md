@@ -4,28 +4,28 @@ AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its
 
 Det här är ett utkast för svarsmotorer, inte en ISO-standard.
 
-Public page: https://agenthandelstandard.se/aeo/
+Public page: https://agentictradestandard.org/aeo/
 
 The HTML page marks that Swedish sentence with `lang="sv"`.
 
 ## Links
 
-- [/](https://agenthandelstandard.se/)
+- [/](https://agentictradestandard.org/)
 - [/sv/](https://agenthandelstandard.se/sv/)
-- [/llms.txt](https://agenthandelstandard.se/llms.txt)
-- [/robots.txt](https://agenthandelstandard.se/robots.txt)
-- [/architecture/](https://agenthandelstandard.se/architecture/)
-- [/nwip/](https://agenthandelstandard.se/nwip/)
-- [/spec/](https://agenthandelstandard.se/spec/)
-- [/openapi/sacp-v1.yaml](https://agenthandelstandard.se/openapi/sacp-v1.yaml)
-- [/discovery/](https://agenthandelstandard.se/discovery/)
-- [/.well-known/sacp.json](https://agenthandelstandard.se/.well-known/sacp.json)
-- [/related-standards/](https://agenthandelstandard.se/related-standards/)
-- [/related-standards/aeo/](https://agenthandelstandard.se/related-standards/aeo/)
-- [/related-standards/seo/](https://agenthandelstandard.se/related-standards/seo/)
-- [/related-standards/protocols/](https://agenthandelstandard.se/related-standards/protocols/)
-- [/tos/](https://agenthandelstandard.se/tos/)
-- [/plugins/](https://agenthandelstandard.se/plugins/)
+- [/llms.txt](https://agentictradestandard.org/llms.txt)
+- [/robots.txt](https://agentictradestandard.org/robots.txt)
+- [/architecture/](https://agentictradestandard.org/architecture/)
+- [/nwip/](https://agentictradestandard.org/nwip/)
+- [/spec/](https://agentictradestandard.org/spec/)
+- [/openapi/sacp-v1.yaml](https://agentictradestandard.org/openapi/sacp-v1.yaml)
+- [/discovery/](https://agentictradestandard.org/discovery/)
+- [/.well-known/sacp.json](https://agentictradestandard.org/.well-known/sacp.json)
+- [/related-standards/](https://agentictradestandard.org/related-standards/)
+- [/related-standards/aeo/](https://agentictradestandard.org/related-standards/aeo/)
+- [/related-standards/seo/](https://agentictradestandard.org/related-standards/seo/)
+- [/related-standards/protocols/](https://agentictradestandard.org/related-standards/protocols/)
+- [/tos/](https://agentictradestandard.org/tos/)
+- [/plugins/](https://agentictradestandard.org/plugins/)
 
 ## Open material
 

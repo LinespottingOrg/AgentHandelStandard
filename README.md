@@ -7,7 +7,7 @@ AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its
 ## Status
 - Research complete: no existing ISO standard covers agentic commerce protocols.
 - Proposed as a New Work Item to ISO/TC 321 via SIS (draft in this repository; not yet submitted).
-- The ten shop plugins are closed software. They are not in this repository. Each one costs 5 USD at https://agenthandelstandard.se/plugins/ .
+- The ten shop plugins are closed software. They are not in this repository. Each one costs 5 USD at https://agentictradestandard.org/plugins/ .
 - This draft is licensed under the [Apache License 2.0](LICENSE). Version `1.2.0-draft`. Not an ISO standard. The plugins are not.
 
 ## Documents
@@ -29,11 +29,11 @@ AgentHandel (SACP) is an online API trade standard so an AI agent can buy on its
 
 ## Hosted documentation
 
-Live site: https://agenthandelstandard.se
+Live site: https://agentictradestandard.org
 
 The public site is the static tree in `zite_deployment/`, deployed as the Cloudflare Worker `2026-12-02-sacp-linespotting` (Pages project quota on this account is full).
 
-The public hostname is https://agenthandelstandard.se. The Cloudflare zone is active on the Free plan. `www.agenthandelstandard.se` and `sacp.linespotting.com` 301 GET and HEAD requests to the same path on the apex. The Stripe webhook stays on `https://sacp.linespotting.com/api/stripe/webhook` and is not redirected. robots.txt does not disallow the old host.
+The canonical hostname is https://agentictradestandard.org. The Swedish pages stay on https://agenthandelstandard.se/sv/. `www.agentictradestandard.org`, `www.agenthandelstandard.se` and `sacp.linespotting.com` 301 GET and HEAD requests to the same path on the canonical host (Swedish paths to the .se host). `agenttradestandard.org` (and `standardagentcommerceprotocol.org` once attached) 301 to the same path on `agentictradestandard.org` through the redirect Worker in `redirect-worker/`. The Stripe webhook stays on `https://sacp.linespotting.com/api/stripe/webhook` and is not redirected. robots.txt does not disallow the old hosts.
 
 ### Machine-readable URLs
 

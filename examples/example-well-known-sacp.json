@@ -85,7 +85,7 @@
       "versions": [
         "1"
       ],
-      "openapi": "https://agenthandelstandard.se/openapi.json",
+      "openapi": "https://agentictradestandard.org/openapi.json",
       "jwks_uri": "/.well-known/jwks.json",
       "signature": {
         "algorithms": [

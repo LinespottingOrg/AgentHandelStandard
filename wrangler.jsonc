@@ -27,6 +27,8 @@
   "routes": [
     { "pattern": "sacp.linespotting.com", "custom_domain": true },
     { "pattern": "agenthandelstandard.se", "custom_domain": true },
-    { "pattern": "www.agenthandelstandard.se", "custom_domain": true }
+    { "pattern": "www.agenthandelstandard.se", "custom_domain": true },
+    { "pattern": "agentictradestandard.org", "custom_domain": true },
+    { "pattern": "www.agentictradestandard.org", "custom_domain": true }
   ]
 }

@@ -1,8 +1,8 @@
 # SEO standards — AgentHandel Standard
 
-Canonical: https://agenthandelstandard.se/related-standards/seo/
+Canonical: https://agentictradestandard.org/related-standards/seo/
 
-> Note from 1.3.0-draft: this page analyses the 1.0.0 OpenAPI skeleton (no response schemas, bodies as open objects). The OpenAPI document of 1.3.0-draft supersedes it: see [OpenAPI](https://agenthandelstandard.se/spec/) and the [REST profile](https://agenthandelstandard.se/api/). Statements below about the skeleton describe 1.0.0.
+> Note from 1.3.0-draft: this page analyses the 1.0.0 OpenAPI skeleton (no response schemas, bodies as open objects). The OpenAPI document of 1.3.0-draft supersedes it: see [OpenAPI](https://agentictradestandard.org/spec/) and the [REST profile](https://agentictradestandard.org/api/). Statements below about the skeleton describe 1.0.0.
 
 Description: SEO for the AgentHandel draft: sitemaps, robots.txt, canonical URLs, preview tags, and structured data. A December 2026 draft, not a ranking claim.
 
@@ -28,7 +28,7 @@ Publish one sitemap at the root of the host you want crawled, list only real htt
 
 ### What this draft does
 
-This site publishes `/sitemap.xml`. The file is a 0.9 urlset. It lists six `loc` values and no optional tags: the home page, architecture, NWIP, the API skeleton, discovery, and terms, all on `https://agenthandelstandard.se/`. `/robots.txt` points at that sitemap. The file is far under the 50,000-URL and 50MB limits. Adding a document, including this page, does not by itself rewrite the sitemap.
+This site publishes `/sitemap.xml`. The file is a 0.9 urlset. It lists six `loc` values and no optional tags: the home page, architecture, NWIP, the API skeleton, discovery, and terms, all on `https://agentictradestandard.org/`. `/robots.txt` points at that sitemap. The file is far under the 50,000-URL and 50MB limits. Adding a document, including this page, does not by itself rewrite the sitemap.
 
 ### Mini FAQ
 
@@ -78,13 +78,13 @@ On each real HTML document, publish one `link rel="canonical"` to the preferred 
 
 ### What this draft does
 
-The canonical host is `https://agenthandelstandard.se/` until agenthandelstandard.se resolves. This page does not claim that the .se name is live. Document pages on this host publish a self-referential canonical. This page canonical is `https://agenthandelstandard.se/related-standards/seo/`. The Open Graph `og:url` uses the same address.
+The canonical host is `https://agentictradestandard.org/` until agenthandelstandard.se resolves. This page does not claim that the .se name is live. Document pages on this host publish a self-referential canonical. This page canonical is `https://agentictradestandard.org/related-standards/seo/`. The Open Graph `og:url` uses the same address.
 
 ### Mini FAQ
 
 #### Should I switch the canonical to the .se name now?
 
-No. Keep `https://agenthandelstandard.se/` until that other name resolves. A canonical must identify content people can fetch.
+No. Keep `https://agentictradestandard.org/` until that other name resolves. A canonical must identify content people can fetch.
 
 #### Does a canonical merge two different articles?
 
@@ -126,7 +126,7 @@ Publish the four required Open Graph properties with absolute https URLs, plus a
 
 ### What this draft does
 
-Document pages send `og:title`, `og:type`, `og:image`, `og:url`, `og:description`, and `og:site_name`. The image is `https://agenthandelstandard.se/og.png`. The home page uses type `website` and also declares image width 1200 and height 630. Those two numbers are a declaration on the home page, not a size this page remeasured, and not an Open Graph minimum. Document pages such as architecture, and this page, use type `article` and do not repeat the width and height tags. This draft does not set `og:locale` or `og:locale:alternate`, because there is no second locale edition. It does not set `twitter:site`, because it does not attach a social account. The card remains a preview, not a rank claim.
+Document pages send `og:title`, `og:type`, `og:image`, `og:url`, `og:description`, and `og:site_name`. The image is `https://agentictradestandard.org/og.png`. The home page uses type `website` and also declares image width 1200 and height 630. Those two numbers are a declaration on the home page, not a size this page remeasured, and not an Open Graph minimum. Document pages such as architecture, and this page, use type `article` and do not repeat the width and height tags. This draft does not set `og:locale` or `og:locale:alternate`, because there is no second locale edition. It does not set `twitter:site`, because it does not attach a social account. The card remains a preview, not a rank claim.
 
 ### Mini FAQ
 
@@ -346,7 +346,7 @@ No. RFC 9309 says these rules are not access authorization. This docs site allow
 
 ### Which host is canonical for this draft?
 
-The canonical host is https://agenthandelstandard.se/ until agenthandelstandard.se resolves. This page does not claim that the .se name is live.
+The canonical host is https://agentictradestandard.org/ until agenthandelstandard.se resolves. This page does not claim that the .se name is live.
 
 ### Does the English home page open in Swedish?
 

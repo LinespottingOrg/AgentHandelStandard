@@ -5,32 +5,32 @@
 Published by LineSpotting AB. Contact: info@linespotting.com
 Version: 1.3.0-draft. License: Apache-2.0.
 
-Live documentation host: https://agenthandelstandard.se
-Canonical host: https://agenthandelstandard.se
+Live documentation host: https://agentictradestandard.org
+Canonical host: https://agentictradestandard.org
 
 Answer-engine support is a draft extension: /llms.txt, quotable answers, FAQPage markup, and crawler permission. It does not change the canonical discovery example. The three discovery names are not unified. The OpenAPI document defines request and response schemas from 1.3.0.
 
 ## Docs
 
-- [Overview](https://agenthandelstandard.se/)
-- [The automated future](https://agenthandelstandard.se/article/): The article. A shop an agent can buy from. Draft, not an ISO standard.
+- [Overview](https://agentictradestandard.org/)
+- [The automated future](https://agentictradestandard.org/article/): The article. A shop an agent can buy from. Draft, not an ISO standard.
 - [Overview (Svenska)](https://agenthandelstandard.se/sv/)
-- [Answer engines](https://agenthandelstandard.se/aeo/): Quotable answers and the meaning of AEO on this site.
-- [Plugins](https://agenthandelstandard.se/plugins/): Closed software. Not part of this public draft.
-- [Related standards](https://agenthandelstandard.se/related-standards/): Specs this draft sits beside.
-- [Related standards: AEO](https://agenthandelstandard.se/related-standards/aeo/)
-- [Related standards: SEO](https://agenthandelstandard.se/related-standards/seo/)
-- [Related standards: protocols](https://agenthandelstandard.se/related-standards/protocols/)
-- [New Work Item Proposal for SIS](https://agenthandelstandard.se/nwip/)
-- [20-year architecture](https://agenthandelstandard.se/architecture/)
-- [OpenAPI (HTML)](https://agenthandelstandard.se/spec/)
-- [REST profile](https://agenthandelstandard.se/api/): New in 1.3.0. Signed requests (RFC 9421), Idempotency-Key, problem+json errors with a code registry, cursor pagination, rate-limit headers, ETag and If-Match, signed webhooks, conformance levels rest-core, rest-checkout, rest-enterprise. Swedish: https://agenthandelstandard.se/sv/api/
-- [Discovery document (HTML)](https://agenthandelstandard.se/discovery/)
-- [Approved terms (intent binding)](https://agenthandelstandard.se/intent-binding/): New in 1.1.0. A hashed snapshot of the exact offer, a re-quote at checkout, a tolerance policy that defaults to zero, and a diff when price, stock, shipping or merchant change.
-- [Authority and mandates](https://agenthandelstandard.se/authority/): New in 1.1.0. A signed mandate separates an agent's ability to pay from its authority to commit. Delegation, limits, approval matrix, revocation, audit trail, consumer and enterprise levels.
-- [Agentic shopping and agentic checkout](https://agenthandelstandard.se/phases/): New in 1.2.0. A declared, machine-readable agent lane. Every request carries agent_phase (shopping or checkout). Shopping has identification and rate limits and creates no financial obligation. Checkout requires intent binding, authority and separately labelled fraud signals. Checkout mode is human_handoff or, when advertised, autonomous.
-- [Changelog](https://agenthandelstandard.se/changelog/)
-- [Terms](https://agenthandelstandard.se/tos/)
+- [Answer engines](https://agentictradestandard.org/aeo/): Quotable answers and the meaning of AEO on this site.
+- [Plugins](https://agentictradestandard.org/plugins/): Closed software. Not part of this public draft.
+- [Related standards](https://agentictradestandard.org/related-standards/): Specs this draft sits beside.
+- [Related standards: AEO](https://agentictradestandard.org/related-standards/aeo/)
+- [Related standards: SEO](https://agentictradestandard.org/related-standards/seo/)
+- [Related standards: protocols](https://agentictradestandard.org/related-standards/protocols/)
+- [New Work Item Proposal for SIS](https://agentictradestandard.org/nwip/)
+- [20-year architecture](https://agentictradestandard.org/architecture/)
+- [OpenAPI (HTML)](https://agentictradestandard.org/spec/)
+- [REST profile](https://agentictradestandard.org/api/): New in 1.3.0. Signed requests (RFC 9421), Idempotency-Key, problem+json errors with a code registry, cursor pagination, rate-limit headers, ETag and If-Match, signed webhooks, conformance levels rest-core, rest-checkout, rest-enterprise. Swedish: https://agenthandelstandard.se/sv/api/
+- [Discovery document (HTML)](https://agentictradestandard.org/discovery/)
+- [Approved terms (intent binding)](https://agentictradestandard.org/intent-binding/): New in 1.1.0. A hashed snapshot of the exact offer, a re-quote at checkout, a tolerance policy that defaults to zero, and a diff when price, stock, shipping or merchant change.
+- [Authority and mandates](https://agentictradestandard.org/authority/): New in 1.1.0. A signed mandate separates an agent's ability to pay from its authority to commit. Delegation, limits, approval matrix, revocation, audit trail, consumer and enterprise levels.
+- [Agentic shopping and agentic checkout](https://agentictradestandard.org/phases/): New in 1.2.0. A declared, machine-readable agent lane. Every request carries agent_phase (shopping or checkout). Shopping has identification and rate limits and creates no financial obligation. Checkout requires intent binding, authority and separately labelled fraud signals. Checkout mode is human_handoff or, when advertised, autonomous.
+- [Changelog](https://agentictradestandard.org/changelog/)
+- [Terms](https://agentictradestandard.org/tos/)
 
 ## Who the open standard is for
 
@@ -44,11 +44,11 @@ Open API names: GET /.well-known/sacp, GET /.well-known/jwks.json, POST /catalog
 
 ## Agentic shopping and agentic checkout (1.2.0)
 
-Q: What is the difference between agentic shopping and agentic checkout? A: Agentic shopping is discovery, browsing, comparison, cart building and recommendation, with no financial obligation. Agentic checkout is the agent executing or initiating a payment or an order commitment. In SACP that begins at POST /checkout/prepare. https://agenthandelstandard.se/phases/#phases
+Q: What is the difference between agentic shopping and agentic checkout? A: Agentic shopping is discovery, browsing, comparison, cart building and recommendation, with no financial obligation. Agentic checkout is the agent executing or initiating a payment or an order commitment. In SACP that begins at POST /checkout/prepare. https://agentictradestandard.org/phases/#phases
 
-Q: How does an agent declare which phase it is in? A: Every request in the lane carries agent_phase, set to shopping or checkout, as agent.agent_phase or the header SACP-Agent-Phase. A checkout request also declares checkout_mode: human_handoff or autonomous. https://agenthandelstandard.se/phases/#lane
+Q: How does an agent declare which phase it is in? A: Every request in the lane carries agent_phase, set to shopping or checkout, as agent.agent_phase or the header SACP-Agent-Phase. A checkout request also declares checkout_mode: human_handoff or autonomous. https://agentictradestandard.org/phases/#lane
 
-Q: Why should fraud teams score shopping and checkout separately? A: A shopping request is not a payment attempt. A checkout request is. Label every event with the phase and keep separate scores and playbooks. A missing or mismatched phase is itself a risk signal. https://agenthandelstandard.se/phases/#fraud
+Q: Why should fraud teams score shopping and checkout separately? A: A shopping request is not a payment attempt. A checkout request is. Label every event with the phase and keep separate scores and playbooks. A missing or mismatched phase is itself a risk signal. https://agentictradestandard.org/phases/#fraud
 
 ## REST profile (1.3.0)
 
@@ -80,55 +80,55 @@ Q: Can a shop support only agentic shopping and not checkout? A: Yes. A shop can
 
 Q: What is the SACP agent reference and why must a shop keep it? A: The agent reference is key_id, mandate_id and checkout_id, plus a compact ref string. Every checkout answer, order and webhook event must carry it, and the shop must persist it through settlement and reconciliation. It lets a merchant, a PSP or an auditor tie an order to the exact agent key and mandate.
 
-Pages: https://agenthandelstandard.se/authority/#standing-mandates , https://agenthandelstandard.se/authority/#signed-token , https://agenthandelstandard.se/phases/#agent-typologies , https://agenthandelstandard.se/phases/#discovery-first , https://agenthandelstandard.se/api/#agent-reference
+Pages: https://agentictradestandard.org/authority/#standing-mandates , https://agentictradestandard.org/authority/#signed-token , https://agentictradestandard.org/phases/#agent-typologies , https://agentictradestandard.org/phases/#discovery-first , https://agentictradestandard.org/api/#agent-reference
 
 ## Approved terms and authority (1.1.0)
 
-Q: What if the price changes before checkout? A: The approval is void. The shop re-quotes at checkout and compares with the approved terms. Under the default tolerance of zero, any price increase returns 409 terms_changed with a diff and no handoff URL. The customer must approve the new terms. https://agenthandelstandard.se/intent-binding/#requote
+Q: What if the price changes before checkout? A: The approval is void. The shop re-quotes at checkout and compares with the approved terms. Under the default tolerance of zero, any price increase returns 409 terms_changed with a diff and no handoff URL. The customer must approve the new terms. https://agentictradestandard.org/intent-binding/#requote
 
-Q: How does SACP separate an agent's ability to pay from its authority to commit? A: Capability is that the agent can call the shop API. Authority is a signed mandate that names the principal, who delegated, allowed categories and merchants, spend limits and validity. The shop or payment side verifies that the mandate covers the exact transaction before it commits. A valid API key alone is never authority. https://agenthandelstandard.se/authority/#capability-authority
+Q: How does SACP separate an agent's ability to pay from its authority to commit? A: Capability is that the agent can call the shop API. Authority is a signed mandate that names the principal, who delegated, allowed categories and merchants, spend limits and validity. The shop or payment side verifies that the mandate covers the exact transaction before it commits. A valid API key alone is never authority. https://agentictradestandard.org/authority/#capability-authority
 
 ## Verification mark
 
-The AgentHandel Verification Mark costs 5 USD. LineSpotting AB issues it only at https://agenthandelstandard.se/verification/ . A certificate is valid only while https://agenthandelstandard.se/verify/{id} lists that id. A copied image is not a certificate. It is not an ISO certification. The open standard stays free to read. The plugins stay closed.
+The AgentHandel Verification Mark costs 5 USD. LineSpotting AB issues it only at https://agentictradestandard.org/verification/ . A certificate is valid only while https://agentictradestandard.org/verify/{id} lists that id. A copied image is not a certificate. It is not an ISO certification. The open standard stays free to read. The plugins stay closed.
 
-Check: https://agenthandelstandard.se/verify/{id}
-Machine-readable check: https://agenthandelstandard.se/api/verify/{id}
+Check: https://agentictradestandard.org/verify/{id}
+Machine-readable check: https://agentictradestandard.org/api/verify/{id}
 
 ## Plugins
 
-Ten shop plugins each cost 5 USD. LineSpotting AB sells them only at https://agenthandelstandard.se/plugins/ . The source is not published. A download is issued only after payment. They return a checkout URL. They do not create an order and they do not charge a card.
+Ten shop plugins each cost 5 USD. LineSpotting AB sells them only at https://agentictradestandard.org/plugins/ . The source is not published. A download is issued only after payment. They return a checkout URL. They do not create an order and they do not charge a card.
 
 ## Machine-readable
 
-- [OpenAPI 3.1 (YAML)](https://agenthandelstandard.se/openapi.yaml): application/yaml
-- [OpenAPI 3.1 (JSON)](https://agenthandelstandard.se/openapi.json): application/json
-- [OpenAPI 3.1, older name](https://agenthandelstandard.se/openapi/sacp-v1.yaml): same document
-- [Specification discovery](https://agenthandelstandard.se/.well-known/sacp.json)
-- [Discovery alias](https://agenthandelstandard.se/.well-known/agent-commerce)
-- [Discovery alias without suffix](https://agenthandelstandard.se/.well-known/sacp)
-- [Merchant discovery example](https://agenthandelstandard.se/files/example-well-known-sacp.json)
-- [JSON Schema: terms snapshot](https://agenthandelstandard.se/schemas/terms-snapshot.schema.json)
-- [JSON Schema: checkout outcomes (terms_changed, approval_required, authority_denied)](https://agenthandelstandard.se/schemas/checkout-outcomes.schema.json)
-- [JSON Schema: mandate](https://agenthandelstandard.se/schemas/mandate.schema.json)
-- [JSON Schema: approval evidence](https://agenthandelstandard.se/schemas/approval.schema.json)
-- [JSON Schema: agent lane declaration](https://agenthandelstandard.se/schemas/agent-lane.schema.json)
-- [JSON Schema: agent lane outcomes (phase_mismatch, rate_limited)](https://agenthandelstandard.se/schemas/agent-lane-outcomes.schema.json)
-- [JSON Schema: REST bodies](https://agenthandelstandard.se/schemas/rest.schema.json)
-- [JSON Schema: problem details](https://agenthandelstandard.se/schemas/problem.schema.json)
-- [JSON Schema: discovery document](https://agenthandelstandard.se/schemas/discovery.schema.json)
-- [SACP error code registry](https://agenthandelstandard.se/files/sacp-error-registry.json)
-- [Example signed request (RFC 9421 test vector)](https://agenthandelstandard.se/files/example-signed-request.json)
-- [Example signed webhook](https://agenthandelstandard.se/files/example-signed-webhook.json)
-- [Example checkout (ready to confirm)](https://agenthandelstandard.se/files/example-checkout-prepared.json)
-- [Example checkout (handoff)](https://agenthandelstandard.se/files/example-checkout-handoff.json)
-- [Example standing mandate](https://agenthandelstandard.se/files/example-standing-mandate.json)
-- [Example agent shopping declaration](https://agenthandelstandard.se/files/example-agent-shopping.json)
-- [Example agent checkout declaration](https://agenthandelstandard.se/files/example-agent-checkout.json)
-- [Example terms snapshot](https://agenthandelstandard.se/files/example-terms-snapshot.json)
-- [Example mandate](https://agenthandelstandard.se/files/example-mandate.json)
-- [Example approval](https://agenthandelstandard.se/files/example-approval.json)
-- [This file](https://agenthandelstandard.se/llms.txt)
+- [OpenAPI 3.1 (YAML)](https://agentictradestandard.org/openapi.yaml): application/yaml
+- [OpenAPI 3.1 (JSON)](https://agentictradestandard.org/openapi.json): application/json
+- [OpenAPI 3.1, older name](https://agentictradestandard.org/openapi/sacp-v1.yaml): same document
+- [Specification discovery](https://agentictradestandard.org/.well-known/sacp.json)
+- [Discovery alias](https://agentictradestandard.org/.well-known/agent-commerce)
+- [Discovery alias without suffix](https://agentictradestandard.org/.well-known/sacp)
+- [Merchant discovery example](https://agentictradestandard.org/files/example-well-known-sacp.json)
+- [JSON Schema: terms snapshot](https://agentictradestandard.org/schemas/terms-snapshot.schema.json)
+- [JSON Schema: checkout outcomes (terms_changed, approval_required, authority_denied)](https://agentictradestandard.org/schemas/checkout-outcomes.schema.json)
+- [JSON Schema: mandate](https://agentictradestandard.org/schemas/mandate.schema.json)
+- [JSON Schema: approval evidence](https://agentictradestandard.org/schemas/approval.schema.json)
+- [JSON Schema: agent lane declaration](https://agentictradestandard.org/schemas/agent-lane.schema.json)
+- [JSON Schema: agent lane outcomes (phase_mismatch, rate_limited)](https://agentictradestandard.org/schemas/agent-lane-outcomes.schema.json)
+- [JSON Schema: REST bodies](https://agentictradestandard.org/schemas/rest.schema.json)
+- [JSON Schema: problem details](https://agentictradestandard.org/schemas/problem.schema.json)
+- [JSON Schema: discovery document](https://agentictradestandard.org/schemas/discovery.schema.json)
+- [SACP error code registry](https://agentictradestandard.org/files/sacp-error-registry.json)
+- [Example signed request (RFC 9421 test vector)](https://agentictradestandard.org/files/example-signed-request.json)
+- [Example signed webhook](https://agentictradestandard.org/files/example-signed-webhook.json)
+- [Example checkout (ready to confirm)](https://agentictradestandard.org/files/example-checkout-prepared.json)
+- [Example checkout (handoff)](https://agentictradestandard.org/files/example-checkout-handoff.json)
+- [Example standing mandate](https://agentictradestandard.org/files/example-standing-mandate.json)
+- [Example agent shopping declaration](https://agentictradestandard.org/files/example-agent-shopping.json)
+- [Example agent checkout declaration](https://agentictradestandard.org/files/example-agent-checkout.json)
+- [Example terms snapshot](https://agentictradestandard.org/files/example-terms-snapshot.json)
+- [Example mandate](https://agentictradestandard.org/files/example-mandate.json)
+- [Example approval](https://agentictradestandard.org/files/example-approval.json)
+- [This file](https://agentictradestandard.org/llms.txt)
 
 ## Optional
 

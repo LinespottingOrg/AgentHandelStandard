@@ -1,8 +1,8 @@
 # AEO standards
 
-Canonical: https://agenthandelstandard.se/related-standards/aeo/
+Canonical: https://agentictradestandard.org/related-standards/aeo/
 
-> Note from 1.3.0-draft: this page analyses the 1.0.0 OpenAPI skeleton (no response schemas, bodies as open objects). The OpenAPI document of 1.3.0-draft supersedes it: see [OpenAPI](https://agenthandelstandard.se/spec/) and the [REST profile](https://agenthandelstandard.se/api/). Statements below about the skeleton describe 1.0.0.
+> Note from 1.3.0-draft: this page analyses the 1.0.0 OpenAPI skeleton (no response schemas, bodies as open objects). The OpenAPI document of 1.3.0-draft supersedes it: see [OpenAPI](https://agentictradestandard.org/spec/) and the [REST profile](https://agentictradestandard.org/api/). Statements below about the skeleton describe 1.0.0.
 
 Kicker: Related Standards
 
@@ -22,7 +22,7 @@ llms.txt is a community proposal for a markdown file that gives an agent a short
 
 Publish the file only if you want agents to start from a curated map. The proposal, read at https://llmstxt.org/, uses the filename `llms.txt` at the origin root or at a path that covers the pages under that path. The only section it treats as required is an H1 naming the site. A blockquote summary, an optional base-URL line, and H2 sections of links may follow. Links should point at markdown the agent can read. The proposal also suggests two link relations: an alternate markdown version of a page, and a described-by link to the `llms.txt` that covers that page. Those relations can be HTML link elements or an HTTP Link header.
 
-On this documentation host the root location the proposal names is `https://agenthandelstandard.se/llms.txt`. A missing file is not a fault in this draft. A file under a deeper path covers that path, and the more specific file wins when two could apply. That is the proposal’s own rule, summarized here, not a rule this draft adds.
+On this documentation host the root location the proposal names is `https://agentictradestandard.org/llms.txt`. A missing file is not a fault in this draft. A file under a deeper path covers that path, and the more specific file wins when two could apply. That is the proposal’s own rule, summarized here, not a rule this draft adds.
 
 ### What it is not
 
@@ -215,7 +215,7 @@ https://www.rfc-editor.org/rfc/rfc6596
 
 ### What a site should publish
 
-The memo is informational, from April 2012. It is not a standards-track specification. Declare one canonical relation per resource, as an HTML link or as an HTTP Link header. The target should be the same content or a superset of it, and it may be the page itself. This page’s canonical link is `https://agenthandelstandard.se/related-standards/aeo/`. Do not chain the target at a permanent redirect or at an error page. The rest of how this site uses canonical links is on the SEO page.
+The memo is informational, from April 2012. It is not a standards-track specification. Declare one canonical relation per resource, as an HTML link or as an HTTP Link header. The target should be the same content or a superset of it, and it may be the page itself. This page’s canonical link is `https://agentictradestandard.org/related-standards/aeo/`. Do not chain the target at a permanent redirect or at an error page. The rest of how this site uses canonical links is on the SEO page.
 
 ### What it is not
 
@@ -251,11 +251,11 @@ No. This page does not define an answer-engine response schema. It points at voc
 
 ### Where is /llms.txt?
 
-The proposal uses the filename llms.txt at the origin root, or at a deeper path that covers only the pages under that path. On this documentation host the root URL is https://agenthandelstandard.se/llms.txt. Publishing the file is optional.
+The proposal uses the filename llms.txt at the origin root, or at a deeper path that covers only the pages under that path. On this documentation host the root URL is https://agentictradestandard.org/llms.txt. Publishing the file is optional.
 
 ### Where is /aeo/?
 
-The documents menu points the answer-engines note at https://agenthandelstandard.se/aeo/. This standards page is https://agenthandelstandard.se/related-standards/aeo/.
+The documents menu points the answer-engines note at https://agentictradestandard.org/aeo/. This standards page is https://agentictradestandard.org/related-standards/aeo/.
 
 ### May answer engines crawl this documentation site?
 

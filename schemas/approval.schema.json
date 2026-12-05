@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://agenthandelstandard.se/schemas/approval.schema.json",
+  "$id": "https://agentictradestandard.org/schemas/approval.schema.json",
   "title": "SACP approval evidence",
   "description": "A named human approver's decision, bound to one terms hash and one mandate. Carried as the payload of a signed JWS. Added in SACP 1.1.0-draft.",
   "type": "object",

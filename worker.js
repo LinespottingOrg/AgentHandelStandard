@@ -1,7 +1,7 @@
 /**
  * Docs site Worker for AgentHandel Standard / SACP.
  *
- * Canonical origin: https://agenthandelstandard.se
+ * Canonical origin: https://agentictradestandard.org
  *
  * sacp.linespotting.com stays attached so old links 301 to the same path
  * on the apex. GET and HEAD redirect. POST stays, so the Stripe webhook
@@ -22,24 +22,24 @@ const SPEC_DISCOVERY = {
   description:
     "Online API trade standard so an AI agent can buy on its own. Draft 1.3.0, not an ISO standard. This host publishes the specification, not a merchant catalog. Checkout is a handoff URL. It does not create an order and it does not charge a card.",
   specification: {
-    html: "https://agenthandelstandard.se/",
+    html: "https://agentictradestandard.org/",
     html_sv: "https://agenthandelstandard.se/sv/",
-    openapi: "https://agenthandelstandard.se/openapi.yaml",
-    openapi_json: "https://agenthandelstandard.se/openapi.json",
-    rest_profile: "https://agenthandelstandard.se/api/",
-    error_registry: "https://agenthandelstandard.se/files/sacp-error-registry.json",
+    openapi: "https://agentictradestandard.org/openapi.yaml",
+    openapi_json: "https://agentictradestandard.org/openapi.json",
+    rest_profile: "https://agentictradestandard.org/api/",
+    error_registry: "https://agentictradestandard.org/files/sacp-error-registry.json",
     discovery_example:
-      "https://agenthandelstandard.se/files/example-well-known-sacp.json",
-    llms: "https://agenthandelstandard.se/llms.txt",
-    aeo: "https://agenthandelstandard.se/aeo/",
-    approved_terms: "https://agenthandelstandard.se/intent-binding/",
-    authority: "https://agenthandelstandard.se/authority/",
-    schemas: "https://agenthandelstandard.se/schemas/",
-    changelog: "https://agenthandelstandard.se/changelog/",
-    phases: "https://agenthandelstandard.se/phases/",
-    plugins: "https://agenthandelstandard.se/plugins/",
-    verification: "https://agenthandelstandard.se/verification/",
-    related_standards: "https://agenthandelstandard.se/related-standards/",
+      "https://agentictradestandard.org/files/example-well-known-sacp.json",
+    llms: "https://agentictradestandard.org/llms.txt",
+    aeo: "https://agentictradestandard.org/aeo/",
+    approved_terms: "https://agentictradestandard.org/intent-binding/",
+    authority: "https://agentictradestandard.org/authority/",
+    schemas: "https://agentictradestandard.org/schemas/",
+    changelog: "https://agentictradestandard.org/changelog/",
+    phases: "https://agentictradestandard.org/phases/",
+    plugins: "https://agentictradestandard.org/plugins/",
+    verification: "https://agentictradestandard.org/verification/",
+    related_standards: "https://agentictradestandard.org/related-standards/",
     repository: "https://github.com/LinespottingOrg/AgentHandelStandard",
   },
   publisher: {
@@ -49,7 +49,7 @@ const SPEC_DISCOVERY = {
   },
   license: "Apache-2.0",
   contact: "info@linespotting.com",
-  intended_host: "https://agenthandelstandard.se",
+  intended_host: "https://agentictradestandard.org",
 };
 
 const WELL_KNOWN = new Set([
@@ -58,7 +58,7 @@ const WELL_KNOWN = new Set([
   "/.well-known/agent-commerce",
 ]);
 
-const AUTHORITY = "https://agenthandelstandard.se";
+const AUTHORITY = "https://agentictradestandard.org";
 
 function esc(value) {
   return String(value).replace(/[&<>"]/g, (ch) => ({
@@ -623,10 +623,16 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    if (url.hostname === "www.agentictradestandard.org" && (request.method === "GET" || request.method === "HEAD")) {
+      url.hostname = "agentictradestandard.org";
+      url.protocol = "https:";
+      return Response.redirect(url.toString(), 301);
+    }
     const oldHost = url.hostname === "www.agenthandelstandard.se" || url.hostname === "sacp.linespotting.com";
     const webhook = url.hostname === "sacp.linespotting.com" && url.pathname === "/api/stripe/webhook";
     if (oldHost && !webhook && (request.method === "GET" || request.method === "HEAD")) {
-      url.hostname = "agenthandelstandard.se";
+      // Swedish pages stay on the .se host; everything else goes to the canonical .org home.
+      url.hostname = url.pathname === "/sv" || url.pathname.startsWith("/sv/") ? "agenthandelstandard.se" : "agentictradestandard.org";
       url.protocol = "https:";
       return Response.redirect(url.toString(), 301);
     }
