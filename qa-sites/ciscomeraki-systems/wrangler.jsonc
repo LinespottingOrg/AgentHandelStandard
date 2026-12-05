@@ -1,0 +1,15 @@
+{
+  // SACP layer for ciscomeraki.systems (QA test site for the SACP Verification Stamp).
+  // These routes are more specific than the zone's catch-all seo-site-injector route, so only
+  // the SACP paths reach this Worker; WordPress keeps everything else.
+  "name": "2026-12-05-ciscomeraki-sacp",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-02",
+  "workers_dev": false,
+  "kv_namespaces": [{ "binding": "SACP_KV", "id": "69f3986c67c54faf8dbe845cb610ecb4" }],
+  "routes": [
+    { "pattern": "ciscomeraki.systems/.well-known/sacp*", "zone_name": "ciscomeraki.systems" },
+    { "pattern": "ciscomeraki.systems/.well-known/agent-commerce", "zone_name": "ciscomeraki.systems" },
+    { "pattern": "ciscomeraki.systems/sacp/*", "zone_name": "ciscomeraki.systems" }
+  ]
+}
