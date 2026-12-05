@@ -1,0 +1,42 @@
+{
+  "repository": "https://github.com/LinespottingOrg/AgentHandelStandard",
+  "current": "1.3.0-draft",
+  "versions": [
+    {
+      "version": "1.3.0-draft",
+      "date": "2026-12-05",
+      "commit": "711930f8f831fab40e88b052690fb2d3b135b00e",
+      "summary_en": "REST profile (HTTP Message Signatures, idempotency keys, problem+json errors with an error code registry, cursor pagination, rate-limit headers, ETag, signed webhooks, conformance levels), OpenAPI 3.1 with request and response schemas, community additions. English long name changed to Standard Agent Commerce Protocol.",
+      "summary_sv": "REST-profil (HTTP Message Signatures, idempotensnycklar, problem+json-fel med felkodsregister, markörsidindelning, rate-limit-rubriker, ETag, signerade webhooks, efterlevnadsnivåer), OpenAPI 3.1 med begäran- och svarsscheman samt tillägg från gemenskapen. Det engelska långa namnet är nu Standard Agent Commerce Protocol.",
+      "note_en": "",
+      "note_sv": ""
+    },
+    {
+      "version": "1.2.0-draft",
+      "date": "2026-12-04",
+      "commit": "35e3a4fe2207d04e0941ca0e191a737a9b71625e",
+      "summary_en": "Declared agent lane: agentic shopping is separated from agentic checkout, with the phase_mismatch outcome and lane schemas.",
+      "summary_sv": "Deklarerat agentspår: agentdriven shopping skiljs från agentdriven kassa, med utfallet phase_mismatch och spårscheman.",
+      "note_en": "",
+      "note_sv": ""
+    },
+    {
+      "version": "1.1.0-draft",
+      "date": "2026-12-04",
+      "commit": "dc1702ff51041ab52eb33d9bb0e73bb48d0f8149",
+      "summary_en": "Approved terms (intent binding) with a hashed terms snapshot and a terms_changed answer, and the authority layer (signed mandates, delegation, limits, approvals, revocation). JSON Schemas and examples added.",
+      "summary_sv": "Godkända villkor (intent binding) med hashad villkorsögonblicksbild och svaret terms_changed samt behörighetslagret (signerade mandat, delegering, gränser, godkännanden, återkallelse). JSON-scheman och exempel tillagda.",
+      "note_en": "",
+      "note_sv": ""
+    },
+    {
+      "version": "1.0.0-draft",
+      "date": "2026-12-02",
+      "commit": "33975cbd1a91caf8cb370a07617b17625ae5dcec",
+      "summary_en": "First public draft: catalog search, shipping quotes, negotiation, item collection and the purchase handoff, with an OpenAPI skeleton, a discovery document, the NWIP proposal and the 20-year architecture.",
+      "summary_sv": "Första publika utkastet: katalogsökning, fraktoffert, förhandling, insamling av varor och köpets överlämning, med ett OpenAPI-skelett, ett upptäcktsdokument, NWIP-förslaget och 20-årsarkitekturen.",
+      "note_en": "The snapshot is the repository at the last commit before 1.1.0-draft. It includes the 2026-12-03 text that names negotiation, item collection and purchase, which did not change the version number.",
+      "note_sv": "Ögonblicksbilden är kodlagret vid sista incheckningen före 1.1.0-draft. Den innehåller texten från 2026-12-03 som namnger förhandling, insamling av varor och köp, vilket inte ändrade versionsnumret."
+    }
+  ]
+}

@@ -346,3 +346,7 @@ form.buy button {
   pre { color: #000; background: #f4f4f4; }
   a { color: #000; text-decoration: none; }
 }
+
+/* versions tables */
+.hash { word-break: break-all; font-size: 0.78rem; }
+table.versions td { vertical-align: top; }

@@ -71,7 +71,68 @@ def build_faq():
     wr(Z + '/faq/index.html', out)
 
 
-STAGES = ["home", "faq"]
+# ----------------------------------------------------------------------------- nav and footer links on every page
+def build_nav():
+    for f in all_html():
+        s = rd(f)
+        o = s
+        sv = is_sv(f)
+        if sv:
+            if not re.search(r'Ändringslogg</a>\n[ ]*<a href="/sv/versioner/">', s):
+                s = re.sub(r'(\n[ ]*)(<a href="/sv/changelog/"[^>]*>Ändringslogg</a>)', r'\1\2\1<a href="/sv/versioner/">Versioner</a>', s, count=1)
+            if '<a href="/sv/versioner/">Versioner</a>\n    <a href="/sv/tos/">' not in s:
+                s = re.sub(r'(\n[ ]*)(<a href="/sv/tos/">Villkor</a>)', r'\1<a href="/sv/versioner/">Versioner</a>\1\2', s, count=1)
+            # English switch goes straight to the main site
+            s = re.sub(r'<a href="(/[^"]*)" lang="en" hreflang="en"', lambda m: '<a href="%s%s" lang="en" hreflang="en"' % (EN_HOST, m.group(1)), s)
+        else:
+            if not re.search(r'Changelog</a>\n[ ]*<a href="/versions/">Versions</a>', s):
+                s = re.sub(r'(\n[ ]*)(<a href="/changelog/"[^>]*>Changelog</a>)', r'\1\2\1<a href="/versions/">Versions</a>\1<a href="/faq/">FAQ</a>', s, count=1)
+            if '<a href="/versions/">Versions</a>\n    <a href="/tos/">' not in s:
+                s = re.sub(r'(\n[ ]*)(<a href="/tos/">Terms</a>)', r'\1<a href="/versions/">Versions</a>\1\2', s, count=1)
+            s = re.sub(r'<a href="(/sv/[^"]*)" lang="sv" hreflang="sv"', lambda m: '<a href="%s%s" lang="sv" hreflang="sv"' % (SV_HOST, m.group(1)), s)
+        if s != o:
+            wr(f, s)
+
+
+def build_versions():
+    import build_versions as bv
+    bv.build_pages()
+
+
+# ----------------------------------------------------------------------------- sitemap and llms.txt
+def build_index():
+    import json as _j
+    versions = [v['version'] for v in _j.load(open(ROOT + '/tools/versions.json'))['versions']]
+    sm = rd(Z + '/sitemap.xml')
+    def entry(loc, en, sv):
+        return ('  <url>\n    <loc>%s</loc>\n    <lastmod>%s</lastmod>\n' % (loc, TODAY) +
+                ('    <xhtml:link rel="alternate" hreflang="en" href="%s"/>\n    <xhtml:link rel="alternate" hreflang="sv" href="%s"/>\n'
+                 '    <xhtml:link rel="alternate" hreflang="x-default" href="%s"/>\n' % (en, sv, en) if en else '') + '  </url>\n')
+    add = []
+    pairs = [(EN_HOST + '/versions/', EN_HOST + '/versions/', SV_HOST + '/sv/versioner/'),
+             (SV_HOST + '/sv/versioner/', EN_HOST + '/versions/', SV_HOST + '/sv/versioner/'),
+             (EN_HOST + '/faq/', None, None)]
+    pairs += [(EN_HOST + '/versions/%s/' % v, None, None) for v in versions]
+    for loc, en, sv in pairs:
+        if '<loc>%s</loc>' % loc not in sm:
+            add.append(entry(loc, en, sv))
+    if add:
+        sm = sm.replace('</urlset>', ''.join(add) + '</urlset>')
+        wr(Z + '/sitemap.xml', sm)
+    ll = rd(Z + '/llms.txt')
+    items = [
+        ('- [Versions](%s/versions/): Every released draft with status, date, changelog, git tag and SHA-256 checksums. Frozen, permanent copies of the specification files. Machine-readable: %s/versions/versions.json.' % (EN_HOST, EN_HOST)),
+        ('- [Versioner (Svenska)](%s/sv/versioner/): Alla utgivna utkast med status, datum, ändringslogg, git-tagg och SHA-256-kontrollsummor.' % SV_HOST),
+        ('- [FAQ](%s/faq/): What SACP (Agentic Trade Standard) is, how it differs from the Agentic Commerce Protocol by Stripe and OpenAI, that it is not an ISO standard, license and feedback.' % EN_HOST),
+    ]
+    miss = [i for i in items if i not in ll]
+    if miss:
+        ll = ll.replace('## Docs\n\n', '## Docs\n\n' + '\n'.join(miss) + '\n', 1)
+        wr(Z + '/llms.txt', ll)
+    # robots: nothing to change
+
+
+STAGES = ["home", "nav", "faq", "versions", "nav", "index"]
 
 def main():
     stages = sys.argv[1:] or STAGES

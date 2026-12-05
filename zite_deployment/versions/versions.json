@@ -1,0 +1,62 @@
+{
+  "name": "Standard Agent Commerce Protocol (SACP) versions",
+  "publisher": "LineSpotting AB",
+  "license": "Apache-2.0",
+  "iso_standard": false,
+  "note": "Open draft. Not an ISO standard.",
+  "current": "1.3.0-draft",
+  "versions": [
+    {
+      "version": "1.3.0-draft",
+      "status": "current-draft",
+      "date": "2026-12-05",
+      "tag": "v1.3.0-draft",
+      "tag_url": "https://github.com/LinespottingOrg/AgentHandelStandard/releases/tag/v1.3.0-draft",
+      "commit": "711930f8f831fab40e88b052690fb2d3b135b00e",
+      "snapshot_url": "https://agentictradestandard.org/versions/1.3.0-draft/",
+      "bundle_url": "https://agentictradestandard.org/versions/1.3.0-draft/sacp-1.3.0-draft.tar.gz",
+      "bundle_sha256": "a89e93128a33a599b36df66c1ed681bc428615e8bc5f0c420a0c89e3eefd8211",
+      "checksums_url": "https://agentictradestandard.org/versions/1.3.0-draft/SHA256SUMS",
+      "changelog": "REST profile (HTTP Message Signatures, idempotency keys, problem+json errors with an error code registry, cursor pagination, rate-limit headers, ETag, signed webhooks, conformance levels), OpenAPI 3.1 with request and response schemas, community additions. English long name changed to Standard Agent Commerce Protocol."
+    },
+    {
+      "version": "1.2.0-draft",
+      "status": "superseded",
+      "date": "2026-12-04",
+      "tag": "v1.2.0-draft",
+      "tag_url": "https://github.com/LinespottingOrg/AgentHandelStandard/releases/tag/v1.2.0-draft",
+      "commit": "35e3a4fe2207d04e0941ca0e191a737a9b71625e",
+      "snapshot_url": "https://agentictradestandard.org/versions/1.2.0-draft/",
+      "bundle_url": "https://agentictradestandard.org/versions/1.2.0-draft/sacp-1.2.0-draft.tar.gz",
+      "bundle_sha256": "f2a0d48af73735122f177e22ad9535c9e973a008e30512329d4f90d0937acd53",
+      "checksums_url": "https://agentictradestandard.org/versions/1.2.0-draft/SHA256SUMS",
+      "changelog": "Declared agent lane: agentic shopping is separated from agentic checkout, with the phase_mismatch outcome and lane schemas."
+    },
+    {
+      "version": "1.1.0-draft",
+      "status": "superseded",
+      "date": "2026-12-04",
+      "tag": "v1.1.0-draft",
+      "tag_url": "https://github.com/LinespottingOrg/AgentHandelStandard/releases/tag/v1.1.0-draft",
+      "commit": "dc1702ff51041ab52eb33d9bb0e73bb48d0f8149",
+      "snapshot_url": "https://agentictradestandard.org/versions/1.1.0-draft/",
+      "bundle_url": "https://agentictradestandard.org/versions/1.1.0-draft/sacp-1.1.0-draft.tar.gz",
+      "bundle_sha256": "5cf67dfb989ab626ecf05bc9750e264d7cdb88c29fa69ea59196b3a4746953ac",
+      "checksums_url": "https://agentictradestandard.org/versions/1.1.0-draft/SHA256SUMS",
+      "changelog": "Approved terms (intent binding) with a hashed terms snapshot and a terms_changed answer, and the authority layer (signed mandates, delegation, limits, approvals, revocation). JSON Schemas and examples added."
+    },
+    {
+      "version": "1.0.0-draft",
+      "status": "superseded",
+      "date": "2026-12-02",
+      "tag": "v1.0.0-draft",
+      "tag_url": "https://github.com/LinespottingOrg/AgentHandelStandard/releases/tag/v1.0.0-draft",
+      "commit": "33975cbd1a91caf8cb370a07617b17625ae5dcec",
+      "snapshot_url": "https://agentictradestandard.org/versions/1.0.0-draft/",
+      "bundle_url": "https://agentictradestandard.org/versions/1.0.0-draft/sacp-1.0.0-draft.tar.gz",
+      "bundle_sha256": "19fb2e0a22e5014f5dfe39000ac44f0c590aba0692d75efddad8705cf0382bea",
+      "checksums_url": "https://agentictradestandard.org/versions/1.0.0-draft/SHA256SUMS",
+      "changelog": "First public draft: catalog search, shipping quotes, negotiation, item collection and the purchase handoff, with an OpenAPI skeleton, a discovery document, the NWIP proposal and the 20-year architecture."
+    }
+  ]
+}

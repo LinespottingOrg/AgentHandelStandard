@@ -1,0 +1,22 @@
+{
+  "protocol": "sacp",
+  "version": "1.0.0-draft",
+  "name": "AgentHandel Standard",
+  "capabilities": ["catalog.search", "catalog.product", "shipping.quote", "negotiation.offer", "collection.items", "checkout.handoff"],
+  "endpoints": {
+    "catalog_search": "/wp-json/agent-commerce/v1/catalog/search",
+    "shipping_quote": "/wp-json/agent-commerce/v1/shipping/quote",
+    "negotiation_offer": "/wp-json/agent-commerce/v1/negotiation/offer",
+    "collection_items": "/wp-json/agent-commerce/v1/collection/items",
+    "checkout_prepare": "/wp-json/agent-commerce/v1/checkout/prepare"
+  },
+  "payment_handoff": ["swish", "iban", "card", "crypto"],
+  "identity_handoff": ["bankid"],
+  "extensions": {
+    "future_rails": ["ekrona", "digital_euro"],
+    "aeo": {
+      "llms_txt": "/llms.txt",
+      "faq": "/aeo/"
+    }
+  }
+}

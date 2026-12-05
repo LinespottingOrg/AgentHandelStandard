@@ -241,3 +241,24 @@
 /downloads/*
   Content-Type: application/zip
   X-Content-Type-Options: nosniff
+
+/versions/*.md
+  Content-Type: text/markdown; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/versions/*.yaml
+  Content-Type: application/yaml; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/versions/*.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/versions/*/SHA256SUMS
+  Content-Type: text/plain; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/versions/*.tar.gz
+  Content-Type: application/gzip
+  X-Content-Type-Options: nosniff
+  Cache-Control: public, max-age=86400

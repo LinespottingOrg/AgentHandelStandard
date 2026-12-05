@@ -171,4 +171,38 @@
     <xhtml:link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/sv/api/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://agentictradestandard.org/api/"/>
   </url>
+  <url>
+    <loc>https://agentictradestandard.org/versions/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agentictradestandard.org/versions/"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/sv/versioner/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agentictradestandard.org/versions/"/>
+  </url>
+  <url>
+    <loc>https://agenthandelstandard.se/sv/versioner/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://agentictradestandard.org/versions/"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/sv/versioner/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://agentictradestandard.org/versions/"/>
+  </url>
+  <url>
+    <loc>https://agentictradestandard.org/faq/</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://agentictradestandard.org/versions/1.3.0-draft/</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://agentictradestandard.org/versions/1.2.0-draft/</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://agentictradestandard.org/versions/1.1.0-draft/</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://agentictradestandard.org/versions/1.0.0-draft/</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
 </urlset>
