@@ -46,3 +46,11 @@ The canonical hostname is https://agentictradestandard.org. The Swedish pages st
 Swedish and English pages are published side by side (`/sv/…`) with `hreflang`.
 
 Contact: info@linespotting.com
+
+## Tools and CI
+
+- `VERSION` is the one place that states the current draft. `python tools/sync_version.py` writes it into the home pages and `worker.js`; `--check` reports drift.
+- `python tools/build_site.py` adds the public name, FAQ, `/versions/` pages, navigation links, sitemap and `llms.txt` entries. It is idempotent. Frozen copies under `zite_deployment/versions/<version>/` are written once from the commit named in `tools/versions.json` and never rewritten.
+- `python tools/check_site.py` (needs `pip install pyyaml jsonschema`) validates the JSON Schemas and examples, the OpenAPI document, the frozen copies against git, the HTML pages and every internal link.
+- GitHub Actions runs both on every push and pull request (`.github/workflows/ci.yml`).
+- Releases: every version has a git tag `v<version>` and a GitHub prerelease with SHA-256 checksums. See https://agentictradestandard.org/versions/ .

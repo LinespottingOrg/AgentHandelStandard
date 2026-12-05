@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate schemas, examples, site and links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the frozen version copies are checked against git history
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install Python dependencies
+        run: pip install pyyaml jsonschema
+      - name: Generated site files are up to date
+        run: |
+          python tools/build_site.py
+          git diff --exit-code -- zite_deployment README.md worker.js || (echo "Run python tools/build_site.py and commit the result" && exit 1)
+      - name: Validate schemas, examples, OpenAPI, frozen versions, HTML and links
+        run: python tools/check_site.py

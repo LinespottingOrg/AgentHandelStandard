@@ -1,0 +1,167 @@
+# -*- coding: utf-8 -*-
+"""CI checks for the AgentHandelStandard repository.
+
+Needs: python3, pyyaml, jsonschema (pip install pyyaml jsonschema). No network.
+Checks: JSON files parse, every schema is valid, every example validates against its schema, the
+OpenAPI document parses and carries the VERSION, no version drift, frozen version copies match git
+and SHA256SUMS, HTML pages have the basics, every internal link and anchor resolves.
+"""
+import glob, json, os, re, subprocess, sys
+from html.parser import HTMLParser
+from sitelib import *
+
+errors = []
+
+
+def fail(msg):
+    errors.append(msg)
+    print('FAIL', msg)
+
+
+def ok(msg):
+    print('ok  ', msg)
+
+
+# ---- JSON files parse
+n = 0
+for f in glob.glob(ROOT + '/**/*.json', recursive=True) + glob.glob(Z + '/.well-known/*'):
+    if '/node_modules/' in f or '/.git/' in f:
+        continue
+    try:
+        json.load(open(f, encoding='utf-8')); n += 1
+    except Exception as e:
+        fail('invalid JSON %s: %s' % (os.path.relpath(f, ROOT), e))
+ok('%d JSON files parse' % n)
+
+# ---- schemas and examples
+from jsonschema import Draft202012Validator
+from referencing import Registry, Resource
+from referencing.jsonschema import DRAFT202012
+
+reg = Registry()
+for f in sorted(glob.glob(ROOT + '/schemas/*.schema.json')):
+    d = json.load(open(f, encoding='utf-8'))
+    try:
+        Draft202012Validator.check_schema(d)
+    except Exception as e:
+        fail('schema invalid %s: %s' % (os.path.basename(f), e))
+    reg = reg.with_resource(d['$id'], Resource.from_contents(d, DRAFT202012))
+SID = EN_HOST + '/schemas/'
+EXAMPLES = [  # (example file, schema file, $defs fragment)
+    ('example-terms-snapshot', 'terms-snapshot.schema.json', None), ('example-mandate', 'mandate.schema.json', None),
+    ('example-standing-mandate', 'mandate.schema.json', None), ('example-approval', 'approval.schema.json', None),
+    ('example-agent-shopping', 'agent-lane.schema.json', None), ('example-agent-checkout', 'agent-lane.schema.json', None),
+    ('example-phase-mismatch', 'problem.schema.json', None), ('example-terms-changed', 'problem.schema.json', None),
+    ('example-checkout-prepared', 'rest.schema.json', 'Checkout'), ('example-checkout-handoff', 'rest.schema.json', 'Checkout'),
+    ('example-checkout-confirmed', 'rest.schema.json', 'Checkout'), ('example-confirm-request', 'rest.schema.json', 'ConfirmRequest'),
+    ('example-webhook-event', 'rest.schema.json', 'WebhookEvent'), ('example-jwks', 'rest.schema.json', 'Jwks'),
+    ('example-well-known-sacp', 'discovery.schema.json', None),
+]
+for name, sch, frag in EXAMPLES:
+    p = '%s/examples/%s.json' % (ROOT, name)
+    if not os.path.exists(p):
+        fail('missing example ' + name); continue
+    ref = SID + sch + ('#/$defs/' + frag if frag else '')
+    errs = list(Draft202012Validator({'$ref': ref}, registry=reg).iter_errors(json.load(open(p, encoding='utf-8'))))
+    if errs:
+        fail('%s does not validate against %s: %s' % (name, sch, errs[0].message[:120]))
+ok('%d examples validated against their schemas' % len(EXAMPLES))
+for f in glob.glob(ROOT + '/examples/*.json'):
+    twin = Z + '/files/' + os.path.basename(f)
+    if os.path.exists(twin) and rd(twin) != rd(f):
+        fail('site copy differs from examples/: ' + os.path.basename(f))
+
+# ---- OpenAPI
+import yaml
+spec = yaml.safe_load(open(ROOT + '/openapi/sacp-v1.yaml', encoding='utf-8'))
+if not str(spec.get('openapi', '')).startswith('3.1'):
+    fail('openapi is not 3.1')
+if spec['info']['version'] != VERSION:
+    fail('openapi info.version %s != VERSION %s' % (spec['info']['version'], VERSION))
+if yaml.safe_load(open(Z + '/openapi/sacp-v1.yaml', encoding='utf-8')) != spec:
+    fail('site OpenAPI copy differs from openapi/sacp-v1.yaml')
+ok('OpenAPI parses, version %s' % spec['info']['version'])
+
+# ---- version drift, frozen copies
+r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'sync_version.py'), '--check'], capture_output=True, text=True)
+(ok if r.returncode == 0 else fail)('version drift check: ' + (r.stdout + r.stderr).strip().replace('\n', ' '))
+if os.path.isdir(ROOT + '/.git'):
+    r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'build_versions.py'), '--check'], capture_output=True, text=True)
+    (ok if r.returncode == 0 else fail)('frozen copies: ' + (r.stdout + r.stderr).strip().replace('\n', ' | '))
+
+# ---- HTML basics and links
+class P(HTMLParser):
+    def __init__(s):
+        super().__init__(); s.links = []; s.ids = set(); s.h1 = 0; s.title = ''; s._t = False; s.meta = {}; s.canon = None; s.ld = []; s._ld = False
+    def handle_starttag(s, t, a):
+        a = dict(a)
+        if 'id' in a: s.ids.add(a['id'])
+        if t == 'a' and 'href' in a: s.links.append(a['href'])
+        if t == 'link' and a.get('rel') in ('stylesheet', 'icon', 'manifest', 'apple-touch-icon') and a.get('href', '').startswith('/'): s.links.append(a['href'])
+        if t == 'link' and a.get('rel') == 'canonical': s.canon = a.get('href')
+        if t == 'h1': s.h1 += 1
+        if t == 'title': s._t = True
+        if t == 'meta' and 'name' in a: s.meta[a['name']] = a.get('content', '')
+        if t == 'script' and a.get('type') == 'application/ld+json': s._ld = True; s.ld.append('')
+    def handle_endtag(s, t):
+        if t == 'title': s._t = False
+        if t == 'script': s._ld = False
+    def handle_data(s, d):
+        if s._t: s.title += d
+        if s._ld: s.ld[-1] += d
+
+pages = {}
+for f in all_html():
+    rel = os.path.relpath(f, Z).replace(os.sep, '/')
+    path = '/' + (rel[:-len('index.html')] if rel.endswith('index.html') else rel)
+    p = P(); p.feed(rd(f)); pages[path] = p
+# Routes the Worker serves (not static files)
+DYNAMIC = re.compile(r'^/(\.well-known/|verify|api/|mark/|download/|plugins/(complete|order)|verification/?$|privacy|downloads/)')
+SKIP = ('http://', 'https://', 'mailto:', 'tel:', '#')
+bad = 0
+for path, p in pages.items():
+    if path in ('/404.html', '/privacypolicy/'):
+        continue
+    if not p.title.strip() or p.h1 != 1 or not p.meta.get('description') or not p.canon:
+        fail('%s: needs a title, one h1, a description and a canonical (h1=%d)' % (path, p.h1)); bad += 1
+    for blob in p.ld:
+        try: json.loads(blob)
+        except Exception: fail('%s: invalid JSON-LD' % path); bad += 1
+    for h in p.links:
+        if h.startswith(SKIP) and not h.startswith('#'):
+            host = re.match(r'https://([^/]+)', h)
+            if host and host.group(1) in ('agentictradestandard.org', 'agenthandelstandard.se'):
+                h = re.sub(r'^https://[^/]+', '', h) or '/'
+            else:
+                continue
+        target, _, frag = h.partition('#')
+        target = target.split('?')[0]
+        if target == '':
+            tp = path
+        else:
+            tp = target if target.startswith('/') else os.path.normpath(os.path.dirname(path) + '/' + target)
+        if DYNAMIC.match(tp):
+            continue
+        if tp in pages or os.path.isfile(Z + tp) or (tp.endswith('/') and os.path.isfile(Z + tp + 'index.html')) or os.path.isdir(Z + tp.rstrip('/')) and tp.endswith('/') and tp + 'index.html' in pages:
+            if frag and tp in pages and frag not in pages[tp].ids:
+                fail('%s: anchor #%s missing on %s' % (path, frag, tp)); bad += 1
+            continue
+        fail('%s: broken internal link %s' % (path, h)); bad += 1
+if not bad:
+    ok('%d pages: basics, JSON-LD, internal links and anchors' % len(pages))
+
+# ---- the draft must never claim to be an ISO standard
+claim = re.compile(r'(?<![A-Za-z])(is|är|as|vara|becomes|become) (an? )?(adopted )?ISO[- ]standard', re.I)
+for f in all_html() + [ROOT + '/README.md']:
+    txt = re.sub(r'<[^>]+>', ' ', rd(f))
+    for m in claim.finditer(txt):
+        ctx = txt[max(0, m.start() - 40):m.end() + 5]
+        if not re.search(r'\b(not|no|never|inte|ingen|isn\'t|whether|if)\b', ctx, re.I):
+            fail('possible ISO claim in %s: %r' % (os.path.relpath(f, ROOT), ctx))
+
+# ---- worker syntax
+r = subprocess.run(['node', '--check', ROOT + '/worker.js'], capture_output=True, text=True)
+(ok if r.returncode == 0 else fail)('worker.js syntax')
+
+print('\n%d problem(s)' % len(errors))
+sys.exit(1 if errors else 0)
