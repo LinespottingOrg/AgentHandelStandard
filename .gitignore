@@ -4,3 +4,5 @@ prompts.md
 api-passwords.md
 .wrangler/
 node_modules/
+__pycache__/
+*.pyc

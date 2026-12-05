@@ -34,3 +34,132 @@ def all_html():
 def is_sv(path):
     rel = os.path.relpath(path, Z).replace(os.sep, '/')
     return rel.startswith('sv/')
+
+
+# ---------------------------------------------------------------- page template
+def _extract(src, pattern):
+    m = re.search(pattern, src, re.S)
+    if not m:
+        raise SystemExit('template part not found: ' + pattern)
+    return m.group(0)
+
+
+def nav_block(lang):
+    """The Documents nav of the home page, without aria-current."""
+    src = rd(Z + ('/sv/index.html' if lang == 'sv' else '/index.html'))
+    nav = _extract(src, r'  <nav aria-label="(?:Documents|Dokument)">.*?</nav>')
+    return nav.replace(' aria-current="page"', '')
+
+
+def footer_block(lang):
+    src = rd(Z + ('/sv/index.html' if lang == 'sv' else '/index.html'))
+    return _extract(src, r'<footer>.*?</footer>')
+
+
+def page(lang, path, title, desc, kicker, lede, body, *, h1=None, alt=None, faq=None, graph_name=None, note='', og_title=None,
+         site_name='AgentHandel Standard'):
+    """Render a page in the same template as the generated pages. `alt` maps hreflang -> absolute URL."""
+    host = SV_HOST if lang == 'sv' else EN_HOST
+    canon = host + path
+    nav = nav_block(lang).replace('<a href="%s">' % path, '<a href="%s" aria-current="page">' % path)
+    nav_label = 'Dokument' if lang == 'sv' else 'Documents'
+    skip = 'Hoppa till innehållet' if lang == 'sv' else 'Skip to content'
+    home = '/sv/' if lang == 'sv' else '/'
+    t = og_title or title
+    og_alt = ('AgentHandel Standard. En online-API-handelsstandard så att en AI-agent kan köpa på egen hand. Utkast. Inga priser.'
+              if lang == 'sv' else
+              'Agentic Trade Standard, Standard Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.')
+    alts = ''
+    if alt:
+        alts = '\n'.join('<link rel="alternate" hreflang="%s" href="%s">' % (k, v) for k, v in alt.items()) + '\n'
+    org = {"@type": "Organization", "@id": "https://linespotting.com/#organization", "name": "LineSpotting AB",
+           "url": "https://linespotting.com", "email": "info@linespotting.com", "logo": EN_HOST + "/apple-touch-icon.png",
+           "sameAs": ["https://github.com/LinespottingOrg"]}
+    site = {"@type": "WebSite", "@id": EN_HOST + "/#website", "name": "Agentic Trade Standard",
+            "alternateName": ["Standard Agent Commerce Protocol", "SACP", "AgentHandel Standard"], "url": EN_HOST + "/",
+            "inLanguage": ["en", "sv"], "publisher": {"@id": "https://linespotting.com/#organization"}}
+    art = {"@type": "TechArticle", "@id": canon + "#article", "headline": title, "name": graph_name or title, "description": desc,
+           "url": canon, "inLanguage": lang, "datePublished": TODAY, "dateModified": TODAY, "isAccessibleForFree": True,
+           "license": "https://www.apache.org/licenses/LICENSE-2.0", "image": EN_HOST + "/og.png",
+           "author": {"@id": "https://linespotting.com/#organization"}, "publisher": {"@id": "https://linespotting.com/#organization"},
+           "isPartOf": {"@id": EN_HOST + "/#website"}}
+    lds = [{"@context": "https://schema.org", "@graph": [org, site, art]}]
+    if faq:
+        lds.append({"@context": "https://schema.org", "@type": "FAQPage",
+                    "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub(r'<[^>]+>', '', a)}}
+                                   for _, q, a in faq]})
+    ld = '\n'.join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False, separators=(',', ':')) + '</script>' for x in lds)
+    cur_en = '/' if lang == 'en' else None
+    if lang == 'sv':
+        en_href = (alt or {}).get('en', EN_HOST + '/')
+        langs = ('<a href="%s" lang="en" hreflang="en">English</a>\n      <a href="%s" lang="sv" hreflang="sv" aria-current="page">Svenska</a>'
+                 % (en_href, path))
+        locale, loc_alt, lang_label = 'sv_SE', 'en_GB', 'Språk'
+    else:
+        sv_href = (alt or {}).get('sv', SV_HOST + '/sv/')
+        langs = ('<a href="%s" lang="en" hreflang="en" aria-current="page">English</a>\n      <a href="%s" lang="sv" hreflang="sv">Svenska</a>'
+                 % (path, sv_href))
+        locale, loc_alt, lang_label = 'en_GB', 'sv_SE', 'Language'
+    note_html = '\n    <p class="note">%s</p>' % note if note else ''
+    return '''<!DOCTYPE html>
+<html lang="%(lang)s">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%(t_esc)s</title>
+<meta name="description" content="%(d_esc)s">
+<meta name="author" content="LineSpotting AB">
+<link rel="canonical" href="%(canon)s">
+%(alts)s<link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
+<meta property="og:title" content="%(t_esc)s">
+<meta property="og:description" content="%(d_esc)s">
+<meta property="og:image" content="%(en)s/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="%(og_alt)s">
+<meta property="og:url" content="%(canon)s">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="%(site_name)s">
+<meta property="og:locale" content="%(locale)s">
+<meta property="og:locale:alternate" content="%(loc_alt)s">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="%(t_esc)s">
+<meta name="twitter:description" content="%(d_esc)s">
+<meta name="twitter:image" content="%(en)s/og.png">
+<meta name="twitter:image:alt" content="%(og_alt)s">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#163A5F">
+<link rel="stylesheet" href="/css/site.css">
+%(ld)s
+</head>
+<body>
+<a class="skip" href="#main">%(skip)s</a>
+<header class="top">
+  <a class="brand" href="%(home)s"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
+  <div class="top-meta">
+    <span class="draft">SACP · %(version)s</span>
+    <nav class="langs" aria-label="%(lang_label)s">
+      %(langs)s
+    </nav>
+  </div>
+</header>
+<div class="sheet">
+%(nav)s
+  <main id="main">
+    <p class="kicker">%(kicker)s</p>
+    <h1>%(h1)s</h1>
+    <p class="lede">%(lede)s</p>
+%(body)s%(note_html)s
+  </main>
+</div>
+%(footer)s
+</body>
+</html>
+''' % dict(lang=lang, t_esc=esc(t), d_esc=esc(desc), canon=canon, alts=alts, en=EN_HOST, og_alt=og_alt, site_name=site_name,
+           locale=locale, loc_alt=loc_alt, ld=ld, skip=skip, home=home, version=VERSION, lang_label=lang_label, langs=langs,
+           nav=nav, kicker=kicker, h1=html.escape(h1 or title.split(' — ')[0]), lede=lede, body=body, note_html=note_html,
+           footer=footer_block(lang))

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAQ — Agentic Trade Standard (SACP)</title>
+<meta name="description" content="Answers about the Standard Agent Commerce Protocol (SACP), also called Agentic Trade Standard: what it is, how it differs from the Agentic Commerce Protocol by Stripe and OpenAI, that it is not an ISO standard, its license and how to give feedback.">
+<meta name="author" content="LineSpotting AB">
+<link rel="canonical" href="https://agentictradestandard.org/faq/">
+<link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
+<meta property="og:title" content="FAQ — Agentic Trade Standard (SACP)">
+<meta property="og:description" content="Answers about the Standard Agent Commerce Protocol (SACP), also called Agentic Trade Standard: what it is, how it differs from the Agentic Commerce Protocol by Stripe and OpenAI, that it is not an ISO standard, its license and how to give feedback.">
+<meta property="og:image" content="https://agentictradestandard.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Agentic Trade Standard, Standard Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
+<meta property="og:url" content="https://agentictradestandard.org/faq/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Agentic Trade Standard">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="sv_SE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FAQ — Agentic Trade Standard (SACP)">
+<meta name="twitter:description" content="Answers about the Standard Agent Commerce Protocol (SACP), also called Agentic Trade Standard: what it is, how it differs from the Agentic Commerce Protocol by Stripe and OpenAI, that it is not an ISO standard, its license and how to give feedback.">
+<meta name="twitter:image" content="https://agentictradestandard.org/og.png">
+<meta name="twitter:image:alt" content="Agentic Trade Standard, Standard Agent Commerce Protocol. A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#163A5F">
+<link rel="stylesheet" href="/css/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://agentictradestandard.org/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://agentictradestandard.org/#website","name":"Agentic Trade Standard","alternateName":["Standard Agent Commerce Protocol","SACP","AgentHandel Standard"],"url":"https://agentictradestandard.org/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agentictradestandard.org/faq/#article","headline":"FAQ — Agentic Trade Standard (SACP)","name":"SACP FAQ","description":"Answers about the Standard Agent Commerce Protocol (SACP), also called Agentic Trade Standard: what it is, how it differs from the Agentic Commerce Protocol by Stripe and OpenAI, that it is not an ISO standard, its license and how to give feedback.","url":"https://agentictradestandard.org/faq/","inLanguage":"en","datePublished":"2026-12-05","dateModified":"2026-12-05","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://agentictradestandard.org/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://agentictradestandard.org/#website"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the Standard Agent Commerce Protocol (SACP)?","acceptedAnswer":{"@type":"Answer","text":"SACP, also called the Agentic Trade Standard, is an open draft specification published by LineSpotting AB. An AI agent calls a shop's API to search a catalog, get a shipping quote, negotiate, collect items and start a purchase. The purchase is a checkout handoff for Swish, IBAN, card or crypto. The current draft is 1.3.0-draft. The Swedish edition is called AgentHandel Standard."}},{"@type":"Question","name":"How is SACP different from the Agentic Commerce Protocol (ACP) by Stripe and OpenAI?","acceptedAnswer":{"@type":"Answer","text":"They are separate protocols from different publishers, and SACP is not affiliated with Stripe or OpenAI. The Agentic Commerce Protocol (ACP) is described by its maintainers as an open standard, maintained by OpenAI and Stripe, under the Apache 2.0 license; it powers Instant Checkout in ChatGPT and is built so that an agent passes a secure payment token to the business. In SACP the purchase is a checkout handoff: the API returns a checkout URL, carries no card number, creates no order, and a person confirms the payment unless a shop offers autonomous checkout under a signed mandate. See related standards."}},{"@type":"Question","name":"Is SACP an ISO standard?","acceptedAnswer":{"@type":"Answer","text":"No. SACP is an open draft by LineSpotting AB. It has not been adopted by ISO. It is proposed as a New Work Item to ISO/TC 321 through the Swedish Institute for Standards (SIS); the proposal text is a draft in the NWIP page and the repository."}},{"@type":"Question","name":"What is the license?","acceptedAnswer":{"@type":"Answer","text":"The specification, schemas and examples are licensed under the Apache License 2.0. The ten shop plugins are closed software and are not part of the open draft."}},{"@type":"Question","name":"How do I give feedback?","acceptedAnswer":{"@type":"Answer","text":"Open an issue or a pull request at LinespottingOrg/AgentHandelStandard, or write to info@linespotting.com. Every released draft is listed on Versions."}}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>AgentHandel</a>
+  <div class="top-meta">
+    <span class="draft">SACP · 1.3.0-draft</span>
+    <nav class="langs" aria-label="Language">
+      <a href="/faq/" lang="en" hreflang="en" aria-current="page">English</a>
+      <a href="https://agenthandelstandard.se/sv/" lang="sv" hreflang="sv">Svenska</a>
+    </nav>
+  </div>
+</header>
+<div class="sheet">
+  <nav aria-label="Documents">
+    <p>Documents</p>
+    <a href="/">Overview</a>
+    <a href="/architecture/">Architecture</a>
+    <a href="/nwip/">NWIP</a>
+    <a href="/spec/">OpenAPI</a>
+    <a href="/api/">REST profile</a>
+    <a href="/discovery/">Discovery</a>
+    <a href="/intent-binding/">Approved terms</a>
+    <a href="/authority/">Authority</a>
+    <a href="/phases/">Shopping and checkout</a>
+    <a href="/aeo/">AEO</a>
+    <a href="/plugins/">Plugins</a>
+    <a href="/verification/">Verification mark</a>
+    <a href="/article/">The automated future</a>
+    <a href="/related-standards/">Related Standards</a>
+    <a href="/changelog/">Changelog</a>
+  </nav>
+  <main id="main">
+    <p class="kicker">Questions</p>
+    <h1>FAQ</h1>
+    <p class="lede">Short answers about the Standard Agent Commerce Protocol (SACP), also called the Agentic Trade Standard. An open draft. Not an ISO standard.</p>
+    <h2 id="what-is-sacp">What is the Standard Agent Commerce Protocol (SACP)?</h2>
+    <p>SACP, also called the Agentic Trade Standard, is an open draft specification published by LineSpotting AB. An AI agent calls a shop's API to search a catalog, get a shipping quote, negotiate, collect items and start a purchase. The purchase is a checkout handoff for Swish, IBAN, card or crypto. The current draft is 1.3.0-draft. The Swedish edition is called AgentHandel Standard.</p>
+    <h2 id="acp-difference">How is SACP different from the Agentic Commerce Protocol (ACP) by Stripe and OpenAI?</h2>
+    <p>They are separate protocols from different publishers, and SACP is not affiliated with Stripe or OpenAI. The <a href="https://github.com/agentic-commerce-protocol/agentic-commerce-protocol">Agentic Commerce Protocol (ACP)</a> is described by its maintainers as an open standard, maintained by OpenAI and Stripe, under the Apache 2.0 license; it powers Instant Checkout in ChatGPT and is built so that an agent passes a secure payment token to the business. In SACP the purchase is a checkout handoff: the API returns a checkout URL, carries no card number, creates no order, and a person confirms the payment unless a shop offers autonomous checkout under a signed mandate. See <a href="/related-standards/protocols/">related standards</a>.</p>
+    <h2 id="iso">Is SACP an ISO standard?</h2>
+    <p>No. SACP is an open draft by LineSpotting AB. It has not been adopted by ISO. It is proposed as a New Work Item to ISO/TC 321 through the Swedish Institute for Standards (SIS); the proposal text is a draft in the <a href="/nwip/">NWIP page</a> and the repository.</p>
+    <h2 id="license">What is the license?</h2>
+    <p>The specification, schemas and examples are licensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>. The ten shop plugins are closed software and are not part of the open draft.</p>
+    <h2 id="feedback">How do I give feedback?</h2>
+    <p>Open an issue or a pull request at <a href="https://github.com/LinespottingOrg/AgentHandelStandard">LinespottingOrg/AgentHandelStandard</a>, or write to info@linespotting.com. Every released draft is listed on <a href="/versions/">Versions</a>.</p>
+    <p class="note">LineSpotting AB · 1.3.0-draft. Open draft. Not an ISO standard.</p>
+  </main>
+</div>
+<footer>
+  <span>LineSpotting AB · December 2026</span>
+  <nav aria-label="Legal">
+    <a href="/tos/">Terms</a>
+    <a href="https://linespotting.com/privacy-policy/">Privacy</a>
+    <a href="https://github.com/LinespottingOrg/AgentHandelStandard">GitHub</a>
+    <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>
+  </nav>
+</footer>
+</body>
+</html>
