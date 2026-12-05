@@ -54,3 +54,7 @@ Contact: info@linespotting.com
 - `python tools/check_site.py` (needs `pip install pyyaml jsonschema`) validates the JSON Schemas and examples, the OpenAPI document, the frozen copies against git, the HTML pages and every internal link.
 - GitHub Actions runs both on every push and pull request (`.github/workflows/ci.yml`).
 - Releases: every version has a git tag `v<version>` and a GitHub prerelease with SHA-256 checksums. See https://agentictradestandard.org/versions/ .
+
+## Verification stamp service
+
+Shops can order the **SACP Verification Stamp** (10 USD plus VAT) at https://agentictradestandard.org/verification/ : an automated conformance test, a 1 USD shopping check, a card payment check and a signed stamp valid 12 months. AI agents verify stamps at `https://agentictradestandard.org/api/verify/{stamp_id}` (Ed25519, keys at `/.well-known/jwks.json`). Free checker: `/check/`. Registry: `/registry/`. Rules: [docs/verification.md](docs/verification.md). Code: `verification/` (public name and canonical host in `verification/config.js`). Artwork: `art/`, `zite_deployment/stamps/`. Pilot: [pilots/miljosvampen/](pilots/miljosvampen/).

@@ -1,0 +1,111 @@
+openapi: 3.1.0
+info:
+  title: Agentic Trade Standard (SACP) verification API
+  version: 1.3.0-draft
+  summary: Public, signed endpoints to verify SACP Verification Stamps.
+  description: Issuer API of the SACP Verification Stamp (SACP = Standard Agent Commerce Protocol). Answers are JSON with a compact JWS (EdDSA, Ed25519) in signature.jws whose payload is the answer without the signature member. Keys are in /.well-known/jwks.json. Public answers never contain contact or payment data. Human rules https://agentictradestandard.org/verification/ .
+  contact: { name: LineSpotting AB, email: info@linespotting.com, url: https://agentictradestandard.org }
+  license: { name: Apache-2.0, identifier: Apache-2.0 }
+servers:
+  - url: https://agentictradestandard.org
+paths:
+  /api/verify/{stamp_id}:
+    get:
+      operationId: verifyStamp
+      summary: One stamp, signed
+      parameters:
+        - { name: stamp_id, in: path, required: true, schema: { type: string, pattern: '^SACP-[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}$' } }
+      responses:
+        '200': { description: The stamp, content: { application/json: { schema: { $ref: '#/components/schemas/StampAnswer' } } } }
+        '404': { description: Unknown id (status unknown, valid false), content: { application/json: { schema: { $ref: '#/components/schemas/StampAnswer' } } } }
+  /api/verify:
+    get:
+      operationId: verifyDomain
+      summary: Stamps for a shop domain, signed
+      parameters:
+        - { name: domain, in: query, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Stamps for the domain, content: { application/json: { schema: { $ref: '#/components/schemas/DomainAnswer' } } } }
+        '400': { description: Invalid domain, content: { application/problem+json: { schema: { type: object } } } }
+  /api/revocations:
+    get:
+      operationId: revocations
+      summary: Signed revocation list
+      responses:
+        '200': { description: Revoked stamps, content: { application/json: { schema: { $ref: '#/components/schemas/Revocations' } } } }
+  /api/registry:
+    get:
+      operationId: registry
+      summary: Registry of shops with a valid stamp
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 100 } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+      responses:
+        '200': { description: Up to 50 valid stamps per page, content: { application/json: { schema: { type: object, properties: { stamps: { type: array, items: { $ref: '#/components/schemas/Stamp' } } } } } } }
+  /api/check:
+    get:
+      operationId: freeCheck
+      summary: Free basic SACP check of a domain (no stamp)
+      parameters:
+        - { name: domain, in: query, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Basic check report (discovery and rest-core shopping tests), content: { application/json: { schema: { type: object } } } }
+        '503': { description: Checker busy }
+  /.well-known/jwks.json:
+    get:
+      operationId: issuerJwks
+      summary: Issuer keys (stamp records) and verifier agent keys
+      responses:
+        '200': { description: JWKS (RFC 7517), content: { application/json: { schema: { type: object, properties: { keys: { type: array, items: { type: object } } } } } } }
+  /stamp/{stamp_id}.svg:
+    get:
+      operationId: liveBadge
+      summary: Live stamp image; grey with EXPIRED or REVOKED when not valid
+      parameters:
+        - { name: stamp_id, in: path, required: true, schema: { type: string } }
+        - { name: lang, in: query, schema: { type: string, default: en } }
+      responses:
+        '200': { description: SVG, content: { image/svg+xml: {} } }
+        '404': { description: Unknown stamp, content: { image/svg+xml: {} } }
+components:
+  schemas:
+    Signature:
+      type: [object, 'null']
+      properties:
+        alg: { const: EdDSA }
+        kid: { type: string, description: RFC 7638 thumbprint of the key in /.well-known/jwks.json }
+        jws: { type: string, description: Compact JWS; payload = this answer without signature }
+    Stamp:
+      type: object
+      required: [stamp_id, status, valid, organisation, domain, sacp_version, levels, issued_at, expires_at, verify_url]
+      properties:
+        stamp_id: { type: string }
+        status: { enum: [valid, expired, revoked, unknown] }
+        valid: { type: boolean }
+        organisation: { type: string }
+        domain: { type: string }
+        sacp_version: { type: string }
+        levels: { type: array, items: { enum: [discovery, rest-core, rest-checkout, payment-verified] } }
+        issued_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time }
+        revoked_at: { type: string, format: date-time }
+        revocation_reason: { type: string }
+        verify_url: { type: string, format: uri }
+        image: { type: string, format: uri }
+    Issued:
+      type: object
+      properties:
+        issuer: { type: object, properties: { name: { type: string }, url: { type: string } } }
+        checked_at: { type: string, format: date-time }
+        jwks_uri: { type: string, format: uri }
+        signature: { $ref: '#/components/schemas/Signature' }
+    StampAnswer:
+      allOf: [ { $ref: '#/components/schemas/Stamp' }, { $ref: '#/components/schemas/Issued' } ]
+    DomainAnswer:
+      allOf:
+        - { type: object, properties: { domain: { type: string }, valid: { type: boolean }, stamps: { type: array, items: { $ref: '#/components/schemas/Stamp' } } } }
+        - { $ref: '#/components/schemas/Issued' }
+    Revocations:
+      allOf:
+        - { type: object, properties: { list: { const: sacp-stamp-revocations }, revoked: { type: array, items: { type: object, properties: { stamp_id: { type: string }, domain: { type: string }, revoked_at: { type: string }, reason: { type: string } } } } } }
+        - { $ref: '#/components/schemas/Issued' }

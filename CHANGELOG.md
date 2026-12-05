@@ -2,6 +2,15 @@
 
 What changed in each version of the AgentHandel Standard (SACP).
 
+## 2026-12-05 · verification stamp service
+
+No protocol change. Shops behave exactly as in 1.3.0-draft.
+
+- Added the [SACP Verification Stamp](https://agentictradestandard.org/verification/) (10 USD plus VAT): an automated conformance test, a 1 USD shopping check and a card payment check, a signed record, and a stamp with id, version, levels, date and 12 months expiry. Rules in [docs/verification.md](docs/verification.md). It replaces the 5 USD AgentHandel Verification Mark; certificates already issued (AH-…) stay checkable at /verify/.
+- Added signed stamp verification for AI agents (`/api/verify`, `/api/revocations`, `/.well-known/jwks.json`), a free checker (`/check/`), a registry of verified shops (`/registry/`), a live badge that turns grey when a stamp expires or is revoked, and an [OpenAPI document](https://agentictradestandard.org/openapi/sacp-verification-v1.yaml) for them.
+- Added the Verification Terms, the Stamp Licence (EULA) and the Privacy Notice, version 2026-12-05.
+- Stamp and banner artwork in 34 languages under https://agentictradestandard.org/stamps/ .
+
 ## 1.3.0-draft · 2026-12-05
 
 Minor version. Additive. A shop that does not advertise `rest.profile` behaves as in 1.2.0. One field is deprecated, none is removed.

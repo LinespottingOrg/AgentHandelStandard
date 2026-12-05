@@ -116,7 +116,7 @@ for f in all_html():
     path = '/' + (rel[:-len('index.html')] if rel.endswith('index.html') else rel)
     p = P(); p.feed(rd(f)); pages[path] = p
 # Routes the Worker serves (not static files)
-DYNAMIC = re.compile(r'^/(\.well-known/|verify|api/|mark/|download/|plugins/(complete|order)|verification/?$|privacy|downloads/)')
+DYNAMIC = re.compile(r'^/(\.well-known/|verify|api/|mark/|download/|plugins/(complete|order)|verification(/|$)|check(/|$)|registry(/|$)|stamp/|badge/|admin(/|$)|privacy|downloads/)')
 SKIP = ('http://', 'https://', 'mailto:', 'tel:', '#')
 bad = 0
 for path, p in pages.items():

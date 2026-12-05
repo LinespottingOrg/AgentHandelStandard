@@ -37,5 +37,13 @@
     // When standardagentcommerceprotocol.org is registered, add (the Worker already 301s both hosts to /versions/):
     //   { "pattern": "standardagentcommerceprotocol.org", "custom_domain": true },
     //   { "pattern": "www.standardagentcommerceprotocol.org", "custom_domain": true }
-  ]
+  ],
+  "vars": {
+    // Payment switch: "off" holds orders unpaid; "live" or "sandbox" needs PAYPAL_CLIENT_ID (var)
+    // and the secret PAYPAL_CLIENT_SECRET. Receiver: paypal@linespotting.com.
+    "PAYPAL_MODE": "off",
+    "PAYPAL_PAYEE_EMAIL": "paypal@linespotting.com",
+    // EU consumers outside Sweden: "home" = Swedish 25 % (below the EUR 10 000 threshold), "oss" = their country's rate.
+    "VAT_B2C_MODE": "home"
+  }
 }

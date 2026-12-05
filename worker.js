@@ -14,6 +14,8 @@
  * Certificates live in D1 binding CERTIFICATES. A mark is valid only
  * while that database lists the id.
  */
+import { handleService } from "./verification/service.js";
+
 const SPEC_DISCOVERY = {
   protocol: "sacp",
   version: "1.3.0-draft",
@@ -39,6 +41,9 @@ const SPEC_DISCOVERY = {
     phases: "https://agentictradestandard.org/phases/",
     plugins: "https://agentictradestandard.org/plugins/",
     verification: "https://agentictradestandard.org/verification/",
+    stamp_verify_api: "https://agentictradestandard.org/api/verify",
+    stamp_revocations: "https://agentictradestandard.org/api/revocations",
+    stamp_jwks: "https://agentictradestandard.org/.well-known/jwks.json",
     related_standards: "https://agentictradestandard.org/related-standards/",
     repository: "https://github.com/LinespottingOrg/AgentHandelStandard",
   },
@@ -637,7 +642,7 @@ function isSwedishPath(pathname) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const readOnly = request.method === "GET" || request.method === "HEAD";
 
@@ -661,6 +666,16 @@ export default {
       if (url.pathname === "/sv") url.pathname = "/sv/";
       return Response.redirect(url.toString(), 301);
     }
+    // The stamp service lives on the canonical host: stamp pages on the .se host 301 there.
+    if (url.hostname === SWEDISH_HOST && readOnly && /^\/(verification(\/|$)|admin(\/|$)|stamp\/|verify\/SACP-)/.test(url.pathname)) {
+      url.hostname = CANONICAL_HOST;
+      return Response.redirect(url.toString(), 301);
+    }
+    // The old 5 USD mark checkout is retired; the SACP Verification Stamp replaces it.
+    if (url.pathname === "/api/verification/checkout") {
+      return new Response("Gone: the 5 USD mark was replaced by the SACP Verification Stamp at https://agentictradestandard.org/verification/", { status: 410 });
+    }
+
     const oldHost = url.hostname === "www.agenthandelstandard.se" || url.hostname === "sacp.linespotting.com";
     const webhook = url.hostname === "sacp.linespotting.com" && url.pathname === "/api/stripe/webhook";
     if (oldHost && !webhook && (request.method === "GET" || request.method === "HEAD")) {
@@ -682,6 +697,9 @@ export default {
       const body = request.method === "HEAD" ? null : JSON.stringify(SPEC_DISCOVERY);
       return new Response(body, { status: 200, headers: JSON_HEADERS });
     }
+
+    const service = await handleService(request, env, ctx, url);
+    if (service) return service;
 
     const verification = await handleVerification(request, env, url);
     if (verification) return verification;
