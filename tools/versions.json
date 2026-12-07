@@ -3,6 +3,15 @@
   "current": "1.4.0-draft",
   "versions": [
     {
+      "version": "1.4.0-draft",
+      "date": "2026-12-07",
+      "commit": "d1b37b003a29f1ee833a9623c8cd7144ffe564e2",
+      "summary_en": "Settlement currency and an FX or crypto rate with slippage, the abandoned handoff state, split payments, and a dispute and refund resource. The merchant checklist points at the existing mandate. Not an ISO standard.",
+      "summary_sv": "Avräkningsvaluta och en växelkurs eller kryptokurs med slippage, tillståndet abandoned för en övergiven handoff, delad betalning samt en tvist- och återbetalningsresurs. Handlarens checklista pekar på det befintliga mandatet. Inte en ISO-standard.",
+      "note_en": "",
+      "note_sv": ""
+    },
+    {
       "version": "1.3.0-draft",
       "date": "2026-12-05",
       "commit": "711930f8f831fab40e88b052690fb2d3b135b00e",

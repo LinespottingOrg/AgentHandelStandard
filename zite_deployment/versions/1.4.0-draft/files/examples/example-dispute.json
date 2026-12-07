@@ -1,0 +1,21 @@
+{
+  "dispute_id": "dsp_2201",
+  "type": "refund",
+  "status": "refunded",
+  "amount": {
+    "amount": "1349.00",
+    "currency": "SEK"
+  },
+  "order_id": "ord_5521",
+  "checkout_id": "co_7f3a91",
+  "agent_reference": {
+    "key_id": "dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ",
+    "mandate_id": "mnd_2026_12_0042",
+    "checkout_id": "co_7f3a91",
+    "ref": "dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ/mnd_2026_12_0042/co_7f3a91"
+  },
+  "psp_reference": "psp_ref_8841",
+  "opened_at": "2026-12-07T11:00:00Z",
+  "reason": "customer_return",
+  "resolved_at": "2026-12-07T11:05:00Z"
+}
