@@ -29,7 +29,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>SACP</a>
-  <span class="draft">SACP · 1.3.0-draft</span>
+  <span class="draft">SACP · 1.4.0-draft</span>
 </header>
 <div class="sheet">
   <nav aria-label="Documents">
@@ -128,6 +128,8 @@
     <p>Crawler permission is the public /robots.txt. It allows the listed crawlers to read this draft. The machine-readable overview is /llms.txt.</p>
     <h3>What does the optional AEO extension add?</h3>
     <p>It adds extensions.aeo beside future_rails, with llms_txt set to /llms.txt and faq set to /aeo/. Version stays 1.3.0-draft. payment_handoff is swish, iban, card, and crypto. identity_handoff is bankid.</p>
+    <h3 id="settlement-rate">What if the settlement rate moves before checkout?</h3>
+    <p>The bound quote states settlement_currency. When that differs from the quote currency, the snapshot carries an fx rate, a source, a timestamp and slippage_tolerance_bps. The default is 0 basis points, so any adverse move is material unless the principal set a tolerance. The shop answers 409 rate_changed, issues no handoff, and the buyer must approve the new terms. A change of the currency code is never tolerated.</p>
     <h3 id="price-change-before-checkout">What if the price changes before checkout?</h3>
     <p>The approval is void. The shop re-quotes at checkout and compares the result with the approved terms. Under the default tolerance of zero, any price increase returns 409 terms_changed with a diff and issues no handoff URL. The customer must approve the new terms.</p>
     <h3 id="approved-terms">What are approved terms in SACP?</h3>

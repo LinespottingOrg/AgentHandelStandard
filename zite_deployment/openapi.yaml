@@ -2,9 +2,9 @@ openapi: 3.1.0
 jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
 info:
   title: Standard Agent Commerce Protocol (SACP) API
-  version: 1.3.0-draft
+  version: 1.4.0-draft
   summary: REST profile of the Standard Agent Commerce Protocol.
-  description: 'Standard Agent Commerce Protocol (SACP). The REST profile of 1.3.0-draft: catalog search, shipping quotes, negotiation, item collection, a purchase handoff and, where the shop offers it, autonomous confirmation. Human readable rules: https://standardagentcommerceprotocol.org/api/ . Handoff names are Swish, IBAN, card and crypto. A shop may name another service. BankID is identity, not a payment. The call does not carry a card number or a private key. Errors are RFC 9457 problem+json with the codes of https://standardagentcommerceprotocol.org/api/#error-registry . POST calls that change state need an Idempotency-Key. Checkout calls are signed with RFC 9421 or sent over mutual TLS. Money is a decimal string with an ISO 4217 currency. Timestamps are RFC 3339 in UTC. Every checkout, order and webhook carries agent_reference (agent key id, mandate id, checkout id), which the shop keeps through settlement and reconciliation. 1.1.0-draft added optional terms binding and an authority layer. 1.2.0-draft
+  description: 'Standard Agent Commerce Protocol (SACP). The REST profile of 1.4.0-draft: catalog search, shipping quotes, negotiation, item collection, a purchase handoff and, where the shop offers it, autonomous confirmation. Human readable rules: https://standardagentcommerceprotocol.org/api/ . Handoff names are Swish, IBAN, card and crypto. A shop may name another service. BankID is identity, not a payment. The call does not carry a card number or a private key. Errors are RFC 9457 problem+json with the codes of https://standardagentcommerceprotocol.org/api/#error-registry . POST calls that change state need an Idempotency-Key. Checkout calls are signed with RFC 9421 or sent over mutual TLS. Money is a decimal string with an ISO 4217 currency. Timestamps are RFC 3339 in UTC. Every checkout, order and webhook carries agent_reference (agent key id, mandate id, checkout id), which the shop keeps through settlement and reconciliation. 1.1.0-draft added optional terms binding and an authority layer. 1.2.0-draft
     added the declared agent lane. Not an ISO standard.'
   termsOfService: https://standardagentcommerceprotocol.org/tos/
   contact:
@@ -79,7 +79,7 @@ paths:
                 $ref: '#/components/schemas/DiscoveryDocument'
               example:
                 protocol: sacp
-                version: 1.3.0-draft
+                version: 1.4.0-draft
                 name: Standard Agent Commerce Protocol
                 capabilities:
                 - catalog.search
@@ -93,6 +93,8 @@ paths:
                 - authority.mandate
                 - agent.lane
                 - rest.profile
+                - checkout.split_payments
+                - payments.disputes
                 endpoints:
                   catalog_search: /wp-json/agent-commerce/v1/catalog/search
                   catalog_product: /wp-json/agent-commerce/v1/catalog/product/{id}
@@ -626,6 +628,7 @@ paths:
                     line_total: '1290.00'
                     availability: in_stock
                   currency: SEK
+                  settlement_currency: SEK
                   subtotal: '1290.00'
                   taxes:
                   - type: vat
@@ -648,7 +651,7 @@ paths:
                     shipping_cost_increase_max: '0.00'
                     eta_delay_max_days: 0
                     total_increase_max: '0.00'
-                terms_hash: sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb
+                terms_hash: sha256:27f22913e47635f4d25879700d1b110bcce54564ca7b63074031dcc7a4c1f441
               webhook:
                 url: https://agent.example/hooks/sacp
                 events:
@@ -677,7 +680,7 @@ paths:
                 status: ready_to_confirm
                 created_at: '2026-12-04T09:01:12Z'
                 expires_at: '2026-12-04T09:15:00Z'
-                terms_hash: sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb
+                terms_hash: sha256:27f22913e47635f4d25879700d1b110bcce54564ca7b63074031dcc7a4c1f441
                 terms:
                   sacp_terms_version: '1.1'
                   quote_id: q_8f3a2c71
@@ -693,6 +696,7 @@ paths:
                     line_total: '1290.00'
                     availability: in_stock
                   currency: SEK
+                  settlement_currency: SEK
                   subtotal: '1290.00'
                   taxes:
                   - type: vat
@@ -717,7 +721,7 @@ paths:
                     total_increase_max: '0.00'
                 terms_check:
                   status: match
-                  terms_hash: sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb
+                  terms_hash: sha256:27f22913e47635f4d25879700d1b110bcce54564ca7b63074031dcc7a4c1f441
                 agent_reference:
                   key_id: dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ
                   mandate_id: mnd_2026_12_0042
@@ -785,7 +789,7 @@ paths:
                 status: confirmed
                 created_at: '2026-12-04T09:01:12Z'
                 expires_at: '2026-12-04T09:15:00Z'
-                terms_hash: sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb
+                terms_hash: sha256:27f22913e47635f4d25879700d1b110bcce54564ca7b63074031dcc7a4c1f441
                 order:
                   order_id: ord_5521
                   confirmed_at: '2026-12-04T09:07:41Z'
@@ -854,7 +858,7 @@ paths:
                 name: Example Buyer Agent
                 agent_phase: checkout
                 checkout_mode: autonomous
-              terms_hash: sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb
+              terms_hash: sha256:27f22913e47635f4d25879700d1b110bcce54564ca7b63074031dcc7a4c1f441
               authority:
                 mandate_ref: https://authority.example.org/mandates/mnd_2026_12_0042
       responses:
@@ -880,7 +884,7 @@ paths:
                 status: confirmed
                 created_at: '2026-12-04T09:01:12Z'
                 expires_at: '2026-12-04T09:15:00Z'
-                terms_hash: sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb
+                terms_hash: sha256:27f22913e47635f4d25879700d1b110bcce54564ca7b63074031dcc7a4c1f441
                 order:
                   order_id: ord_5521
                   confirmed_at: '2026-12-04T09:07:41Z'
@@ -980,6 +984,103 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
         '500':
           $ref: '#/components/responses/ServerError'
+  /payments/disputes:
+    get:
+      operationId: listDisputes
+      tags:
+      - Checkout
+      summary: List refunds and disputes
+      description: 'Poll refunds and other disputes for one order. Present when the shop advertises payments.disputes. Every resource carries the same agent_reference as the checkout (C-5). The body has no card number and no private key. Optional signed webhooks are dispute.opened, dispute.updated and refund.created.'
+      security:
+      - sacpSignature: []
+      - sacpMtls: []
+      parameters:
+      - name: order_id
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - $ref: '#/components/parameters/SacpAgentId'
+      - $ref: '#/components/parameters/SacpAgentPhase'
+      - $ref: '#/components/parameters/SacpVersion'
+      - $ref: '#/components/parameters/SignatureInput'
+      - $ref: '#/components/parameters/Signature'
+      - $ref: '#/components/parameters/ContentDigest'
+      - $ref: '#/components/parameters/SignatureAgent'
+      responses:
+        '200':
+          description: The disputes the caller may see.
+          content:
+            application/json:
+              schema:
+                $ref: https://standardagentcommerceprotocol.org/schemas/payment-dispute.schema.json#/$defs/DisputeList
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /payments/disputes/{dispute_id}:
+    get:
+      operationId: getDispute
+      tags:
+      - Checkout
+      summary: Read one refund or dispute
+      description: One dispute or refund. dispute_id is stable. A refund is type refund and uses the same id.
+      security:
+      - sacpSignature: []
+      - sacpMtls: []
+      parameters:
+      - name: dispute_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/SacpAgentId'
+      - $ref: '#/components/parameters/SacpAgentPhase'
+      - $ref: '#/components/parameters/SacpVersion'
+      - $ref: '#/components/parameters/SignatureInput'
+      - $ref: '#/components/parameters/Signature'
+      - $ref: '#/components/parameters/ContentDigest'
+      - $ref: '#/components/parameters/SignatureAgent'
+      responses:
+        '200':
+          description: The dispute.
+          content:
+            application/json:
+              schema:
+                $ref: https://standardagentcommerceprotocol.org/schemas/payment-dispute.schema.json#/$defs/Dispute
+              example:
+                dispute_id: dsp_2201
+                type: refund
+                status: refunded
+                amount:
+                  amount: '1349.00'
+                  currency: SEK
+                order_id: ord_5521
+                checkout_id: co_7f3a91
+                agent_reference:
+                  key_id: dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ
+                  mandate_id: mnd_2026_12_0042
+                  checkout_id: co_7f3a91
+                  ref: dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ/mnd_2026_12_0042/co_7f3a91
+                opened_at: '2026-12-07T11:00:00Z'
+                resolved_at: '2026-12-07T11:05:00Z'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerError'
 webhooks:
   checkoutEvent:
     post:
@@ -1021,7 +1122,7 @@ webhooks:
                   status: confirmed
                   created_at: '2026-12-04T09:01:12Z'
                   expires_at: '2026-12-04T09:15:00Z'
-                  terms_hash: sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb
+                  terms_hash: sha256:27f22913e47635f4d25879700d1b110bcce54564ca7b63074031dcc7a4c1f441
                   order:
                     order_id: ord_5521
                     confirmed_at: '2026-12-04T09:07:41Z'

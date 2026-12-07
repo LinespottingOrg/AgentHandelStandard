@@ -42,7 +42,7 @@
 <header class="top">
   <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>SACP</a>
   <div class="top-meta">
-    <span class="draft">SACP · 1.3.0-draft</span>
+    <span class="draft">SACP · 1.4.0-draft</span>
     <nav class="langs" aria-label="Language">
       <a href="/api/" lang="en" hreflang="en" aria-current="page">English</a>
       <a href="https://agenthandelstandard.se/sv/api/" lang="sv" hreflang="sv">Svenska</a>
@@ -150,6 +150,7 @@
         <tr><td><code id="err-autonomous_not_offered">autonomous_not_offered</code></td><td>403</td><td>Autonomous checkout not offered</td><td>no</td><td>checkout_mode is autonomous and the shop does not advertise checkout.autonomous.</td><td>1.2.0</td></tr>
         <tr><td><code id="err-not_found">not_found</code></td><td>404</td><td>Not found</td><td>no</td><td>The product, collection or checkout does not exist, or the caller may not see it.</td><td>1.3.0</td></tr>
         <tr><td><code id="err-terms_changed">terms_changed</code></td><td>409</td><td>Terms changed</td><td>no</td><td>A material change voided the approval. No handoff is issued and nothing is confirmed. The body carries the diff and the current terms.</td><td>1.1.0</td></tr>
+        <tr><td><code id="err-rate_changed">rate_changed</code></td><td>409</td><td>Rate changed</td><td>no</td><td>The live FX or crypto rate moved outside slippage_tolerance_bps. No handoff is issued and nothing is confirmed. The body names the bound rate, the live rate and the slippage.</td><td>1.4.0</td></tr>
         <tr><td><code id="err-idempotency_in_progress">idempotency_in_progress</code></td><td>409</td><td>Idempotency in progress</td><td>yes</td><td>A request with the same Idempotency-Key is still running. Retry after Retry-After.</td><td>1.3.0</td></tr>
         <tr><td><code id="err-checkout_state_conflict">checkout_state_conflict</code></td><td>409</td><td>Checkout state conflict</td><td>no</td><td>The checkout is in a state that does not allow this call. Example: confirm on a human_handoff checkout.</td><td>1.3.0</td></tr>
         <tr><td><code id="err-checkout_expired">checkout_expired</code></td><td>410</td><td>Checkout expired</td><td>no</td><td>The prepared checkout passed expires_at. Prepare a new one.</td><td>1.3.0</td></tr>
@@ -192,17 +193,44 @@
     <table>
       <thead><tr><th scope="col">Status</th><th scope="col">Meaning</th><th scope="col">Next</th></tr></thead>
       <tbody>
-        <tr><td><code>awaiting_human</code></td><td>human_handoff. The handoff URL is issued. A person completes it with the merchant.</td><td><code>confirmed</code>, <code>expired</code>, <code>cancelled</code>, <code>failed</code></td></tr>
+        <tr><td><code>awaiting_human</code></td><td>human_handoff. The handoff URL is issued. A person completes it with the merchant.</td><td><code>confirmed</code>, <code>abandoned</code>, <code>expired</code>, <code>cancelled</code>, <code>failed</code></td></tr>
         <tr><td><code>ready_to_confirm</code></td><td>autonomous. The terms are bound. The agent may call confirm.</td><td><code>confirmed</code>, <code>expired</code>, <code>cancelled</code>, <code>failed</code></td></tr>
-        <tr><td><code>confirmed</code></td><td>An order exists (<code>order.order_id</code>). Terminal.</td><td>—</td></tr>
-        <tr><td><code>expired</code>, <code>cancelled</code>, <code>failed</code></td><td>Terminal. Nothing was charged by this checkout.</td><td>—</td></tr>
+        <tr><td><code>confirmed</code></td><td>An order exists (<code>order.order_id</code>). This is the successful completion of the checkout. The everyday word “completed” means <code>confirmed</code>. There is no <code>completed</code> alias. Terminal. A later settlement failure is a <a href="#disputes">dispute</a>, not a change of this state.</td><td>—</td></tr>
+        <tr><td><code>abandoned</code></td><td>Terminal. Reachable only from <code>awaiting_human</code>. The person left the handoff and did not cancel. The shop may set it on an idle timeout no later than <code>expires_at</code>, or on an explicit abandon. Nothing was charged by this checkout.</td><td>—</td></tr>
+        <tr><td><code>expired</code>, <code>cancelled</code>, <code>failed</code></td><td>Terminal. Nothing was charged by this checkout. <code>cancelled</code> is an explicit cancel. <code>expired</code> is the validity window. <code>failed</code> is a checkout that never confirmed.</td><td>—</td></tr>
       </tbody>
     </table>
     <ul class="clean">
       <li><code>checkout_id</code> MUST be unguessable (at least 128 bits of randomness) and bound to the agent that created it. Another agent asking for it gets 404 <code>not_found</code>, not 403.</li>
       <li><code>expires_at</code> is never later than <code>valid_until</code> of the terms snapshot. After it the checkout answers 410 <code>checkout_expired</code> on confirm and shows <code>expired</code> on GET.</li>
+      <li>The <code>handoff</code> object carries <code>expires_at</code> at that same instant, and <code>status_url</code>, which is the absolute URL of <code>GET /checkout/{checkout_id}</code>.</li>
       <li>The confirm answer carries <code>authority_check</code> with <code>audit_event_id</code> when a mandate was checked, so that the <a href="/authority/">audit trail</a> and the order can be joined.</li>
     </ul>
+    <h2 id="split-payments">Split payments</h2>
+    <p>A shop that advertises <code>checkout.split_payments</code> accepts <code>payment_splits[]</code> on <code>POST /checkout/prepare</code> and returns them on the checkout. Each entry names a payer by an identifier or a role, an amount and currency, a handoff method, whether the split is required, and a status. It may carry its own handoff URL. The payer object is not a card number, not an account number and not a private key.</p>
+    <ul class="clean">
+      <li>The amounts of the required splits MUST equal the settlement total of the bound terms.</li>
+      <li>The checkout MUST NOT become <code>confirmed</code> until every required split is <code>complete</code>.</li>
+      <li>If a required split expires, is abandoned or fails, and the shop does not advertise <code>checkout.partial_capture</code>, the checkout moves to <code>failed</code>. No silent partial capture is implied. Money that already moved at a PSP is a refund on the dispute resource.</li>
+      <li>If the shop advertises <code>checkout.partial_capture</code>, a failed split does not by itself confirm the others. Confirmation still waits for every split that remains required.</li>
+      <li>When <code>authority.mandate</code> is advertised, the mandate check applies to each payer who is committing funds.</li>
+    </ul>
+    <p>Example: <a href="/files/example-checkout-split.json"><code>example-checkout-split.json</code></a>. The two required amounts, 1000.00 and 349.00 SEK, sum to the settlement total 1349.00. The checkout stays <code>awaiting_human</code> while one split is still open.</p>
+    <h2 id="disputes">Disputes and refunds</h2>
+    <p>A shop that advertises <code>payments.disputes</code> exposes <code>GET /payments/disputes</code> and <code>GET /payments/disputes/{dispute_id}</code>. One resource covers a refund, a chargeback or another dispute. <code>dispute_id</code> is stable. A refund is <code>type: refund</code> and uses that same id. Schema: <a href="/schemas/payment-dispute.schema.json"><code>payment-dispute.schema.json</code></a>.</p>
+    <table>
+      <thead><tr><th scope="col">Member</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>dispute_id</code></td><td>Stable identifier.</td></tr>
+        <tr><td><code>type</code></td><td><code>refund</code>, <code>chargeback</code> or <code>dispute</code>.</td></tr>
+        <tr><td><code>status</code></td><td><code>open</code>, <code>won</code>, <code>lost</code>, <code>refunded</code> or <code>cancelled</code>.</td></tr>
+        <tr><td><code>amount</code></td><td>Money object in the settlement currency.</td></tr>
+        <tr><td><code>order_id</code>, <code>agent_reference</code></td><td>The order and the unchanged agent reference (<code>C-5</code>).</td></tr>
+        <tr><td><code>psp_reference</code></td><td>Optional. The PSP's own reference. Not a card number.</td></tr>
+        <tr><td><code>opened_at</code>, <code>reason</code>, <code>resolved_at</code></td><td>When it opened, an optional reason, and when it closed.</td></tr>
+      </tbody>
+    </table>
+    <p>The agent polls. A shop that offers webhooks may also send <code>dispute.opened</code>, <code>dispute.updated</code> and <code>refund.created</code>, signed with the same webhook rules. The API carries no card number and no private key.</p>
     <h2 id="formats">Formats</h2>
     <table>
       <thead><tr><th scope="col">Kind</th><th scope="col">Format</th><th scope="col">Example</th></tr></thead>
@@ -239,7 +267,7 @@
       <li>It holds no secret and no personal data. It is the same on a replayed idempotent answer.</li>
     </ul>
     <h2 id="webhooks">Webhooks</h2>
-    <p>Webhooks are optional (<code>webhooks: true</code> in discovery). The agent gives a <code>webhook</code> object in <code>POST /checkout/prepare</code>: an HTTPS <code>url</code> and the <code>events</code> it wants: <code>checkout.confirmed</code>, <code>checkout.expired</code>, <code>checkout.cancelled</code>, <code>checkout.failed</code>. The body is the event envelope <code>WebhookEvent</code> of <a href="/schemas/rest.schema.json"><code>rest.schema.json</code></a> with the checkout resource.</p>
+    <p>Webhooks are optional (<code>webhooks: true</code> in discovery). The agent gives a <code>webhook</code> object in <code>POST /checkout/prepare</code>: an HTTPS <code>url</code> and the <code>events</code> it wants: <code>checkout.confirmed</code>, <code>checkout.abandoned</code>, <code>checkout.expired</code>, <code>checkout.cancelled</code>, <code>checkout.failed</code>, and, when the shop advertises <code>payments.disputes</code>, <code>dispute.opened</code>, <code>dispute.updated</code> and <code>refund.created</code>. The body is the event envelope <code>WebhookEvent</code> of <a href="/schemas/rest.schema.json"><code>rest.schema.json</code></a>.</p>
     <ul class="clean">
       <li>The shop MUST sign each delivery with RFC 9421 using a key from its <code>jwks_uri</code>: covered <code>@method</code>, <code>@target-uri</code>, <code>content-type</code>, <code>content-digest</code>, <code>sacp-webhook-id</code>; <code>tag="sacp-webhook-1"</code>; the same 300 second window. The receiver MUST verify the signature and the digest before it reads the body.</li>
       <li>Delivery is at least once. <code>SACP-Webhook-Id</code> equals the event <code>id</code>. The receiver MUST deduplicate on it and MUST answer 2xx within 10 seconds. Order is not guaranteed: compare <code>created</code> or read the checkout with GET.</li>
@@ -310,7 +338,10 @@
         <tr><td><code>C-2</code></td><td>checkout</td><td>MUST</td><td>Re-quote at confirm and compare with terms_hash. 409 terms_changed outside the tolerance.</td></tr>
         <tr><td><code>C-3</code></td><td>checkout</td><td>MUST</td><td>Commit at most once per checkout and never after expires_at. Never change price, tax or shipping silently.</td></tr>
         <tr><td><code>C-4</code></td><td>checkout</td><td>MUST</td><td>Make checkout_id unguessable and bound to the creating agent. Answer 404 for a foreign id.</td></tr>
-        <tr><td><code>C-5</code></td><td>checkout</td><td>MUST</td><td>Put agent_reference on every checkout answer, order and webhook event, and keep it unchanged through settlement and reconciliation.</td></tr>
+        <tr><td><code>C-5</code></td><td>checkout</td><td>MUST</td><td>Put agent_reference on every checkout answer, order, dispute, refund and webhook event, and keep it unchanged through settlement, refunds and reconciliation.</td></tr>
+        <tr><td><code>C-6</code></td><td>checkout</td><td>MUST</td><td>If human handoff is offered: put expires_at and status_url on the handoff object. expires_at equals the checkout expiry.</td></tr>
+        <tr><td><code>C-7</code></td><td>checkout</td><td>MUST</td><td>If checkout.split_payments is advertised: require the split amounts to equal the settlement total, and do not confirm until every required split is complete.</td></tr>
+        <tr><td><code>C-8</code></td><td>checkout</td><td>MUST</td><td>If payments.disputes is advertised: link each refund and dispute to order_id and the unchanged agent_reference. Carry no card number and no private key.</td></tr>
         <tr><td><code>W-1</code></td><td>checkout</td><td>MUST</td><td>If webhooks are offered: sign each delivery, https only, no redirects, address checks, retry schedule, event id for deduplication.</td></tr>
         <tr><td><code>X-1</code></td><td>enterprise</td><td>MUST</td><td>Require a signature or mutual TLS on every call, shopping included.</td></tr>
         <tr><td><code>X-2</code></td><td>enterprise</td><td>MUST</td><td>Offer signed webhooks, and keep a replaced key in the directory for at least max_validity_seconds plus retention.</td></tr>

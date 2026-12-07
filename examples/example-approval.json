@@ -2,7 +2,7 @@
   "sacp_approval_version": "1.1",
   "approval_id": "apr_2026_12_9917",
   "mandate_id": "mnd_2026_12_0042",
-  "terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb",
+  "terms_hash": "sha256:27f22913e47635f4d25879700d1b110bcce54564ca7b63074031dcc7a4c1f441",
   "decision": "approved",
   "approver": {
     "id": "person:budget-owner-3",

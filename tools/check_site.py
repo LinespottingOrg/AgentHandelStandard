@@ -48,13 +48,19 @@ for f in sorted(glob.glob(ROOT + '/schemas/*.schema.json')):
     reg = reg.with_resource(d['$id'], Resource.from_contents(d, DRAFT202012))
 SID = EN_HOST + '/schemas/'
 EXAMPLES = [  # (example file, schema file, $defs fragment)
-    ('example-terms-snapshot', 'terms-snapshot.schema.json', None), ('example-mandate', 'mandate.schema.json', None),
+    ('example-terms-snapshot', 'terms-snapshot.schema.json', None),
+    ('example-terms-snapshot-fx', 'terms-snapshot.schema.json', None),
+    ('example-dispute', 'payment-dispute.schema.json', 'Dispute'),
+    ('example-mandate', 'mandate.schema.json', None),
     ('example-standing-mandate', 'mandate.schema.json', None), ('example-approval', 'approval.schema.json', None),
     ('example-agent-shopping', 'agent-lane.schema.json', None), ('example-agent-checkout', 'agent-lane.schema.json', None),
     ('example-phase-mismatch', 'problem.schema.json', None), ('example-terms-changed', 'problem.schema.json', None),
     ('example-checkout-prepared', 'rest.schema.json', 'Checkout'), ('example-checkout-handoff', 'rest.schema.json', 'Checkout'),
+    ('example-checkout-split', 'rest.schema.json', 'Checkout'),
     ('example-checkout-confirmed', 'rest.schema.json', 'Checkout'), ('example-confirm-request', 'rest.schema.json', 'ConfirmRequest'),
-    ('example-webhook-event', 'rest.schema.json', 'WebhookEvent'), ('example-jwks', 'rest.schema.json', 'Jwks'),
+    ('example-webhook-event', 'rest.schema.json', 'WebhookEvent'),
+    ('example-webhook-dispute', 'rest.schema.json', 'WebhookEvent'),
+    ('example-jwks', 'rest.schema.json', 'Jwks'),
     ('example-well-known-sacp', 'discovery.schema.json', None),
 ]
 for name, sch, frag in EXAMPLES:

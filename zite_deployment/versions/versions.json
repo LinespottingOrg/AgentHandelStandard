@@ -4,11 +4,11 @@
   "license": "Apache-2.0",
   "iso_standard": false,
   "note": "Open draft. Not an ISO standard.",
-  "current": "1.3.0-draft",
+  "current": "1.4.0-draft",
   "versions": [
     {
       "version": "1.3.0-draft",
-      "status": "current-draft",
+      "status": "superseded",
       "date": "2026-12-05",
       "tag": "v1.3.0-draft",
       "tag_url": "https://github.com/LinespottingOrg/AgentHandelStandard/releases/tag/v1.3.0-draft",

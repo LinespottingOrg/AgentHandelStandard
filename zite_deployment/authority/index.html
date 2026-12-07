@@ -42,7 +42,7 @@
 <header class="top">
   <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>SACP</a>
   <div class="top-meta">
-    <span class="draft">SACP · 1.3.0-draft</span>
+    <span class="draft">SACP · 1.4.0-draft</span>
     <nav class="langs" aria-label="Language">
       <a href="/authority/" lang="en" hreflang="en" aria-current="page">English</a>
       <a href="/phases/">Shopping and checkout</a>
@@ -79,6 +79,25 @@
     <h2 id="capability-authority">Capability is not authority</h2>
     <p><strong>Capability</strong> is technical: the agent holds a key or token and can call <code>/checkout/prepare</code>. <strong>Authority</strong> is organizational: someone entitled to bind the buyer has allowed this agent to commit this kind of purchase, up to this amount, at these merchants, for this time. A checkout handoff confirms payment. Enterprise purchasing also needs approval rules, delegated authority, execution that follows policy, and proof afterwards.</p>
     <p>A shop must never treat a valid API key, OAuth token or session as authority. Added in <code>1.1.0-draft</code>. The fields are optional and a shop advertises support in discovery as <code>authority.mandate</code>.</p>
+    <p>Spending limits stay in <code>limits</code> and in the standing-policy fields. This page does not define a second mandate.</p>
+    <h2 id="merchant-checklist">Merchant verification checklist</h2>
+    <p>A shop that advertises <code>authority.mandate</code> checks these points at prepare and again at commit. Added as a reading aid in <code>1.4.0-draft</code>. The checks themselves are the 1.1.0 layer.</p>
+    <ol>
+      <li>A key that can call the API is capability. It is not authority.</li>
+      <li>Verify the mandate JWS, reject <code>none</code> and HMAC, and resolve <code>kid</code> in a trusted issuer's JWKS.</li>
+      <li>Check <code>validity</code> and a fresh revocation status.</li>
+      <li>Check that the signing key thumbprint equals <code>agent.key_thumbprint</code>.</li>
+      <li>Check scope. <code>scope.currencies</code> is evaluated against <code>settlement_currency</code> when the terms snapshot has one, and against <code>currency</code> when settlement was not stated.</li>
+      <li>Check <code>limits.per_transaction</code> and <code>limits.per_period[]</code>. Do not invent a parallel limit field.</li>
+      <li>If a threshold applies, require an approval bound to this <code>terms_hash</code>.</li>
+      <li>Answer 200 <code>covered</code>, 428 <code>approval_required</code>, or 403 <code>authority_denied</code>.</li>
+    </ol>
+    <h2 id="covered-versus-denied">Covered versus denied</h2>
+    <p>The same shoes, total 1349.00 SEK, settlement currency SEK.</p>
+    <ul class="clean">
+      <li>Covered. The mandate allows the merchant, currency SEK, and <code>per_transaction</code> 5000.00 SEK. No threshold is crossed. The shop answers 200 with <code>authority_check.status: "covered"</code>.</li>
+      <li>Denied. The same call with <code>per_transaction</code> 1000.00 SEK. The shop answers 403 <code>authority_denied</code> and <code>reasons</code> includes <code>limit_per_transaction</code>. No handoff is issued. Raising the limit is a new mandate, not a field on the checkout.</li>
+    </ul>
     <h2 id="mandate">The mandate</h2>
     <p>A mandate is a JSON object, signed as a JWS. Schema: <a href="/schemas/mandate.schema.json"><code>/schemas/mandate.schema.json</code></a>.</p>
     <table>

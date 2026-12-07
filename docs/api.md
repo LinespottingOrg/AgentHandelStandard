@@ -87,6 +87,7 @@ The registry is machine-readable at [`/files/sacp-error-registry.json`](https://
 | <code id="err-autonomous_not_offered">autonomous_not_offered` | 403 | Autonomous checkout not offered | no | checkout_mode is autonomous and the shop does not advertise checkout.autonomous. | 1.2.0 |
 | <code id="err-not_found">not_found` | 404 | Not found | no | The product, collection or checkout does not exist, or the caller may not see it. | 1.3.0 |
 | <code id="err-terms_changed">terms_changed` | 409 | Terms changed | no | A material change voided the approval. No handoff is issued and nothing is confirmed. The body carries the diff and the current terms. | 1.1.0 |
+| <code id="err-rate_changed">rate_changed` | 409 | Rate changed | no | The live FX or crypto rate moved outside slippage_tolerance_bps. No handoff is issued and nothing is confirmed. The body names the bound rate, the live rate and the slippage. | 1.4.0 |
 | <code id="err-idempotency_in_progress">idempotency_in_progress` | 409 | Idempotency in progress | yes | A request with the same Idempotency-Key is still running. Retry after Retry-After. | 1.3.0 |
 | <code id="err-checkout_state_conflict">checkout_state_conflict` | 409 | Checkout state conflict | no | The checkout is in a state that does not allow this call. Example: confirm on a human_handoff checkout. | 1.3.0 |
 | <code id="err-checkout_expired">checkout_expired` | 410 | Checkout expired | no | The prepared checkout passed expires_at. Prepare a new one. | 1.3.0 |
@@ -130,14 +131,44 @@ Between `prepare` and `confirm` the world can change: a price, a stock level, a 
 
 | Status | Meaning | Next |
 |---|---|---|
-| `awaiting_human` | human_handoff. The handoff URL is issued. A person completes it with the merchant. | `confirmed`, `expired`, `cancelled`, `failed` |
+| `awaiting_human` | human_handoff. The handoff URL is issued. A person completes it with the merchant. | `confirmed`, `abandoned`, `expired`, `cancelled`, `failed` |
 | `ready_to_confirm` | autonomous. The terms are bound. The agent may call confirm. | `confirmed`, `expired`, `cancelled`, `failed` |
-| `confirmed` | An order exists (`order.order_id`). Terminal. | — |
-| `expired`, `cancelled`, `failed` | Terminal. Nothing was charged by this checkout. | — |
+| `confirmed` | An order exists (`order.order_id`). This is the successful completion of the checkout. The everyday word "completed" means `confirmed`. There is no `completed` alias. Terminal. A later settlement failure is a dispute, not a change of this state. | — |
+| `abandoned` | Terminal. Reachable only from `awaiting_human`. The person left the handoff and did not cancel. The shop may set it on an idle timeout no later than `expires_at`, or on an explicit abandon. Nothing was charged by this checkout. | — |
+| `expired`, `cancelled`, `failed` | Terminal. Nothing was charged by this checkout. `cancelled` is an explicit cancel. `expired` is the validity window running out. `failed` is a checkout that never confirmed. | — |
 
 - `checkout_id` MUST be unguessable (at least 128 bits of randomness) and bound to the agent that created it. Another agent asking for it gets 404 `not_found`, not 403.
 - `expires_at` is never later than `valid_until` of the terms snapshot. After it the checkout answers 410 `checkout_expired` on confirm and shows `expired` on GET.
+- The `handoff` object carries `expires_at` at that same instant, and `status_url`, which is the absolute URL of `GET /checkout/{checkout_id}`.
 - The confirm answer carries `authority_check` with `audit_event_id` when a mandate was checked, so that the [audit trail](https://standardagentcommerceprotocol.org/authority/) and the order can be joined.
+
+## Split payments
+
+A shop that advertises `checkout.split_payments` accepts `payment_splits[]` on `POST /checkout/prepare` and returns them on the checkout. Each entry names a payer by an identifier or a role, an amount and currency, a handoff method, whether the split is required, and a status. It may carry its own handoff URL. The payer object is not a card number, not an account number and not a private key.
+
+- The amounts of the required splits MUST equal the settlement total of the bound terms.
+- The checkout MUST NOT become `confirmed` until every required split is `complete`.
+- If a required split expires, is abandoned or fails, and the shop does not advertise `checkout.partial_capture`, the checkout moves to `failed`. No silent partial capture is implied. Money that already moved at a PSP is a refund on the [dispute](#disputes) resource, not a second meaning of `confirmed`.
+- If the shop advertises `checkout.partial_capture`, a failed split does not by itself confirm the others. The checkout stays open only while a required split can still be completed or replaced. Confirmation still waits for every split that remains required.
+- When `authority.mandate` is advertised, the mandate check applies to each payer who is committing funds.
+
+Example: [`example-checkout-split.json`](../examples/example-checkout-split.json). The two required amounts, 1000.00 and 349.00 SEK, sum to the settlement total 1349.00. The checkout stays `awaiting_human` while one split is still open.
+
+## Disputes and refunds
+
+A shop that advertises `payments.disputes` exposes `GET /payments/disputes` and `GET /payments/disputes/{dispute_id}`. One resource covers a refund, a chargeback or another dispute. `dispute_id` is stable. A refund is `type: refund` and uses that same id.
+
+| Member | Meaning |
+|---|---|
+| `dispute_id` | Stable identifier. |
+| `type` | `refund`, `chargeback` or `dispute`. |
+| `status` | `open`, `won`, `lost`, `refunded` or `cancelled`. |
+| `amount` | Money object in the settlement currency. |
+| `order_id`, `agent_reference` | The order and the unchanged agent reference (`C-5`). |
+| `psp_reference` | Optional. The PSP's own reference. Not a card number. |
+| `opened_at`, `reason`, `resolved_at` | When it opened, an optional reason, and when it closed. |
+
+The agent polls. A shop that offers webhooks may also send `dispute.opened`, `dispute.updated` and `refund.created`, signed with the same webhook rules. The body is a `WebhookEvent` whose `data.dispute` is this resource. The API carries no card number and no private key. Schema: [`payment-dispute.schema.json`](https://standardagentcommerceprotocol.org/schemas/payment-dispute.schema.json).
 
 ## Formats
 
@@ -177,7 +208,7 @@ The agent reference is a critical data element. It answers one audit question: w
 
 ## Webhooks
 
-Webhooks are optional (`webhooks: true` in discovery). The agent gives a `webhook` object in `POST /checkout/prepare`: an HTTPS `url` and the `events` it wants: `checkout.confirmed`, `checkout.expired`, `checkout.cancelled`, `checkout.failed`. The body is the event envelope `WebhookEvent` of [`rest.schema.json`](https://standardagentcommerceprotocol.org/schemas/rest.schema.json) with the checkout resource.
+Webhooks are optional (`webhooks: true` in discovery). The agent gives a `webhook` object in `POST /checkout/prepare`: an HTTPS `url` and the `events` it wants: `checkout.confirmed`, `checkout.abandoned`, `checkout.expired`, `checkout.cancelled`, `checkout.failed`, and, when the shop advertises `payments.disputes`, `dispute.opened`, `dispute.updated` and `refund.created`. The body is the event envelope `WebhookEvent` of [`rest.schema.json`](https://standardagentcommerceprotocol.org/schemas/rest.schema.json) with the checkout resource.
 
 - The shop MUST sign each delivery with RFC 9421 using a key from its `jwks_uri`: covered `@method`, `@target-uri`, `content-type`, `content-digest`, `sacp-webhook-id`; `tag="sacp-webhook-1"`; the same 300 second window. The receiver MUST verify the signature and the digest before it reads the body.
 - Delivery is at least once. `SACP-Webhook-Id` equals the event `id`. The receiver MUST deduplicate on it and MUST answer 2xx within 10 seconds. Order is not guaranteed: compare `created` or read the checkout with GET.
@@ -246,7 +277,10 @@ A shop declares one level in `extensions.rest.level`. A higher level includes ev
 | `C-2` | checkout | MUST | Re-quote at confirm and compare with terms_hash. 409 terms_changed outside the tolerance. |
 | `C-3` | checkout | MUST | Commit at most once per checkout and never after expires_at. Never change price, tax or shipping silently. |
 | `C-4` | checkout | MUST | Make checkout_id unguessable and bound to the creating agent. Answer 404 for a foreign id. |
-| `C-5` | checkout | MUST | Put agent_reference on every checkout answer, order and webhook event, and keep it unchanged through settlement and reconciliation. |
+| `C-5` | checkout | MUST | Put agent_reference on every checkout answer, order, dispute, refund and webhook event, and keep it unchanged through settlement, refunds and reconciliation. |
+| `C-6` | checkout | MUST | If human handoff is offered: put expires_at and status_url on the handoff object. expires_at equals the checkout expiry. |
+| `C-7` | checkout | MUST | If checkout.split_payments is advertised: require the split amounts to equal the settlement total, and do not confirm until every required split is complete. |
+| `C-8` | checkout | MUST | If payments.disputes is advertised: link each refund and dispute to order_id and the unchanged agent_reference. Carry no card number and no private key. |
 | `W-1` | checkout | MUST | If webhooks are offered: sign each delivery, https only, no redirects, address checks, retry schedule, event id for deduplication. |
 | `X-1` | enterprise | MUST | Require a signature or mutual TLS on every call, shopping included. |
 | `X-2` | enterprise | MUST | Offer signed webhooks, and keep a replaced key in the directory for at least max_validity_seconds plus retention. |

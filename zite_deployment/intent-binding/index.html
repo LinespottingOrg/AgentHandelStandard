@@ -42,7 +42,7 @@
 <header class="top">
   <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>SACP</a>
   <div class="top-meta">
-    <span class="draft">SACP · 1.3.0-draft</span>
+    <span class="draft">SACP · 1.4.0-draft</span>
     <nav class="langs" aria-label="Language">
       <a href="/intent-binding/" lang="en" hreflang="en" aria-current="page">English</a>
       <a href="https://agenthandelstandard.se/sv/intent-binding/" lang="sv" hreflang="sv">Svenska</a>
@@ -86,7 +86,9 @@
         <tr><td><code>quote_id</code></td><td>The shop's identifier for the quote.</td></tr>
         <tr><td><code>merchant</code></td><td><code>id</code>, <code>name</code> and <code>origin</code> of the merchant of record.</td></tr>
         <tr><td><code>items[]</code></td><td><code>id</code>, <code>name</code>, <code>qty</code>, <code>unit_price</code>, <code>line_total</code>, <code>availability</code> (<code>in_stock</code>, <code>backorder</code>, <code>made_to_order</code>) and optional <code>available_from</code>.</td></tr>
-        <tr><td><code>currency</code></td><td>ISO 4217 code. One currency for the whole snapshot.</td></tr>
+        <tr><td><code>currency</code></td><td>ISO 4217 code of the quote. One quote currency for the whole snapshot. A change of this code is never tolerated.</td></tr>
+        <tr><td><code>settlement_currency</code></td><td>Required since 1.4.0-draft, including when it equals <code>currency</code>. An ISO 4217 code, or a registered crypto asset code.</td></tr>
+        <tr><td><code>fx</code></td><td>Required when <code>settlement_currency</code> differs from <code>currency</code>, including a crypto conversion. <code>base</code>, <code>quote</code>, <code>rate</code> (a decimal string), <code>source</code>, <code>quoted_at</code>, <code>slippage_tolerance_bps</code> (default 0) and optional <code>rate_valid_until</code>.</td></tr>
         <tr><td><code>subtotal</code>, <code>total</code></td><td>Items before shipping, and the amount the customer pays.</td></tr>
         <tr><td><code>taxes[]</code></td><td><code>type</code>, <code>rate</code>, <code>amount</code> and <code>included</code>.</td></tr>
         <tr><td><code>shipping</code></td><td><code>method</code>, <code>carrier</code>, <code>cost</code>, <code>eta_date</code> and a <code>destination</code> with country and an optional postcode area.</td></tr>
@@ -132,11 +134,13 @@
         <tr><td>Shipping method, carrier, ETA</td><td>The method or carrier changes, or the ETA is later than allowed.</td><td>Zero days</td></tr>
         <tr><td>Availability</td><td>An item becomes backorder, made to order, later or unavailable.</td><td>None</td></tr>
         <tr><td>Total</td><td>The total goes up beyond <code>total_increase_max</code>.</td><td>Zero</td></tr>
-        <tr><td>Merchant, item, quantity, currency</td><td>Any change. Never tolerated.</td><td>None</td></tr>
+        <tr><td>Merchant, item, quantity, currency</td><td>Any change of merchant, item, quantity or the quote currency code. Never tolerated.</td><td>None</td></tr>
+        <tr><td>Settlement rate</td><td>The live FX or crypto rate is outside <code>slippage_tolerance_bps</code>. The code is <code>rate_changed</code>, not <code>terms_changed</code>. The diff names the bound rate, the live rate and the slippage.</td><td>0 basis points</td></tr>
         <tr><td>Validity window</td><td><code>valid_until</code> has passed.</td><td>None</td></tr>
       </tbody>
     </table>
     <p>A price decrease is not material. The shop shows it as a change, and charges the lower amount.</p>
+    <p>At <code>/checkout/prepare</code> and again at confirm, a shop that bound an <code>fx</code> rate must read a live rate from the same class of source, recompute the settlement amount, and compare it with the bound rate. Inside <code>slippage_tolerance_bps</code> the checkout may proceed with <code>terms_check.status: "within_tolerance"</code>, and the amount charged must not exceed the bound settlement amount plus that slippage. Outside it, the shop answers 409 <code>rate_changed</code>, sets <code>reconfirm_required: true</code>, issues no handoff and commits nothing. List-price and stock drift stay under the tolerance above. A change of the currency code is never inside a rate tolerance.</p>
     <h2 id="tolerance">Tolerance policy</h2>
     <p>Tolerance is a policy field inside the snapshot, so it is covered by the hash and a shop cannot loosen it. A shop may be stricter. The default is zero for price increases.</p>
     <pre><code>{
@@ -167,8 +171,8 @@
   "status": 409,
   "code": "terms_changed",
   "retryable": false,
-  "approved_terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb",
-  "current_terms_hash": "sha256:04a669ab1d22ffccdd4bc5e6e2a4b997a72b38c8a7ab46b45f4ed627a435af7b",
+  "approved_terms_hash": "sha256:27f22913e47635f4d25879700d1b110bcce54564ca7b63074031dcc7a4c1f441",
+  "current_terms_hash": "sha256:61eb1e7a5e9796eaf495dadb1f03d57822b982548e16c516e47e5f3f97c537e2",
   "within_tolerance": false,
   "reconfirm_required": true,
   "diff": [
@@ -210,6 +214,7 @@
     }
   ],
   "currency": "SEK",
+  "settlement_currency": "SEK",
   "subtotal": "1290.00",
   "taxes": [
     {
@@ -239,7 +244,8 @@
     "total_increase_max": "0.00"
   }
 }</code></pre>
-    <p><code>terms_hash</code>: <code>sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb</code></p>
+    <p><code>terms_hash</code>: <code>sha256:27f22913e47635f4d25879700d1b110bcce54564ca7b63074031dcc7a4c1f441</code></p>
+    <p><code>settlement_currency</code> is inside the snapshot, so it is inside the hash. The signature test vector <a href="/files/example-signed-request.json"><code>example-signed-request.json</code></a> is the 1.3.0-draft body, which has no <code>settlement_currency</code>, and it keeps <code>sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb</code>.</p>
     <p>Request to <code>POST /checkout/prepare</code>:</p>
     <pre><code>{
   "items": [
