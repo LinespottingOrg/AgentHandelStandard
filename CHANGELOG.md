@@ -16,6 +16,7 @@ Not a new draft version. Draft 1.3.0 is unchanged.
 - The same note now records that Apply started is not verified. The buyer approves at the provider before capture. The authorized destination is binding. If no payment occurred, the decision can be closed without recording a payment.
 - The same note now records a read-only audit window. Partial results are not the whole set. A source that was not read is named. Unavailable is not zero. A successful provider write, an unknown outcome, and a verified write are three different facts.
 - The [recognition path](https://standardagentcommerceprotocol.org/architecture/#recognition-path) records the chosen route. An independent body develops the standard, then seeks recognition. That body does not exist yet. LineSpotting AB remains the author. Nothing has been filed. This draft is not an internationally recognised standard.
+- The same note now records that an overview of every shop is read-only, that Apply is the only act at the approved stage, that a refund may be capped as a share of one completed capture, and that a test account does not capture live funds.
 
 ## 1.3.0-draft · 2026-12-05
 

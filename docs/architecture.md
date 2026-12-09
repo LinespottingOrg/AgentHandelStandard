@@ -137,7 +137,13 @@ A count from one source does not include a source that was not read. Purchase an
 
 A successful provider write, an unknown provider outcome, and a verified write are three different facts. Apply requested can be queued with no production write evidenced. That queue entry is not a provider write and not a verified write. The verified write is attributed to the check that read the value back, not to the person who approved.
 
-Draft 1.3.0 already says a mandate only narrows along a delegation chain, and a signed mandate may allow a bounded checkout confirm. It does not define these permission bands, an agent without its own sign-in, or this approval ladder. It does not define member types, an account limit that caps saved agent limits, one refund per capture, separate finance and legal checks, or a supplier row.
+An overview of every shop is read-only. Review and Apply are available only inside one opened shop or one payment account. A payment decision belongs to that one account. Opening another account does not make the decision actionable there.
+
+At the approved stage the only allowed act is Apply. A refund policy may cap that one refund as a share of the eligible completed capture. The share is not a second purchase limit. A refund proposal does not change the purchase it refers to.
+
+A test account is not a live account. The decision records which one it is. Approval on a test account does not capture live funds.
+
+Draft 1.3.0 already says a mandate only narrows along a delegation chain, and a signed mandate may allow a bounded checkout confirm. It does not define these permission bands, an agent without its own sign-in, or this approval ladder. It does not define member types, an account limit that caps saved agent limits, one refund per capture, separate finance and legal checks, or a supplier row. It does not define a read-only overview of every shop, a refund share of one capture, or a test account distinct from a live account.
 
 Draft 1.3.0 already separates a signature from authority, keeps a human in the loop, and uses its own checkout states. It does not define these catalog states, these four gates, or a catalog write called Apply. Recording the pattern here adds no operation and no response schema. The verification mark sold on this site is not this verification gate.
 
