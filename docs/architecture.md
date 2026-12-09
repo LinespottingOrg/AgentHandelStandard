@@ -151,7 +151,9 @@ Drift can be named for products outside the active catalog, when the merchant re
 
 An agent connection names two addresses. One is the proposal channel. The other is the control plane. They are not the same host. Configuring the proposal channel does not open the control plane.
 
-The proposal channel requires authentication. A caller that is not authenticated is refused. That refusal is not a proposal, not an admission, and not a decision. No change is recorded. The channel stays an external adapter. This draft does not publish another product's addresses and does not include its tools.
+The proposal channel requires authentication. A caller that is not authenticated is refused. That refusal is not a proposal, not an admission, and not a decision. No change is recorded. The channel stays an external adapter.
+
+One external example uses two hosts. Its proposal channel is `https://mcp.commercegov.io/mcp`. Its control plane is `https://app.commercegov.io`. Those addresses are not endpoints of this draft. SACP does not include that product. The product is a private platform and is not a government entity. This draft does not include that product's tools.
 
 Draft 1.3.0 already says a mandate only narrows along a delegation chain, and a signed mandate may allow a bounded checkout confirm. It does not define these permission bands, an agent without its own sign-in, or this approval ladder. It does not define member types, an account limit that caps saved agent limits, one refund per capture, separate finance and legal checks, or a supplier row. It does not define a read-only overview of every shop, a refund share of one capture, or a test account distinct from a live account. It does not define a shops list, a product queue distinct from governed decisions, or drift outside the active catalog. It does not define two connection addresses, or a refusal that records no change.
 
