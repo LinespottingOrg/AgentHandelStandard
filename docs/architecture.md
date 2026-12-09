@@ -101,6 +101,10 @@ An agent does not hold its own sign-in. The agent profile is bound to one paymen
 
 Automatic approval is a band on each purchase, not a total budget. Inside the band, a request is approved without a person only when policy checks pass. Above that band, and still within the account limit, a person approves or rejects each request. Above the account limit, the request is rejected. The effective limit is the lower of the account limit and the saved agent limit. Approval does not pay. A person completes each payment.
 
+An approved purchase is not executed. Nothing is sent to a provider until Apply. Apply is a separate act for that exact purchase, and it does not change the amount. Apply records the person's confirmation in the words they typed, and keeps that text with the execution. The purchase may be archived without being applied.
+
+Policy never applies a payment. An admitted refund still needs a person and its own Apply.
+
 Draft 1.3.0 already says a mandate only narrows along a delegation chain, and a signed mandate may allow a bounded checkout confirm. It does not define these permission bands, an agent without its own sign-in, or this approval ladder. It does not define member types, an account limit that caps saved agent limits, one refund per capture, separate finance and legal checks, or a supplier row.
 
 Draft 1.3.0 already separates a signature from authority, keeps a human in the loop, and uses its own checkout states. It does not define these catalog states, these four gates, or a catalog write called Apply. Recording the pattern here adds no operation and no response schema. The verification mark sold on this site is not this verification gate.
