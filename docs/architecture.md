@@ -49,7 +49,31 @@ The part names below are a map. They are not yet separate normative substandards
 
 The umbrella can cover agent identity and discovery, semantic understanding and communication, delegation, commercial negotiation and procurement, payment authorization and settlement, security and audit, and cross-platform interoperability. A part becomes normative only when SACP versions it. Until then the map is a proposal.
 
-A new governance and standards architecture is required before any of these part names is a normative substandard. Recording the map here does not create that governance.
+A new governance and standards architecture is required before any of these part names is a normative substandard. The recognition path below is that decision. It does not create the body, and it does not make any part name normative.
+
+## Recognition path
+
+The aim is international recognition of this proposed standard. Recognition is not claimed. This draft is not an IETF standard, not a W3C Recommendation, not an Ecma standard, and not an ISO standard.
+
+The chosen path has two parts. An independent body develops the standard. That body then seeks recognition through existing standards organisations. The body does not exist yet. LineSpotting AB is the author and the publisher. The open draft stays Apache-2.0. The plugins stay closed.
+
+The order of work is fixed:
+
+1. Authorship and governance stay with LineSpotting AB until the founding body exists.
+2. Another project uses the initials SACP for Semantic Agent Communication Protocol. That project is separate. This draft does not adopt its name, its text, or its MIT license. The published long name stays Standard Agent Commerce Protocol.
+3. This architecture is the public proposal. It is not a second specification beside draft 1.3.0.
+4. A founding consortium is not formed. No organisation is named as a member. A consortium is not claimed until participating organisations exist.
+5. Contact with other bodies is collaboration. It is not adoption.
+6. A formal international submission waits until the specification and the support are in place. The New Work Item proposal in this repository is written for SIS and ISO/TC 321. It has not been submitted.
+
+The bodies named for later contact, and the limit of each:
+
+- IETF Agent Communication Protocols (agentproto). Its charter covers dialog management and interoperability across existing IETF protocols. It does not cover an umbrella commerce standard. This draft is not an Internet-Draft.
+- W3C Community Group. A proposal needs five supporters before W3C creates the group. No group has been proposed.
+- Ecma TC56. It maintains the Natural Language Interaction Protocol for communication with AI agents (ECMA-430). A commerce workstream has not been requested. ECMA-430 also carries ISO/IEC DIS 26637. That document is the natural-language protocol, not this commerce draft.
+- ISO. The written proposal names ISO/TC 321 through SIS. ISO/IEC JTC 1 is a different committee. This draft does not file the same proposal in both.
+
+Nothing on this page has been filed. Recording the path adds no operation and no response schema.
 
 ## Governed change
 
