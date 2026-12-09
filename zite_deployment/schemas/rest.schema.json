@@ -540,6 +540,136 @@
         }
       }
     },
+    "ReturnLine": {
+      "type": "object",
+      "description": "One line of goods asked back. The id is the line id from the checkout. The client does not send a return id.",
+      "required": [
+        "id",
+        "qty",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "qty": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Why these goods are asked back. A reason here does not decide a statutory right of withdrawal and does not mean that right was exercised."
+        }
+      }
+    },
+    "ReturnRequest": {
+      "type": "object",
+      "description": "A goods-return request. Not a refund. No amount, currency, tax, card, refund method, label, address, or client return id.",
+      "required": [
+        "checkout_id",
+        "items"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "agent": {
+          "$ref": "agent-lane.schema.json"
+        },
+        "checkout_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "The prior purchase in this draft. A reference plugin does not create an order."
+        },
+        "order_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Optional. Only when the shop already has an order id."
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/ReturnLine"
+          }
+        }
+      }
+    },
+    "GoodsReturn": {
+      "type": "object",
+      "description": "The goods-return request the shop recorded. Status awaiting_human means a person completes it with the merchant. This object does not refund money and does not change the checkout.",
+      "required": [
+        "return_id",
+        "status",
+        "handoff",
+        "checkout_id",
+        "items",
+        "created_at",
+        "agent_reference"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "return_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Assigned by the shop. Unguessable, at least 128 bits, and bound to the agent that created it. This value is the return authorization number. The client does not send it."
+        },
+        "status": {
+          "const": "awaiting_human"
+        },
+        "handoff": {
+          "type": "object",
+          "required": [
+            "type",
+            "url"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "type": "string",
+              "description": "merchant. The URL is not a payment and not a refund."
+            },
+            "url": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://"
+            }
+          }
+        },
+        "checkout_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "order_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/ReturnLine"
+          }
+        },
+        "created_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "agent_reference": {
+          "$ref": "checkout-outcomes.schema.json#/$defs/AgentReference"
+        }
+      }
+    },
     "WebhookEvent": {
       "type": "object",
       "required": [

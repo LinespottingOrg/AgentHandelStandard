@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenAPI — Standard Agent Commerce Protocol</title>
-<meta name="description" content="SACP 1.3.0-draft OpenAPI 3.1 document for agents: discovery, catalog search with cursors, product, shipping quote, negotiation, item collection, checkout prepare, status, confirm and cancel, and signed webhooks. Request and response schemas are defined.">
+<meta name="description" content="SACP 1.3.0-draft OpenAPI 3.1 document for agents: discovery, catalog search with cursors, product, shipping quote, negotiation, item collection, checkout prepare, status, confirm and cancel, an optional goods-return request, and signed webhooks. Request and response schemas are defined.">
 <meta name="author" content="LineSpotting AB">
 <link rel="canonical" href="https://standardagentcommerceprotocol.org/spec/">
 <link rel="alternate" hreflang="en" href="https://standardagentcommerceprotocol.org/spec/">
@@ -12,7 +12,7 @@
 <link rel="alternate" hreflang="x-default" href="https://standardagentcommerceprotocol.org/spec/">
 <link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
 <meta property="og:title" content="OpenAPI — Standard Agent Commerce Protocol">
-<meta property="og:description" content="SACP 1.3.0-draft OpenAPI 3.1 document for agents: discovery, catalog search with cursors, product, shipping quote, negotiation, item collection, checkout prepare, status, confirm and cancel, and signed webhooks. Request and response schemas are defined.">
+<meta property="og:description" content="SACP 1.3.0-draft OpenAPI 3.1 document for agents: discovery, catalog search with cursors, product, shipping quote, negotiation, item collection, checkout prepare, status, confirm and cancel, an optional goods-return request, and signed webhooks. Request and response schemas are defined.">
 <meta property="og:image" content="https://standardagentcommerceprotocol.org/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -24,7 +24,7 @@
 <meta property="og:locale:alternate" content="sv_SE">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="OpenAPI — Standard Agent Commerce Protocol">
-<meta name="twitter:description" content="SACP 1.3.0-draft OpenAPI 3.1 document for agents: discovery, catalog search with cursors, product, shipping quote, negotiation, item collection, checkout prepare, status, confirm and cancel, and signed webhooks. Request and response schemas are defined.">
+<meta name="twitter:description" content="SACP 1.3.0-draft OpenAPI 3.1 document for agents: discovery, catalog search with cursors, product, shipping quote, negotiation, item collection, checkout prepare, status, confirm and cancel, an optional goods-return request, and signed webhooks. Request and response schemas are defined.">
 <meta name="twitter:image" content="https://standardagentcommerceprotocol.org/og.png">
 <meta name="twitter:image:alt" content="Standard Agent Commerce Protocol (SACP). A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -34,7 +34,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#163A5F">
 <link rel="stylesheet" href="/css/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://standardagentcommerceprotocol.org/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://standardagentcommerceprotocol.org/#website","name":"Standard Agent Commerce Protocol","alternateName":["SACP","Agenthandelstandard"],"url":"https://standardagentcommerceprotocol.org/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://standardagentcommerceprotocol.org/spec/#article","headline":"OpenAPI","name":"SACP OpenAPI document","description":"SACP 1.3.0-draft OpenAPI 3.1 document for agents: discovery, catalog search with cursors, product, shipping quote, negotiation, item collection, checkout prepare, status, confirm and cancel, and signed webhooks. Request and response schemas are defined.","url":"https://standardagentcommerceprotocol.org/spec/","inLanguage":"en","datePublished":"2026-12-05","dateModified":"2026-12-05","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://standardagentcommerceprotocol.org/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://standardagentcommerceprotocol.org/#website"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://standardagentcommerceprotocol.org/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://standardagentcommerceprotocol.org/#website","name":"Standard Agent Commerce Protocol","alternateName":["SACP","Agenthandelstandard"],"url":"https://standardagentcommerceprotocol.org/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://standardagentcommerceprotocol.org/spec/#article","headline":"OpenAPI","name":"SACP OpenAPI document","description":"SACP 1.3.0-draft OpenAPI 3.1 document for agents: discovery, catalog search with cursors, product, shipping quote, negotiation, item collection, checkout prepare, status, confirm and cancel, an optional goods-return request, and signed webhooks. Request and response schemas are defined.","url":"https://standardagentcommerceprotocol.org/spec/","inLanguage":"en","datePublished":"2026-12-05","dateModified":"2026-12-05","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://standardagentcommerceprotocol.org/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://standardagentcommerceprotocol.org/#website"}}]}</script>
 <link rel="alternate" type="application/yaml" href="https://standardagentcommerceprotocol.org/openapi.yaml" title="OpenAPI">
 <link rel="alternate" type="application/json" href="https://standardagentcommerceprotocol.org/openapi.json" title="OpenAPI JSON">
 </head>
@@ -131,6 +131,11 @@
       <h2><span class="verb">POST</span> <span class="path">/checkout/{checkout_id}/cancel</span></h2>
       <p>Cancel a checkout that is not confirmed. Idempotent. Needs an <code>Idempotency-Key</code>. Signed.</p>
       <p><code>operationId</code>: <code>cancelCheckout</code>. Responses: <code>200, 400, 401, 404, 409, 410, 429, 500</code>. Signature or mutual TLS required.</p>
+    </article>
+    <article class="op">
+      <h2><span class="verb">POST</span> <span class="path">/returns</span></h2>
+      <p>Ask for goods to come back. Optional, and only when discovery lists <code>returns.create</code>. Signed. Needs an <code>Idempotency-Key</code>. The body is <code>checkout_id</code> and lines of <code>id</code>, <code>qty</code> and <code>reason</code>. The shop assigns <code>return_id</code>. The status is <code>awaiting_human</code> and the handoff URL is where a person completes the request with the merchant. No amount, no card, no client return id. The call does not refund money, does not change the checkout, and does not decide a statutory right of withdrawal.</p>
+      <p><code>operationId</code>: <code>createReturn</code>. Responses: <code>200, 400, 401, 403, 404, 409, 422, 429, 500</code>. Signature or mutual TLS required.</p>
     </article>
     <article class="op">
       <h2><span class="verb">POST</span> <span class="path">webhook (shop to agent)</span></h2>

@@ -45,28 +45,28 @@
   </url>
   <url>
     <loc>https://standardagentcommerceprotocol.org/spec/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://standardagentcommerceprotocol.org/spec/"/>
     <xhtml:link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/sv/spec/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://standardagentcommerceprotocol.org/spec/"/>
   </url>
   <url>
     <loc>https://agenthandelstandard.se/sv/spec/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://standardagentcommerceprotocol.org/spec/"/>
     <xhtml:link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/sv/spec/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://standardagentcommerceprotocol.org/spec/"/>
   </url>
   <url>
     <loc>https://standardagentcommerceprotocol.org/discovery/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://standardagentcommerceprotocol.org/discovery/"/>
     <xhtml:link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/sv/discovery/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://standardagentcommerceprotocol.org/discovery/"/>
   </url>
   <url>
     <loc>https://agenthandelstandard.se/sv/discovery/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://standardagentcommerceprotocol.org/discovery/"/>
     <xhtml:link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/sv/discovery/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://standardagentcommerceprotocol.org/discovery/"/>
@@ -86,9 +86,9 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://standardagentcommerceprotocol.org/tos/"/>
   </url>
   <url><loc>https://standardagentcommerceprotocol.org/article/</loc>
-    <lastmod>2026-12-05</lastmod></url>
+    <lastmod>2026-12-09</lastmod></url>
   <url><loc>https://standardagentcommerceprotocol.org/aeo/</loc>
-    <lastmod>2026-12-05</lastmod></url>
+    <lastmod>2026-12-09</lastmod></url>
   <url><loc>https://standardagentcommerceprotocol.org/plugins/</loc>
     <lastmod>2026-12-05</lastmod></url>
   <url><loc>https://standardagentcommerceprotocol.org/verification/</loc>
@@ -159,14 +159,14 @@
   </url>
   <url>
     <loc>https://standardagentcommerceprotocol.org/api/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://standardagentcommerceprotocol.org/api/"/>
     <xhtml:link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/sv/api/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://standardagentcommerceprotocol.org/api/"/>
   </url>
   <url>
     <loc>https://agenthandelstandard.se/sv/api/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://standardagentcommerceprotocol.org/api/"/>
     <xhtml:link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/sv/api/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://standardagentcommerceprotocol.org/api/"/>

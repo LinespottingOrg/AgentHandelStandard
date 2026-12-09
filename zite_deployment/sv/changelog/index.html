@@ -73,7 +73,7 @@
     <h1>Ändringslogg</h1>
     <p class="lede">Vad som ändrats i varje version.</p>
     <h2 id="site-2026-12-09">Sajtnotis · 2026-12-09</h2>
-    <p>Ingen ny utkastversion. Utkast 1.3.0 är oförändrat.</p>
+    <p>Inget nytt versionsnummer. Detta datum fick det levande utkastet 1.3.0 ett tillagt anrop. Den frysta ögonblicksbilden skrivs inte om.</p>
     <ul class="clean">
       <li><a href="https://standardagentcommerceprotocol.org/architecture/#proposed-parts">Arkitekturen</a> beskriver nu SACP som ett föreslaget paraply. Delnamnen är en karta, inte normativa delstandarder. MCP, A2A, UCP, ACP och AP2 förblir externa adaptrar. Det publicerade engelska långnamnet förblir Standard Agent Commerce Protocol.</li>
       <li><a href="https://standardagentcommerceprotocol.org/architecture/#governed-change">Styrd ändring</a> beskriver ett föreslaget katalogmönster: sex tillstånd och grindarna policy, behörighet, utförande och verifiering. Antagning är inte godkännande. Granskning skriver inte till butiken. Godkännande är inte verifiering. Inget nytt anrop läggs till.</li>
@@ -89,7 +89,8 @@
       <li>Samma notis säger nu att en butikslista inte innehåller besluten, att en produktkö och ett antal styrda beslut är olika objekt, och att avvikelse utanför den aktiva katalogen inte är noll. En senaste synktid är inte verifiering.</li>
       <li>Samma notis säger nu att en förslagskanal och ett kontrollplan är olika adresser. Ett oautentiserat avvisande är inte ett förslag. Ingen ändring skrivs.</li>
       <li>Samma notis namnger nu ett externt exempel. Dess förslagskanal är <a href="https://mcp.commercegov.io/mcp">https://mcp.commercegov.io/mcp</a>. Dess kontrollplan är <a href="https://app.commercegov.io">https://app.commercegov.io</a>. De adresserna är inte ändpunkter i detta utkast.</li>
-      <li>Rättelse (2026-12-09): erkännandevägen säger inte längre att inget är inlämnat. LineSpotting AB förblir författare. SACP har föreslagits som ett nytt arbetsobjekt (New Work Item) till ISO/TC 321 via SIS. Det är ett öppet utkast och inte en ISO-standard.</li>
+<li>Rättelse (2026-12-09): erkännandevägen säger inte längre att inget är inlämnat. LineSpotting AB förblir författare. SACP har föreslagits som ett nytt arbetsobjekt (New Work Item) till ISO/TC 321 via SIS. Det är ett öppet utkast och inte en ISO-standard.</li>
+      <li>Det levande utkastet lägger till <code>POST /returns</code> (<code>createReturn</code>). Butiken tilldelar <code>return_id</code>. Kroppen är ett <code>checkout_id</code> och rader med <code>id</code>, <code>qty</code> och <code>reason</code>. Svaret är <code>awaiting_human</code> och en överlämningsadress hos butiken. Förmågan är <code>returns.create</code>. Anropet återbetalar inte pengar, ändrar inte kassan och avgör inte en lagstadgad ångerrätt. En pengaråterbetalning är fortfarande odefinierad. Den frysta ögonblicksbilden av 1.3.0-draft skrivs inte om.</li>
     </ul>
     <h2 id="v1-3-0">1.3.0-draft · 2026-12-05</h2>
     <p>Mindre version. Bara tillägg. En butik som inte annonserar <code>rest.profile</code> fungerar som i 1.2.0. Ett fält är utfasat, inget är borttaget.</p>

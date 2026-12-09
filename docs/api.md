@@ -8,7 +8,7 @@ The profile is new in 1.3.0-draft. It is additive. A shop advertises it with the
 
 The machine-readable form is an OpenAPI 3.1 document: [`/openapi.yaml`](https://standardagentcommerceprotocol.org/openapi.yaml) and [`/openapi.json`](https://standardagentcommerceprotocol.org/openapi.json). The request and response bodies are JSON Schemas under [`/schemas/`](https://standardagentcommerceprotocol.org/schemas/rest.schema.json). This page is the human-readable rules. If the page and the OpenAPI document disagree, report it. The page is normative for behaviour, the schemas for the shape of bodies.
 
-- Scope: the seven calls of 1.0.0 (discovery, catalog search, product, shipping quote, negotiation, item collection, checkout prepare) plus three new checkout calls: `GET /checkout/{checkout_id}`, `POST /checkout/{checkout_id}/confirm` and `POST /checkout/{checkout_id}/cancel`.
+- Scope: the seven calls of 1.0.0 (discovery, catalog search, product, shipping quote, negotiation, item collection, checkout prepare) plus three checkout calls: `GET /checkout/{checkout_id}`, `POST /checkout/{checkout_id}/confirm` and `POST /checkout/{checkout_id}/cancel`, plus the optional goods-return request `POST /returns`.
 - Confirm is optional. It exists only for autonomous checkout ([1.2.0](https://standardagentcommerceprotocol.org/phases/)), level `rest-enterprise`, and only when the shop advertises `checkout.autonomous`. In `human_handoff` a person confirms with the merchant, and the agent reads the result with GET or a webhook.
 - The profile does not change who pays and who is merchant of record. The call carries no card number and no private key.
 
@@ -34,7 +34,7 @@ Two things are kept apart. **Identification** says which agent is calling (this 
 
 ### HTTP Message Signatures (RFC 9421)
 
-- Every call in the `checkout` phase MUST be signed with RFC 9421, or sent over mutual TLS (RFC 8705 style, certificate bound). This covers prepare, status, confirm and cancel. A shop MAY require signatures on `shopping` calls too (`required_for` in `extensions.rest.signature`). If a shopping call carries a signature, the shop MUST verify it and reject a bad one.
+- Every call in the `checkout` phase MUST be signed with RFC 9421, or sent over mutual TLS (RFC 8705 style, certificate bound). This covers prepare, status, confirm, cancel and the goods-return request. A shop MAY require signatures on `shopping` calls too (`required_for` in `extensions.rest.signature`). If a shopping call carries a signature, the shop MUST verify it and reject a bad one.
 - Allowed algorithms: `ed25519` and `ecdsa-p256-sha256`. Shared-secret MACs (`hmac-sha256`) MUST NOT be accepted for agent requests, because a shop would hold the secret that proves the agent.
 - Covered components, at least: `@method`, `@target-uri`, `content-type` and `content-digest` (when there is a body), `sacp-agent-id`, and, when present, `idempotency-key` and `if-match`. The body digest is `Content-Digest: sha-256=:…:` (RFC 9530). The shop MUST compute it over the received body bytes and compare.
 - Parameters: `created`, `expires`, `nonce`, `keyid`, `alg` and `tag="sacp-1"`. `expires` minus `created` MUST NOT exceed 300 seconds. The shop allows 60 seconds of clock skew. Outside the window it answers 401 `signature_expired`.
@@ -53,7 +53,7 @@ A signed example with real values is in [`/files/example-signed-request.json`](h
 
 A network can fail after the shop acted and before the agent heard. A retry must not buy twice. The profile follows the IETF `Idempotency-Key` header (a draft). The value is a Structured Field String (RFC 9651), in double quotes, 16 to 255 characters. A random UUID is recommended.
 
-- Required (MUST send, MUST be enforced) on `POST /collection/items`, `POST /checkout/prepare`, `POST /checkout/{checkout_id}/confirm` and `POST /checkout/{checkout_id}/cancel`. Optional on search, shipping quote and negotiation. A missing key answers 400 `idempotency_key_missing`.
+- Required (MUST send, MUST be enforced) on `POST /collection/items`, `POST /checkout/prepare`, `POST /checkout/{checkout_id}/confirm`, `POST /checkout/{checkout_id}/cancel` and `POST /returns`. Optional on search, shipping quote and negotiation. A missing key answers 400 `idempotency_key_missing`.
 - Scope: the key is unique per agent identity (the verified key), not per IP address. The shop stores the key with a fingerprint of method, path and body, and the first answer (status and body).
 - Same key and same request: the shop MUST return the stored answer with the same status and body, and the header `Idempotent-Replayed: true`. It MUST NOT run the action again.
 - Same key, different request: 422 `idempotency_key_reuse`. Same key while the first request still runs: 409 `idempotency_in_progress` with `Retry-After`.
@@ -138,6 +138,19 @@ Between `prepare` and `confirm` the world can change: a price, a stock level, a 
 - `checkout_id` MUST be unguessable (at least 128 bits of randomness) and bound to the agent that created it. Another agent asking for it gets 404 `not_found`, not 403.
 - `expires_at` is never later than `valid_until` of the terms snapshot. After it the checkout answers 410 `checkout_expired` on confirm and shows `expired` on GET.
 - The confirm answer carries `authority_check` with `audit_event_id` when a mandate was checked, so that the [audit trail](https://standardagentcommerceprotocol.org/authority/) and the order can be joined.
+
+## The goods-return request
+
+`POST /returns` asks for goods to come back against one checkout. It is optional. A shop advertises it with the capability `returns.create` and the endpoint key `returns_create`. Omitting the capability means the call is not offered.
+
+- The body requires `checkout_id` and `items`. Each item requires `id` (the line id from the checkout), `qty` and `reason`. `order_id` is optional and only when the shop already has one. The prior purchase in this draft is `checkout_id`, because a reference plugin does not create an order.
+- The client MUST NOT send a return id, an amount, a currency, a tax, a card, a refund method, a label or an address.
+- The shop assigns `return_id`. It MUST be unguessable (at least 128 bits of randomness) and bound to the agent that created it. That value is the return authorization number. Another agent gets 404 `not_found`.
+- The answer status is `awaiting_human`. `handoff` is an object with `type` and `url`. The URL is where a person completes the request with the merchant.
+- The call does not refund money, does not change the checkout, and does not decide a statutory right of withdrawal. A reason on the line is not a requirement of that right, and the call does not say the right was exercised.
+- One request per call. The same `Idempotency-Key` and the same body return the stored answer. A later, different request about the same line is the shop's own decision. It is not a second refund.
+- The call is a checkout-phase call. It MUST be signed (RFC 9421 or mutual TLS) and MUST carry `Idempotency-Key`. `agent_phase` MUST be `checkout`. A shop that has no such checkout for this agent answers 404 `not_found`. A shop MAY answer 409 `checkout_state_conflict` when the checkout is not a completed purchase. That refusal is not a refund.
+- The answer carries `agent_reference`, set once. Keeping that reference is not a refund operation. A money refund, one refund per capture, and a refund share of one capture remain undefined.
 
 ## Formats
 
@@ -239,7 +252,8 @@ A shop declares one level in `extensions.rest.level`. A higher level includes ev
 | `S-4` | checkout | MUST | Remember nonces per key until expires plus skew and answer 401 replay_detected for a repeat. |
 | `S-5` | checkout | MUST NOT | Accept shared-secret MACs for agent requests. Allowed: ed25519, ecdsa-p256-sha256. |
 | `S-6` | checkout | MUST | Bind the key to the SACP-Agent-Id, and to agent.key_thumbprint when a mandate is presented. |
-| `I-1` | checkout | MUST | Enforce Idempotency-Key on collection/items, prepare, confirm and cancel. |
+| `I-1` | checkout | MUST | Enforce Idempotency-Key on collection/items, prepare, confirm, cancel and POST /returns. |
+| `C-6` | checkout | MAY | Offer POST /returns when discovery lists returns.create. The shop assigns return_id, answers awaiting_human, and gives a merchant handoff URL. The call does not refund money, does not change the checkout, and does not decide a statutory right of withdrawal. |
 | `I-2` | checkout | MUST | Replay the stored answer for the same key and request. 422 for a different request. 409 while running. Keep 24 hours to 30 days. |
 | `I-3` | checkout | MUST | Scope the key to the agent identity, not to the IP address. |
 | `C-1` | checkout | MUST | Send a strong ETag on checkout answers. Require If-Match on confirm: 428 if missing, 412 if stale. |
@@ -694,7 +708,8 @@ Signature: sacpwh=:KJGBvPCfASnL2ZgnBUNSzkqZnaSEX0QQD5HulDouZg9RboorQ9FNM3BtZxJYP
     "terms.binding",
     "authority.mandate",
     "agent.lane",
-    "rest.profile"
+    "rest.profile",
+    "returns.create"
   ],
   "endpoints": {
     "catalog_search": "/wp-json/agent-commerce/v1/catalog/search",
@@ -705,6 +720,7 @@ Signature: sacpwh=:KJGBvPCfASnL2ZgnBUNSzkqZnaSEX0QQD5HulDouZg9RboorQ9FNM3BtZxJYP
     "checkout_prepare": "/wp-json/agent-commerce/v1/checkout/prepare",
     "checkout_status": "/wp-json/agent-commerce/v1/checkout/{checkout_id}",
     "checkout_cancel": "/wp-json/agent-commerce/v1/checkout/{checkout_id}/cancel",
+    "returns_create": "/wp-json/agent-commerce/v1/returns",
     "jwks": "/.well-known/jwks.json"
   },
   "extensions": {

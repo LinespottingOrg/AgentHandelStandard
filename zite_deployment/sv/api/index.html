@@ -77,7 +77,7 @@
     <p>Profilen är ny i 1.3.0-draft. Den är additiv. En butik annonserar den med förmågan <code>rest.profile</code> och tillägget <code>extensions.rest</code> i sitt upptäcktsdokument. En butik som inte annonserar den behåller beteendet i 1.0.0, 1.1.0 och 1.2.0. Inget i de tidigare lagren tas bort.</p>
     <p>Den maskinläsbara formen är ett OpenAPI 3.1-dokument: <a href="/openapi.yaml"><code>/openapi.yaml</code></a> och <a href="/openapi.json"><code>/openapi.json</code></a>. Begäran- och svarskropparna är JSON-scheman under <a href="/schemas/rest.schema.json"><code>/schemas/</code></a>. Den här sidan är reglerna för människor. Om sidan och OpenAPI-dokumentet säger olika saker, rapportera det. Sidan gäller för beteende, schemana för kropparnas form.</p>
     <ul class="clean">
-      <li>Omfattning: de sju anropen i 1.0.0 (upptäckt, katalogsökning, produkt, fraktoffert, förhandling, insamling, checkout prepare) plus tre nya kassaanrop: <code>GET /checkout/{checkout_id}</code>, <code>POST /checkout/{checkout_id}/confirm</code> och <code>POST /checkout/{checkout_id}/cancel</code>.</li>
+      <li>Omfattning: de sju anropen i 1.0.0 (upptäckt, katalogsökning, produkt, fraktoffert, förhandling, insamling, checkout prepare) plus tre kassaanrop: <code>GET /checkout/{checkout_id}</code>, <code>POST /checkout/{checkout_id}/confirm</code> och <code>POST /checkout/{checkout_id}/cancel</code>, plus den valfria varureturen <code>POST /returns</code>.</li>
       <li>Confirm är valfritt. Det finns bara för autonom kassa (<a href="/sv/phases/">1.2.0</a>), nivå <code>rest-enterprise</code>, och bara när butiken annonserar <code>checkout.autonomous</code>. I <code>human_handoff</code> bekräftar en person hos butiken, och agenten läser resultatet med GET eller en webhook.</li>
       <li>Profilen ändrar inte vem som betalar och vem som är merchant of record. Anropet bär inget kortnummer och ingen privat nyckel.</li>
     </ul>
@@ -100,7 +100,7 @@
     <p>Två saker hålls isär. <strong>Identifiering</strong> säger vilken agent som anropar (det här avsnittet). <strong>Behörighet</strong> säger vad agenten får förbinda (<a href="/sv/authority/">mandatet</a>). En giltig signatur är aldrig behörighet.</p>
     <h3 id="sig-http">HTTP-meddelandesignaturer (RFC 9421)</h3>
     <ul class="clean">
-      <li>Varje anrop i fasen <code>checkout</code> MUST signeras med RFC 9421, eller skickas över ömsesidig TLS (RFC 8705-stil, certifikatbundet). Det gäller prepare, status, confirm och cancel. En butik MAY kräva signaturer även på <code>shopping</code>-anrop (<code>required_for</code> i <code>extensions.rest.signature</code>). Om ett shoppinganrop bär en signatur MUST butiken verifiera den och avvisa en dålig.</li>
+      <li>Varje anrop i fasen <code>checkout</code> MUST signeras med RFC 9421, eller skickas över ömsesidig TLS (RFC 8705-stil, certifikatbundet). Det gäller prepare, status, confirm, cancel och varureturen. En butik MAY kräva signaturer även på <code>shopping</code>-anrop (<code>required_for</code> i <code>extensions.rest.signature</code>). Om ett shoppinganrop bär en signatur MUST butiken verifiera den och avvisa en dålig.</li>
       <li>Tillåtna algoritmer: <code>ed25519</code> och <code>ecdsa-p256-sha256</code>. Delade hemligheter (<code>hmac-sha256</code>) MUST NOT accepteras för agentbegäran, eftersom butiken då skulle hålla hemligheten som bevisar agenten.</li>
       <li>Täckta komponenter, minst: <code>@method</code>, <code>@target-uri</code>, <code>content-type</code> och <code>content-digest</code> (när det finns en kropp), <code>sacp-agent-id</code>, och, när de finns, <code>idempotency-key</code> och <code>if-match</code>. Kroppens digest är <code>Content-Digest: sha-256=:…:</code> (RFC 9530). Butiken MUST räkna ut den över de mottagna kroppsbytena och jämföra.</li>
       <li>Parametrar: <code>created</code>, <code>expires</code>, <code>nonce</code>, <code>keyid</code>, <code>alg</code> och <code>tag="sacp-1"</code>. <code>expires</code> minus <code>created</code> MUST NOT överstiga 300 sekunder. Butiken tillåter 60 sekunders klockavvikelse. Utanför fönstret svarar den 401 <code>signature_expired</code>.</li>
@@ -117,7 +117,7 @@
     <h2 id="idempotency">Idempotens</h2>
     <p>Ett nät kan fallera efter att butiken agerat och innan agenten hörde. Ett nytt försök får inte köpa två gånger. Profilen följer IETF:s huvud <code>Idempotency-Key</code> (ett utkast). Värdet är en Structured Field String (RFC 9651), inom citationstecken, 16 till 255 tecken. En slumpmässig UUID rekommenderas.</p>
     <ul class="clean">
-      <li>Obligatoriskt (MUST skickas, MUST upprätthållas) på <code>POST /collection/items</code>, <code>POST /checkout/prepare</code>, <code>POST /checkout/{checkout_id}/confirm</code> och <code>POST /checkout/{checkout_id}/cancel</code>. Valfritt på sökning, fraktoffert och förhandling. En saknad nyckel svarar 400 <code>idempotency_key_missing</code>.</li>
+      <li>Obligatoriskt (MUST skickas, MUST upprätthållas) på <code>POST /collection/items</code>, <code>POST /checkout/prepare</code>, <code>POST /checkout/{checkout_id}/confirm</code> och <code>POST /checkout/{checkout_id}/cancel</code> och <code>POST /returns</code>. Valfritt på sökning, fraktoffert och förhandling. En saknad nyckel svarar 400 <code>idempotency_key_missing</code>.</li>
       <li>Omfång: nyckeln är unik per agentidentitet (den verifierade nyckeln), inte per IP-adress. Butiken lagrar nyckeln med ett fingeravtryck av metod, sökväg och kropp, och det första svaret (status och kropp).</li>
       <li>Samma nyckel och samma begäran: butiken MUST returnera det lagrade svaret med samma status och kropp, och huvudet <code>Idempotent-Replayed: true</code>. Den MUST NOT köra åtgärden igen.</li>
       <li>Samma nyckel, annan begäran: 422 <code>idempotency_key_reuse</code>. Samma nyckel medan den första begäran fortfarande körs: 409 <code>idempotency_in_progress</code> med <code>Retry-After</code>.</li>
@@ -201,6 +201,18 @@
       <li><code>checkout_id</code> MUST vara ogissningsbart (minst 128 bitar slump) och bundet till den agent som skapade det. En annan agent som frågar efter det får 404 <code>not_found</code>, inte 403.</li>
       <li><code>expires_at</code> är aldrig senare än <code>valid_until</code> i villkorens ögonblicksbild. Efter det svarar kassan 410 <code>checkout_expired</code> på confirm och visar <code>expired</code> på GET.</li>
       <li>Confirm-svaret bär <code>authority_check</code> med <code>audit_event_id</code> när ett mandat kontrollerats, så att <a href="/sv/authority/">revisionsspåret</a> och ordern kan kopplas ihop.</li>
+    </ul>
+    <h2 id="returns">Varureturen</h2>
+    <p><code>POST /returns</code> ber om att varor ska komma tillbaka mot en kassa. Anropet är valfritt. En butik annonserar det med förmågan <code>returns.create</code> och nyckeln <code>returns_create</code>. Utan förmågan erbjuds anropet inte.</p>
+    <ul class="clean">
+      <li>Kroppen kräver <code>checkout_id</code> och <code>items</code>. Varje rad kräver <code>id</code> (radens id från kassan), <code>qty</code> och <code>reason</code>. <code>order_id</code> är valfritt och bara när butiken redan har ett. Det tidigare köpet i detta utkast är <code>checkout_id</code>, eftersom ett referensinsticksprogram inte skapar en order.</li>
+      <li>Klienten MUST NOT skicka ett retur-id, ett belopp, en valuta, en skatt, ett kort, ett återbetalningssätt, en fraktsedel eller en adress.</li>
+      <li>Butiken tilldelar <code>return_id</code>. Det MUST vara ogissningsbart (minst 128 bitar slump) och bundet till den agent som skapade det. Det värdet är returgodkännandets nummer. En annan agent får 404 <code>not_found</code>.</li>
+      <li>Svarets status är <code>awaiting_human</code>. <code>handoff</code> är ett objekt med <code>type</code> och <code>url</code>. Adressen är där en person slutför begäran hos butiken.</li>
+      <li>Anropet återbetalar inte pengar, ändrar inte kassan och avgör inte en lagstadgad ångerrätt. En anledning på raden är inte ett krav i den rätten, och anropet säger inte att rätten utövats.</li>
+      <li>En begäran per anrop. Samma <code>Idempotency-Key</code> och samma kropp ger det lagrade svaret. En senare, annan begäran om samma rad är butikens eget beslut. Det är inte en andra återbetalning.</li>
+      <li>Anropet hör till kassafasen. Det MUST signeras (RFC 9421 eller ömsesidig TLS) och MUST bära <code>Idempotency-Key</code>. <code>agent_phase</code> MUST vara <code>checkout</code>. En butik som inte har den kassan för den här agenten svarar 404 <code>not_found</code>. En butik MAY svara 409 <code>checkout_state_conflict</code> när kassan inte är ett slutfört köp. Det avvisandet är inte en återbetalning.</li>
+      <li>Svaret bär <code>agent_reference</code>, satt en gång. Att spara den referensen är inte en återbetalning. En pengaråterbetalning, en återbetalning per debitering och en återbetalningsandel av en debitering är fortfarande odefinierade.</li>
     </ul>
     <h2 id="formats">Format</h2>
     <table>
@@ -302,7 +314,8 @@
         <tr><td><code>S-4</code></td><td>checkout</td><td>MUST</td><td>Minns nonces per nyckel till expires plus avvikelse och svara 401 replay_detected på en upprepning.</td></tr>
         <tr><td><code>S-5</code></td><td>checkout</td><td>MUST NOT</td><td>Acceptera delade hemligheter för agentbegäran. Tillåtet: ed25519, ecdsa-p256-sha256.</td></tr>
         <tr><td><code>S-6</code></td><td>checkout</td><td>MUST</td><td>Bind nyckeln till SACP-Agent-Id, och till agent.key_thumbprint när ett mandat läggs fram.</td></tr>
-        <tr><td><code>I-1</code></td><td>checkout</td><td>MUST</td><td>Upprätthåll Idempotency-Key på collection/items, prepare, confirm och cancel.</td></tr>
+        <tr><td><code>I-1</code></td><td>checkout</td><td>MUST</td><td>Upprätthåll Idempotency-Key på collection/items, prepare, confirm, cancel och POST /returns.</td></tr>
+        <tr><td><code>C-6</code></td><td>checkout</td><td>MAY</td><td>Erbjud POST /returns när upptäckten listar returns.create. Butiken tilldelar return_id, svarar awaiting_human och ger en överlämningsadress hos butiken. Anropet återbetalar inte pengar, ändrar inte kassan och avgör inte en lagstadgad ångerrätt.</td></tr>
         <tr><td><code>I-2</code></td><td>checkout</td><td>MUST</td><td>Spela upp det lagrade svaret för samma nyckel och begäran. 422 för en annan begäran. 409 medan den körs. Spara 24 timmar till 30 dagar.</td></tr>
         <tr><td><code>I-3</code></td><td>checkout</td><td>MUST</td><td>Avgränsa nyckeln till agentidentiteten, inte till IP-adressen.</td></tr>
         <tr><td><code>C-1</code></td><td>checkout</td><td>MUST</td><td>Skicka en stark ETag på kassasvar. Kräv If-Match på confirm: 428 om det saknas, 412 om det är föråldrat.</td></tr>
@@ -717,7 +730,8 @@ Signature: sacpwh=:KJGBvPCfASnL2ZgnBUNSzkqZnaSEX0QQD5HulDouZg9RboorQ9FNM3BtZxJYP
     "terms.binding",
     "authority.mandate",
     "agent.lane",
-    "rest.profile"
+    "rest.profile",
+    "returns.create"
   ],
   "endpoints": {
     "catalog_search": "/wp-json/agent-commerce/v1/catalog/search",
@@ -728,6 +742,7 @@ Signature: sacpwh=:KJGBvPCfASnL2ZgnBUNSzkqZnaSEX0QQD5HulDouZg9RboorQ9FNM3BtZxJYP
     "checkout_prepare": "/wp-json/agent-commerce/v1/checkout/prepare",
     "checkout_status": "/wp-json/agent-commerce/v1/checkout/{checkout_id}",
     "checkout_cancel": "/wp-json/agent-commerce/v1/checkout/{checkout_id}/cancel",
+    "returns_create": "/wp-json/agent-commerce/v1/returns",
     "jwks": "/.well-known/jwks.json"
   },
   "extensions": {

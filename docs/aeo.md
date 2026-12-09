@@ -45,7 +45,7 @@ WMTips on 26 October 2026: WooCommerce 38.1 percent, Shopify 17.6 percent, Abica
 
 ## Open API
 
-The OpenAPI document (3.1, since 1.3.0-draft) defines GET /.well-known/sacp, GET /.well-known/jwks.json, POST /catalog/search, GET /catalog/product/{id}, POST /shipping/quote, POST /negotiation/offer, POST /collection/items, POST /checkout/prepare, GET /checkout/{checkout_id}, POST /checkout/{checkout_id}/confirm, POST /checkout/{checkout_id}/cancel and a signed webhook, with request and response schemas. Checkout is a handoff by default. Confirm exists only for autonomous checkout. It does not charge a card.
+The OpenAPI document (3.1, since 1.3.0-draft) defines GET /.well-known/sacp, GET /.well-known/jwks.json, POST /catalog/search, GET /catalog/product/{id}, POST /shipping/quote, POST /negotiation/offer, POST /collection/items, POST /checkout/prepare, GET /checkout/{checkout_id}, POST /checkout/{checkout_id}/confirm, POST /checkout/{checkout_id}/cancel, optional POST /returns and a signed webhook, with request and response schemas. Checkout is a handoff by default. Confirm exists only for autonomous checkout. It does not charge a card. POST /returns asks for goods to come back and hands a person a merchant URL. It does not refund money.
 
 ## What is not settled
 

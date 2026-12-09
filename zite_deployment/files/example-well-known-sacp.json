@@ -13,7 +13,8 @@
     "terms.binding",
     "authority.mandate",
     "agent.lane",
-    "rest.profile"
+    "rest.profile",
+    "returns.create"
   ],
   "endpoints": {
     "catalog_search": "/wp-json/agent-commerce/v1/catalog/search",
@@ -24,6 +25,7 @@
     "checkout_prepare": "/wp-json/agent-commerce/v1/checkout/prepare",
     "checkout_status": "/wp-json/agent-commerce/v1/checkout/{checkout_id}",
     "checkout_cancel": "/wp-json/agent-commerce/v1/checkout/{checkout_id}/cancel",
+    "returns_create": "/wp-json/agent-commerce/v1/returns",
     "jwks": "/.well-known/jwks.json"
   },
   "payment_handoff": [

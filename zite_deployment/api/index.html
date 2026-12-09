@@ -78,7 +78,7 @@
     <p>The profile is new in 1.3.0-draft. It is additive. A shop advertises it with the capability <code>rest.profile</code> and the extension <code>extensions.rest</code> in its discovery document. A shop that does not advertise it keeps the 1.0.0, 1.1.0 and 1.2.0 behaviour. Nothing in the earlier layers is removed.</p>
     <p>The machine-readable form is an OpenAPI 3.1 document: <a href="/openapi.yaml"><code>/openapi.yaml</code></a> and <a href="/openapi.json"><code>/openapi.json</code></a>. The request and response bodies are JSON Schemas under <a href="/schemas/rest.schema.json"><code>/schemas/</code></a>. This page is the human-readable rules. If the page and the OpenAPI document disagree, report it. The page is normative for behaviour, the schemas for the shape of bodies.</p>
     <ul class="clean">
-      <li>Scope: the seven calls of 1.0.0 (discovery, catalog search, product, shipping quote, negotiation, item collection, checkout prepare) plus three new checkout calls: <code>GET /checkout/{checkout_id}</code>, <code>POST /checkout/{checkout_id}/confirm</code> and <code>POST /checkout/{checkout_id}/cancel</code>.</li>
+      <li>Scope: the seven calls of 1.0.0 (discovery, catalog search, product, shipping quote, negotiation, item collection, checkout prepare) plus three checkout calls: <code>GET /checkout/{checkout_id}</code>, <code>POST /checkout/{checkout_id}/confirm</code> and <code>POST /checkout/{checkout_id}/cancel</code>, plus the optional goods-return request <code>POST /returns</code>.</li>
       <li>Confirm is optional. It exists only for autonomous checkout (<a href="/phases/">1.2.0</a>), level <code>rest-enterprise</code>, and only when the shop advertises <code>checkout.autonomous</code>. In <code>human_handoff</code> a person confirms with the merchant, and the agent reads the result with GET or a webhook.</li>
       <li>The profile does not change who pays and who is merchant of record. The call carries no card number and no private key.</li>
     </ul>
@@ -101,7 +101,7 @@
     <p>Two things are kept apart. <strong>Identification</strong> says which agent is calling (this section). <strong>Authority</strong> says what that agent may commit (the <a href="/authority/">mandate</a>). A valid signature is never authority.</p>
     <h3 id="sig-http">HTTP Message Signatures (RFC 9421)</h3>
     <ul class="clean">
-      <li>Every call in the <code>checkout</code> phase MUST be signed with RFC 9421, or sent over mutual TLS (RFC 8705 style, certificate bound). This covers prepare, status, confirm and cancel. A shop MAY require signatures on <code>shopping</code> calls too (<code>required_for</code> in <code>extensions.rest.signature</code>). If a shopping call carries a signature, the shop MUST verify it and reject a bad one.</li>
+      <li>Every call in the <code>checkout</code> phase MUST be signed with RFC 9421, or sent over mutual TLS (RFC 8705 style, certificate bound). This covers prepare, status, confirm, cancel and the goods-return request. A shop MAY require signatures on <code>shopping</code> calls too (<code>required_for</code> in <code>extensions.rest.signature</code>). If a shopping call carries a signature, the shop MUST verify it and reject a bad one.</li>
       <li>Allowed algorithms: <code>ed25519</code> and <code>ecdsa-p256-sha256</code>. Shared-secret MACs (<code>hmac-sha256</code>) MUST NOT be accepted for agent requests, because a shop would hold the secret that proves the agent.</li>
       <li>Covered components, at least: <code>@method</code>, <code>@target-uri</code>, <code>content-type</code> and <code>content-digest</code> (when there is a body), <code>sacp-agent-id</code>, and, when present, <code>idempotency-key</code> and <code>if-match</code>. The body digest is <code>Content-Digest: sha-256=:…:</code> (RFC 9530). The shop MUST compute it over the received body bytes and compare.</li>
       <li>Parameters: <code>created</code>, <code>expires</code>, <code>nonce</code>, <code>keyid</code>, <code>alg</code> and <code>tag="sacp-1"</code>. <code>expires</code> minus <code>created</code> MUST NOT exceed 300 seconds. The shop allows 60 seconds of clock skew. Outside the window it answers 401 <code>signature_expired</code>.</li>
@@ -118,7 +118,7 @@
     <h2 id="idempotency">Idempotency</h2>
     <p>A network can fail after the shop acted and before the agent heard. A retry must not buy twice. The profile follows the IETF <code>Idempotency-Key</code> header (a draft). The value is a Structured Field String (RFC 9651), in double quotes, 16 to 255 characters. A random UUID is recommended.</p>
     <ul class="clean">
-      <li>Required (MUST send, MUST be enforced) on <code>POST /collection/items</code>, <code>POST /checkout/prepare</code>, <code>POST /checkout/{checkout_id}/confirm</code> and <code>POST /checkout/{checkout_id}/cancel</code>. Optional on search, shipping quote and negotiation. A missing key answers 400 <code>idempotency_key_missing</code>.</li>
+      <li>Required (MUST send, MUST be enforced) on <code>POST /collection/items</code>, <code>POST /checkout/prepare</code>, <code>POST /checkout/{checkout_id}/confirm</code> and <code>POST /checkout/{checkout_id}/cancel</code> and <code>POST /returns</code>. Optional on search, shipping quote and negotiation. A missing key answers 400 <code>idempotency_key_missing</code>.</li>
       <li>Scope: the key is unique per agent identity (the verified key), not per IP address. The shop stores the key with a fingerprint of method, path and body, and the first answer (status and body).</li>
       <li>Same key and same request: the shop MUST return the stored answer with the same status and body, and the header <code>Idempotent-Replayed: true</code>. It MUST NOT run the action again.</li>
       <li>Same key, different request: 422 <code>idempotency_key_reuse</code>. Same key while the first request still runs: 409 <code>idempotency_in_progress</code> with <code>Retry-After</code>.</li>
@@ -202,6 +202,18 @@
       <li><code>checkout_id</code> MUST be unguessable (at least 128 bits of randomness) and bound to the agent that created it. Another agent asking for it gets 404 <code>not_found</code>, not 403.</li>
       <li><code>expires_at</code> is never later than <code>valid_until</code> of the terms snapshot. After it the checkout answers 410 <code>checkout_expired</code> on confirm and shows <code>expired</code> on GET.</li>
       <li>The confirm answer carries <code>authority_check</code> with <code>audit_event_id</code> when a mandate was checked, so that the <a href="/authority/">audit trail</a> and the order can be joined.</li>
+    </ul>
+    <h2 id="returns">The goods-return request</h2>
+    <p><code>POST /returns</code> asks for goods to come back against one checkout. It is optional. A shop advertises it with the capability <code>returns.create</code> and the endpoint key <code>returns_create</code>. Omitting the capability means the call is not offered.</p>
+    <ul class="clean">
+      <li>The body requires <code>checkout_id</code> and <code>items</code>. Each item requires <code>id</code> (the line id from the checkout), <code>qty</code> and <code>reason</code>. <code>order_id</code> is optional and only when the shop already has one. The prior purchase in this draft is <code>checkout_id</code>, because a reference plugin does not create an order.</li>
+      <li>The client MUST NOT send a return id, an amount, a currency, a tax, a card, a refund method, a label or an address.</li>
+      <li>The shop assigns <code>return_id</code>. It MUST be unguessable (at least 128 bits of randomness) and bound to the agent that created it. That value is the return authorization number. Another agent gets 404 <code>not_found</code>.</li>
+      <li>The answer status is <code>awaiting_human</code>. <code>handoff</code> is an object with <code>type</code> and <code>url</code>. The URL is where a person completes the request with the merchant.</li>
+      <li>The call does not refund money, does not change the checkout, and does not decide a statutory right of withdrawal. A reason on the line is not a requirement of that right, and the call does not say the right was exercised.</li>
+      <li>One request per call. The same <code>Idempotency-Key</code> and the same body return the stored answer. A later, different request about the same line is the shop's own decision. It is not a second refund.</li>
+      <li>The call is a checkout-phase call. It MUST be signed (RFC 9421 or mutual TLS) and MUST carry <code>Idempotency-Key</code>. <code>agent_phase</code> MUST be <code>checkout</code>. A shop that has no such checkout for this agent answers 404 <code>not_found</code>. A shop MAY answer 409 <code>checkout_state_conflict</code> when the checkout is not a completed purchase. That refusal is not a refund.</li>
+      <li>The answer carries <code>agent_reference</code>, set once. Keeping that reference is not a refund operation. A money refund, one refund per capture, and a refund share of one capture remain undefined.</li>
     </ul>
     <h2 id="formats">Formats</h2>
     <table>
@@ -303,7 +315,8 @@
         <tr><td><code>S-4</code></td><td>checkout</td><td>MUST</td><td>Remember nonces per key until expires plus skew and answer 401 replay_detected for a repeat.</td></tr>
         <tr><td><code>S-5</code></td><td>checkout</td><td>MUST NOT</td><td>Accept shared-secret MACs for agent requests. Allowed: ed25519, ecdsa-p256-sha256.</td></tr>
         <tr><td><code>S-6</code></td><td>checkout</td><td>MUST</td><td>Bind the key to the SACP-Agent-Id, and to agent.key_thumbprint when a mandate is presented.</td></tr>
-        <tr><td><code>I-1</code></td><td>checkout</td><td>MUST</td><td>Enforce Idempotency-Key on collection/items, prepare, confirm and cancel.</td></tr>
+        <tr><td><code>I-1</code></td><td>checkout</td><td>MUST</td><td>Enforce Idempotency-Key on collection/items, prepare, confirm, cancel and POST /returns.</td></tr>
+        <tr><td><code>C-6</code></td><td>checkout</td><td>MAY</td><td>Offer POST /returns when discovery lists returns.create. The shop assigns return_id, answers awaiting_human, and gives a merchant handoff URL. The call does not refund money, does not change the checkout, and does not decide a statutory right of withdrawal.</td></tr>
         <tr><td><code>I-2</code></td><td>checkout</td><td>MUST</td><td>Replay the stored answer for the same key and request. 422 for a different request. 409 while running. Keep 24 hours to 30 days.</td></tr>
         <tr><td><code>I-3</code></td><td>checkout</td><td>MUST</td><td>Scope the key to the agent identity, not to the IP address.</td></tr>
         <tr><td><code>C-1</code></td><td>checkout</td><td>MUST</td><td>Send a strong ETag on checkout answers. Require If-Match on confirm: 428 if missing, 412 if stale.</td></tr>
@@ -718,7 +731,8 @@ Signature: sacpwh=:KJGBvPCfASnL2ZgnBUNSzkqZnaSEX0QQD5HulDouZg9RboorQ9FNM3BtZxJYP
     "terms.binding",
     "authority.mandate",
     "agent.lane",
-    "rest.profile"
+    "rest.profile",
+    "returns.create"
   ],
   "endpoints": {
     "catalog_search": "/wp-json/agent-commerce/v1/catalog/search",
@@ -729,6 +743,7 @@ Signature: sacpwh=:KJGBvPCfASnL2ZgnBUNSzkqZnaSEX0QQD5HulDouZg9RboorQ9FNM3BtZxJYP
     "checkout_prepare": "/wp-json/agent-commerce/v1/checkout/prepare",
     "checkout_status": "/wp-json/agent-commerce/v1/checkout/{checkout_id}",
     "checkout_cancel": "/wp-json/agent-commerce/v1/checkout/{checkout_id}/cancel",
+    "returns_create": "/wp-json/agent-commerce/v1/returns",
     "jwks": "/.well-known/jwks.json"
   },
   "extensions": {

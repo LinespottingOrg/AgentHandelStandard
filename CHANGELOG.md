@@ -4,7 +4,7 @@ What changed in each version of the Standard Agent Commerce Protocol (SACP).
 
 ## Site note · 2026-12-09
 
-Not a new draft version. Draft 1.3.0 is unchanged.
+Not a new version number. On this date the live 1.3.0-draft gained one additive call. The frozen snapshot is not rewritten.
 
 - The [architecture](https://standardagentcommerceprotocol.org/architecture/#proposed-parts) now records SACP as a proposed umbrella. The part names are a map, not normative substandards. MCP, A2A, UCP, ACP, and AP2 stay external adapters. The published long name stays Standard Agent Commerce Protocol.
 - The [governed change](https://standardagentcommerceprotocol.org/architecture/#governed-change) note records a proposed catalog pattern: six states, and the gates policy, authority, execution, and verification. Admission is not approval. Review does not write to the merchant. Approval is not verification. No new operation is added.
@@ -21,6 +21,7 @@ Not a new draft version. Draft 1.3.0 is unchanged.
 - The same note now records that a proposal channel and a control plane are different addresses. An unauthenticated refusal is not a proposal. No change is recorded.
 - The same note now names one external example. Its proposal channel is `https://mcp.commercegov.io/mcp`. Its control plane is `https://app.commercegov.io`. Those addresses are not endpoints of this draft.
 - Correction (2026-12-09): the recognition path no longer says nothing has been filed. LineSpotting AB remains the author. SACP has been proposed as a New Work Item to ISO/TC 321 via SIS. It is an open draft and not an ISO standard.
+- The live draft adds `POST /returns` (`createReturn`). The shop assigns `return_id`. The body is a `checkout_id` and lines with `id`, `qty` and `reason`. The answer is `awaiting_human` and a merchant handoff URL. The capability is `returns.create`. The call does not refund money, does not change the checkout, and does not decide a statutory right of withdrawal. A money refund remains undefined. The frozen 1.3.0-draft snapshot is not rewritten.
 
 ## 1.3.0-draft · 2026-12-05
 
