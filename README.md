@@ -6,7 +6,7 @@ The Standard Agent Commerce Protocol (SACP) is an online API trade standard so a
 
 ## Status
 - Research complete: no existing ISO standard covers agentic commerce protocols.
-- Proposed as a New Work Item to ISO/TC 321 via SIS (draft in this repository; not yet submitted).
+- LineSpotting AB remains the author. SACP has been proposed as a New Work Item to ISO/TC 321 via SIS. It is an open draft and not an ISO standard.
 - The ten shop plugins are closed software. They are not in this repository. Each one costs 5 USD at https://standardagentcommerceprotocol.org/plugins/ .
 - This draft is licensed under the [Apache License 2.0](LICENSE). Version `1.3.0-draft`. Not an ISO standard. The plugins are not.
 

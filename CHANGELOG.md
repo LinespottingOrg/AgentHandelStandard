@@ -15,11 +15,12 @@ Not a new draft version. Draft 1.3.0 is unchanged.
 - The same note now records that an approved purchase is not executed. Apply is a separate act for that exact amount and keeps the person's confirmation in the words they typed. Policy never applies a payment.
 - The same note now records that Apply started is not verified. The buyer approves at the provider before capture. The authorized destination is binding. If no payment occurred, the decision can be closed without recording a payment.
 - The same note now records a read-only audit window. Partial results are not the whole set. A source that was not read is named. Unavailable is not zero. A successful provider write, an unknown outcome, and a verified write are three different facts.
-- The [recognition path](https://standardagentcommerceprotocol.org/architecture/#recognition-path) records the chosen route. An independent body develops the standard, then seeks recognition. That body does not exist yet. LineSpotting AB remains the author. Nothing has been filed. This draft is not an internationally recognised standard.
+- The [recognition path](https://standardagentcommerceprotocol.org/architecture/#recognition-path) records the chosen route. An independent body develops the standard, then seeks recognition. That body does not exist yet. LineSpotting AB remains the author. SACP has been proposed as a New Work Item to ISO/TC 321 via SIS. It is an open draft and not an ISO standard. This draft is not an internationally recognised standard.
 - The same note now records that an overview of every shop is read-only, that Apply is the only act at the approved stage, that a refund may be capped as a share of one completed capture, and that a test account does not capture live funds.
 - The same note now records that a shops list does not hold the decisions, that a product queue and a governed-decision count are different objects, and that drift outside the active catalog is not zero. A last-sync time is not verification.
 - The same note now records that a proposal channel and a control plane are different addresses. An unauthenticated refusal is not a proposal. No change is recorded.
 - The same note now names one external example. Its proposal channel is `https://mcp.commercegov.io/mcp`. Its control plane is `https://app.commercegov.io`. Those addresses are not endpoints of this draft.
+- Correction (2026-12-09): the recognition path no longer says nothing has been filed. LineSpotting AB remains the author. SACP has been proposed as a New Work Item to ISO/TC 321 via SIS. It is an open draft and not an ISO standard.
 
 ## 1.3.0-draft · 2026-12-05
 

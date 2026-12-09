@@ -64,7 +64,7 @@ The order of work is fixed:
 3. This architecture is the public proposal. It is not a second specification beside draft 1.3.0.
 4. A founding consortium is not formed. No organisation is named as a member. A consortium is not claimed until participating organisations exist.
 5. Contact with other bodies is collaboration. It is not adoption.
-6. A formal international submission waits until the specification and the support are in place. The New Work Item proposal in this repository is written for SIS and ISO/TC 321. It has not been submitted.
+6. The New Work Item proposal in this repository is written for SIS and ISO/TC 321. LineSpotting AB remains the author. SACP has been proposed as a New Work Item to ISO/TC 321 via SIS. It is an open draft and not an ISO standard.
 
 The bodies named for later contact, and the limit of each:
 
@@ -73,7 +73,7 @@ The bodies named for later contact, and the limit of each:
 - Ecma TC56. It maintains the Natural Language Interaction Protocol for communication with AI agents (ECMA-430). A commerce workstream has not been requested. ECMA-430 also carries ISO/IEC DIS 26637. That document is the natural-language protocol, not this commerce draft.
 - ISO. The written proposal names ISO/TC 321 through SIS. ISO/IEC JTC 1 is a different committee. This draft does not file the same proposal in both.
 
-Nothing on this page has been filed. Recording the path adds no operation and no response schema.
+LineSpotting AB remains the author. SACP has been proposed as a New Work Item to ISO/TC 321 via SIS. It is an open draft and not an ISO standard. Recording the path adds no operation and no response schema.
 
 ## Governed change
 
