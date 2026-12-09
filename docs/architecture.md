@@ -81,6 +81,16 @@ Revert is a later, authorized act on the whole product. It is not a choice of an
 
 A purchase and a refund are not catalog edits. Each is its own decision. Review waits for a person. Approved waits for a separate Apply. Applied waits for its own verification. A maximum per purchase caps that one purchase. It is not a total budget. Draft 1.3.0 already lets a standing mandate name a per-order limit. It does not define a payment subject, a purchase decision, or a refund decision.
 
+A member is a human or an agent. The role is separate from that type. An unverified member is not a verified actor. Access to a shop and access to a payment account are separate.
+
+A payment-account limit is checked first. It caps every agent's saved limit, even when the saved limit is higher. Lowering the account limit does not rewrite the saved limits. Spending limits are set in one place. A payments view shows them and does not change them. Setting a limit, or approving a decision, does not move money.
+
+A refund is tied to one completed capture. It needs a person, and it happens once for that capture. It is not a second purchase.
+
+A project owner's standing and a designated administrator's standing are checked separately. Finance authority and legal authority are not the same check.
+
+Draft 1.3.0 already says a mandate only narrows along a delegation chain. It does not define member types, an account limit that caps saved agent limits, one refund per capture, or separate finance and legal checks.
+
 Draft 1.3.0 already separates a signature from authority, keeps a human in the loop, and uses its own checkout states. It does not define these catalog states, these four gates, or a catalog write called Apply. Recording the pattern here adds no operation and no response schema. The verification mark sold on this site is not this verification gate.
 
 ## Reference Implementation
