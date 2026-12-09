@@ -2,6 +2,12 @@
 
 What changed in each version of the Standard Agent Commerce Protocol (SACP).
 
+## Site note · 2026-12-09
+
+Not a new draft version. Draft 1.3.0 is unchanged.
+
+- The [architecture](https://standardagentcommerceprotocol.org/architecture/#proposed-parts) now records SACP as a proposed umbrella. The part names are a map, not normative substandards. MCP, A2A, UCP, ACP, and AP2 stay external adapters. The published long name stays Standard Agent Commerce Protocol.
+
 ## 1.3.0-draft · 2026-12-05
 
 Minor version. Additive. A shop that does not advertise `rest.profile` behaves as in 1.2.0. One field is deprecated, none is removed.

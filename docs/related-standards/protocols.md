@@ -110,6 +110,12 @@ In the architecture phrase concrete bindings (REST, MCP), and in the NWIP list o
 
 The WordPress reference exposes a JSON-RPC tools surface at `/wp-json/agent-commerce/v1/mcp`. That path is not in the four source files named on this page.
 
+## Proposed parts and external adapters
+
+SACP is the proposed umbrella for agent interoperability and commerce. The part names SACP-CORE, SACP-TOOLS, SACP-AGENTS, SACP-COMMERCE, SACP-PAYMENTS, SACP-SECURITY, SACP-IDENTITY, and SACP-SETTLEMENT are a map on the [architecture](https://standardagentcommerceprotocol.org/architecture/#proposed-parts) page. They are not normative substandards in draft 1.3.0.
+
+MCP, A2A, UCP, ACP, and AP2 stay independently governed. An external adapter may be named under SACP. That adapter is not those protocols' message formats, and it is not a claim that they are subordinate to SACP. This page does not invent those formats.
+
 ## ACP, UCP, and AP2
 
 The NWIP calls ACP, UCP, and AP2 existing open industry protocols, not formal ISO standards, and says they lack Nordic-specific considerations such as BankID, Swish, VAT, and local logistics. The architecture says this draft maps cleanly to ACP and UCP where possible, adds Nordic-specific handoff patterns, and does not duplicate existing ISO work in TC 321 or TC 154. The NWIP does not say, in those words, that this draft does not copy them. Their message formats are not in the draft files, so this page does not invent them.

@@ -25,7 +25,31 @@ Designed for longevity (2026–2046+) with room for e-krona, new AI capabilities
 - Profile mechanism for regional variants (Swedish, Nordic, EU)
 
 ## Alignment
-Maps cleanly to ACP and UCP where possible while adding Nordic-specific handoff patterns. Does not duplicate existing ISO work in TC 321 or TC 154.
+Maps cleanly to ACP and UCP where possible while adding Nordic-specific handoff patterns. Does not duplicate existing ISO work in TC 321 or TC 154. ACP and UCP stay independently governed.
+
+## Proposed parts
+
+SACP is the proposed umbrella standard for autonomous agent interoperability and commerce. The published long name stays Standard Agent Commerce Protocol. The Swedish name stays Agenthandelstandard. This draft does not adopt the expansion Semantic Agent Communication Protocol.
+
+The part names below are a map. They are not yet separate normative substandards, and they do not make any other protocol subordinate to SACP.
+
+- **Normative substandards** would be specifications that SACP governs and versions. None of the part names below has that status in draft 1.3.0. Rules that are already written stay in this draft.
+- **External protocol adapters** are compatibility layers for standards that other parties govern. MCP, A2A, UCP, ACP, and AP2 stay in that second group. This draft does not include their message formats and does not publish a competing implementation of them.
+
+| Part | What it names | Status in draft 1.3.0 |
+| --- | --- | --- |
+| SACP-CORE | Identity, semantics, messaging, and orchestration for a purchase | Written in part: discovery, catalog, shipping, negotiation, item collection, checkout, and the REST profile. Not a separate substandard. |
+| SACP-TOOLS | Tool connectivity | External adapter for MCP. MCP stays independently governed. |
+| SACP-AGENTS | Agent delegation between agents | External adapter for A2A. A mandate inside SACP is this draft's own authority rule, not A2A. |
+| SACP-COMMERCE | Commerce interoperability | External adapters for UCP and ACP. This draft keeps its own catalog, shipping, and checkout calls. |
+| SACP-PAYMENTS | Payment authorization | Written as handoff names: Swish, IBAN, card, crypto, or another name the shop declares. Optional autonomous confirm only under a signed mandate. Not AP2. The API does not carry a card number or a private key. |
+| SACP-SECURITY | Authentication, trust, and permissions | Written in part in the REST profile: signatures, mutual TLS, idempotency, and human-in-the-loop. Not a separate substandard. |
+| SACP-IDENTITY | Agent identity and credentials | Written in part: agent key, JWKS, and a signed mandate. BankID is an identity handoff, not a payment. Not a general credential standard. |
+| SACP-SETTLEMENT | Orders, invoicing, and settlement | A shop that creates an order keeps the agent reference through settlement and reconciliation. This draft does not specify invoicing or a settlement network. Reference plugins do not create an order and do not charge a card. The merchant remains merchant of record. |
+
+The umbrella can cover agent identity and discovery, semantic understanding and communication, delegation, commercial negotiation and procurement, payment authorization and settlement, security and audit, and cross-platform interoperability. A part becomes normative only when SACP versions it. Until then the map is a proposal.
+
+A new governance and standards architecture is required before any of these part names is a normative substandard. Recording the map here does not create that governance.
 
 ## Reference Implementation
 The ten shop plugins are closed software. Each one costs 5 USD and is sold only on this site. They are not in this public repository. They do not create an order and they do not charge a card.

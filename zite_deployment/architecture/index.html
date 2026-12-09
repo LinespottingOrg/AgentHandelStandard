@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Architecture — Standard Agent Commerce Protocol</title>
-<meta name="description" content="Twenty-year architecture for the open SACP draft: discovery, catalog, shipping, payment handoff, and extensions built to last from 2026 to 2046.">
+<meta name="description" content="SACP as a proposed umbrella: part names, external adapters for other protocols, and the written draft for discovery, catalog, shipping, and payment handoff.">
 <meta name="author" content="LineSpotting AB">
 <link rel="canonical" href="https://standardagentcommerceprotocol.org/architecture/">
 <link rel="alternate" hreflang="en" href="https://standardagentcommerceprotocol.org/architecture/">
@@ -12,7 +12,7 @@
 <link rel="alternate" hreflang="x-default" href="https://standardagentcommerceprotocol.org/architecture/">
 <link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
 <meta property="og:title" content="Architecture — Standard Agent Commerce Protocol">
-<meta property="og:description" content="Twenty-year architecture for the open SACP draft: discovery, catalog, shipping, payment handoff, and extensions built to last from 2026 to 2046.">
+<meta property="og:description" content="SACP as a proposed umbrella: part names, external adapters for other protocols, and the written draft for discovery, catalog, shipping, and payment handoff.">
 <meta property="og:image" content="https://standardagentcommerceprotocol.org/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -24,7 +24,7 @@
 <meta property="og:locale:alternate" content="sv_SE">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Architecture — Standard Agent Commerce Protocol">
-<meta name="twitter:description" content="Twenty-year architecture for the open SACP draft: discovery, catalog, shipping, payment handoff, and extensions built to last from 2026 to 2046.">
+<meta name="twitter:description" content="SACP as a proposed umbrella: part names, external adapters for other protocols, and the written draft for discovery, catalog, shipping, and payment handoff.">
 <meta name="twitter:image" content="https://standardagentcommerceprotocol.org/og.png">
 <meta name="twitter:image:alt" content="Standard Agent Commerce Protocol (SACP). A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -34,7 +34,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#163A5F">
 <link rel="stylesheet" href="/css/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://standardagentcommerceprotocol.org/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://standardagentcommerceprotocol.org/#website","name":"Standard Agent Commerce Protocol","alternateName":["SACP","Agenthandelstandard"],"url":"https://standardagentcommerceprotocol.org/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://standardagentcommerceprotocol.org/architecture/#article","headline":"20-year architecture","name":"SACP architecture","description":"Twenty-year architecture for the open SACP draft: discovery, catalog, shipping, payment handoff, and extensions built to last from 2026 to 2046.","url":"https://standardagentcommerceprotocol.org/architecture/","inLanguage":"en","datePublished":"2026-12-02","dateModified":"2026-12-05","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://standardagentcommerceprotocol.org/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://standardagentcommerceprotocol.org/#website"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://standardagentcommerceprotocol.org/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://standardagentcommerceprotocol.org/#website","name":"Standard Agent Commerce Protocol","alternateName":["SACP","Agenthandelstandard"],"url":"https://standardagentcommerceprotocol.org/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://standardagentcommerceprotocol.org/architecture/#article","headline":"20-year architecture","name":"SACP architecture","description":"SACP as a proposed umbrella: part names, external adapters for other protocols, and the written draft for discovery, catalog, shipping, and payment handoff.","url":"https://standardagentcommerceprotocol.org/architecture/","inLanguage":"en","datePublished":"2026-12-02","dateModified":"2026-12-09","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://standardagentcommerceprotocol.org/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://standardagentcommerceprotocol.org/#website"}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -99,7 +99,31 @@
       <li>Profile mechanism for regional variants (Swedish, Nordic, EU)</li>
     </ul>
     <h2>Alignment</h2>
-    <p>Maps cleanly to ACP and UCP where possible while adding Nordic-specific handoff patterns. Does not duplicate existing ISO work in TC 321 or TC 154.</p>
+    <p>Maps cleanly to ACP and UCP where possible while adding Nordic-specific handoff patterns. Does not duplicate existing ISO work in TC 321 or TC 154. ACP and UCP stay independently governed.</p>
+    <h2 id="proposed-parts">Proposed parts</h2>
+    <p>SACP is the proposed umbrella standard for autonomous agent interoperability and commerce. The published long name stays Standard Agent Commerce Protocol. The Swedish name stays Agenthandelstandard. This draft does not adopt the expansion Semantic Agent Communication Protocol.</p>
+    <p>The part names below are a map. They are not yet separate normative substandards, and they do not make any other protocol subordinate to SACP.</p>
+    <ul class="clean">
+      <li><strong>Normative substandards</strong> would be specifications that SACP governs and versions. None of the part names below has that status in draft 1.3.0. Rules that are already written stay in this draft.</li>
+      <li><strong>External protocol adapters</strong> are compatibility layers for standards that other parties govern. MCP, A2A, UCP, ACP, and AP2 stay in that second group. This draft does not include their message formats and does not publish a competing implementation of them.</li>
+    </ul>
+    <table>
+      <thead>
+        <tr><th>Part</th><th>What it names</th><th>Status in draft 1.3.0</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>SACP-CORE</td><td>Identity, semantics, messaging, and orchestration for a purchase</td><td>Written in part: discovery, catalog, shipping, negotiation, item collection, checkout, and the REST profile. Not a separate substandard.</td></tr>
+        <tr><td>SACP-TOOLS</td><td>Tool connectivity</td><td>External adapter for MCP. MCP stays independently governed.</td></tr>
+        <tr><td>SACP-AGENTS</td><td>Agent delegation between agents</td><td>External adapter for A2A. A mandate inside SACP is this draft's own authority rule, not A2A.</td></tr>
+        <tr><td>SACP-COMMERCE</td><td>Commerce interoperability</td><td>External adapters for UCP and ACP. This draft keeps its own catalog, shipping, and checkout calls.</td></tr>
+        <tr><td>SACP-PAYMENTS</td><td>Payment authorization</td><td>Written as handoff names: Swish, IBAN, card, crypto, or another name the shop declares. Optional autonomous confirm only under a signed mandate. Not AP2. The API does not carry a card number or a private key.</td></tr>
+        <tr><td>SACP-SECURITY</td><td>Authentication, trust, and permissions</td><td>Written in part in the REST profile: signatures, mutual TLS, idempotency, and human-in-the-loop. Not a separate substandard.</td></tr>
+        <tr><td>SACP-IDENTITY</td><td>Agent identity and credentials</td><td>Written in part: agent key, JWKS, and a signed mandate. BankID is an identity handoff, not a payment. Not a general credential standard.</td></tr>
+        <tr><td>SACP-SETTLEMENT</td><td>Orders, invoicing, and settlement</td><td>A shop that creates an order keeps the agent reference through settlement and reconciliation. This draft does not specify invoicing or a settlement network. Reference plugins do not create an order and do not charge a card. The merchant remains merchant of record.</td></tr>
+      </tbody>
+    </table>
+    <p>The umbrella can cover agent identity and discovery, semantic understanding and communication, delegation, commercial negotiation and procurement, payment authorization and settlement, security and audit, and cross-platform interoperability. A part becomes normative only when SACP versions it. Until then the map is a proposal.</p>
+    <p>A new governance and standards architecture is required before any of these part names is a normative substandard. Recording the map here does not create that governance.</p>
     <h2>Reference implementation</h2>
     <p>The ten shop plugins are closed software. Each one costs 5 USD and is sold only on this site. They are not in this public repository. They do not create an order and they do not charge a card. See <a href="/plugins/">Plugins</a>.</p>
     <p class="note">Rendered from <code>docs/architecture.md</code> in LinespottingOrg/AgentHandelStandard.</p>

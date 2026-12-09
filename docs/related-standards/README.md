@@ -76,7 +76,7 @@ The [Agent Payments Protocol](https://ap2-protocol.org/) is an open protocol for
 
 [SIS](https://www.sis.se/en/) is the Swedish Institute for Standards. The [NWIP](/nwip/) is a proposal through SIS to [ISO/TC 321](https://www.iso.org/committee/7145156.html), the committee titled Transaction assurance in E-commerce. [ISO/TC 154](https://www.iso.org/committee/53186.html) is titled Processes, data elements and documents in commerce, industry and administration. The architecture says this draft does not duplicate existing work in those committees. That sentence is part of this draft, not an ISO decision.
 
-The longer protocol notes are at [/related-standards/protocols/](/related-standards/protocols/).
+The longer protocol notes are at [/related-standards/protocols/](/related-standards/protocols/). The [proposed parts](/architecture/#proposed-parts) name an umbrella map. MCP, A2A, UCP, ACP, and AP2 stay external adapters. They are not normative substandards of this draft.
 
 ## Plugins
 
@@ -130,7 +130,7 @@ No. The canonical example omits catalog_product. The OpenAPI skeleton still has 
 
 ### Does this draft replace the Agentic Commerce Protocol or the Universal Commerce Protocol?
 
-No. SACP is a draft beside those specifications. It does not replace either one.
+No. SACP is a draft beside those specifications. It does not replace either one. MCP, A2A, UCP, ACP, and AP2 stay independently governed. The architecture may name an external adapter. That adapter is not a substandard of SACP and it does not include their message formats.
 
 ### Is the NWIP an adopted standard?
 

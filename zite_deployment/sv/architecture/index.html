@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arkitektur — Agenthandelstandard</title>
-<meta name="description" content="Tjugoårig arkitektur för utkastet till Agenthandelstandard: upptäckt, katalog, frakt, betalningsöverlämning och utbyggnadspunkter som ska hålla från 2026 till 2046.">
+<meta name="description" content="SACP som föreslaget paraply: delnamn, externa adaptrar för andra protokoll, och det skrivna utkastet för upptäckt, katalog, frakt och betalningsöverlämning.">
 <meta name="author" content="LineSpotting AB">
 <link rel="canonical" href="https://agenthandelstandard.se/sv/architecture/">
 <link rel="alternate" hreflang="en" href="https://standardagentcommerceprotocol.org/architecture/">
@@ -12,7 +12,7 @@
 <link rel="alternate" hreflang="x-default" href="https://standardagentcommerceprotocol.org/architecture/">
 <link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
 <meta property="og:title" content="Arkitektur — Agenthandelstandard">
-<meta property="og:description" content="Tjugoårig arkitektur för utkastet till Agenthandelstandard: upptäckt, katalog, frakt, betalningsöverlämning och utbyggnadspunkter som ska hålla från 2026 till 2046.">
+<meta property="og:description" content="SACP som föreslaget paraply: delnamn, externa adaptrar för andra protokoll, och det skrivna utkastet för upptäckt, katalog, frakt och betalningsöverlämning.">
 <meta property="og:image" content="https://standardagentcommerceprotocol.org/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -24,7 +24,7 @@
 <meta property="og:locale:alternate" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Arkitektur — Agenthandelstandard">
-<meta name="twitter:description" content="Tjugoårig arkitektur för utkastet till Agenthandelstandard: upptäckt, katalog, frakt, betalningsöverlämning och utbyggnadspunkter som ska hålla från 2026 till 2046.">
+<meta name="twitter:description" content="SACP som föreslaget paraply: delnamn, externa adaptrar för andra protokoll, och det skrivna utkastet för upptäckt, katalog, frakt och betalningsöverlämning.">
 <meta name="twitter:image" content="https://standardagentcommerceprotocol.org/og.png">
 <meta name="twitter:image:alt" content="Agenthandelstandard, svensk agenthandelsstandard. Utkast från LineSpotting AB. Katalog, frakt och betalningsöverlämning. Inga priser.">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -34,7 +34,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#163A5F">
 <link rel="stylesheet" href="/css/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://standardagentcommerceprotocol.org/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://standardagentcommerceprotocol.org/#website","name":"Agenthandelstandard","alternateName":"Standard Agent Commerce Protocol","url":"https://standardagentcommerceprotocol.org/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/sv/architecture/#article","headline":"20-årsarkitektur","name":"SACP architecture","description":"Tjugoårig arkitektur för utkastet till Agenthandelstandard: upptäckt, katalog, frakt, betalningsöverlämning och utbyggnadspunkter som ska hålla från 2026 till 2046.","url":"https://agenthandelstandard.se/sv/architecture/","inLanguage":"sv","datePublished":"2026-12-02","dateModified":"2026-12-05","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://standardagentcommerceprotocol.org/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://standardagentcommerceprotocol.org/#website"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://standardagentcommerceprotocol.org/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://standardagentcommerceprotocol.org/#website","name":"Agenthandelstandard","alternateName":"Standard Agent Commerce Protocol","url":"https://standardagentcommerceprotocol.org/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://agenthandelstandard.se/sv/architecture/#article","headline":"20-årsarkitektur","name":"SACP architecture","description":"SACP som föreslaget paraply: delnamn, externa adaptrar för andra protokoll, och det skrivna utkastet för upptäckt, katalog, frakt och betalningsöverlämning.","url":"https://agenthandelstandard.se/sv/architecture/","inLanguage":"sv","datePublished":"2026-12-02","dateModified":"2026-12-09","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://standardagentcommerceprotocol.org/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://standardagentcommerceprotocol.org/#website"}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Hoppa till innehållet</a>
@@ -98,7 +98,31 @@
       <li>Profilmekanism för regionala varianter (svensk, nordisk, EU)</li>
     </ul>
     <h2>Anslutning till annat arbete</h2>
-    <p>Följer ACP och UCP där det är möjligt och lägger till nordiska överlämningsmönster. Duplicerar inte befintligt ISO-arbete i TC 321 eller TC 154.</p>
+    <p>Följer ACP och UCP där det är möjligt och lägger till nordiska överlämningsmönster. Duplicerar inte befintligt ISO-arbete i TC 321 eller TC 154. ACP och UCP styrs fortsatt av andra.</p>
+    <h2 id="foreslagna-delar">Föreslagna delar</h2>
+    <p>SACP är det föreslagna paraplyet för interoperabilitet och handel mellan autonoma agenter. Det publicerade engelska långnamnet förblir Standard Agent Commerce Protocol. Det svenska namnet förblir Agenthandelstandard. Detta utkast antar inte expansionen Semantic Agent Communication Protocol.</p>
+    <p>Delnamnen nedan är en karta. De är ännu inte egna normativa delstandarder, och de gör inget annat protokoll underordnat SACP.</p>
+    <ul class="clean">
+      <li><strong>Normativa delstandarder</strong> skulle vara specifikationer som SACP styr och versionsätter. Inget delnamn har den statusen i utkast 1.3.0. Regler som redan är skrivna ligger kvar i detta utkast.</li>
+      <li><strong>Externa protokolladaptrar</strong> är kompatibilitetslager för standarder som andra parter styr. MCP, A2A, UCP, ACP och AP2 stannar i den gruppen. Detta utkast innehåller inte deras meddelandeformat och publicerar ingen konkurrerande implementation av dem.</li>
+    </ul>
+    <table>
+      <thead>
+        <tr><th>Del</th><th>Vad den namnger</th><th>Status i utkast 1.3.0</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>SACP-CORE</td><td>Identitet, semantik, meddelanden och orkestrering för ett köp</td><td>Delvis skriven: upptäckt, katalog, frakt, förhandling, insamling av varor, kassa och REST-profilen. Inte en egen delstandard.</td></tr>
+        <tr><td>SACP-TOOLS</td><td>Verktygsanslutning</td><td>Extern adapter för MCP. MCP styrs fortsatt av andra.</td></tr>
+        <tr><td>SACP-AGENTS</td><td>Delegering mellan agenter</td><td>Extern adapter för A2A. Ett mandat i SACP är detta utkasts egen behörighetsregel, inte A2A.</td></tr>
+        <tr><td>SACP-COMMERCE</td><td>Handelsinteroperabilitet</td><td>Externa adaptrar för UCP och ACP. Detta utkast behåller sina egna anrop för katalog, frakt och kassa.</td></tr>
+        <tr><td>SACP-PAYMENTS</td><td>Betalningsauktorisation</td><td>Skriven som handoff-namn: Swish, IBAN, kort, krypto, eller ett annat namn butiken anger. Autonom bekräftelse bara under ett signerat mandat. Inte AP2. API:et bär inget kortnummer och ingen privat nyckel.</td></tr>
+        <tr><td>SACP-SECURITY</td><td>Autentisering, tillit och behörighet</td><td>Delvis skriven i REST-profilen: signaturer, ömsesidig TLS, idempotens och människa i loopen. Inte en egen delstandard.</td></tr>
+        <tr><td>SACP-IDENTITY</td><td>Agentidentitet och autentiseringsuppgifter</td><td>Delvis skriven: agentnyckel, JWKS och ett signerat mandat. BankID är en identitetsöverlämning, inte en betalning. Inte en allmän standard för autentiseringsuppgifter.</td></tr>
+        <tr><td>SACP-SETTLEMENT</td><td>Order, fakturering och avräkning</td><td>En butik som skapar en order behåller agentreferensen genom avräkning och avstämning. Detta utkast specificerar inte fakturering eller ett avräkningsnät. Referenstilläggen skapar ingen order och debiterar inget kort. Butiken förblir merchant of record.</td></tr>
+      </tbody>
+    </table>
+    <p>Paraplyet kan täcka agentidentitet och upptäckt, semantisk förståelse och kommunikation, delegering, kommersiell förhandling och inköp, betalningsauktorisation och avräkning, säkerhet och revision, samt interoperabilitet mellan plattformar. En del blir normativ först när SACP versionsätter den. Fram till dess är kartan ett förslag.</p>
+    <p>En ny styrning och standardarkitektur krävs innan något av dessa delnamn är en normativ delstandard. Att skriva kartan här skapar inte den styrningen. Den engelska texten är <a href="https://standardagentcommerceprotocol.org/architecture/#proposed-parts">Proposed parts</a>.</p>
     <h2>Referensimplementation</h2>
     <p>Tillägg till WordPress / WooCommerce som exponerar REST- och MCP-ytorna. Inte publicerat i detta utkast.</p>
     <p class="note">Återgivet från <code>docs/architecture.md</code> i LinespottingOrg/AgentHandelStandard.</p>
