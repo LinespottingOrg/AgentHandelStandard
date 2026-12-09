@@ -123,6 +123,26 @@
     </table>
     <p>Paraplyet kan täcka agentidentitet och upptäckt, semantisk förståelse och kommunikation, delegering, kommersiell förhandling och inköp, betalningsauktorisation och avräkning, säkerhet och revision, samt interoperabilitet mellan plattformar. En del blir normativ först när SACP versionsätter den. Fram till dess är kartan ett förslag.</p>
     <p>En ny styrning och standardarkitektur krävs innan något av dessa delnamn är en normativ delstandard. Att skriva kartan här skapar inte den styrningen. Den engelska texten är <a href="https://standardagentcommerceprotocol.org/architecture/#proposed-parts">Proposed parts</a>.</p>
+    <h2 id="styrd-andring">Styrd ändring</h2>
+    <p>Ett separat kontrollplan för katalogändringar som en agent föreslår visar ett mönster som detta utkast ännu inte specificerar. SACP innehåller inte den produkten, och produkten är inte en delstandard. Ett förslag kan komma via MCP. MCP förblir en extern adapter.</p>
+    <p>Mönstret har sex kanoniska tillstånd för ett katalogvärde:</p>
+    <ol class="clean">
+      <li><strong>Aktiv.</strong> Värdet som butiken publicerar nu.</li>
+      <li><strong>Granskning.</strong> Ett förslag är insläppt och väntar.</li>
+      <li><strong>Godkänd.</strong> En person, eller ett signerat mandat som täcker just denna ändring, har accepterat den.</li>
+      <li><strong>Tillämpad.</strong> Det godkända värdet skrivs till butikens system.</li>
+      <li><strong>Arkiverad.</strong> Behålls för revisionsspåret.</li>
+      <li><strong>Inaktiv.</strong> Erbjuds inte längre.</li>
+    </ol>
+    <p>Fyra grindar skrivs på varje ändring, i denna ordning:</p>
+    <ul class="clean">
+      <li><strong>Policy.</strong> Insläppt eller blockerad. Insläpp är inte godkännande.</li>
+      <li><strong>Behörighet.</strong> Väntar tills en person eller ett täckande mandat tillåter ändringen. En signatur som identifierar agenten är inte behörighet.</li>
+      <li><strong>Utförande.</strong> Inte påbörjad förrän Tillämpa. Granskning skriver inte till butikens system.</li>
+      <li><strong>Verifiering.</strong> Inte verifierad förrän en senare kontroll. Godkännande är inte verifiering.</li>
+    </ul>
+    <p>Varje ändring behåller ett revisions-id, värdet före, det föreslagna värdet, aktören och rollen. När förslaget kommer från en agent namnger proveniensen också leverantören, källan och kanalen. En produkt samlar sina ändringar. Varje ändring avgörs för sig.</p>
+    <p>Utkast 1.3.0 skiljer redan en signatur från behörighet, håller en människa i loopen och har egna kassatillstånd. Det definierar inte dessa katalogtillstånd, dessa fyra grindar eller en katalogskrivning som heter Tillämpa. Att skriva mönstret här lägger inte till något anrop och inget svarsschema. Verifieringsmärket som säljs på denna sajt är inte denna verifieringsgrind. Den engelska texten är <a href="https://standardagentcommerceprotocol.org/architecture/#governed-change">Governed change</a>.</p>
     <h2>Referensimplementation</h2>
     <p>Tillägg till WordPress / WooCommerce som exponerar REST- och MCP-ytorna. Inte publicerat i detta utkast.</p>
     <p class="note">Återgivet från <code>docs/architecture.md</code> i LinespottingOrg/AgentHandelStandard.</p>

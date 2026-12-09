@@ -51,5 +51,29 @@ The umbrella can cover agent identity and discovery, semantic understanding and 
 
 A new governance and standards architecture is required before any of these part names is a normative substandard. Recording the map here does not create that governance.
 
+## Governed change
+
+A separate control plane for agent-proposed catalog edits shows a pattern this draft does not yet specify. SACP does not include that product, and the product is not a substandard. A proposal may arrive on MCP. MCP stays an external adapter.
+
+The pattern has six canonical states for one catalog value:
+
+1. **Active.** The value the merchant publishes now.
+2. **Review.** A proposal is admitted and is waiting.
+3. **Approved.** A person, or a signed mandate that covers this exact change, has accepted it.
+4. **Applied.** The approved value is written to the merchant system.
+5. **Archived.** Kept for the audit trail.
+6. **Inactive.** No longer offered.
+
+Four gates are recorded on each change, in this order:
+
+- **Policy.** Admitted or blocked. Admission is not approval.
+- **Authority.** Pending until a person or a covering mandate allows the change. A signature that identifies the agent is not authority.
+- **Execution.** Not started until Apply. Review does not write to the merchant system.
+- **Verification.** Not verified until a later check. Approval is not verification.
+
+Each change keeps an audit id, the value before, the proposed value, the actor, and the role. When a proposal comes from an agent, provenance also names the provider, the source, and the channel. A product groups its changes. Each change is decided on its own.
+
+Draft 1.3.0 already separates a signature from authority, keeps a human in the loop, and uses its own checkout states. It does not define these catalog states, these four gates, or a catalog write called Apply. Recording the pattern here adds no operation and no response schema. The verification mark sold on this site is not this verification gate.
+
 ## Reference Implementation
 The ten shop plugins are closed software. Each one costs 5 USD and is sold only on this site. They are not in this public repository. They do not create an order and they do not charge a card.

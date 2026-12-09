@@ -7,6 +7,7 @@ What changed in each version of the Standard Agent Commerce Protocol (SACP).
 Not a new draft version. Draft 1.3.0 is unchanged.
 
 - The [architecture](https://standardagentcommerceprotocol.org/architecture/#proposed-parts) now records SACP as a proposed umbrella. The part names are a map, not normative substandards. MCP, A2A, UCP, ACP, and AP2 stay external adapters. The published long name stays Standard Agent Commerce Protocol.
+- The [governed change](https://standardagentcommerceprotocol.org/architecture/#governed-change) note records a proposed catalog pattern: six states, and the gates policy, authority, execution, and verification. Admission is not approval. Review does not write to the merchant. Approval is not verification. No new operation is added.
 
 ## 1.3.0-draft · 2026-12-05
 

@@ -124,6 +124,26 @@
     </table>
     <p>The umbrella can cover agent identity and discovery, semantic understanding and communication, delegation, commercial negotiation and procurement, payment authorization and settlement, security and audit, and cross-platform interoperability. A part becomes normative only when SACP versions it. Until then the map is a proposal.</p>
     <p>A new governance and standards architecture is required before any of these part names is a normative substandard. Recording the map here does not create that governance.</p>
+    <h2 id="governed-change">Governed change</h2>
+    <p>A separate control plane for agent-proposed catalog edits shows a pattern this draft does not yet specify. SACP does not include that product, and the product is not a substandard. A proposal may arrive on MCP. MCP stays an external adapter.</p>
+    <p>The pattern has six canonical states for one catalog value:</p>
+    <ol class="clean">
+      <li><strong>Active.</strong> The value the merchant publishes now.</li>
+      <li><strong>Review.</strong> A proposal is admitted and is waiting.</li>
+      <li><strong>Approved.</strong> A person, or a signed mandate that covers this exact change, has accepted it.</li>
+      <li><strong>Applied.</strong> The approved value is written to the merchant system.</li>
+      <li><strong>Archived.</strong> Kept for the audit trail.</li>
+      <li><strong>Inactive.</strong> No longer offered.</li>
+    </ol>
+    <p>Four gates are recorded on each change, in this order:</p>
+    <ul class="clean">
+      <li><strong>Policy.</strong> Admitted or blocked. Admission is not approval.</li>
+      <li><strong>Authority.</strong> Pending until a person or a covering mandate allows the change. A signature that identifies the agent is not authority.</li>
+      <li><strong>Execution.</strong> Not started until Apply. Review does not write to the merchant system.</li>
+      <li><strong>Verification.</strong> Not verified until a later check. Approval is not verification.</li>
+    </ul>
+    <p>Each change keeps an audit id, the value before, the proposed value, the actor, and the role. When a proposal comes from an agent, provenance also names the provider, the source, and the channel. A product groups its changes. Each change is decided on its own.</p>
+    <p>Draft 1.3.0 already separates a signature from authority, keeps a human in the loop, and uses its own checkout states. It does not define these catalog states, these four gates, or a catalog write called Apply. Recording the pattern here adds no operation and no response schema. The verification mark sold on this site is not this verification gate.</p>
     <h2>Reference implementation</h2>
     <p>The ten shop plugins are closed software. Each one costs 5 USD and is sold only on this site. They are not in this public repository. They do not create an order and they do not charge a card. See <a href="/plugins/">Plugins</a>.</p>
     <p class="note">Rendered from <code>docs/architecture.md</code> in LinespottingOrg/AgentHandelStandard.</p>
