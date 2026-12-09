@@ -11,6 +11,7 @@ Not a new draft version. Draft 1.3.0 is unchanged.
 - The same note now records field-level approval, read-back verification, product-level revert, and purchase and refund as separate decisions. A completed write is not verification. A maximum per purchase is not a total budget.
 - The same note now records member type separate from role, an account limit that caps saved agent limits, one refund per completed capture, and separate finance and legal checks. Setting a limit or approving a decision does not move money.
 - The same note now records that a role alone opens nothing, and that a supplier may propose only on assigned products and see only that supplier's own proposals. Propose, review, and approve stay separate.
+- The same note now records three permission bands, price approval only for a person, an agent with no sign-in of its own, and an automatic-approval ladder. The effective limit is the lower of the account limit and the saved agent limit. Approval does not pay.
 
 ## 1.3.0-draft · 2026-12-05
 
