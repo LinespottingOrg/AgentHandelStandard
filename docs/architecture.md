@@ -105,6 +105,8 @@ An approved purchase is not executed. Nothing is sent to a provider until Apply.
 
 Policy never applies a payment. An admitted refund still needs a person and its own Apply.
 
+After Apply starts, the purchase is still not verified. The buyer must approve at the provider before capture. That buyer step is not the approval already recorded. The authorized destination is binding. A different destination blocks capture. Applied is not verified until evidence from the provider reconciles with the approved purchase. If no payment occurred, the decision can be closed, and closing it does not record a payment.
+
 Draft 1.3.0 already says a mandate only narrows along a delegation chain, and a signed mandate may allow a bounded checkout confirm. It does not define these permission bands, an agent without its own sign-in, or this approval ladder. It does not define member types, an account limit that caps saved agent limits, one refund per capture, separate finance and legal checks, or a supplier row.
 
 Draft 1.3.0 already separates a signature from authority, keeps a human in the loop, and uses its own checkout states. It does not define these catalog states, these four gates, or a catalog write called Apply. Recording the pattern here adds no operation and no response schema. The verification mark sold on this site is not this verification gate.

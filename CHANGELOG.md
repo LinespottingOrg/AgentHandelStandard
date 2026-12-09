@@ -13,6 +13,7 @@ Not a new draft version. Draft 1.3.0 is unchanged.
 - The same note now records that a role alone opens nothing, and that a supplier may propose only on assigned products and see only that supplier's own proposals. Propose, review, and approve stay separate.
 - The same note now records three permission bands, price approval only for a person, an agent with no sign-in of its own, and an automatic-approval ladder. The effective limit is the lower of the account limit and the saved agent limit. Approval does not pay.
 - The same note now records that an approved purchase is not executed. Apply is a separate act for that exact amount and keeps the person's confirmation in the words they typed. Policy never applies a payment.
+- The same note now records that Apply started is not verified. The buyer approves at the provider before capture. The authorized destination is binding. If no payment occurred, the decision can be closed without recording a payment.
 
 ## 1.3.0-draft · 2026-12-05
 
