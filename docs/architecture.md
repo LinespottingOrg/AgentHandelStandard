@@ -89,7 +89,11 @@ A refund is tied to one completed capture. It needs a person, and it happens onc
 
 A project owner's standing and a designated administrator's standing are checked separately. Finance authority and legal authority are not the same check.
 
-Draft 1.3.0 already says a mandate only narrows along a delegation chain. It does not define member types, an account limit that caps saved agent limits, one refund per capture, or separate finance and legal checks.
+A role alone opens nothing. A member acts only on a shop or a payment account assigned to that member, and only with a permission the server grants.
+
+A supplier is a separate row. A supplier may propose only on products assigned to that supplier, and may see only that supplier's own proposals. Another role does not widen that. Propose, review, and approve stay separate on that row.
+
+Draft 1.3.0 already says a mandate only narrows along a delegation chain. It does not define member types, an account limit that caps saved agent limits, one refund per capture, separate finance and legal checks, or a supplier row.
 
 Draft 1.3.0 already separates a signature from authority, keeps a human in the loop, and uses its own checkout states. It does not define these catalog states, these four gates, or a catalog write called Apply. Recording the pattern here adds no operation and no response schema. The verification mark sold on this site is not this verification gate.
 
