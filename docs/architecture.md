@@ -73,6 +73,14 @@ Four gates are recorded on each change, in this order:
 
 Each change keeps an audit id, the value before, the proposed value, the actor, and the role. When a proposal comes from an agent, provenance also names the provider, the source, and the channel. A product groups its changes. Each change is decided on its own.
 
+One approval does not finish the product. Authority can be granted on one field while other fields on the same product stay pending. The product stays in Review. Execution stays not started.
+
+After Apply, the record keeps four values for that field: the value before, the approved value, the value written, and the value read back from the merchant. Verification passes only when the read-back matches the approved value. A completed write is not verification. Drift is a mismatch among those values.
+
+Revert is a later, authorized act on the whole product. It is not a choice of an arbitrary field from the review row. Where the merchant system supports it, an applied row can return to Active.
+
+A purchase and a refund are not catalog edits. Each is its own decision. Review waits for a person. Approved waits for a separate Apply. Applied waits for its own verification. A maximum per purchase caps that one purchase. It is not a total budget. Draft 1.3.0 already lets a standing mandate name a per-order limit. It does not define a payment subject, a purchase decision, or a refund decision.
+
 Draft 1.3.0 already separates a signature from authority, keeps a human in the loop, and uses its own checkout states. It does not define these catalog states, these four gates, or a catalog write called Apply. Recording the pattern here adds no operation and no response schema. The verification mark sold on this site is not this verification gate.
 
 ## Reference Implementation
