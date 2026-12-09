@@ -143,7 +143,13 @@ At the approved stage the only allowed act is Apply. A refund policy may cap tha
 
 A test account is not a live account. The decision records which one it is. Approval on a test account does not capture live funds.
 
-Draft 1.3.0 already says a mandate only narrows along a delegation chain, and a signed mandate may allow a bounded checkout confirm. It does not define these permission bands, an agent without its own sign-in, or this approval ladder. It does not define member types, an account limit that caps saved agent limits, one refund per capture, separate finance and legal checks, or a supplier row. It does not define a read-only overview of every shop, a refund share of one capture, or a test account distinct from a live account.
+A shops list names the stores in scope. It does not hold the products, the proposals, or the governed decisions. Opening one shop enters the store where those records live. A count on the list is not the record.
+
+Needs attention counts governed decisions by lifecycle state. A product queue counts products whose stage is review, approve, or apply. Those are different objects. The two counts are not expected to match, and they are not added together.
+
+Drift can be named for products outside the active catalog, when the merchant record differs from the control record. That drift is not a failed Apply, and it is not zero. A last-sync time is the time the store was read. It is not verification. Connecting a store is a separate act. It is not a catalog change and it is not Apply.
+
+Draft 1.3.0 already says a mandate only narrows along a delegation chain, and a signed mandate may allow a bounded checkout confirm. It does not define these permission bands, an agent without its own sign-in, or this approval ladder. It does not define member types, an account limit that caps saved agent limits, one refund per capture, separate finance and legal checks, or a supplier row. It does not define a read-only overview of every shop, a refund share of one capture, or a test account distinct from a live account. It does not define a shops list, a product queue distinct from governed decisions, or drift outside the active catalog.
 
 Draft 1.3.0 already separates a signature from authority, keeps a human in the loop, and uses its own checkout states. It does not define these catalog states, these four gates, or a catalog write called Apply. Recording the pattern here adds no operation and no response schema. The verification mark sold on this site is not this verification gate.
 
