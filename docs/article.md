@@ -22,7 +22,7 @@ Each shop speaks its own private API today. An agent that learns one dialect can
 
 ## This is a draft
 
-This document is not an ISO standard. A New Work Item proposal for SIS and ISO/TC 321 is written in this repository. It has not been submitted, and ISO has not adopted it. Three discovery names are still in use, and they are not unified. The OpenAPI document defines the calls with request and response schemas. The REST profile is a draft too. English is the language of the rules.
+This document is not an ISO standard. A New Work Item proposal for SIS and ISO/TC 321 is written in this repository. LineSpotting AB remains the author. SACP has been proposed as a New Work Item to ISO/TC 321 via SIS. It is an open draft and not an ISO standard. ISO has not adopted it. Three discovery names are still in use, and they are not unified. The OpenAPI document defines the calls with request and response schemas. The REST profile is a draft too. English is the language of the rules.
 
 ## The future this draft is for
 
