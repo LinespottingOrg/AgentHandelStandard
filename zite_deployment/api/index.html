@@ -35,14 +35,14 @@
 <meta name="theme-color" content="#163A5F">
 <link rel="stylesheet" href="/css/site.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://standardagentcommerceprotocol.org/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg"]},{"@type":"WebSite","@id":"https://standardagentcommerceprotocol.org/#website","name":"Standard Agent Commerce Protocol","alternateName":["SACP","Agenthandelstandard"],"url":"https://standardagentcommerceprotocol.org/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://standardagentcommerceprotocol.org/api/#article","headline":"REST profile","name":"SACP REST profile","description":"The SACP REST profile 1.3.0-draft: transport, versioning, request signatures (RFC 9421), idempotency, problem+json errors with a code registry, pagination, rate limits, ETag concurrency, signed webhooks and conformance levels. An OpenAPI 3.1 document is published.","url":"https://standardagentcommerceprotocol.org/api/","inLanguage":"en","datePublished":"2026-12-05","dateModified":"2026-12-05","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://standardagentcommerceprotocol.org/og.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://standardagentcommerceprotocol.org/#website"}}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does an agent authenticate to a SACP shop?","acceptedAnswer":{"@type":"Answer","text":"With HTTP Message Signatures (RFC 9421) or mutual TLS. Every checkout call is signed over the method, the target URI, the body digest, the agent id and the idempotency key, with a window of at most 300 seconds and a one-time nonce. The key thumbprint must match the mandate. A valid signature identifies the agent. It is never authority to commit."}},{"@type":"Question","name":"How does SACP stop a retry from buying twice?","acceptedAnswer":{"@type":"Answer","text":"Every state-changing POST carries an Idempotency-Key. The shop stores the first answer and returns it again, with Idempotent-Replayed: true, for the same key and request. A different request with the same key gets 422 idempotency_key_reuse, and a request that is still running gets 409 idempotency_in_progress. A checkout also commits at most once."}},{"@type":"Question","name":"What error format does SACP use?","acceptedAnswer":{"@type":"Answer","text":"RFC 9457 problem+json. Every error has type, title, status and a stable code from the SACP error registry, for example terms_changed, approval_required, rate_limited or precondition_failed. The type is a URL on this site that explains the code. The registry is at /api/#error-registry and /files/sacp-error-registry.json."}},{"@type":"Question","name":"What happens if the price changes between prepare and confirm?","acceptedAnswer":{"@type":"Answer","text":"Two checks run. If-Match with the checkout ETag catches a checkout that changed after it was read (412 precondition_failed). The terms_hash in the confirm body is compared with a fresh quote and catches a changed price (409 terms_changed with a diff). Under the default tolerance of zero any price increase is material, and nothing is committed."}},{"@type":"Question","name":"Is there an OpenAPI document for SACP?","acceptedAnswer":{"@type":"Answer","text":"Yes. SACP 1.3.0-draft publishes an OpenAPI 3.1 document at /openapi.yaml and /openapi.json with request and response schemas, security schemes, error responses, and webhooks. It passes redocly lint with no warnings. The human-readable REST profile is at /api/."}},{"@type":"Question","name":"What are the SACP REST conformance levels?","acceptedAnswer":{"@type":"Answer","text":"rest-core is shopping: TLS, versioning, problem+json, formats, pagination and rate limits. rest-checkout adds signatures, idempotency, ETag with If-Match, the checkout resource and the terms re-check at confirm. rest-enterprise adds signatures or mutual TLS on every call, signed webhooks, key rotation rules, audit ids and the optional autonomous confirm call. A shop declares its level in extensions.rest.level."}},{"@type":"Question","name":"What is the SACP agent reference and why must a shop keep it?","acceptedAnswer":{"@type":"Answer","text":"The agent reference is key_id, mandate_id and checkout_id, plus a compact ref string. Every checkout answer, order and webhook event must carry it, and the shop must persist it through settlement and reconciliation. It lets a merchant, a PSP or an auditor tie an order to the exact agent key and mandate."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does an agent authenticate to a SACP shop?","acceptedAnswer":{"@type":"Answer","text":"With HTTP Message Signatures (RFC 9421) or mutual TLS. Every checkout call is signed over the method, the target URI, the body digest, the agent id and the idempotency key, with a window of at most 300 seconds and a one-time nonce. The key thumbprint must match the mandate. A valid signature identifies the agent. It is never authority to commit."}},{"@type":"Question","name":"How does SACP stop a retry from buying twice?","acceptedAnswer":{"@type":"Answer","text":"Every state-changing POST carries an Idempotency-Key. The shop stores the first answer and returns it again, with Idempotent-Replayed: true, for the same key and request. A different request with the same key gets 422 idempotency_key_reuse, and a request that is still running gets 409 idempotency_in_progress. A checkout also commits at most once."}},{"@type":"Question","name":"What error format does SACP use?","acceptedAnswer":{"@type":"Answer","text":"RFC 9457 problem+json. Every error has type, title, status and a stable code from the SACP error registry, for example terms_changed, approval_required, rate_limited or precondition_failed. The type is a URL on this site that explains the code. The registry is at /api/#error-registry and /files/sacp-error-registry.json."}},{"@type":"Question","name":"What happens if the price changes between prepare and confirm?","acceptedAnswer":{"@type":"Answer","text":"Two checks run. If-Match with the checkout ETag catches a checkout that changed after it was read (412 precondition_failed). The terms_hash in the confirm body is compared with a fresh quote and catches a changed price (409 terms_changed with a diff). Under the default tolerance of zero any price increase is material, and nothing is committed."}},{"@type":"Question","name":"Is there an OpenAPI document for SACP?","acceptedAnswer":{"@type":"Answer","text":"Yes. SACP 1.4.0-draft publishes an OpenAPI 3.1 document at /openapi.yaml and /openapi.json with request and response schemas, security schemes, error responses, and webhooks. It passes redocly lint with no warnings. The human-readable REST profile is at /api/."}},{"@type":"Question","name":"What are the SACP REST conformance levels?","acceptedAnswer":{"@type":"Answer","text":"rest-core is shopping: TLS, versioning, problem+json, formats, pagination and rate limits. rest-checkout adds signatures, idempotency, ETag with If-Match, the checkout resource and the terms re-check at confirm. rest-enterprise adds signatures or mutual TLS on every call, signed webhooks, key rotation rules, audit ids and the optional autonomous confirm call. A shop declares its level in extensions.rest.level."}},{"@type":"Question","name":"What is the SACP agent reference and why must a shop keep it?","acceptedAnswer":{"@type":"Answer","text":"The agent reference is key_id, mandate_id and checkout_id, plus a compact ref string. Every checkout answer, order and webhook event must carry it, and the shop must persist it through settlement and reconciliation. It lets a merchant, a PSP or an auditor tie an order to the exact agent key and mandate."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>SACP</a>
   <div class="top-meta">
-    <span class="draft">SACP · 1.3.0-draft</span>
+    <span class="draft">SACP · 1.4.0-draft</span>
     <nav class="langs" aria-label="Language">
       <a href="/api/" lang="en" hreflang="en" aria-current="page">English</a>
       <a href="https://agenthandelstandard.se/sv/api/" lang="sv" hreflang="sv">Svenska</a>
@@ -78,7 +78,7 @@
     <p>The profile is new in 1.3.0-draft. It is additive. A shop advertises it with the capability <code>rest.profile</code> and the extension <code>extensions.rest</code> in its discovery document. A shop that does not advertise it keeps the 1.0.0, 1.1.0 and 1.2.0 behaviour. Nothing in the earlier layers is removed.</p>
     <p>The machine-readable form is an OpenAPI 3.1 document: <a href="/openapi.yaml"><code>/openapi.yaml</code></a> and <a href="/openapi.json"><code>/openapi.json</code></a>. The request and response bodies are JSON Schemas under <a href="/schemas/rest.schema.json"><code>/schemas/</code></a>. This page is the human-readable rules. If the page and the OpenAPI document disagree, report it. The page is normative for behaviour, the schemas for the shape of bodies.</p>
     <ul class="clean">
-      <li>Scope: the seven calls of 1.0.0 (discovery, catalog search, product, shipping quote, negotiation, item collection, checkout prepare) plus three checkout calls: <code>GET /checkout/{checkout_id}</code>, <code>POST /checkout/{checkout_id}/confirm</code> and <code>POST /checkout/{checkout_id}/cancel</code>, plus the optional goods-return request <code>POST /returns</code>.</li>
+      <li>Scope: the seven calls of 1.0.0 (discovery, catalog search, product, shipping quote, negotiation, item collection, checkout prepare) plus three checkout calls: <code>GET /checkout/{checkout_id}</code>, <code>POST /checkout/{checkout_id}/confirm</code> and <code>POST /checkout/{checkout_id}/cancel</code>, plus the optional goods-return request <code>POST /returns</code>, plus the optional reads <code>GET /payments/disputes</code> and <code>GET /payments/disputes/{dispute_id}</code> when the shop advertises <code>payments.disputes</code>.</li>
       <li>Confirm is optional. It exists only for autonomous checkout (<a href="/phases/">1.2.0</a>), level <code>rest-enterprise</code>, and only when the shop advertises <code>checkout.autonomous</code>. In <code>human_handoff</code> a person confirms with the merchant, and the agent reads the result with GET or a webhook.</li>
       <li>The profile does not change who pays and who is merchant of record. The call carries no card number and no private key.</li>
     </ul>
@@ -150,6 +150,7 @@
         <tr><td><code id="err-autonomous_not_offered">autonomous_not_offered</code></td><td>403</td><td>Autonomous checkout not offered</td><td>no</td><td>checkout_mode is autonomous and the shop does not advertise checkout.autonomous.</td><td>1.2.0</td></tr>
         <tr><td><code id="err-not_found">not_found</code></td><td>404</td><td>Not found</td><td>no</td><td>The product, collection or checkout does not exist, or the caller may not see it.</td><td>1.3.0</td></tr>
         <tr><td><code id="err-terms_changed">terms_changed</code></td><td>409</td><td>Terms changed</td><td>no</td><td>A material change voided the approval. No handoff is issued and nothing is confirmed. The body carries the diff and the current terms.</td><td>1.1.0</td></tr>
+        <tr><td><code id="err-rate_changed">rate_changed</code></td><td>409</td><td>Rate changed</td><td>no</td><td>The live FX or crypto rate moved outside slippage_tolerance_bps. No handoff is issued and nothing is confirmed. The body names the bound rate, the live rate and the slippage.</td><td>1.4.0</td></tr>
         <tr><td><code id="err-idempotency_in_progress">idempotency_in_progress</code></td><td>409</td><td>Idempotency in progress</td><td>yes</td><td>A request with the same Idempotency-Key is still running. Retry after Retry-After.</td><td>1.3.0</td></tr>
         <tr><td><code id="err-checkout_state_conflict">checkout_state_conflict</code></td><td>409</td><td>Checkout state conflict</td><td>no</td><td>The checkout is in a state that does not allow this call. Example: confirm on a human_handoff checkout.</td><td>1.3.0</td></tr>
         <tr><td><code id="err-checkout_expired">checkout_expired</code></td><td>410</td><td>Checkout expired</td><td>no</td><td>The prepared checkout passed expires_at. Prepare a new one.</td><td>1.3.0</td></tr>
@@ -192,15 +193,17 @@
     <table>
       <thead><tr><th scope="col">Status</th><th scope="col">Meaning</th><th scope="col">Next</th></tr></thead>
       <tbody>
-        <tr><td><code>awaiting_human</code></td><td>human_handoff. The handoff URL is issued. A person completes it with the merchant.</td><td><code>confirmed</code>, <code>expired</code>, <code>cancelled</code>, <code>failed</code></td></tr>
+        <tr><td><code>awaiting_human</code></td><td>human_handoff. The handoff URL is issued. A person completes it with the merchant.</td><td><code>confirmed</code>, <code>abandoned</code>, <code>expired</code>, <code>cancelled</code>, <code>failed</code></td></tr>
         <tr><td><code>ready_to_confirm</code></td><td>autonomous. The terms are bound. The agent may call confirm.</td><td><code>confirmed</code>, <code>expired</code>, <code>cancelled</code>, <code>failed</code></td></tr>
-        <tr><td><code>confirmed</code></td><td>An order exists (<code>order.order_id</code>). Terminal.</td><td>—</td></tr>
-        <tr><td><code>expired</code>, <code>cancelled</code>, <code>failed</code></td><td>Terminal. Nothing was charged by this checkout.</td><td>—</td></tr>
+        <tr><td><code>confirmed</code></td><td>An order exists (<code>order.order_id</code>). This is the successful completion of the checkout. The everyday word “completed” means <code>confirmed</code>. There is no <code>completed</code> alias. Terminal. A later settlement failure is a <a href="#disputes">dispute</a>, not a change of this state.</td><td>—</td></tr>
+        <tr><td><code>abandoned</code></td><td>Terminal. Reachable only from <code>awaiting_human</code>. The person left the handoff and did not cancel. The shop may set it on an idle timeout no later than <code>expires_at</code>, or on an explicit abandon. Nothing was charged by this checkout.</td><td>—</td></tr>
+        <tr><td><code>expired</code>, <code>cancelled</code>, <code>failed</code></td><td>Terminal. Nothing was charged by this checkout. <code>cancelled</code> is an explicit cancel. <code>expired</code> is the validity window. <code>failed</code> is a checkout that never confirmed.</td><td>—</td></tr>
       </tbody>
     </table>
     <ul class="clean">
       <li><code>checkout_id</code> MUST be unguessable (at least 128 bits of randomness) and bound to the agent that created it. Another agent asking for it gets 404 <code>not_found</code>, not 403.</li>
       <li><code>expires_at</code> is never later than <code>valid_until</code> of the terms snapshot. After it the checkout answers 410 <code>checkout_expired</code> on confirm and shows <code>expired</code> on GET.</li>
+      <li>The <code>handoff</code> object carries <code>expires_at</code> at that same instant, and <code>status_url</code>, which is the absolute URL of <code>GET /checkout/{checkout_id}</code>.</li>
       <li>The confirm answer carries <code>authority_check</code> with <code>audit_event_id</code> when a mandate was checked, so that the <a href="/authority/">audit trail</a> and the order can be joined.</li>
     </ul>
     <h2 id="returns">The goods-return request</h2>
@@ -213,8 +216,33 @@
       <li>The call does not refund money, does not change the checkout, and does not decide a statutory right of withdrawal. A reason on the line is not a requirement of that right, and the call does not say the right was exercised.</li>
       <li>One request per call. The same <code>Idempotency-Key</code> and the same body return the stored answer. A later, different request about the same line is the shop's own decision. It is not a second refund.</li>
       <li>The call is a checkout-phase call. It MUST be signed (RFC 9421 or mutual TLS) and MUST carry <code>Idempotency-Key</code>. <code>agent_phase</code> MUST be <code>checkout</code>. A shop that has no such checkout for this agent answers 404 <code>not_found</code>. A shop MAY answer 409 <code>checkout_state_conflict</code> when the checkout is not a completed purchase. That refusal is not a refund.</li>
-      <li>The answer carries <code>agent_reference</code>, set once. Keeping that reference is not a refund operation. A money refund, one refund per capture, and a refund share of one capture remain undefined.</li>
+      <li>The answer carries <code>agent_reference</code>, set once. Keeping that reference is not a refund operation. A money refund is the <a href="#disputes">dispute resource</a>. One refund per capture and a refund share of one capture remain outside this profile.</li>
     </ul>
+    <h2 id="split-payments">Split payments</h2>
+    <p>A shop that advertises <code>checkout.split_payments</code> accepts <code>payment_splits[]</code> on <code>POST /checkout/prepare</code> and returns them on the checkout. Each entry names a payer by an identifier or a role, an amount and currency, a handoff method, whether the split is required, and a status. It may carry its own handoff URL. The payer object is not a card number, not an account number and not a private key.</p>
+    <ul class="clean">
+      <li>The amounts of the required splits MUST equal the settlement total of the bound terms.</li>
+      <li>The checkout MUST NOT become <code>confirmed</code> until every required split is <code>complete</code>.</li>
+      <li>If a required split expires, is abandoned or fails, and the shop does not advertise <code>checkout.partial_capture</code>, the checkout moves to <code>failed</code>. No silent partial capture is implied. Money that already moved at a PSP is a refund on the dispute resource.</li>
+      <li>If the shop advertises <code>checkout.partial_capture</code>, a failed split does not by itself confirm the others. Confirmation still waits for every split that remains required.</li>
+      <li>When <code>authority.mandate</code> is advertised, the mandate check applies to each payer who is committing funds.</li>
+    </ul>
+    <p>Example: <a href="/files/example-checkout-split.json"><code>example-checkout-split.json</code></a>. The two required amounts, 1000.00 and 349.00 SEK, sum to the settlement total 1349.00. The checkout stays <code>awaiting_human</code> while one split is still open.</p>
+    <h2 id="disputes">Disputes and refunds</h2>
+    <p>A shop that advertises <code>payments.disputes</code> exposes <code>GET /payments/disputes</code> and <code>GET /payments/disputes/{dispute_id}</code>. One resource covers a refund, a chargeback or another dispute. <code>dispute_id</code> is stable. A refund is <code>type: refund</code> and uses that same id. Schema: <a href="/schemas/payment-dispute.schema.json"><code>payment-dispute.schema.json</code></a>.</p>
+    <table>
+      <thead><tr><th scope="col">Member</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>dispute_id</code></td><td>Stable identifier.</td></tr>
+        <tr><td><code>type</code></td><td><code>refund</code>, <code>chargeback</code> or <code>dispute</code>.</td></tr>
+        <tr><td><code>status</code></td><td><code>open</code>, <code>won</code>, <code>lost</code>, <code>refunded</code> or <code>cancelled</code>.</td></tr>
+        <tr><td><code>amount</code></td><td>Money object in the settlement currency.</td></tr>
+        <tr><td><code>order_id</code>, <code>agent_reference</code></td><td>The order and the unchanged agent reference (<code>C-5</code>).</td></tr>
+        <tr><td><code>psp_reference</code></td><td>Optional. The PSP's own reference. Not a card number.</td></tr>
+        <tr><td><code>opened_at</code>, <code>reason</code>, <code>resolved_at</code></td><td>When it opened, an optional reason, and when it closed.</td></tr>
+      </tbody>
+    </table>
+    <p>The agent polls. A shop that offers webhooks may also send <code>dispute.opened</code>, <code>dispute.updated</code> and <code>refund.created</code>, signed with the same webhook rules. The API carries no card number and no private key.</p>
     <h2 id="formats">Formats</h2>
     <table>
       <thead><tr><th scope="col">Kind</th><th scope="col">Format</th><th scope="col">Example</th></tr></thead>
@@ -251,7 +279,7 @@
       <li>It holds no secret and no personal data. It is the same on a replayed idempotent answer.</li>
     </ul>
     <h2 id="webhooks">Webhooks</h2>
-    <p>Webhooks are optional (<code>webhooks: true</code> in discovery). The agent gives a <code>webhook</code> object in <code>POST /checkout/prepare</code>: an HTTPS <code>url</code> and the <code>events</code> it wants: <code>checkout.confirmed</code>, <code>checkout.expired</code>, <code>checkout.cancelled</code>, <code>checkout.failed</code>. The body is the event envelope <code>WebhookEvent</code> of <a href="/schemas/rest.schema.json"><code>rest.schema.json</code></a> with the checkout resource.</p>
+    <p>Webhooks are optional (<code>webhooks: true</code> in discovery). The agent gives a <code>webhook</code> object in <code>POST /checkout/prepare</code>: an HTTPS <code>url</code> and the <code>events</code> it wants: <code>checkout.confirmed</code>, <code>checkout.abandoned</code>, <code>checkout.expired</code>, <code>checkout.cancelled</code>, <code>checkout.failed</code>, and, when the shop advertises <code>payments.disputes</code>, <code>dispute.opened</code>, <code>dispute.updated</code> and <code>refund.created</code>. The body is the event envelope <code>WebhookEvent</code> of <a href="/schemas/rest.schema.json"><code>rest.schema.json</code></a>.</p>
     <ul class="clean">
       <li>The shop MUST sign each delivery with RFC 9421 using a key from its <code>jwks_uri</code>: covered <code>@method</code>, <code>@target-uri</code>, <code>content-type</code>, <code>content-digest</code>, <code>sacp-webhook-id</code>; <code>tag="sacp-webhook-1"</code>; the same 300 second window. The receiver MUST verify the signature and the digest before it reads the body.</li>
       <li>Delivery is at least once. <code>SACP-Webhook-Id</code> equals the event <code>id</code>. The receiver MUST deduplicate on it and MUST answer 2xx within 10 seconds. Order is not guaranteed: compare <code>created</code> or read the checkout with GET.</li>
@@ -323,7 +351,10 @@
         <tr><td><code>C-2</code></td><td>checkout</td><td>MUST</td><td>Re-quote at confirm and compare with terms_hash. 409 terms_changed outside the tolerance.</td></tr>
         <tr><td><code>C-3</code></td><td>checkout</td><td>MUST</td><td>Commit at most once per checkout and never after expires_at. Never change price, tax or shipping silently.</td></tr>
         <tr><td><code>C-4</code></td><td>checkout</td><td>MUST</td><td>Make checkout_id unguessable and bound to the creating agent. Answer 404 for a foreign id.</td></tr>
-        <tr><td><code>C-5</code></td><td>checkout</td><td>MUST</td><td>Put agent_reference on every checkout answer, order and webhook event, and keep it unchanged through settlement and reconciliation.</td></tr>
+        <tr><td><code>C-5</code></td><td>checkout</td><td>MUST</td><td>Put agent_reference on every checkout answer, order, dispute, refund and webhook event, and keep it unchanged through settlement, refunds and reconciliation.</td></tr>
+        <tr><td><code>C-7</code></td><td>checkout</td><td>MUST</td><td>If human handoff is offered: put expires_at and status_url on the handoff object. expires_at equals the checkout expiry.</td></tr>
+        <tr><td><code>C-8</code></td><td>checkout</td><td>MUST</td><td>If checkout.split_payments is advertised: require the split amounts to equal the settlement total, and do not confirm until every required split is complete.</td></tr>
+        <tr><td><code>C-9</code></td><td>checkout</td><td>MUST</td><td>If payments.disputes is advertised: link each refund and dispute to order_id and the unchanged agent_reference. Carry no card number and no private key.</td></tr>
         <tr><td><code>W-1</code></td><td>checkout</td><td>MUST</td><td>If webhooks are offered: sign each delivery, https only, no redirects, address checks, retry schedule, event id for deduplication.</td></tr>
         <tr><td><code>X-1</code></td><td>enterprise</td><td>MUST</td><td>Require a signature or mutual TLS on every call, shopping included.</td></tr>
         <tr><td><code>X-2</code></td><td>enterprise</td><td>MUST</td><td>Offer signed webhooks, and keep a replaced key in the directory for at least max_validity_seconds plus retention.</td></tr>
@@ -445,7 +476,8 @@ RateLimit: "checkout";r=9;t=58
   "handoff": {
     "type": "swish",
     "url": "https://shop.example.se/pay/co_7f3a91",
-    "expires_at": "2026-12-04T09:15:00Z"
+    "expires_at": "2026-12-04T09:15:00Z",
+    "status_url": "https://shop.example.se/wp-json/agent-commerce/v1/checkout/co_7f3a91"
   },
   "terms_check": {
     "status": "match",
@@ -732,7 +764,9 @@ Signature: sacpwh=:KJGBvPCfASnL2ZgnBUNSzkqZnaSEX0QQD5HulDouZg9RboorQ9FNM3BtZxJYP
     "authority.mandate",
     "agent.lane",
     "rest.profile",
-    "returns.create"
+    "returns.create",
+    "checkout.split_payments",
+    "payments.disputes"
   ],
   "endpoints": {
     "catalog_search": "/wp-json/agent-commerce/v1/catalog/search",
@@ -744,11 +778,13 @@ Signature: sacpwh=:KJGBvPCfASnL2ZgnBUNSzkqZnaSEX0QQD5HulDouZg9RboorQ9FNM3BtZxJYP
     "checkout_status": "/wp-json/agent-commerce/v1/checkout/{checkout_id}",
     "checkout_cancel": "/wp-json/agent-commerce/v1/checkout/{checkout_id}/cancel",
     "returns_create": "/wp-json/agent-commerce/v1/returns",
+    "disputes": "/wp-json/agent-commerce/v1/payments/disputes",
+    "dispute": "/wp-json/agent-commerce/v1/payments/disputes/{dispute_id}",
     "jwks": "/.well-known/jwks.json"
   },
   "extensions": {
     "rest": {
-      "profile": "1.3",
+      "profile": "1.4",
       "level": "rest-checkout",
       "versions": [
         "1"
@@ -797,7 +833,7 @@ Signature: sacpwh=:KJGBvPCfASnL2ZgnBUNSzkqZnaSEX0QQD5HulDouZg9RboorQ9FNM3BtZxJYP
     <h3 id="price-change-prepare-confirm">What happens if the price changes between prepare and confirm?</h3>
     <p>Two checks run. If-Match with the checkout ETag catches a checkout that changed after it was read (412 precondition_failed). The terms_hash in the confirm body is compared with a fresh quote and catches a changed price (409 terms_changed with a diff). Under the default tolerance of zero any price increase is material, and nothing is committed.</p>
     <h3 id="openapi-document">Is there an OpenAPI document for SACP?</h3>
-    <p>Yes. SACP 1.3.0-draft publishes an OpenAPI 3.1 document at /openapi.yaml and /openapi.json with request and response schemas, security schemes, error responses, and webhooks. It passes redocly lint with no warnings. The human-readable REST profile is at /api/.</p>
+    <p>Yes. SACP 1.4.0-draft publishes an OpenAPI 3.1 document at /openapi.yaml and /openapi.json with request and response schemas, security schemes, error responses, and webhooks. It passes redocly lint with no warnings. The human-readable REST profile is at /api/.</p>
     <h3 id="rest-conformance-levels">What are the SACP REST conformance levels?</h3>
     <p>rest-core is shopping: TLS, versioning, problem+json, formats, pagination and rate limits. rest-checkout adds signatures, idempotency, ETag with If-Match, the checkout resource and the terms re-check at confirm. rest-enterprise adds signatures or mutual TLS on every call, signed webhooks, key rotation rules, audit ids and the optional autonomous confirm call. A shop declares its level in extensions.rest.level.</p>
     <h3 id="agent-reference-audit">What is the SACP agent reference and why must a shop keep it?</h3>

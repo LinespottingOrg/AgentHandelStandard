@@ -41,7 +41,7 @@
 <header class="top">
   <a class="brand" href="/sv/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Agenthandelstandard</a>
   <div class="top-meta">
-    <span class="draft">SACP · 1.3.0-draft</span>
+    <span class="draft">SACP · 1.4.0-draft</span>
     <nav class="langs" aria-label="Språk">
       <a href="https://standardagentcommerceprotocol.org/changelog/" lang="en" hreflang="en">English</a>
       <a href="/sv/changelog/" lang="sv" hreflang="sv" aria-current="page">Svenska</a>
@@ -72,6 +72,16 @@
     <p class="kicker">Dokument 11</p>
     <h1>Ändringslogg</h1>
     <p class="lede">Vad som ändrats i varje version.</p>
+    <h2 id="v1-4-0">1.4.0-draft · 2026-12-10</h2>
+    <p>Mindre version. Bara tillägg. En butik som inte annonserar de nya förmågorna fungerar som i 1.3.0. Inget är borttaget. Öppet utkast. Inte en ISO-standard. LineSpotting AB förblir författare. Den engelska texten på <a href="https://standardagentcommerceprotocol.org/changelog/">changelog</a> gäller.</p>
+    <ul class="clean">
+      <li>Skexemplet har nu <code>settlement_currency</code>. Signaturtestvektorn <code>example-signed-request.json</code> är kvar som 1.3.0-kroppen.</li>
+      <li>Varje bunden offert anger <code>settlement_currency</code>. När den skiljer sig från offertens <code>currency</code>, eller när avräkning sker i en kryptoasset, bär ögonblicksbilden en <code>fx</code>-kurs med källa, tidsstämpel och <code>slippage_tolerance_bps</code> (standard 0). Utanför toleransen är svaret 409 <code>rate_changed</code>. Ett byte av valutakod tolereras aldrig.</li>
+      <li>Tillagt tillståndet <code>abandoned</code>, bara från <code>awaiting_human</code>. Det är inte <code>cancelled</code> och inte <code>expired</code>. Ordet “completed” betyder <code>confirmed</code>. Det finns inget alias <code>completed</code>. En senare avräkning som misslyckas är en tvist, inte ett nytt kassatillstånd. Webhook <code>checkout.abandoned</code>. Objektet <code>handoff</code> bär <code>expires_at</code> och <code>status_url</code>.</li>
+      <li>Tillagt delad betalning (<code>checkout.split_payments</code>). <code>payment_splits[]</code> tas emot på <code>POST /checkout/prepare</code> och returneras på kassaresursen. Beloppen summerar till avräkningssumman. Kassan blir inte <code>confirmed</code> förrän varje obligatorisk del är klar.</li>
+      <li>Tillagt återbetalningar och tvister (<code>payments.disputes</code>). <code>GET /payments/disputes</code> och <code>GET /payments/disputes/{dispute_id}</code> bär <code>order_id</code> och oförändrad <code>agent_reference</code>. Valfria webhooks <code>dispute.opened</code>, <code>dispute.updated</code> och <code>refund.created</code>. Inget kortnummer och ingen privat nyckel.</li>
+      <li>Varureturen <code>POST /returns</code> finns kvar. Den återbetalar fortfarande inte pengar. En pengaråterbetalning är tvistresursen.</li>
+    </ul>
     <h2 id="site-2026-12-09">Sajtnotis · 2026-12-09</h2>
     <p>Inget nytt versionsnummer. Detta datum fick det levande utkastet 1.3.0 ett tillagt anrop. Den frysta ögonblicksbilden skrivs inte om.</p>
     <ul class="clean">

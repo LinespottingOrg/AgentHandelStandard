@@ -124,6 +124,10 @@ The endpoints are the same as the canonical file. There is no `catalog_product` 
 
 JSON cannot carry a comment. This file does not add a `_note` key. That status is recorded only in this document, not in the canonical example.
 
+### What if the settlement rate moves before checkout?
+
+The bound quote states settlement_currency. When that differs from the quote currency, the snapshot carries an fx rate, a source, a timestamp and slippage_tolerance_bps. The default is 0 basis points, so any adverse move is material unless the principal set a tolerance. The shop answers 409 rate_changed, issues no handoff, and the buyer must approve the new terms. A change of the currency code is never tolerated. See approved terms.
+
 ### What if the price changes before checkout?
 
 The approval is void. The shop re-quotes at checkout and compares the result with the approved terms. Under the default tolerance of zero, any price increase returns 409 terms_changed with a diff and issues no handoff URL. The customer must approve the new terms.

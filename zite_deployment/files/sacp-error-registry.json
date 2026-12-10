@@ -1,6 +1,6 @@
 {
-  "$comment": "SACP error code registry. Machine-readable copy of the table at https://standardagentcommerceprotocol.org/api/#error-registry. Version 1.3.0-draft.",
-  "version": "1.3.0-draft",
+  "$comment": "SACP error code registry. Machine-readable copy of the table at https://standardagentcommerceprotocol.org/api/#error-registry. Version 1.4.0-draft.",
+  "version": "1.4.0-draft",
   "media_type": "application/problem+json",
   "codes": [
     {
@@ -128,6 +128,15 @@
       "retryable": false,
       "description": "A material change voided the approval. No handoff is issued and nothing is confirmed. The body carries the diff and the current terms.",
       "since": "1.1.0"
+    },
+    {
+      "code": "rate_changed",
+      "status": 409,
+      "title": "Rate changed",
+      "type": "https://standardagentcommerceprotocol.org/api/#err-rate_changed",
+      "retryable": false,
+      "description": "The live FX or crypto rate moved outside slippage_tolerance_bps. No handoff is issued and nothing is confirmed. The body names the bound rate, the live rate and the slippage.",
+      "since": "1.4.0"
     },
     {
       "code": "idempotency_in_progress",

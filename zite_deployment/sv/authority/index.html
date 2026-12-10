@@ -42,7 +42,7 @@
 <header class="top">
   <a class="brand" href="/sv/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Agenthandelstandard</a>
   <div class="top-meta">
-    <span class="draft">SACP · 1.3.0-draft</span>
+    <span class="draft">SACP · 1.4.0-draft</span>
     <nav class="langs" aria-label="Språk">
       <a href="https://standardagentcommerceprotocol.org/authority/" lang="en" hreflang="en">English</a>
       <a href="/phases/">Shopping and checkout</a>
@@ -78,6 +78,25 @@
     <h2 id="capability-authority">Förmåga är inte behörighet</h2>
     <p><strong>Förmåga</strong> är teknisk: agenten har en nyckel eller token och kan anropa <code>/checkout/prepare</code>. <strong>Behörighet</strong> är organisatorisk: någon som får förbinda köparen har tillåtit just den här agenten att göra den här sortens köp, upp till det här beloppet, hos de här säljarna, under den här tiden. En överlämning till kassan bekräftar betalning. Företagsinköp kräver också godkännanderegler, delegerad behörighet, genomförande som följer policyn och bevis efteråt.</p>
     <p>En butik får aldrig behandla en giltig API-nyckel, OAuth-token eller session som behörighet. Tillagt i <code>1.1.0-draft</code>. Fälten är valfria och en butik annonserar stöd i upptäcktsdokumentet som <code>authority.mandate</code>.</p>
+    <p>Utgiftstak ligger kvar i <code>limits</code> och i fälten för stående policy. Den här sidan definierar inte ett andra mandat.</p>
+    <h2 id="merchant-checklist">Handlarens kontrollista</h2>
+    <p>En butik som annonserar <code>authority.mandate</code> kontrollerar dessa punkter vid prepare och igen vid genomförande. Tillagd som läshjälp i <code>1.4.0-draft</code>. Kontrollerna själva är lagret från 1.1.0.</p>
+    <ol>
+      <li>En nyckel som kan anropa API:et är förmåga. Den är inte behörighet.</li>
+      <li>Verifiera mandatets JWS, avvisa <code>none</code> och HMAC, och slå upp <code>kid</code> i en betrodd utfärdares JWKS.</li>
+      <li>Kontrollera <code>validity</code> och en färsk återkallelse-status.</li>
+      <li>Kontrollera att signaturnyckelns tumavtryck är lika med <code>agent.key_thumbprint</code>.</li>
+      <li>Kontrollera omfattningen. <code>scope.currencies</code> bedöms mot <code>settlement_currency</code> när villkorens ögonblicksbild har en, och mot <code>currency</code> när avräkning inte angavs.</li>
+      <li>Kontrollera <code>limits.per_transaction</code> och <code>limits.per_period[]</code>. Hitta inte på ett parallellt gränsfält.</li>
+      <li>Om en tröskel gäller, kräv ett godkännande bundet till den här <code>terms_hash</code>.</li>
+      <li>Svara 200 <code>covered</code>, 428 <code>approval_required</code> eller 403 <code>authority_denied</code>.</li>
+    </ol>
+    <h2 id="covered-versus-denied">Täckt mot avvisad</h2>
+    <p>Samma skor, total 1349.00 SEK, avräkningsvaluta SEK.</p>
+    <ul class="clean">
+      <li>Täckt. Mandatet tillåter handlaren, valuta SEK och <code>per_transaction</code> 5000.00 SEK. Ingen tröskel passeras. Butiken svarar 200 med <code>authority_check.status: "covered"</code>.</li>
+      <li>Avvisad. Samma anrop med <code>per_transaction</code> 1000.00 SEK. Butiken svarar 403 <code>authority_denied</code> och <code>reasons</code> innehåller <code>limit_per_transaction</code>. Ingen överlämning utfärdas. Att höja taket är ett nytt mandat, inte ett fält på kassan.</li>
+    </ul>
     <h2 id="mandate">Mandatet</h2>
     <p>Ett mandat är ett JSON-objekt, signerat som en JWS. Schema: <a href="/schemas/mandate.schema.json"><code>/schemas/mandate.schema.json</code></a>.</p>
     <table>

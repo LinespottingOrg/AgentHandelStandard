@@ -41,7 +41,7 @@
 <header class="top">
   <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>SACP</a>
   <div class="top-meta">
-    <span class="draft">SACP · 1.3.0-draft</span>
+    <span class="draft">SACP · 1.4.0-draft</span>
     <nav class="langs" aria-label="Language">
       <a href="/changelog/" lang="en" hreflang="en" aria-current="page">English</a>
       <a href="https://agenthandelstandard.se/sv/changelog/" lang="sv" hreflang="sv">Svenska</a>
@@ -73,6 +73,17 @@
     <p class="kicker">Document 11</p>
     <h1>Changelog</h1>
     <p class="lede">What changed in each version.</p>
+    <h2 id="v1-4-0">1.4.0-draft · 2026-12-10</h2>
+    <p>Minor version. Additive. A shop that does not advertise the new capabilities behaves as in 1.3.0. Nothing is removed. Open draft. Not an ISO standard. LineSpotting AB remains the author.</p>
+    <ul class="clean">
+      <li>The worked shoe snapshot now includes <code>settlement_currency</code>, so its canonical hash changed. The signature test vector <code>example-signed-request.json</code> stays the 1.3.0-draft body.</li>
+      <li>Added settlement on a bound quote. Every terms snapshot states <code>settlement_currency</code>. When that differs from the quote <code>currency</code>, the snapshot carries an <code>fx</code> rate with source, timestamp and <code>slippage_tolerance_bps</code> (default 0). A move outside that tolerance is 409 <code>rate_changed</code>. See <a href="/intent-binding/">approved terms</a>.</li>
+      <li>Added the checkout state <code>abandoned</code>, only from <code>awaiting_human</code>. The word “completed” means <code>confirmed</code>. A later settlement failure is a <a href="/api/#disputes">dispute</a>. Webhook <code>checkout.abandoned</code>. The handoff object carries <code>expires_at</code> and <code>status_url</code>.</li>
+      <li>Added split payments (<code>checkout.split_payments</code>) on prepare and on the checkout resource. Amounts sum to the settlement total. The checkout is not confirmed until every required split is complete.</li>
+      <li>Added refunds and disputes (<code>payments.disputes</code>). <code>GET /payments/disputes</code> keeps <code>order_id</code> and <code>agent_reference</code> unchanged. Optional webhooks <code>dispute.opened</code>, <code>dispute.updated</code> and <code>refund.created</code>. No card number and no private key.</li>
+      <li>Clarified authority. No second mandate model. The <a href="/authority/#merchant-checklist">merchant checklist</a> points at the existing layer. <code>scope.currencies</code> is checked against <code>settlement_currency</code>.</li>
+      <li>The goods-return call <code>POST /returns</code> stays. It still does not refund money. A money refund is the dispute resource.</li>
+    </ul>
     <h2 id="site-2026-12-09">Site note · 2026-12-09</h2>
     <p>Not a new version number. On this date the live 1.3.0-draft gained one additive call. The frozen snapshot is not rewritten.</p>
     <ul class="clean">

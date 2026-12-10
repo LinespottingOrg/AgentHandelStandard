@@ -2,19 +2,20 @@
 
 The Standard Agent Commerce Protocol (SACP) is an online API trade standard so an AI agent can buy on its own. The agent calls the shop API. A person does not have to browse the store. The Swedish edition is called Agenthandelstandard.
 
-**Goal**: The draft names negotiation, item collection, and purchase. Purchase is a checkout handoff for Swish, IBAN, card, or crypto. A shop may name another service. BankID is identity, not a payment. The API does not carry a card number or a private key. Draft 1.3.0. Not an ISO standard. Version 1.1.0 adds approved terms (intent binding) and an authority layer. Version 1.2.0 adds the declared agent lane and separates agentic shopping from agentic checkout. See the [changelog](CHANGELOG.md). The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card. An optional POST /returns asks for goods to come back. It does not refund money.
+**Goal**: The draft names negotiation, item collection, and purchase. Purchase is a checkout handoff for Swish, IBAN, card, or crypto. A shop may name another service. BankID is identity, not a payment. The API does not carry a card number or a private key. Draft 1.4.0. Not an ISO standard. Version 1.1.0 adds approved terms (intent binding) and an authority layer. Version 1.2.0 adds the declared agent lane and separates agentic shopping from agentic checkout. See the [changelog](CHANGELOG.md). The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card. An optional POST /returns asks for goods to come back. It does not refund money. A money refund is a dispute on the order.
 
 ## Status
 - Research complete: no existing ISO standard covers agentic commerce protocols.
 - LineSpotting AB remains the author. SACP has been proposed as a New Work Item to ISO/TC 321 via SIS. It is an open draft and not an ISO standard.
 - The ten shop plugins are closed software. They are not in this repository. Each one costs 5 USD at https://standardagentcommerceprotocol.org/plugins/ .
-- This draft is licensed under the [Apache License 2.0](LICENSE). Version `1.3.0-draft`. Not an ISO standard. The plugins are not.
+- This draft is licensed under the [Apache License 2.0](LICENSE). Version `1.4.0-draft`. Not an ISO standard. The plugins are not.
 
 ## Documents
 
 - [The automated future](docs/article.md)
 - [Approved terms (intent binding)](docs/intent-binding.md)
-- [Authority and mandates](docs/authority.md)
+- [Authority and mandates](docs/authority.md) — capability is not authority; the [merchant checklist](docs/authority.md) is under Merchant verification checklist
+- [REST profile](docs/api.md) — checkout states, including abandoned, split payments and disputes
 - [Agentic shopping and agentic checkout](docs/phases.md)
 - [Changelog](CHANGELOG.md)
 - [JSON Schemas](schemas/)

@@ -17,6 +17,7 @@
     }
   ],
   "currency": "SEK",
+  "settlement_currency": "SEK",
   "subtotal": "1290.00",
   "taxes": [
     {

@@ -11,6 +11,9 @@
       "$ref": "#/$defs/TermsChanged"
     },
     {
+      "$ref": "#/$defs/RateChanged"
+    },
+    {
       "$ref": "#/$defs/ApprovalRequired"
     },
     {
@@ -73,7 +76,8 @@
             "confirmed",
             "expired",
             "cancelled",
-            "failed"
+            "failed",
+            "abandoned"
           ]
         },
         "created_at": {
@@ -186,11 +190,15 @@
           "type": "object",
           "required": [
             "type",
-            "url"
+            "url",
+            "expires_at",
+            "status_url"
           ],
+          "additionalProperties": false,
           "properties": {
             "type": {
-              "type": "string"
+              "type": "string",
+              "description": "A name from payment_handoff. Not a card number."
             },
             "url": {
               "type": "string",
@@ -198,7 +206,108 @@
             },
             "expires_at": {
               "type": "string",
-              "format": "date-time"
+              "format": "date-time",
+              "description": "Same instant as the checkout expires_at."
+            },
+            "status_url": {
+              "type": "string",
+              "format": "uri",
+              "description": "Absolute URL of GET /checkout/{checkout_id} for this checkout."
+            }
+          }
+        },
+        "payment_splits": {
+          "description": "Present when the shop advertises checkout.split_payments. The amounts of the required splits equal the settlement total. The checkout is not confirmed until every required split is complete.",
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": [
+              "split_id",
+              "payer",
+              "amount",
+              "currency",
+              "method",
+              "required",
+              "status"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "split_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "payer": {
+                "type": "object",
+                "required": [
+                  "role"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "maxLength": 128,
+                    "description": "An identifier or role. Not a card number, not an account number, not a private key."
+                  },
+                  "role": {
+                    "type": "string",
+                    "maxLength": 64
+                  }
+                }
+              },
+              "amount": {
+                "type": "string",
+                "pattern": "^[0-9]+(\\.[0-9]{1,6})?$"
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9]{2,9}$"
+              },
+              "method": {
+                "type": "string"
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "status": {
+                "enum": [
+                  "pending",
+                  "awaiting_human",
+                  "complete",
+                  "abandoned",
+                  "expired",
+                  "cancelled",
+                  "failed"
+                ]
+              },
+              "handoff": {
+                "type": "object",
+                "required": [
+                  "type",
+                  "url",
+                  "expires_at",
+                  "status_url"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "expires_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "status_url": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                }
+              }
             }
           }
         }
@@ -328,6 +437,72 @@
         "instance": {
           "type": "string",
           "format": "uri-reference"
+        },
+        "trace_id": {
+          "type": "string"
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      }
+    },
+    "RateChanged": {
+      "description": "HTTP 409. The live FX or crypto rate moved outside slippage_tolerance_bps. No handoff is issued and nothing is confirmed. Added in 1.4.0-draft.",
+      "type": "object",
+      "required": [
+        "code",
+        "approved_terms_hash",
+        "current_terms_hash",
+        "diff",
+        "current_terms",
+        "reconfirm_required"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "const": "rate_changed"
+        },
+        "approved_terms_hash": {
+          "$ref": "#/$defs/TermsHash"
+        },
+        "current_terms_hash": {
+          "$ref": "#/$defs/TermsHash"
+        },
+        "reconfirm_required": {
+          "const": true
+        },
+        "diff": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/DiffEntry"
+          }
+        },
+        "current_terms": {
+          "$ref": "terms-snapshot.schema.json"
+        },
+        "bound_rate": {
+          "type": "string"
+        },
+        "live_rate": {
+          "type": "string"
+        },
+        "slippage_tolerance_bps": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "type": {
+          "type": "string",
+          "format": "uri"
+        },
+        "title": {
+          "type": "string"
+        },
+        "status": {
+          "type": "integer"
+        },
+        "detail": {
+          "type": "string"
         },
         "trace_id": {
           "type": "string"
