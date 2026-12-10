@@ -93,7 +93,7 @@ Q: How does SACP separate an agent's ability to pay from its authority to commit
 
 ## Verification mark
 
-The SACP Verification Mark costs 5 USD. LineSpotting AB issues it only at https://standardagentcommerceprotocol.org/verification/ . A certificate is valid only while https://standardagentcommerceprotocol.org/verify/{id} lists that id. A copied image is not a certificate. It is not an ISO certification. The open standard stays free to read. The plugins stay closed.
+The SACP Verification Mark costs 10 USD per domain per year, plus VAT. LineSpotting AB issues it only at https://standardagentcommerceprotocol.org/verification/ . A certificate is valid only while https://standardagentcommerceprotocol.org/verify/{id} lists that id. A copied image is not a certificate. It is not an ISO certification. The open standard stays free to read. The plugins stay closed.
 
 Check: https://standardagentcommerceprotocol.org/verify/{id}
 Machine-readable check: https://standardagentcommerceprotocol.org/api/verify/{id}

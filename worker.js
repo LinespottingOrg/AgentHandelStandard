@@ -153,18 +153,18 @@ function page(title, description, main, path = "/verification/", label = "Verifi
 function verificationPage(error) {
   const notice = error ? `<p class="note">${esc(error)}</p>` : "";
   return page(
-    "Verification mark — 5 USD",
-    "The SACP Verification Mark costs 5 USD and is issued only on this site. A certificate is valid only while this site lists its id.",
+    "Verification mark — 10 USD per domain per year, plus VAT",
+    "The SACP Verification Mark costs 10 USD per domain per year, plus VAT, and is issued only on this site. A certificate is valid only while this site lists its id.",
     `<p class="kicker">Certificate</p>
     <h1>Verification mark</h1>
-    <p class="lede">The SACP Verification Mark costs 5 USD. LineSpotting AB issues it only on this site. A certificate is valid only while this site lists that certificate id. A copied image is not a certificate.</p>
+    <p class="lede">The SACP Verification Mark costs 10 USD per domain per year, plus VAT. LineSpotting AB issues it only on this site. A certificate is valid only while this site lists that certificate id. A copied image is not a certificate.</p>
     <p>It is not an ISO certification. The open standard stays free to read. The plugins stay closed. Each plugin costs 5 USD on the plugins page. This mark is a separate paid certificate.</p>
     ${notice}
     <form class="buy" method="post" action="/api/verification/checkout">
       <label>Shop name <input name="shop_name" required maxlength="80" autocomplete="organization"></label>
       <label>Shop URL <input name="shop_url" type="url" required placeholder="https://example.com" inputmode="url"></label>
       <label>Receipt email, optional <input name="email" type="email" autocomplete="email"></label>
-      <button type="submit">Pay 5 USD</button>
+      <button type="submit">Pay 10 USD per domain per year, plus VAT</button>
     </form>
     <p>The receipt email goes to the card page. It is not printed on the certificate.</p>
     <h2>How a certificate stays valid</h2>
@@ -229,7 +229,7 @@ function publicRecord(record) {
     shop_name: record.shop_name,
     shop_url: record.shop_url,
     issued: record.issued,
-    price_usd: 5,
+    price_usd: 10,
     authority: AUTHORITY,
     verify: AUTHORITY + "/verify/" + record.id,
   };
@@ -324,7 +324,7 @@ async function handleVerification(request, env, url) {
     fields.set("mode", "payment");
     fields.set("line_items[0][quantity]", "1");
     fields.set("line_items[0][price_data][currency]", "usd");
-    fields.set("line_items[0][price_data][unit_amount]", "500");
+    fields.set("line_items[0][price_data][unit_amount]", "1000");
     fields.set("line_items[0][price_data][product_data][name]", "AgentHandel Verification Mark");
     fields.set("line_items[0][price_data][product_data][description]", "Certificate issued only by agenthandelstandard.se");
     fields.set("metadata[shop_name]", name);
@@ -396,7 +396,7 @@ async function handleVerification(request, env, url) {
         <li>Id: <code>${esc(record.id)}</code></li>
         <li>Shop: <a href="${esc(record.shop_url)}">${esc(record.shop_url)}</a></li>
         <li>Issued: ${esc(record.issued)}</li>
-        <li>Price paid: 5 USD</li>
+        <li>Price paid: 10 USD per domain per year, plus VAT</li>
         <li>Authority: ${AUTHORITY}</li>
       </ul>
       <h2>Embed</h2>

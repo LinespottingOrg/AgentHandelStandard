@@ -97,7 +97,7 @@ The draft pages, /llms.txt, /robots.txt, the OpenAPI document, the JSON Schemas,
 
 ### What does the Verification Mark cost?
 
-The SACP Verification Mark costs 5 USD. LineSpotting AB issues it only on this site. A certificate is valid only while this site lists that certificate id. A copied image is not a certificate. It is not an ISO certification.
+The SACP Verification Mark costs 10 USD per domain per year, plus VAT. LineSpotting AB issues it only on this site. A certificate is valid only while this site lists that certificate id. A copied image is not a certificate. It is not an ISO certification.
 
 ### Who stays merchant of record?
 
