@@ -330,7 +330,7 @@ The only privacy policy URL is https://linespotting.com/privacy-policy/.
 
 ### Can public text on this standard site state a price?
 
-The draft text does not state a price. The plugins page states 5 USD for each plugin. The verification page states 5 USD for the mark. Those pages are the shop.
+The draft text does not state a price. The plugins page states 5 USD for each plugin. The verification page states 10 USD per domain per year, plus VAT, for the mark. Those pages are the shop.
 
 ### Should a merchant repeat keywords to rank?
 
