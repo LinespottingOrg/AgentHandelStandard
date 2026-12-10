@@ -2,6 +2,18 @@
 
 What changed in each version of the Standard Agent Commerce Protocol (SACP).
 
+## 1.4.0-draft · 2026-12-10
+
+Minor version. Additive. A shop that does not advertise the new capabilities behaves as in 1.3.0. Nothing is removed. LineSpotting AB remains the author. This is an open draft. It is not an ISO standard.
+
+- The worked shoe snapshot now includes `settlement_currency`, so its canonical hash is `sha256:27f22913e47635f4d25879700d1b110bcce54564ca7b63074031dcc7a4c1f441`. The signature test vector `example-signed-request.json` stays the 1.3.0-draft body and keeps the previous hash.
+- Added settlement on a bound quote. Every terms snapshot states `settlement_currency`. When that differs from the quote `currency`, or when settlement is in a crypto asset, the snapshot carries an `fx` rate with source, timestamp and `slippage_tolerance_bps` (default 0). A move outside that tolerance is 409 `rate_changed`. A currency-code change stays never tolerated. See [approved terms](https://standardagentcommerceprotocol.org/intent-binding/).
+- Added the checkout state `abandoned`, reachable only from `awaiting_human`. It is not `cancelled` and not `expired`. The everyday word "completed" means `confirmed`. A later settlement failure is a [dispute](https://standardagentcommerceprotocol.org/api/#disputes), not a new checkout state. Webhook event `checkout.abandoned`. The `handoff` object carries `expires_at` and `status_url`.
+- Added split payments (`checkout.split_payments`). `payment_splits[]` is accepted on `POST /checkout/prepare` and returned on the checkout resource. One order may have several payers. Amounts sum to the settlement total. The checkout is not `confirmed` until every required split is complete. No silent partial capture unless the shop also advertises `checkout.partial_capture`.
+- Added refunds and disputes (`payments.disputes`). `GET /payments/disputes` and `GET /payments/disputes/{dispute_id}` carry `order_id` and `agent_reference` unchanged (`C-5`). Optional webhooks `dispute.opened`, `dispute.updated` and `refund.created`. The API still carries no card number and no private key.
+- The goods-return call `POST /returns` stays. It still does not refund money, does not change the checkout, and does not decide a statutory right of withdrawal. A money refund is the dispute resource.
+- Clarified the existing authority layer. No second mandate model. A merchant checklist and a covered-versus-denied example are on [authority](https://standardagentcommerceprotocol.org/authority/#merchant-checklist). `scope.currencies` is checked against `settlement_currency`.
+
 ## Site note · 2026-12-09
 
 Not a new version number. On this date the live 1.3.0-draft gained one additive call. The frozen snapshot is not rewritten.

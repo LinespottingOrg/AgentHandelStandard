@@ -42,7 +42,7 @@
 <header class="top">
   <a class="brand" href="/sv/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Agenthandelstandard</a>
   <div class="top-meta">
-    <span class="draft">SACP · 1.3.0-draft</span>
+    <span class="draft">SACP · 1.4.0-draft</span>
     <nav class="langs" aria-label="Språk">
       <a href="https://standardagentcommerceprotocol.org/intent-binding/" lang="en" hreflang="en">English</a>
       <a href="/sv/intent-binding/" lang="sv" hreflang="sv" aria-current="page">Svenska</a>
@@ -85,7 +85,9 @@
         <tr><td><code>quote_id</code></td><td>Butikens id för offerten.</td></tr>
         <tr><td><code>merchant</code></td><td><code>id</code>, <code>name</code> och <code>origin</code> för den ansvariga säljaren.</td></tr>
         <tr><td><code>items[]</code></td><td><code>id</code>, <code>name</code>, <code>qty</code>, <code>unit_price</code>, <code>line_total</code>, <code>availability</code> (<code>in_stock</code>, <code>backorder</code>, <code>made_to_order</code>) och valfritt <code>available_from</code>.</td></tr>
-        <tr><td><code>currency</code></td><td>ISO 4217-kod. En valuta för hela ögonblicksbilden.</td></tr>
+        <tr><td><code>currency</code></td><td>ISO 4217-kod för offerten. En offertvaluta för hela ögonblicksbilden. Ett byte av den koden tolereras aldrig.</td></tr>
+        <tr><td><code>settlement_currency</code></td><td>Obligatorisk sedan 1.4.0-draft, även när den är lika med <code>currency</code>. En ISO 4217-kod, eller en registrerad kod för en kryptoasset.</td></tr>
+        <tr><td><code>fx</code></td><td>Obligatorisk när <code>settlement_currency</code> skiljer sig från <code>currency</code>, även vid en kryptokonvertering. <code>base</code>, <code>quote</code>, <code>rate</code> (en decimalsträng), <code>source</code>, <code>quoted_at</code>, <code>slippage_tolerance_bps</code> (standard 0) och valfri <code>rate_valid_until</code>.</td></tr>
         <tr><td><code>subtotal</code>, <code>total</code></td><td>Varor före frakt, och beloppet kunden betalar.</td></tr>
         <tr><td><code>taxes[]</code></td><td><code>type</code>, <code>rate</code>, <code>amount</code> och <code>included</code>.</td></tr>
         <tr><td><code>shipping</code></td><td><code>method</code>, <code>carrier</code>, <code>cost</code>, <code>eta_date</code> och en <code>destination</code> med land och valfritt postnummerområde.</td></tr>
@@ -131,11 +133,13 @@
         <tr><td>Fraktsätt, transportör, leveranstid</td><td>Sättet eller transportören byts, eller leveransen blir senare än tillåtet.</td><td>Noll dagar</td></tr>
         <tr><td>Tillgänglighet</td><td>En vara blir restnoterad, tillverkas på beställning, blir senare eller otillgänglig.</td><td>Ingen</td></tr>
         <tr><td>Totalsumma</td><td>Totalen går upp mer än <code>total_increase_max</code>.</td><td>Noll</td></tr>
-        <tr><td>Säljare, vara, antal, valuta</td><td>Varje ändring. Tolereras aldrig.</td><td>Ingen</td></tr>
+        <tr><td>Säljare, vara, antal, valuta</td><td>Varje ändring av säljare, vara, antal eller offertens valutakod. Tolereras aldrig.</td><td>Ingen</td></tr>
+        <tr><td>Avräkningskurs</td><td>Den aktuella växelkursen eller kryptokursen ligger utanför <code>slippage_tolerance_bps</code>. Koden är <code>rate_changed</code>, inte <code>terms_changed</code>. Skillnadslistan anger den bundna kursen, den aktuella kursen och slippage.</td><td>0 räntepunkter</td></tr>
         <tr><td>Giltighetstid</td><td><code>valid_until</code> har passerat.</td><td>Ingen</td></tr>
       </tbody>
     </table>
     <p>En prissänkning är inte väsentlig. Butiken visar den som en ändring och debiterar det lägre beloppet.</p>
+    <p>Vid <code>/checkout/prepare</code> och igen vid confirm måste en butik som bundit en <code>fx</code>-kurs läsa en aktuell kurs från samma slag av källa, räkna om avräkningsbeloppet och jämföra med den bundna kursen. Inom <code>slippage_tolerance_bps</code> får kassan fortsätta med <code>terms_check.status: "within_tolerance"</code>, och det debiterade beloppet får inte överstiga det bundna avräkningsbeloppet plus den slippage. Utanför svarar butiken 409 <code>rate_changed</code>, sätter <code>reconfirm_required: true</code>, utfärdar ingen överlämning och genomför inget. Listpris och lagerdrift ligger kvar under toleransen ovan. Ett byte av valutakod ligger aldrig inom en kurstolerans.</p>
     <h2 id="tolerance">Toleranspolicy</h2>
     <p>Toleransen är ett policyfält i ögonblicksbilden, så den täcks av hashen och en butik kan inte lätta på den. En butik får vara strängare. Standard är noll för prishöjningar.</p>
     <pre><code>{
@@ -166,8 +170,8 @@
   "status": 409,
   "code": "terms_changed",
   "retryable": false,
-  "approved_terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb",
-  "current_terms_hash": "sha256:04a669ab1d22ffccdd4bc5e6e2a4b997a72b38c8a7ab46b45f4ed627a435af7b",
+  "approved_terms_hash": "sha256:27f22913e47635f4d25879700d1b110bcce54564ca7b63074031dcc7a4c1f441",
+  "current_terms_hash": "sha256:61eb1e7a5e9796eaf495dadb1f03d57822b982548e16c516e47e5f3f97c537e2",
   "within_tolerance": false,
   "reconfirm_required": true,
   "diff": [
@@ -209,6 +213,7 @@
     }
   ],
   "currency": "SEK",
+  "settlement_currency": "SEK",
   "subtotal": "1290.00",
   "taxes": [
     {
@@ -238,7 +243,8 @@
     "total_increase_max": "0.00"
   }
 }</code></pre>
-    <p><code>terms_hash</code>: <code>sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb</code></p>
+    <p><code>terms_hash</code>: <code>sha256:27f22913e47635f4d25879700d1b110bcce54564ca7b63074031dcc7a4c1f441</code></p>
+    <p><code>settlement_currency</code> ligger i ögonblicksbilden, så den ligger i hashen. Signaturtestvektorn <a href="/files/example-signed-request.json"><code>example-signed-request.json</code></a> är 1.3.0-draft-kroppen, som saknar <code>settlement_currency</code>, och den behåller <code>sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb</code>.</p>
     <p>Anrop till <code>POST /checkout/prepare</code>:</p>
     <pre><code>{
   "items": [
@@ -250,7 +256,7 @@
   "payment_handoff": "swish",
   "approved_terms": {
     "snapshot": "&lt;the terms snapshot object&gt;",
-    "terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb",
+    "terms_hash": "sha256:27f22913e47635f4d25879700d1b110bcce54564ca7b63074031dcc7a4c1f441",
     "quote_signature": "&lt;optional detached JWS from the shop&gt;"
   },
   "authority": {

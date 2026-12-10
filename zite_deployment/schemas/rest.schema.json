@@ -433,7 +433,11 @@
               "checkout.confirmed",
               "checkout.expired",
               "checkout.cancelled",
-              "checkout.failed"
+              "checkout.failed",
+              "checkout.abandoned",
+              "dispute.opened",
+              "dispute.updated",
+              "refund.created"
             ]
           },
           "uniqueItems": true
@@ -486,6 +490,55 @@
         },
         "authority": {
           "$ref": "#/$defs/AuthorityPresentation"
+        },
+        "payment_splits": {
+          "description": "Optional. Only when the shop advertises checkout.split_payments. Each entry names a payer by role, not by a card number. The shop assigns split_id and status.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "required": [
+              "payer",
+              "amount",
+              "currency",
+              "method"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "payer": {
+                "type": "object",
+                "required": [
+                  "role"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "role": {
+                    "type": "string",
+                    "maxLength": 64
+                  }
+                }
+              },
+              "amount": {
+                "type": "string",
+                "pattern": "^[0-9]+(\\.[0-9]{1,6})?$"
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9]{2,9}$"
+              },
+              "method": {
+                "type": "string"
+              },
+              "required": {
+                "type": "boolean"
+              }
+            }
+          }
         },
         "webhook": {
           "$ref": "#/$defs/Webhook"
@@ -693,7 +746,11 @@
             "checkout.confirmed",
             "checkout.expired",
             "checkout.cancelled",
-            "checkout.failed"
+            "checkout.failed",
+            "checkout.abandoned",
+            "dispute.opened",
+            "dispute.updated",
+            "refund.created"
           ]
         },
         "created": {
@@ -707,15 +764,28 @@
         },
         "data": {
           "type": "object",
-          "required": [
-            "checkout"
-          ],
           "additionalProperties": false,
+          "minProperties": 1,
           "properties": {
             "checkout": {
               "$ref": "#/$defs/Checkout"
+            },
+            "dispute": {
+              "$ref": "payment-dispute.schema.json#/$defs/Dispute"
             }
-          }
+          },
+          "oneOf": [
+            {
+              "required": [
+                "checkout"
+              ]
+            },
+            {
+              "required": [
+                "dispute"
+              ]
+            }
+          ]
         }
       }
     },

@@ -94,6 +94,12 @@ def check_frozen():
 
 
 # ------------------------------------------------------------------------------ pages
+def current_href(cur):
+    if os.path.isfile('%s/%s/SHA256SUMS' % (VDIR, cur)):
+        return '/versions/%s/' % cur
+    return '/changelog/#v' + cur.split('-')[0].replace('.', '-')
+
+
 def status(v, cur, lang):
     if v['version'] == cur:
         return 'Current draft' if lang == 'en' else 'Aktuellt utkast'
@@ -193,7 +199,7 @@ def build_pages():
                 '      <li>Changes: %s%s</li>\n    </ul>') % (
             status(v, cur, 'en').lower(), v['date'], tag_url(v), ver, GH, v['commit'], v['commit'][:7], ver, ver, ver, ver, esc(v['summary_en']),
             (' ' + esc(v['note_en'])) if v['note_en'] else '')
-        warn = ('' if ver == cur else '    <p class="note">This version is superseded. The current draft is <a href="/versions/%s/">%s</a>.</p>\n' % (cur, cur))
+        warn = ('' if ver == cur else '    <p class="note">This version is superseded. The current draft is <a href="%s">%s</a>.</p>\n' % (current_href(cur), cur))
         body = '%s%s\n    <h2 id="files">Files and SHA-256 checksums</h2>\n%s\n    <p><a href="/versions/">All versions</a></p>' % (warn, meta, table)
         out = page('en', '/versions/%s/' % ver, 'Frozen copy of %s — Standard Agent Commerce Protocol (SACP)' % ver,
                    'Frozen, permanent copy of the Standard Agent Commerce Protocol (SACP) %s with SHA-256 checksums of every specification file. Open draft. Not an ISO standard.' % ver,

@@ -1,6 +1,6 @@
 {
   "protocol": "sacp",
-  "version": "1.3.0-draft",
+  "version": "1.4.0-draft",
   "name": "Standard Agent Commerce Protocol",
   "capabilities": [
     "catalog.search",
@@ -14,7 +14,9 @@
     "authority.mandate",
     "agent.lane",
     "rest.profile",
-    "returns.create"
+    "returns.create",
+    "checkout.split_payments",
+    "payments.disputes"
   ],
   "endpoints": {
     "catalog_search": "/wp-json/agent-commerce/v1/catalog/search",
@@ -26,6 +28,8 @@
     "checkout_status": "/wp-json/agent-commerce/v1/checkout/{checkout_id}",
     "checkout_cancel": "/wp-json/agent-commerce/v1/checkout/{checkout_id}/cancel",
     "returns_create": "/wp-json/agent-commerce/v1/returns",
+    "disputes": "/wp-json/agent-commerce/v1/payments/disputes",
+    "dispute": "/wp-json/agent-commerce/v1/payments/disputes/{dispute_id}",
     "jwks": "/.well-known/jwks.json"
   },
   "payment_handoff": [
@@ -82,7 +86,7 @@
       }
     },
     "rest": {
-      "profile": "1.3",
+      "profile": "1.4",
       "level": "rest-checkout",
       "versions": [
         "1"

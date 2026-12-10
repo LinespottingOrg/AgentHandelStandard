@@ -19,7 +19,9 @@ The snapshot is one JSON object. It holds every term the customer approves. Amou
 | `quote_id` | The shop's identifier for the quote. |
 | `merchant` | `id`, `name` and `origin` of the merchant of record. |
 | `items[]` | `id`, `name`, `qty`, `unit_price`, `line_total`, `availability` (`in_stock`, `backorder`, `made_to_order`) and optional `available_from`. |
-| `currency` | ISO 4217 code. One currency for the whole snapshot. |
+| `currency` | ISO 4217 code of the quote. One quote currency for the whole snapshot. A change of this code is never tolerated. |
+| `settlement_currency` | Required since 1.4.0-draft, including when it equals `currency`. An ISO 4217 code, or a registered crypto asset code. |
+| `fx` | Required when `settlement_currency` differs from `currency`, including a crypto conversion. `base`, `quote`, `rate` (a decimal string), `source`, `quoted_at`, `slippage_tolerance_bps` (default 0) and optional `rate_valid_until`. |
 | `subtotal`, `total` | Items before shipping, and the amount the customer pays. |
 | `taxes[]` | `type`, `rate`, `amount` and `included`. |
 | `shipping` | `method`, `carrier`, `cost`, `eta_date` and a `destination` with country and an optional postcode area. |
@@ -64,10 +66,13 @@ A shop that advertises `terms.binding` must re-quote on every `/checkout/prepare
 | Shipping method, carrier, ETA | The method or carrier changes, or the ETA is later than allowed. | Zero days |
 | Availability | An item becomes backorder, made to order, later or unavailable. | None |
 | Total | The total goes up beyond `total_increase_max`. | Zero |
-| Merchant, item, quantity, currency | Any change. Never tolerated. | None |
+| Merchant, item, quantity, currency | Any change of merchant, item, quantity or the quote currency code. Never tolerated. | None |
+| Settlement rate | The live FX or crypto rate is outside `slippage_tolerance_bps`. The code is `rate_changed`, not `terms_changed`. The diff names the bound rate, the live rate and the slippage. | 0 basis points |
 | Validity window | `valid_until` has passed. | None |
 
 A price decrease is not material. The shop shows it as a change, and charges the lower amount.
+
+At `/checkout/prepare` and again at confirm, a shop that bound an `fx` rate MUST read a live rate from the same class of source, recompute the settlement amount, and compare it with the bound rate. Inside `slippage_tolerance_bps` the checkout may proceed with `terms_check.status: "within_tolerance"`, and the amount charged MUST NOT exceed the bound settlement amount plus that slippage. Outside it, the shop answers 409 `rate_changed`, sets `reconfirm_required: true`, issues no handoff and commits nothing. The buyer or the principal must approve the new terms. List-price and stock drift stay under the tolerance above. A change of the currency code is never inside a rate tolerance.
 
 ## Tolerance policy
 
@@ -113,8 +118,8 @@ Schema: [`/schemas/checkout-outcomes.schema.json`](https://standardagentcommerce
   "status": 409,
   "code": "terms_changed",
   "retryable": false,
-  "approved_terms_hash": "sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb",
-  "current_terms_hash": "sha256:04a669ab1d22ffccdd4bc5e6e2a4b997a72b38c8a7ab46b45f4ed627a435af7b",
+  "approved_terms_hash": "sha256:27f22913e47635f4d25879700d1b110bcce54564ca7b63074031dcc7a4c1f441",
+  "current_terms_hash": "sha256:61eb1e7a5e9796eaf495dadb1f03d57822b982548e16c516e47e5f3f97c537e2",
   "within_tolerance": false,
   "reconfirm_required": true,
   "diff": [
@@ -161,6 +166,7 @@ The hash below is the SHA-256 of this snapshot in canonical JSON, so an implemen
     }
   ],
   "currency": "SEK",
+  "settlement_currency": "SEK",
   "subtotal": "1290.00",
   "taxes": [
     {
@@ -192,7 +198,9 @@ The hash below is the SHA-256 of this snapshot in canonical JSON, so an implemen
 }
 ```
 
-`terms_hash`: `sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb`
+`terms_hash`: `sha256:27f22913e47635f4d25879700d1b110bcce54564ca7b63074031dcc7a4c1f441`
+
+`settlement_currency` is inside the snapshot, so it is inside the hash. The signature test vector [`example-signed-request.json`](../examples/example-signed-request.json) is the 1.3.0-draft body, which has no `settlement_currency`, and it keeps `sha256:8042bb8bd734bf15b1437a5630335263b0f6494700f4d92ef461049c1235f1fb`.
 
 Request to `POST /checkout/prepare`:
 

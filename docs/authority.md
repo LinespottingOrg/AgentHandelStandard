@@ -10,6 +10,28 @@ A mandate may be presented during [agentic shopping](https://standardagentcommer
 
 A shop must never treat a valid API key, OAuth token or session as authority. Added in `1.1.0-draft`. The fields are optional and a shop advertises support in discovery as `authority.mandate`.
 
+Spending limits stay in `limits` and in the standing-policy fields. This page does not define a second mandate.
+
+## Merchant verification checklist
+
+A shop that advertises `authority.mandate` checks these points at prepare and again at commit. Added as a reading aid in `1.4.0-draft`. The checks themselves are the 1.1.0 layer.
+
+1. A key that can call the API is capability. It is not authority.
+2. Verify the mandate JWS, reject `none` and HMAC, and resolve `kid` in a trusted issuer's JWKS.
+3. Check `validity` and a fresh revocation status.
+4. Check that the signing key thumbprint equals `agent.key_thumbprint`.
+5. Check scope. `scope.currencies` is evaluated against `settlement_currency` when the terms snapshot has one, and against `currency` when settlement was not stated.
+6. Check `limits.per_transaction` and `limits.per_period[]`. Do not invent a parallel limit field.
+7. If a threshold applies, require an approval bound to this `terms_hash`.
+8. Answer 200 `covered`, 428 `approval_required`, or 403 `authority_denied`.
+
+## Covered versus denied
+
+The same shoes, total 1349.00 SEK, settlement currency SEK.
+
+- Covered. The mandate allows the merchant, currency SEK, and `per_transaction` 5000.00 SEK. No threshold is crossed. The shop answers 200 with `authority_check.status: "covered"`.
+- Denied. The same call with `per_transaction` 1000.00 SEK. The shop answers 403 `authority_denied` and `reasons` includes `limit_per_transaction`. No handoff is issued. Raising the limit is a new mandate, not a field on the checkout.
+
 ## The mandate
 
 A mandate is a JSON object, signed as a JWS. Schema: [`/schemas/mandate.schema.json`](https://standardagentcommerceprotocol.org/schemas/mandate.schema.json).
@@ -43,7 +65,7 @@ Each link in `delegation_chain` may only narrow what it received. A delegate can
 
 ## Scope and limits
 
-The shop checks the category of every item, the merchant, the shipping country and the currency against `scope`. The total of the terms is checked against `per_transaction` and against the period limits. A period limit that spans several merchants needs one party to hold the counter. The mandate names it in `limits.counter_uri`. The verifier reserves the amount there before the commit and confirms or releases it afterwards. Without a `counter_uri` the verifier counts only its own spend, and the mandate is then limited per merchant.
+The shop checks the category of every item, the merchant, the shipping country and the currency against `scope`. Since `1.4.0-draft`, the currency checked against `scope.currencies` is `settlement_currency` when the terms snapshot states one. The total of the terms is checked against `per_transaction` and against the period limits. A period limit that spans several merchants needs one party to hold the counter. The mandate names it in `limits.counter_uri`. The verifier reserves the amount there before the commit and confirms or releases it afterwards. Without a `counter_uri` the verifier counts only its own spend, and the mandate is then limited per merchant.
 
 ## Approval matrix and approval evidence
 

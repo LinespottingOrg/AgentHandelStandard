@@ -69,6 +69,10 @@ FAQ = [
   'No. SACP is an open draft by LineSpotting AB. It has not been adopted by ISO. It is proposed as a New Work Item to ISO/TC 321 through the Swedish Institute for Standards (SIS); the proposal text is a draft in the <a href="/nwip/">NWIP page</a> and the repository.'),
  ('license', 'What is the license?',
   'The specification, schemas and examples are licensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>. The ten shop plugins are closed software and are not part of the open draft.'),
+ ('capability-is-not-authority', 'Can an agent that can call checkout commit the buyer?',
+  'No. Calling the API is capability. Authority is the signed mandate already specified at <a href="/authority/">authority</a>: principal, scope, limits and approval thresholds. The <a href="/authority/#merchant-checklist">merchant checklist</a> is the shop\'s check. There is no second mandate model. Spending limits stay in the mandate\'s limits fields.'),
+ ('checkout-completed', 'Does a SACP handoff have a completed state?',
+  'The successful end of a checkout is <code>confirmed</code>, which means an order exists. There is no <code>completed</code> alias. <code>abandoned</code> means the person left a human handoff without cancelling. <code>expired</code> and <code>cancelled</code> are different. A later refund or chargeback is a dispute, not a new checkout state. See the <a href="/api/#checkout">checkout resource</a>.'),
  ('feedback', 'How do I give feedback?',
   'Open an issue or a pull request at <a href="https://github.com/LinespottingOrg/AgentHandelStandard">LinespottingOrg/AgentHandelStandard</a>, or write to info@linespotting.com. Every released draft is listed on <a href="/versions/">Versions</a>.'),
 ]
@@ -101,7 +105,7 @@ def build_nav():
             # English switch goes straight to the main site
             s = re.sub(r'<a href="(/[^"]*)" lang="en" hreflang="en"', lambda m: '<a href="%s%s" lang="en" hreflang="en"' % (EN_HOST, m.group(1)), s)
         else:
-            if not re.search(r'Changelog</a>\n[ ]*<a href="/versions/">Versions</a>', s):
+            if not re.search(r'Changelog</a>\n[ ]*<a href="/versions/"[^>]*>Versions</a>', s):
                 s = re.sub(r'(\n[ ]*)(<a href="/changelog/"[^>]*>Changelog</a>)', r'\1\2\1<a href="/versions/">Versions</a>\1<a href="/faq/">FAQ</a>', s, count=1)
             if not re.search(r'<a href="/versions/">Versions</a>\n[ ]*<a href="/tos/">', s):
                 s = re.sub(r'(\n[ ]*)(<a href="/tos/">Terms</a>)', r'\1<a href="/versions/">Versions</a>\1\2', s, count=1)
