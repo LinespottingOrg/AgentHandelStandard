@@ -341,6 +341,7 @@ form.buy button {
 @media print {
   body { background: #fff; }
   .top, nav, footer, .skip { display: none; }
+  .verify-modal, .verify-modal:not([hidden]) { display: none !important; }
   .sheet { border: 0; margin: 0; max-width: none; display: block; }
   main { padding: 0; }
   pre { color: #000; background: #f4f4f4; }
@@ -350,3 +351,58 @@ form.buy button {
 /* versions tables */
 .hash { word-break: break-all; font-size: 0.78rem; }
 table.versions td { vertical-align: top; }
+
+/* Get Verified dialog. [hidden] must win over the flex layout. */
+.verify-modal[hidden] { display: none; }
+.verify-modal:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(14, 39, 64, 0.62);
+}
+.verify-modal-panel {
+  position: relative;
+  width: min(28rem, 100%);
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--brass-bright);
+  padding: 1.5rem 1.3rem 1.4rem;
+}
+.verify-close {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.verify-seal { display: block; width: 160px; height: 160px; margin: 0.2rem auto 0.8rem; }
+.verify-modal-panel h2 { margin-top: 0.2rem; }
+.verify-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 0.4rem;
+  padding: 0.4rem 0.9rem;
+  background: var(--blue);
+  color: #fff;
+  text-decoration: none;
+  border-radius: 8px;
+  font-weight: 650;
+}
+.verify-cta:hover { color: #fff; background: var(--blue-deep); }
+.seal-preview { margin: 1rem 0 0.2rem; }
+.seal-preview img { width: 160px; height: 160px; }
+body.modal-open { overflow: hidden; }

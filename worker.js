@@ -122,6 +122,7 @@ function page(title, description, main, path = "/verification/", label = "Verifi
   <nav aria-label="Documents">
     <p>Documents</p>
     <a href="/">Overview</a>
+    <a class="get-verified" href="/verification/" data-get-verified aria-haspopup="dialog" aria-controls="get-verified" aria-expanded="false">Get Verified</a>
     <a href="/article/">The automated future</a>
     <a href="/verification/"${path.startsWith("/verification") ? ' aria-current="page"' : ""}>Verification mark</a>
     <a href="/plugins/"${path.startsWith("/plugins") ? ' aria-current="page"' : ""}>Plugins</a>
@@ -136,6 +137,16 @@ function page(title, description, main, path = "/verification/", label = "Verifi
   <a href="/tos/">Terms</a>
   <a href="https://linespotting.com/privacy-policy/">Privacy</a>
 </footer>
+<div id="get-verified" class="verify-modal" role="dialog" aria-modal="true" aria-labelledby="get-verified-title" hidden>
+  <div class="verify-modal-panel">
+    <button type="button" class="verify-close" data-close aria-label="Close">×</button>
+    <img class="verify-seal" src="/seal.svg" width="160" height="160" alt="SACP Verification Mark, version x.x">
+    <h2 id="get-verified-title">Get Verified</h2>
+    <p>The Verification Mark costs 10 USD per domain per year, plus VAT. SACP is an open draft. It is not an ISO standard.</p>
+    <a class="verify-cta" href="/verification/">Continue to verification</a>
+  </div>
+</div>
+<script src="/js/get-verified.js"></script>
 </body>
 </html>`;
   return new Response(html, {
@@ -162,6 +173,7 @@ function verificationPage(error, certificateId) {
     `<p class="kicker">Certificate</p>
     <h1>Verification mark</h1>
     <p class="lede">The SACP Verification Mark costs 10 USD per domain per year, plus VAT. LineSpotting AB issues it only on this site. A certificate is valid only while this site lists that certificate id. A copied image is not a certificate.</p>
+    <p class="seal-preview"><img src="/seal.svg" width="240" height="240" alt="SACP Verification Mark, version x.x"></p>
     <p>It is not an ISO certification. The open standard stays free to read. The plugins stay closed. Each plugin costs 5 USD on the plugins page. This mark is a separate paid certificate.</p>
     ${notice}
     ${existing}
