@@ -52,6 +52,7 @@
   <nav aria-label="Dokument">
     <p>Dokument</p>
     <a href="/sv/">Översikt</a>
+    <a class="get-verified" href="/verification/" data-get-verified aria-haspopup="dialog" aria-controls="get-verified" aria-expanded="false">Bli verifierad</a>
     <a href="/sv/architecture/" aria-current="page">Arkitektur</a>
     <a href="/sv/nwip/">NWIP</a>
     <a href="/sv/spec/">OpenAPI</a>
@@ -209,5 +210,15 @@
     <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>
   </nav>
 </footer>
+<div id="get-verified" class="verify-modal" role="dialog" aria-modal="true" aria-labelledby="get-verified-title" hidden>
+  <div class="verify-modal-panel">
+    <button type="button" class="verify-close" data-close aria-label="Stäng">×</button>
+    <img class="verify-seal" src="/seal.svg" width="160" height="160" alt="SACP-verifieringsmärke, version x.x">
+    <h2 id="get-verified-title">Bli verifierad</h2>
+    <p>Verifieringsmärket kostar 10 USD per domän och år, plus moms. SACP är ett öppet utkast. Det är inte en ISO-standard.</p>
+    <a class="verify-cta" href="/verification/">Gå till verifieringen</a>
+  </div>
+</div>
+<script src="/js/get-verified.js"></script>
 </body>
 </html>

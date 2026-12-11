@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-label="SACP Verification Mark x.x">
+  <title>SACP Verification Mark x.x</title>
+  <rect width="240" height="240" rx="28" fill="#163A5F"/>
+  <circle cx="120" cy="92" r="46" fill="none" stroke="#c6a15b" stroke-width="6"/>
+  <path d="M100 92 l14 14 26-30" fill="none" stroke="#f7f4ee" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="120" y="162" text-anchor="middle" fill="#f7f4ee" font-family="Georgia, serif" font-size="18">SACP</text>
+  <text x="120" y="184" text-anchor="middle" fill="#c6a15b" font-family="Consolas, monospace" font-size="16">x.x</text>
+  <text x="120" y="206" text-anchor="middle" fill="#f7f4ee" font-family="Segoe UI, sans-serif" font-size="11">Verification mark</text>
+</svg>

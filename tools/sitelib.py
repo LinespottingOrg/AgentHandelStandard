@@ -56,6 +56,60 @@ def footer_block(lang):
     return _extract(src, r'<footer>.*?</footer>')
 
 
+# The verification checkout lives on /verification/ for both hosts. There is no /sv/verification/ page.
+VERIFY_HREF = '/verification/'
+
+
+def verify_nav_link(lang):
+    """Nav item beside Overview. The href is the no-JS fallback; the script opens the dialog."""
+    label = 'Bli verifierad' if lang == 'sv' else 'Get Verified'
+    return ('<a class="get-verified" href="%s" data-get-verified aria-haspopup="dialog" '
+            'aria-controls="get-verified" aria-expanded="false">%s</a>' % (VERIFY_HREF, label))
+
+
+def verify_modal(lang):
+    """Accessible dialog. The seal file shows version x.x, not a fixed draft number."""
+    if lang == 'sv':
+        title, close = 'Bli verifierad', 'Stäng'
+        body = ('Verifieringsmärket kostar 10 USD per domän och år, plus moms. '
+                'SACP är ett öppet utkast. Det är inte en ISO-standard.')
+        cta = 'Gå till verifieringen'
+        alt = 'SACP-verifieringsmärke, version x.x'
+    else:
+        title, close = 'Get Verified', 'Close'
+        body = ('The Verification Mark costs 10 USD per domain per year, plus VAT. '
+                'SACP is an open draft. It is not an ISO standard.')
+        cta = 'Continue to verification'
+        alt = 'SACP Verification Mark, version x.x'
+    return '''<div id="get-verified" class="verify-modal" role="dialog" aria-modal="true" aria-labelledby="get-verified-title" hidden>
+  <div class="verify-modal-panel">
+    <button type="button" class="verify-close" data-close aria-label="%s">×</button>
+    <img class="verify-seal" src="/seal.svg" width="160" height="160" alt="%s">
+    <h2 id="get-verified-title">%s</h2>
+    <p>%s</p>
+    <a class="verify-cta" href="%s">%s</a>
+  </div>
+</div>
+<script src="/js/get-verified.js"></script>
+''' % (esc(close), esc(alt), esc(title), esc(body), VERIFY_HREF, esc(cta))
+
+
+def ensure_verify_ui(s, lang):
+    """Insert the nav item and dialog once. Pages without an Overview link are left alone."""
+    if 'data-get-verified' not in s:
+        if lang == 'sv':
+            s2, n = re.subn(r'(<a href="/sv/"[^>]*>Översikt</a>)',
+                            lambda m: m.group(1) + '\n    ' + verify_nav_link('sv'), s, count=1)
+        else:
+            s2, n = re.subn(r'(<a href="/"([^>]*)>Overview</a>)',
+                            lambda m: m.group(1) + '\n    ' + verify_nav_link('en'), s, count=1)
+        if n:
+            s = s2
+    if 'id="get-verified"' not in s and 'data-get-verified' in s:
+        s = s.replace('</body>', verify_modal(lang) + '</body>', 1)
+    return s
+
+
 def page(lang, path, title, desc, kicker, lede, body, *, h1=None, alt=None, faq=None, graph_name=None, note='', og_title=None,
          site_name=None):
     """Render a page in the same template as the generated pages. `alt` maps hreflang -> absolute URL."""
@@ -160,9 +214,9 @@ def page(lang, path, title, desc, kicker, lede, body, *, h1=None, alt=None, faq=
   </main>
 </div>
 %(footer)s
-</body>
+%(modal)s</body>
 </html>
 ''' % dict(lang=lang, t_esc=esc(t), d_esc=esc(desc), canon=canon, alts=alts, en=EN_HOST, og_alt=og_alt, site_name=site_name, brand=brand,
            locale=locale, loc_alt=loc_alt, ld=ld, skip=skip, home=home, version=VERSION, lang_label=lang_label, langs=langs,
            nav=nav, kicker=kicker, h1=html.escape(h1 or title.split(' — ')[0]), lede=lede, body=body, note_html=note_html,
-           footer=footer_block(lang))
+           footer=footer_block(lang), modal=verify_modal(lang))
