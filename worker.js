@@ -13,7 +13,8 @@
  * /.well-known/*, the verification routes, and requests that do not
  * match an asset, including the www hostname redirect.
  * Certificates live in D1 binding CERTIFICATES. A mark is valid only
- * while that database lists the id.
+ * while that database lists the id. A legacy one-time row has no
+ * paid_until and stays valid. A subscription row is valid through paid_until.
  */
 const SPEC_DISCOVERY = {
   protocol: "sacp",
@@ -150,8 +151,11 @@ function page(title, description, main, path = "/verification/", label = "Verifi
   });
 }
 
-function verificationPage(error) {
+function verificationPage(error, certificateId) {
   const notice = error ? `<p class="note">${esc(error)}</p>` : "";
+  const existing = /^AH-[0-9a-f]{16}$/.test(certificateId || "")
+    ? `<p><a href="${AUTHORITY}/verify/${certificateId}">Certificate ${esc(certificateId)}</a></p>`
+    : "";
   return page(
     "Verification mark — 10 USD per domain per year, plus VAT",
     "The SACP Verification Mark costs 10 USD per domain per year, plus VAT, and is issued only on this site. A certificate is valid only while this site lists its id.",
@@ -160,6 +164,7 @@ function verificationPage(error) {
     <p class="lede">The SACP Verification Mark costs 10 USD per domain per year, plus VAT. LineSpotting AB issues it only on this site. A certificate is valid only while this site lists that certificate id. A copied image is not a certificate.</p>
     <p>It is not an ISO certification. The open standard stays free to read. The plugins stay closed. Each plugin costs 5 USD on the plugins page. This mark is a separate paid certificate.</p>
     ${notice}
+    ${existing}
     <form class="buy" method="post" action="/api/verification/checkout">
       <label>Shop name <input name="shop_name" required maxlength="80" autocomplete="organization"></label>
       <label>Shop URL <input name="shop_url" type="url" required placeholder="https://example.com" inputmode="url"></label>
@@ -175,20 +180,144 @@ function verificationPage(error) {
 async function stripeRequest(env, path, params, method = "POST") {
   const secret = env.STRIPE_SECRET_KEY;
   if (!secret) return { error: { message: "not configured" } };
-  const response = await fetch("https://api.stripe.com/v1/" + path, {
-    method,
-    headers: {
-      Authorization: "Bearer " + secret,
-      "content-type": "application/x-www-form-urlencoded",
-    },
-    body: method === "GET" ? undefined : params,
-  });
-  return response.json();
+  let response;
+  try {
+    response = await fetch("https://api.stripe.com/v1/" + path, {
+      method,
+      headers: {
+        Authorization: "Bearer " + secret,
+        "content-type": "application/x-www-form-urlencoded",
+      },
+      body: method === "GET" ? undefined : params,
+    });
+  } catch {
+    return { error: { message: "unreachable" } };
+  }
+  try {
+    return await response.json();
+  } catch {
+    return { error: { message: "unreachable" } };
+  }
+}
+
+function shopDomain(value) {
+  let url;
+  try {
+    url = new URL(String(value || ""));
+  } catch {
+    return null;
+  }
+  let host = url.hostname.toLowerCase();
+  if (host.startsWith("www.")) host = host.slice(4);
+  return host || null;
+}
+
+function todayUtc() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function unixDate(unix) {
+  const n = Number(unix);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return new Date(n * 1000).toISOString().slice(0, 10);
+}
+
+function minorAmount(value) {
+  if (value == null || value === "") return null;
+  const n = Number(value);
+  if (!Number.isInteger(n)) return null;
+  return n;
+}
+
+function currencyCode(value) {
+  const code = String(value || "").toLowerCase();
+  return /^[a-z]{3}$/.test(code) ? code : null;
+}
+
+function moneyParts(minor) {
+  const cents = minorAmount(minor);
+  if (cents == null) return null;
+  const sign = cents < 0 ? "-" : "";
+  const abs = Math.abs(cents);
+  return {
+    decimal: sign + Math.floor(abs / 100) + "." + String(abs % 100).padStart(2, "0"),
+    number: Number((cents / 100).toFixed(2)),
+  };
+}
+
+function isSubscriptionRecord(record) {
+  return !!(record && (record.stripe_subscription_id || record.subscription_status));
+}
+
+// A legacy one-time row has no paid_until and stays valid. A subscription row
+// is valid through the UTC calendar date in paid_until, including that date.
+function certificateIsCurrent(row, today) {
+  if (!row || row.status !== "valid") return false;
+  if (row.paid_until == null || row.paid_until === "") return true;
+  return String(row.paid_until) >= String(today);
+}
+
+function priceSentence(record) {
+  const money = moneyParts(record && record.amount_paid);
+  const currency = record && record.currency ? String(record.currency).toUpperCase() : "";
+  if (!money || !/^[A-Z]{3}$/.test(currency)) return "Price paid: see your Stripe receipt";
+  if (isSubscriptionRecord(record)) {
+    return "Price paid: " + money.decimal + " " + currency + " per year (including any VAT)";
+  }
+  return "Price paid: " + money.decimal + " " + currency + " (one-time)";
+}
+
+function stripeId(value, prefix) {
+  const id = typeof value === "string" ? value : value && value.id;
+  if (typeof id !== "string" || !id.startsWith(prefix)) return null;
+  if (!/^[A-Za-z0-9_]+$/.test(id)) return null;
+  return id;
+}
+
+// Later Stripe API versions put current_period_end on the first item only.
+function periodEndUnix(subscription) {
+  if (!subscription || typeof subscription !== "object") return null;
+  if (subscription.current_period_end) return subscription.current_period_end;
+  const items = subscription.items && subscription.items.data;
+  if (Array.isArray(items) && items[0] && items[0].current_period_end) return items[0].current_period_end;
+  return null;
+}
+
+function invoiceSubscriptionId(invoice) {
+  if (!invoice || typeof invoice !== "object") return null;
+  const direct = stripeId(invoice.subscription, "sub_");
+  if (direct) return direct;
+  const parent = invoice.parent && invoice.parent.subscription_details;
+  return stripeId(parent && parent.subscription, "sub_");
+}
+
+function invoiceLinePeriodEnd(invoice) {
+  const lines = invoice && invoice.lines && Array.isArray(invoice.lines.data) ? invoice.lines.data : [];
+  let best = null;
+  for (const line of lines) {
+    const end = line && line.period && Number(line.period.end);
+    if (Number.isFinite(end) && (best == null || end > best)) best = end;
+  }
+  return unixDate(best);
+}
+
+function sessionPayable(session) {
+  if (!session || session.payment_status !== "paid") return false;
+  if (!/^cs_[A-Za-z0-9_]+$/.test(session.id || "")) return false;
+  if (session.mode === "subscription") return session.status === "complete";
+  return true;
+}
+
+async function loadSubscription(env, id) {
+  const subId = stripeId(id, "sub_");
+  if (!subId) return null;
+  const sub = await stripeRequest(env, "subscriptions/" + encodeURIComponent(subId) + "?expand[]=latest_invoice", null, "GET");
+  if (!sub || sub.error || sub.id !== subId) return null;
+  return sub;
 }
 
 async function issueFromSession(env, session) {
-  if (!session || session.payment_status !== "paid" || !env.CERTIFICATES) return null;
-  if (!/^cs_[A-Za-z0-9_]+$/.test(session.id || "")) return null;
+  if (!sessionPayable(session) || !env.CERTIFICATES) return null;
   const name = shopName(session.metadata && session.metadata.shop_name);
   const site = shopUrl(session.metadata && session.metadata.shop_url);
   if (!name || !site) return null;
@@ -197,42 +326,196 @@ async function issueFromSession(env, session) {
     "SELECT id FROM certificates WHERE stripe_session_id = ?"
   ).bind(session.id).first();
   if (existing && existing.id) return existing.id;
+
+  let subscriptionId = null;
+  let customerId = null;
+  let subscriptionStatus = null;
+  let paidUntil = null;
+  let amount = minorAmount(session.amount_total);
+  let currency = currencyCode(session.currency);
+
+  if (session.mode === "subscription") {
+    subscriptionId = stripeId(session.subscription, "sub_");
+    const sub = await loadSubscription(env, subscriptionId);
+    if (!sub) return null;
+    customerId = stripeId(sub.customer, "cus_") || stripeId(session.customer, "cus_");
+    subscriptionStatus = typeof sub.status === "string" ? sub.status : null;
+    paidUntil = unixDate(periodEndUnix(sub));
+    if (!paidUntil) return null;
+    const invoice = sub.latest_invoice && typeof sub.latest_invoice === "object" ? sub.latest_invoice : null;
+    if (amount == null && invoice) amount = minorAmount(invoice.amount_paid);
+    if (!currency && invoice) currency = currencyCode(invoice.currency);
+  }
+
   const id = newCertificateId();
-  const issued = new Date().toISOString().slice(0, 10);
+  const issued = todayUtc();
+  const domain = shopDomain(site);
   try {
     await db.prepare(
-      "INSERT INTO certificates (id, stripe_session_id, shop_name, shop_url, issued, status) VALUES (?, ?, ?, ?, ?, 'valid')"
-    ).bind(id, session.id, name, site, issued).run();
+      "INSERT INTO certificates (id, stripe_session_id, shop_name, shop_url, issued, status, domain, stripe_subscription_id, stripe_customer_id, amount_paid, currency, paid_until, subscription_status) VALUES (?, ?, ?, ?, ?, 'valid', ?, ?, ?, ?, ?, ?, ?)"
+    ).bind(id, session.id, name, site, issued, domain, subscriptionId, customerId, amount, currency, paidUntil, subscriptionStatus).run();
   } catch {
-    const again = await db.prepare(
-      "SELECT id FROM certificates WHERE stripe_session_id = ?"
-    ).bind(session.id).first();
-    return again && again.id ? again.id : null;
+    if (session.mode === "subscription") {
+      const again = await db.prepare(
+        "SELECT id FROM certificates WHERE stripe_session_id = ?"
+      ).bind(session.id).first();
+      return again && again.id ? again.id : null;
+    }
+    try {
+      await db.prepare(
+        "INSERT INTO certificates (id, stripe_session_id, shop_name, shop_url, issued, status) VALUES (?, ?, ?, ?, ?, 'valid')"
+      ).bind(id, session.id, name, site, issued).run();
+    } catch {
+      const again = await db.prepare(
+        "SELECT id FROM certificates WHERE stripe_session_id = ?"
+      ).bind(session.id).first();
+      return again && again.id ? again.id : null;
+    }
   }
   return id;
 }
 
+const CERTIFICATE_COLUMNS = "id, stripe_session_id, shop_name, shop_url, issued, status, domain, stripe_subscription_id, stripe_customer_id, amount_paid, currency, paid_until, subscription_status";
+
 async function readCertificate(env, id) {
   if (!env.CERTIFICATES || !/^AH-[0-9a-f]{16}$/.test(id)) return null;
-  const row = await env.CERTIFICATES.prepare(
-    "SELECT id, shop_name, shop_url, issued, status FROM certificates WHERE id = ?"
-  ).bind(id).first();
-  if (!row || row.status !== "valid" || row.id !== id) return null;
+  let row;
+  try {
+    row = await env.CERTIFICATES.prepare(
+      "SELECT " + CERTIFICATE_COLUMNS + " FROM certificates WHERE id = ?"
+    ).bind(id).first();
+  } catch {
+    try {
+      row = await env.CERTIFICATES.prepare(
+        "SELECT id, stripe_session_id, shop_name, shop_url, issued, status FROM certificates WHERE id = ?"
+      ).bind(id).first();
+    } catch {
+      return null;
+    }
+  }
+  if (!row || row.id !== id || !certificateIsCurrent(row, todayUtc())) return null;
   return row;
 }
 
+async function withStoredPrice(env, record) {
+  if (!record || (record.amount_paid != null && record.currency)) return record;
+  if (isSubscriptionRecord(record)) return record;
+  if (!record.stripe_session_id || !/^cs_[A-Za-z0-9_]+$/.test(record.stripe_session_id)) return record;
+  const session = await stripeRequest(env, "checkout/sessions/" + encodeURIComponent(record.stripe_session_id), null, "GET");
+  const amount = session && !session.error ? minorAmount(session.amount_total) : null;
+  const currency = session && !session.error ? currencyCode(session.currency) : null;
+  if (amount == null || !currency) return record;
+  record.amount_paid = amount;
+  record.currency = currency;
+  if (env.CERTIFICATES) {
+    try {
+      await env.CERTIFICATES.prepare(
+        "UPDATE certificates SET amount_paid = ?, currency = ? WHERE id = ?"
+      ).bind(amount, currency, record.id).run();
+    } catch {
+      // The price columns are not on this database yet. Show the fetched amount anyway.
+    }
+  }
+  return record;
+}
+
 function publicRecord(record) {
-  return {
+  const body = {
     mark: "agenthandel-verification",
     valid: true,
     id: record.id,
     shop_name: record.shop_name,
     shop_url: record.shop_url,
     issued: record.issued,
-    price_usd: 10,
+    valid_until: record.paid_until || null,
+    billing: isSubscriptionRecord(record) ? "yearly subscription" : "one-time",
     authority: AUTHORITY,
     verify: AUTHORITY + "/verify/" + record.id,
   };
+  const money = moneyParts(record.amount_paid);
+  const currency = record.currency ? String(record.currency).toUpperCase() : "";
+  if (money && /^[A-Z]{3}$/.test(currency)) {
+    body.price_paid = { amount: money.decimal, currency };
+    if (currency === "USD") body.price_usd = money.number;
+  }
+  return body;
+}
+
+async function findActiveMark(env, site) {
+  if (!env.CERTIFICATES) return null;
+  const domain = shopDomain(site);
+  if (!domain) return null;
+  const today = todayUtc();
+  let result;
+  try {
+    result = await env.CERTIFICATES.prepare(
+      "SELECT id, shop_url, domain, paid_until, status FROM certificates WHERE status = 'valid' AND paid_until >= ?"
+    ).bind(today).all();
+  } catch {
+    return null;
+  }
+  const rows = result && Array.isArray(result.results) ? result.results : [];
+  let best = null;
+  for (const row of rows) {
+    const host = (row.domain && String(row.domain).toLowerCase()) || shopDomain(row.shop_url);
+    if (host !== domain) continue;
+    if (!certificateIsCurrent(row, today)) continue;
+    if (!best || String(row.paid_until) > String(best.paid_until)) best = row;
+  }
+  return best;
+}
+
+async function applyInvoicePaid(env, invoice) {
+  if (!env.CERTIFICATES || !invoice) return;
+  const subId = invoiceSubscriptionId(invoice);
+  const paidUntil = invoiceLinePeriodEnd(invoice);
+  if (!subId || !paidUntil) return;
+  const amount = minorAmount(invoice.amount_paid);
+  const currency = currencyCode(invoice.currency);
+  if (amount != null && currency) {
+    await env.CERTIFICATES.prepare(
+      "UPDATE certificates SET paid_until = ?, amount_paid = ?, currency = ?, subscription_status = 'active' WHERE stripe_subscription_id = ?"
+    ).bind(paidUntil, amount, currency, subId).run();
+    return;
+  }
+  await env.CERTIFICATES.prepare(
+    "UPDATE certificates SET paid_until = ?, subscription_status = 'active' WHERE stripe_subscription_id = ?"
+  ).bind(paidUntil, subId).run();
+}
+
+async function applySubscriptionUpdated(env, sub) {
+  if (!env.CERTIFICATES || !sub) return;
+  const subId = stripeId(sub.id, "sub_");
+  if (!subId || typeof sub.status !== "string" || !/^[a-z_]{1,40}$/.test(sub.status)) return;
+  const paidUntil = unixDate(periodEndUnix(sub));
+  // cancel_at_period_end leaves the certificate valid until paid_until.
+  if (paidUntil) {
+    await env.CERTIFICATES.prepare(
+      "UPDATE certificates SET subscription_status = ?, paid_until = ? WHERE stripe_subscription_id = ?"
+    ).bind(sub.status, paidUntil, subId).run();
+    return;
+  }
+  await env.CERTIFICATES.prepare(
+    "UPDATE certificates SET subscription_status = ? WHERE stripe_subscription_id = ?"
+  ).bind(sub.status, subId).run();
+}
+
+async function applySubscriptionDeleted(env, sub) {
+  if (!env.CERTIFICATES || !sub) return;
+  const subId = stripeId(sub.id, "sub_");
+  if (!subId) return;
+  await env.CERTIFICATES.prepare(
+    "UPDATE certificates SET subscription_status = 'canceled' WHERE stripe_subscription_id = ?"
+  ).bind(subId).run();
+}
+
+async function applyInvoiceFailed(env, invoice) {
+  if (!env.CERTIFICATES || !invoice) return;
+  const subId = invoiceSubscriptionId(invoice);
+  if (!subId) return;
+  await env.CERTIFICATES.prepare(
+    "UPDATE certificates SET subscription_status = 'past_due' WHERE stripe_subscription_id = ?"
+  ).bind(subId).run();
 }
 
 function markSvg(record) {
@@ -320,15 +603,27 @@ async function handleVerification(request, env, url) {
     if (!name || !site) {
       return verificationPage("Enter a shop name and an https shop URL.");
     }
+    const active = await findActiveMark(env, site);
+    if (active && active.id) {
+      return verificationPage("This domain already has an active mark.", active.id);
+    }
     const fields = new URLSearchParams();
-    fields.set("mode", "payment");
+    fields.set("mode", "subscription");
     fields.set("line_items[0][quantity]", "1");
     fields.set("line_items[0][price_data][currency]", "usd");
     fields.set("line_items[0][price_data][unit_amount]", "1000");
+    fields.set("line_items[0][price_data][recurring][interval]", "year");
     fields.set("line_items[0][price_data][product_data][name]", "AgentHandel Verification Mark");
     fields.set("line_items[0][price_data][product_data][description]", "Certificate issued only by agenthandelstandard.se");
+    fields.set("line_items[0][price_data][tax_behavior]", "exclusive");
+    fields.set("automatic_tax[enabled]", "true");
+    fields.set("billing_address_collection", "required");
+    fields.set("tax_id_collection[enabled]", "true");
     fields.set("metadata[shop_name]", name);
     fields.set("metadata[shop_url]", site);
+    fields.set("subscription_data[metadata][shop_name]", name);
+    fields.set("subscription_data[metadata][shop_url]", site);
+    fields.set("subscription_data[metadata][kind]", "verification");
     fields.set("cancel_url", AUTHORITY + "/verification/");
     if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fields.set("customer_email", email);
     const body = fields.toString() + "&success_url=" + encodeURI(AUTHORITY + "/verify/complete?session_id={CHECKOUT_SESSION_ID}");
@@ -362,13 +657,21 @@ async function handleVerification(request, env, url) {
     } catch {
       return new Response("invalid payload", { status: 400 });
     }
+    const object = event.data && event.data.object;
     if (event.type === "checkout.session.completed") {
-      const object = event.data && event.data.object;
       if (object && object.metadata && object.metadata.kind === "plugin") {
         await issuePluginOrder(env, object);
       } else {
         await issueFromSession(env, object);
       }
+    } else if (event.type === "invoice.paid") {
+      await applyInvoicePaid(env, object);
+    } else if (event.type === "invoice.payment_failed") {
+      await applyInvoiceFailed(env, object);
+    } else if (event.type === "customer.subscription.updated") {
+      await applySubscriptionUpdated(env, object);
+    } else if (event.type === "customer.subscription.deleted") {
+      await applySubscriptionDeleted(env, object);
     }
     return new Response("ok", { status: 200 });
   }
@@ -380,29 +683,34 @@ async function handleVerification(request, env, url) {
       const missing = { mark: "agenthandel-verification", valid: false, authority: AUTHORITY };
       return new Response(JSON.stringify(missing), { status: 404, headers: JSON_HEADERS });
     }
-    const body = publicRecord(record);
+    const priced = await withStoredPrice(env, record);
+    const body = publicRecord(priced);
     if (path.startsWith("/api/") || request.headers.get("accept") === "application/json") {
       return new Response(JSON.stringify(body), { status: 200, headers: JSON_HEADERS });
     }
-    const embed = `<a href="${AUTHORITY}/verify/${record.id}"><img src="${AUTHORITY}/mark/${record.id}.svg" width="240" height="240" alt="SACP Verification Mark"></a>`;
+    const until = isSubscriptionRecord(priced) && priced.paid_until
+      ? `<li>Valid until: ${esc(priced.paid_until)}</li>`
+      : "";
+    const embed = `<a href="${AUTHORITY}/verify/${priced.id}"><img src="${AUTHORITY}/mark/${priced.id}.svg" width="240" height="240" alt="SACP Verification Mark"></a>`;
     return page(
-      "Certificate " + record.id,
-      record.shop_name + " holds an SACP Verification Mark. It is valid only on this site.",
+      "Certificate " + priced.id,
+      priced.shop_name + " holds an SACP Verification Mark. It is valid only on this site.",
       `<p class="kicker">Valid</p>
-      <h1>${esc(record.shop_name)}</h1>
+      <h1>${esc(priced.shop_name)}</h1>
       <p class="lede">This certificate is valid. It is valid only on this site.</p>
-      <p><img src="/mark/${esc(record.id)}.svg" width="240" height="240" alt="SACP Verification Mark"></p>
+      <p><img src="/mark/${esc(priced.id)}.svg" width="240" height="240" alt="SACP Verification Mark"></p>
       <ul class="clean">
-        <li>Id: <code>${esc(record.id)}</code></li>
-        <li>Shop: <a href="${esc(record.shop_url)}">${esc(record.shop_url)}</a></li>
-        <li>Issued: ${esc(record.issued)}</li>
-        <li>Price paid: 10 USD per domain per year, plus VAT</li>
+        <li>Id: <code>${esc(priced.id)}</code></li>
+        <li>Shop: <a href="${esc(priced.shop_url)}">${esc(priced.shop_url)}</a></li>
+        <li>Issued: ${esc(priced.issued)}</li>
+        <li>${esc(priceSentence(priced))}</li>
+        ${until}
         <li>Authority: ${AUTHORITY}</li>
       </ul>
       <h2>Embed</h2>
       <p>Use this link. A saved copy of the image is not a certificate.</p>
       <pre><code>${esc(embed)}</code></pre>`,
-      "/verify/" + record.id
+      "/verify/" + priced.id
     );
   }
 
