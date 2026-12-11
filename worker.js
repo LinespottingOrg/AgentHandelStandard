@@ -262,7 +262,7 @@ function priceSentence(record) {
   const currency = record && record.currency ? String(record.currency).toUpperCase() : "";
   if (!money || !/^[A-Z]{3}$/.test(currency)) return "Price paid: see your Stripe receipt";
   if (isSubscriptionRecord(record)) {
-    return "Price paid: " + money.decimal + " " + currency + " per year (plus VAT where charged)";
+    return "Price paid: " + money.decimal + " " + currency + " per year (including any VAT)";
   }
   return "Price paid: " + money.decimal + " " + currency + " (one-time)";
 }

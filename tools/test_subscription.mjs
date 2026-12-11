@@ -263,7 +263,7 @@ await check("subscription row shows 10.00 USD per year and is valid", async () =
   const page = await worker.fetch(new Request(CANON + "/verify/" + subId), env);
   assert.equal(page.status, 200);
   const html = await page.text();
-  assert.match(html, /Price paid: 10\.00 USD per year \(plus VAT where charged\)/);
+  assert.match(html, /Price paid: 10\.00 USD per year \(including any VAT\)/);
   assert.match(html, /Valid until: 2099-01-01/);
   const api = await worker.fetch(new Request(CANON + "/api/verify/" + subId), env);
   const body = await api.json();
@@ -519,7 +519,7 @@ await check("a subscription session issues one certificate and a repeat is idemp
     assert.equal(again.headers.get("location"), done.headers.get("location"));
     assert.equal(db.rows.length, 1);
     const page = await worker.fetch(new Request(CANON + "/verify/" + row.id), env);
-    assert.match(await page.text(), /Price paid: 10\.00 USD per year \(plus VAT where charged\)/);
+    assert.match(await page.text(), /Price paid: 10\.00 USD per year \(including any VAT\)/);
   } finally {
     stripe.restore();
   }
