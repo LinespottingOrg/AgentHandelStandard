@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test shops — Standard Agent Commerce Protocol (SACP)</title>
+<meta name="description" content="Live shops that speak Standard Agent Commerce Protocol draft 1.3.0. The current draft is 1.4.0. These shops are examples. A shop response is not a certificate.">
+<meta name="author" content="LineSpotting AB">
+<link rel="canonical" href="https://standardagentcommerceprotocol.org/test-shops/">
+<link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
+<meta property="og:title" content="Test shops — Standard Agent Commerce Protocol (SACP)">
+<meta property="og:description" content="Live shops that speak Standard Agent Commerce Protocol draft 1.3.0. The current draft is 1.4.0. These shops are examples. A shop response is not a certificate.">
+<meta property="og:image" content="https://standardagentcommerceprotocol.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Standard Agent Commerce Protocol (SACP). A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
+<meta property="og:url" content="https://standardagentcommerceprotocol.org/test-shops/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Standard Agent Commerce Protocol">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="sv_SE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Test shops — Standard Agent Commerce Protocol (SACP)">
+<meta name="twitter:description" content="Live shops that speak Standard Agent Commerce Protocol draft 1.3.0. The current draft is 1.4.0. These shops are examples. A shop response is not a certificate.">
+<meta name="twitter:image" content="https://standardagentcommerceprotocol.org/og.png">
+<meta name="twitter:image:alt" content="Standard Agent Commerce Protocol (SACP). A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#163A5F">
+<link rel="stylesheet" href="/css/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Test shops — Standard Agent Commerce Protocol (SACP)","description":"Live shops that speak Standard Agent Commerce Protocol draft 1.3.0. The current draft is 1.4.0. These shops are examples. A shop response is not a certificate.","url":"https://standardagentcommerceprotocol.org/test-shops/","inLanguage":"en","datePublished":"2026-12-13","dateModified":"2026-12-13","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","author":{"@type":"Organization","name":"LineSpotting AB","url":"https://linespotting.com"},"publisher":{"@type":"Organization","name":"LineSpotting AB","url":"https://linespotting.com"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>SACP</a>
+  <div class="top-meta">
+    <span class="draft">SACP · 1.4.0-draft</span>
+    <nav class="langs" aria-label="Language">
+      <a href="/test-shops/" lang="en" hreflang="en" aria-current="page">English</a>
+      <a href="https://agenthandelstandard.se/sv/" lang="sv" hreflang="sv">Svenska</a>
+    </nav>
+  </div>
+</header>
+<div class="sheet">
+  <nav aria-label="Documents">
+    <p>Documents</p>
+    <a href="/">Overview</a>
+    <a class="get-verified" href="/verification/" data-get-verified aria-haspopup="dialog" aria-controls="get-verified" aria-expanded="false">Get Verified</a>
+    <a href="/architecture/">Architecture</a>
+    <a href="/nwip/">NWIP</a>
+    <a href="/spec/">OpenAPI</a>
+    <a href="/api/">REST profile</a>
+    <a href="/discovery/">Discovery</a>
+    <a href="/intent-binding/">Approved terms</a>
+    <a href="/authority/">Authority</a>
+    <a href="/phases/">Shopping and checkout</a>
+    <a href="/aeo/">AEO</a>
+    <a href="/plugins/">Plugins</a>
+    <a href="/verification/">Verification mark</a>
+    <a href="/article/">The automated future</a>
+    <a href="/related-standards/">Related Standards</a>
+    <a href="/changelog/">Changelog</a>
+    <a href="/versions/">Versions</a>
+    <a href="/faq/">FAQ</a>
+    <a href="/test-shops/" aria-current="page">Test shops</a>
+  </nav>
+  <main id="main">
+    <p class="kicker">Examples</p>
+    <h1>Test shops</h1>
+    <p class="lede">Live shops that speak draft 1.3.0. Checked 2026-12-13. The current draft is 1.4.0. That draft is additive. These shops do not advertise its new capabilities.</p>
+    <p>A shop response is not a certificate. The merchant stays the merchant of record. Reading this list does not place an order. This list is not part of the normative draft. It is not an ISO standard.</p>
+    <p>Each shop serves <code>/.well-known/sacp.json</code>, <code>/.well-known/sacp</code>, and <code>/.well-known/agent-commerce</code>. The call prefix is <code>/sacp/v1</code>. The level is <code>rest-checkout</code>. <code>returns.create</code> is <code>POST /sacp/v1/returns</code>. That call is signed. It does not refund money.</p>
+    <p>Machine-readable list: <a href="/files/test-shops.json">test-shops.json</a>.</p>
+    <h2 id="shops">Shops</h2>
+    <table>
+      <thead><tr><th>Shop</th><th>Origin</th><th>Currency</th></tr></thead>
+      <tbody>
+        <tr><td>3D Prints</td><td><a href="https://3dprints.se">https://3dprints.se</a></td><td>EUR</td></tr>
+        <tr><td>AI Adwords</td><td><a href="https://aiadwords.com">https://aiadwords.com</a></td><td>SEK</td></tr>
+        <tr><td>ciscomeraki.systems</td><td><a href="https://ciscomeraki.systems">https://ciscomeraki.systems</a></td><td>USD</td></tr>
+        <tr><td>Click Training</td><td><a href="https://clicktraining.org">https://clicktraining.org</a></td><td>EUR</td></tr>
+        <tr><td>CURE</td><td><a href="https://cure.mt">https://cure.mt</a></td><td>SEK</td></tr>
+        <tr><td>Galleri Haga</td><td><a href="https://gallerihaga.se">https://gallerihaga.se</a></td><td>SEK</td></tr>
+        <tr><td>knivslip.org</td><td><a href="https://www.knivslip.org">https://www.knivslip.org</a></td><td>SEK</td></tr>
+        <tr><td>PostBoxPing</td><td><a href="https://postboxping.com">https://postboxping.com</a></td><td>USD</td></tr>
+        <tr><td>Sacred Valley Art</td><td><a href="https://www.sacredvalley.art">https://www.sacredvalley.art</a></td><td>EUR</td></tr>
+        <tr><td>LineSpotting shop</td><td><a href="https://shop.linespotting.com">https://shop.linespotting.com</a></td><td>USD</td></tr>
+      </tbody>
+    </table>
+    <p>Galleri Haga can return an empty catalog. The other shops return products.</p>
+    <p class="note">LineSpotting AB · 1.4.0-draft. Open draft. Not an ISO standard.</p>
+  </main>
+</div>
+<footer>
+  <span>LineSpotting AB · December 2026</span>
+  <nav aria-label="Legal">
+    <a href="/versions/">Versions</a>
+    <a href="/tos/">Terms</a>
+    <a href="https://linespotting.com/privacy-policy/">Privacy</a>
+    <a href="https://github.com/LinespottingOrg/AgentHandelStandard">GitHub</a>
+    <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>
+  </nav>
+</footer>
+<div id="get-verified" class="verify-modal" role="dialog" aria-modal="true" aria-labelledby="get-verified-title" hidden>
+  <div class="verify-modal-panel">
+    <button type="button" class="verify-close" data-close aria-label="Close">×</button>
+    <img class="verify-seal" src="/seal.svg" width="160" height="160" alt="SACP Verification Mark, version x.x">
+    <h2 id="get-verified-title">Get Verified</h2>
+    <p>The Verification Mark costs 10 USD per domain per year, plus VAT. SACP is an open draft. It is not an ISO standard.</p>
+    <a class="verify-cta" href="/verification/">Continue to verification</a>
+  </div>
+</div>
+<script src="/js/get-verified.js"></script>
+</body>
+</html>
