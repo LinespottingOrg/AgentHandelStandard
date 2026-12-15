@@ -88,6 +88,7 @@
       <li>Verifieringsmärket kostar 10 USD per domän och år, plus moms, och utfärdas bara på standardagentcommerceprotocol.org. Ett certifikat gäller bara så länge den webbplatsen listar dess id.</li>
       <li>Licens: <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>. Version 1.4.0-draft / 2026-12-15. Inte en ISO-standard.</li>
       <li>Ett externt exempel har sin förslagskanal på <a href="https://mcp.commercegov.io/mcp">https://mcp.commercegov.io/mcp</a> och sitt kontrollplan på <a href="https://app.commercegov.io">https://app.commercegov.io</a>. De adresserna är inte ändpunkter i detta utkast. Se <a href="https://standardagentcommerceprotocol.org/architecture/#governed-change">styrd ändring</a>.</li>
+      <li>En experimentell adapter kan skicka en villkorshash för korrelation i granskning. Den posten är inte en order, en betalning, ett butiksverifieringsmärke eller ett överensstämmelsepåstående. Se <a href="https://standardagentcommerceprotocol.org/architecture/#governed-change">styrd ändring</a>.</li>
       <li>Det levande utkastet lägger till en valfri varuretur, <code>POST /returns</code>. Butiken tilldelar retur-id och ger en person en adress hos butiken. Anropet återbetalar inte pengar. Se <a href="/sv/api/#returns">REST-profilen</a>.</li>
       <li>Utkast 1.4.0 lägger till avräkningsvaluta och en växelkurs eller kryptokurs, tillståndet abandoned för en övergiven handoff, delad betalning, samt en tvist- och återbetalningsresurs på ordern. Se <a href="/sv/changelog/#v1-4-0">ändringsloggen</a>.</li>
     </ul>

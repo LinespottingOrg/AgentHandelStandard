@@ -2,6 +2,10 @@
 
 Clickable trust mark for shops that implement the Standard Agent Commerce Protocol.
 
+## Not authority
+
+This mark shows that a shop status page is active. It does not issue a mandate, approve a purchase, or prove that an external review record was applied. An adapter that only submits a terms hash does not earn this mark.
+
 ## Purpose
 
 - Signal to visitors and agents that the shop supports machine-readable catalog, shipping quotes and checkout handoff.

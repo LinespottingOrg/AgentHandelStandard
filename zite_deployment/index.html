@@ -90,6 +90,7 @@
       <li>License: <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>. Version 1.4.0-draft / 2026-12-15. Not an ISO standard.</li>
       <li>Live test shops that speak draft 1.3.0 are on <a href="/test-shops/">Test shops</a>.</li>
       <li>One external example keeps its proposal channel at <a href="https://mcp.commercegov.io/mcp">https://mcp.commercegov.io/mcp</a> and its control plane at <a href="https://app.commercegov.io">https://app.commercegov.io</a>. Those addresses are not endpoints of this draft. See <a href="/architecture/#governed-change">governed change</a>.</li>
+      <li>An experimental adapter can submit a terms hash for review correlation. That record is not an order, a payment, a shop verification badge, or a conformance claim. See <a href="/architecture/#governed-change">governed change</a>.</li>
       <li>The live draft adds an optional goods-return request, <code>POST /returns</code>. The shop assigns the return id and hands a person a merchant URL. The call does not refund money. See the <a href="/api/#returns">REST profile</a>.</li>
       <li>Draft 1.4.0 adds a settlement currency and an FX or crypto rate, the abandoned handoff state, split payments, and a dispute and refund resource on the order. See the <a href="/changelog/#v1-4-0">changelog</a>.</li>
     </ul>
