@@ -245,6 +245,12 @@
       </tbody>
     </table>
     <p>Agenten frågar. En butik som erbjuder webhooks kan också skicka <code>dispute.opened</code>, <code>dispute.updated</code> och <code>refund.created</code>, signerade med samma webhookregler. API:et bär inget kortnummer och ingen privat nyckel.</p>
+    <h2 id="offer-kinds">Erbjudandeslag</h2>
+    <p>En produkt är en vara, en tjänst eller ett hotell. Fältet är <code>offer_kind</code>. Saknas det betyder det <code>item</code>, så en butik som redan listar produkter förblir giltig. Den engelska texten på <a href="https://standardagentcommerceprotocol.org/api/#offer-kinds">offer kinds</a> gäller.</p>
+    <p>En vara är ett paket. En fraktoffert krävs när korgen innehåller en vara.</p>
+    <p>En tjänst är arbete. Ett hotell är en vistelse. Ingetdera är ett paket. När korgen saknar vara utelämnar agenten <code>POST /shipping/quote</code> och utelämnar <code>shipping</code> på <code>POST /checkout/prepare</code>. Om en offert ändå begärs får butiken svara med ett alternativ: metod <code>not_required</code> och kostnad <code>0</code> i butikens valuta.</p>
+    <p>Ett hotell får bära <code>stay</code>: <code>check_in</code>, <code>check_out</code>, <code>guests</code> och <code>rooms</code>. Varje fält är valfritt. Datum är kalenderdatum. Samma objekt får skickas vid prepare så att överlämningen namnger den begärda vistelsen. En vistelse är inte en reservation. Kassan förblir en överlämning till en person.</p>
+    <p>Sökningen får filtrera med <code>offer_kind</code>. Saknas filtret kommer alla slag. En produkt utan <code>offer_kind</code> matchar <code>item</code>.</p>
     <h2 id="formats">Format</h2>
     <table>
       <thead><tr><th scope="col">Slag</th><th scope="col">Format</th><th scope="col">Exempel</th></tr></thead>

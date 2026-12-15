@@ -246,6 +246,12 @@
       </tbody>
     </table>
     <p>The agent polls. A shop that offers webhooks may also send <code>dispute.opened</code>, <code>dispute.updated</code> and <code>refund.created</code>, signed with the same webhook rules. The API carries no card number and no private key.</p>
+    <h2 id="offer-kinds">Offer kinds</h2>
+    <p>A product is an item, a service, or a hotel. The field is <code>offer_kind</code>. Absent means <code>item</code>, so a shop that already lists products stays valid.</p>
+    <p>An item is a parcel. A shipping quote is required when the basket contains an item.</p>
+    <p>A service is work. A hotel is a stay. Neither is a parcel. When the basket has no item, the agent omits <code>POST /shipping/quote</code> and omits <code>shipping</code> on <code>POST /checkout/prepare</code>. If a quote is still requested, the shop may answer with one option: method <code>not_required</code> and cost <code>0</code> in the shop currency.</p>
+    <p>A hotel may carry <code>stay</code>: <code>check_in</code>, <code>check_out</code>, <code>guests</code>, and <code>rooms</code>. Every field is optional. Dates are calendar dates. The same object may be sent on prepare so the handoff names the requested stay. A stay is not a reservation. Checkout remains a handoff to a person.</p>
+    <p>Search may filter with <code>offer_kind</code>. Absent returns every kind. A product with no <code>offer_kind</code> matches <code>item</code>.</p>
     <h2 id="formats">Formats</h2>
     <table>
       <thead><tr><th scope="col">Kind</th><th scope="col">Format</th><th scope="col">Example</th></tr></thead>

@@ -182,6 +182,18 @@ A shop that advertises `payments.disputes` exposes `GET /payments/disputes` and 
 
 The agent polls. A shop that offers webhooks may also send `dispute.opened`, `dispute.updated` and `refund.created`, signed with the same webhook rules. The body is a `WebhookEvent` whose `data.dispute` is this resource. The API carries no card number and no private key. Schema: [`payment-dispute.schema.json`](https://standardagentcommerceprotocol.org/schemas/payment-dispute.schema.json).
 
+## Offer kinds
+
+A product is an item, a service, or a hotel. The field is `offer_kind`. Absent means `item`, so a shop that already lists products stays valid.
+
+An item is a parcel. A shipping quote is required when the basket contains an item.
+
+A service is work. A hotel is a stay. Neither is a parcel. When the basket has no item, the agent omits `POST /shipping/quote` and omits `shipping` on `POST /checkout/prepare`. If a quote is still requested, the shop may answer with one option: method `not_required` and cost `0` in the shop currency.
+
+A hotel may carry `stay`: `check_in`, `check_out`, `guests`, and `rooms`. Every field is optional. Dates are calendar dates. The same object may be sent on prepare so the handoff names the requested stay. A stay is not a reservation. Checkout remains a handoff to a person.
+
+Search may filter with `offer_kind`. Absent returns every kind. A product with no `offer_kind` matches `item`.
+
 ## Formats
 
 | Kind | Format | Example |

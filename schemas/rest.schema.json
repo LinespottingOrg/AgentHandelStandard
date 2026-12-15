@@ -108,6 +108,39 @@
           "type": "string",
           "format": "uri"
         },
+        "offer_kind": {
+          "enum": [
+            "item",
+            "service",
+            "hotel"
+          ],
+          "description": "What is offered. Absent means item. A service is work. A hotel is a stay. A service and a hotel are not parcels."
+        },
+        "stay": {
+          "description": "Optional, and only when offer_kind is hotel. Every field may be absent. Dates are calendar dates. This is not a reservation.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "check_in": {
+              "type": "string",
+              "format": "date"
+            },
+            "check_out": {
+              "type": "string",
+              "format": "date"
+            },
+            "guests": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "rooms": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        },
         "attributes": {
           "type": "object",
           "additionalProperties": {
@@ -130,6 +163,14 @@
         "query": {
           "type": "string",
           "maxLength": 500
+        },
+        "offer_kind": {
+          "enum": [
+            "item",
+            "service",
+            "hotel"
+          ],
+          "description": "Optional filter. Absent returns every kind. A product with no offer_kind is an item."
         },
         "max_price": {
           "oneOf": [
@@ -185,6 +226,7 @@
       }
     },
     "ShippingQuoteRequest": {
+      "description": "A quote is for parcels. When the basket has no item, the agent omits this call. If the agent still sends it, the shop may answer with one option whose method is not_required and whose cost is 0.",
       "type": "object",
       "required": [
         "items",
@@ -217,7 +259,8 @@
       "additionalProperties": false,
       "properties": {
         "method": {
-          "type": "string"
+          "type": "string",
+          "description": "A shop name for the option. not_required with a cost of 0 means nothing in the basket is a parcel."
         },
         "carrier": {
           "type": "string"
@@ -479,7 +522,12 @@
             "destination": {
               "$ref": "#/$defs/Destination"
             }
-          }
+          },
+          "description": "Omit when the basket has no item. A service and a hotel are not parcels."
+        },
+        "stay": {
+          "description": "Optional requested stay for a hotel handoff. Same shape as Product.stay. It does not create a reservation. Checkout remains a handoff to a person.",
+          "$ref": "#/$defs/Product/properties/stay"
         },
         "payment_handoff": {
           "type": "string",

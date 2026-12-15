@@ -8,6 +8,7 @@ Not a new version number. The living draft stays 1.4.0-draft. Frozen snapshots a
 
 - The specification header names the author: David Radszuweit, LineSpotting AB / 2026-12-15. LineSpotting AB remains the publisher. This is an open draft. It is not an ISO standard.
 - The [governed change](https://standardagentcommerceprotocol.org/architecture/#governed-change) note names an experimental external adapter, `https://github.com/vermanthegreat/commercegov-sacp`. It can submit a terms hash for review correlation and read that proposal's evidence back. It does not check out, issue authority, execute a write, or verify a merchant read-back. A review record for that hash is not an order, a payment, or a shop verification badge. The adapter is not a conformance claim and is not part of this draft.
+- A product may set [`offer_kind`](https://standardagentcommerceprotocol.org/api/#offer-kinds) to `item`, `service`, or `hotel`. Absent means `item`, so a current catalog stays valid. A service and a hotel are not parcels. When the basket has no item, the agent omits the shipping quote. A hotel may carry an optional `stay`. A stay is not a reservation. Checkout remains a handoff to a person.
 
 ## 1.4.0-draft · 2026-12-10
 

@@ -92,17 +92,17 @@
     </article>
     <article class="op">
       <h2><span class="verb">POST</span> <span class="path">/catalog/search</span></h2>
-      <p>Search products. Request: <code>query</code>, <code>max_price</code> (a money object), <code>limit</code> and <code>cursor</code>. Response: <code>items</code> and <code>next_cursor</code>. A plain number as <code>max_price</code> is deprecated.</p>
+      <p>Search products. Request: <code>query</code>, <code>max_price</code> (a money object), <code>limit</code> and <code>cursor</code>. An optional <code>offer_kind</code> filters <code>item</code>, <code>service</code>, or <code>hotel</code>. Absent returns every kind. Response: <code>items</code> and <code>next_cursor</code>. A plain number as <code>max_price</code> is deprecated.</p>
       <p><code>operationId</code>: <code>searchCatalog</code>. Responses: <code>200, 400, 401, 422, 429, 500</code>. Signature optional.</p>
     </article>
     <article class="op">
       <h2><span class="verb">GET</span> <span class="path">/catalog/product/{id}</span></h2>
-      <p>Product details. <code>id</code> is a required path string. Response: the product with a money price and availability. Supports <code>If-None-Match</code>.</p>
+      <p>Product details. <code>id</code> is a required path string. Response: the product with a money price and availability. Optional <code>offer_kind</code> is <code>item</code>, <code>service</code>, or <code>hotel</code>. Absent means <code>item</code>. A hotel may include an optional <code>stay</code>. A stay is not a reservation. Supports <code>If-None-Match</code>.</p>
       <p><code>operationId</code>: <code>getProduct</code>. Responses: <code>200, 304, 400, 401, 404, 429, 500</code>. Signature optional.</p>
     </article>
     <article class="op">
       <h2><span class="verb">POST</span> <span class="path">/shipping/quote</span></h2>
-      <p>Shipping quotes for items and a destination (country, and a postcode only when the carrier needs it). Response: shipping options with a money cost and an ETA date.</p>
+      <p>Shipping quotes for items and a destination (country, and a postcode only when the carrier needs it). A service and a hotel are not parcels. When the basket has no item, the agent omits this call. Response: shipping options with a money cost and an ETA date. Method <code>not_required</code> and cost 0 means nothing in the basket is a parcel.</p>
       <p><code>operationId</code>: <code>quoteShipping</code>. Responses: <code>200, 400, 401, 422, 429, 500</code>. Signature optional.</p>
     </article>
     <article class="op">

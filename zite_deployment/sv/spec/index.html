@@ -91,17 +91,17 @@
     </article>
     <article class="op">
       <h2><span class="verb">POST</span> <span class="path">/catalog/search</span></h2>
-      <p>Sök produkter. Begäran: <code>query</code>, <code>max_price</code> (ett pengaobjekt), <code>limit</code> och <code>cursor</code>. Svar: <code>items</code> och <code>next_cursor</code>. Ett vanligt tal som <code>max_price</code> är utfasat.</p>
+      <p>Sök produkter. Begäran: <code>query</code>, <code>max_price</code> (ett pengaobjekt), <code>limit</code> och <code>cursor</code>. Ett valfritt <code>offer_kind</code> filtrerar <code>item</code>, <code>service</code> eller <code>hotel</code>. Saknas det kommer alla slag. Svar: <code>items</code> och <code>next_cursor</code>. Ett vanligt tal som <code>max_price</code> är utfasat.</p>
       <p><code>operationId</code>: <code>searchCatalog</code>. Svar: <code>200, 400, 401, 422, 429, 500</code>. Signatur valfri.</p>
     </article>
     <article class="op">
       <h2><span class="verb">GET</span> <span class="path">/catalog/product/{id}</span></h2>
-      <p>Produktdetaljer. <code>id</code> är en obligatorisk sökvägssträng. Svar: produkten med ett pengapris och tillgänglighet. Stödjer <code>If-None-Match</code>.</p>
+      <p>Produktdetaljer. <code>id</code> är en obligatorisk sökvägssträng. Svar: produkten med ett pengapris och tillgänglighet. Valfritt <code>offer_kind</code> är <code>item</code>, <code>service</code> eller <code>hotel</code>. Saknas det betyder det <code>item</code>. Ett hotell får ha en valfri <code>stay</code>. En vistelse är inte en reservation. Stödjer <code>If-None-Match</code>.</p>
       <p><code>operationId</code>: <code>getProduct</code>. Svar: <code>200, 304, 400, 401, 404, 429, 500</code>. Signatur valfri.</p>
     </article>
     <article class="op">
       <h2><span class="verb">POST</span> <span class="path">/shipping/quote</span></h2>
-      <p>Fraktoffert för varor och en destination (land, och postnummer bara när transportören behöver det). Svar: fraktalternativ med en pengakostnad och ett ETA-datum.</p>
+      <p>Fraktoffert för varor och en destination (land, och postnummer bara när transportören behöver det). En tjänst och ett hotell är inte paket. När korgen saknar vara utelämnar agenten anropet. Svar: fraktalternativ med en pengakostnad och ett ETA-datum. Metod <code>not_required</code> och kostnad 0 betyder att inget i korgen är ett paket.</p>
       <p><code>operationId</code>: <code>quoteShipping</code>. Svar: <code>200, 400, 401, 422, 429, 500</code>. Signatur valfri.</p>
     </article>
     <article class="op">
