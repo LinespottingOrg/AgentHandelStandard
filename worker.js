@@ -117,6 +117,7 @@ function page(title, description, main, path = "/verification/", label = "Verifi
 <header class="top">
   <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>SACP</a>
   <span class="draft">${esc(label)}</span>
+  <span class="spec-author">Author: David Radszuweit, LineSpotting AB / 2026-12-15</span>
 </header>
 <div class="sheet">
   <nav aria-label="Documents">
@@ -133,7 +134,7 @@ function page(title, description, main, path = "/verification/", label = "Verifi
   </main>
 </div>
 <footer>
-  <span>LineSpotting AB · December 2026</span>
+  <span>LineSpotting AB · 2026-12-15</span>
   <a href="/tos/">Terms</a>
   <a href="https://linespotting.com/privacy-policy/">Privacy</a>
 </footer>

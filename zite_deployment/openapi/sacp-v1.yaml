@@ -8,7 +8,7 @@ info:
     added the declared agent lane. An optional POST /returns records a goods-return request and hands a person a merchant URL. It does not refund money and it does not decide a statutory right of withdrawal. Draft 1.4.0 adds a settlement currency, an abandoned handoff, split payments and a dispute resource. Not an ISO standard.'
   termsOfService: https://standardagentcommerceprotocol.org/tos/
   contact:
-    name: LineSpotting AB
+    name: David Radszuweit, LineSpotting AB
     email: info@linespotting.com
     url: https://standardagentcommerceprotocol.org/
   license:

@@ -2,6 +2,12 @@
 
 What changed in each version of the Standard Agent Commerce Protocol (SACP).
 
+## Site note · 2026-12-15
+
+Not a new version number. The living draft stays 1.4.0-draft. Frozen snapshots are not rewritten.
+
+- The specification header names the author: David Radszuweit, LineSpotting AB / 2026-12-15. LineSpotting AB remains the publisher. This is an open draft. It is not an ISO standard.
+
 ## 1.4.0-draft · 2026-12-10
 
 Minor version. Additive. A shop that does not advertise the new capabilities behaves as in 1.3.0. Nothing is removed. LineSpotting AB remains the author. This is an open draft. It is not an ISO standard.

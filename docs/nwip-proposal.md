@@ -51,4 +51,4 @@ SDG 8 (Decent work and economic growth), SDG 9 (Industry, innovation and infrast
 2. SIS assesses national interest and routes to ISO/TC 321.
 3. LineSpotting offers to provide project leadership and reference implementation.
 
-Prepared by LineSpotting AB, December 2026.
+Author: David Radszuweit, LineSpotting AB / 2026-12-15.

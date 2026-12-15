@@ -81,6 +81,12 @@ a:hover { color: var(--blue-deep); }
   text-transform: uppercase;
   color: var(--muted);
 }
+.spec-author {
+  font-size: 0.82rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-soft);
+}
 .top-meta {
   display: flex;
   align-items: center;

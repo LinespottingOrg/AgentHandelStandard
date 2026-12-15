@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agenthandelstandard (SACP) — online-API-handelsstandard för AI-agenter</title>
 <meta name="description" content="Standard Agent Commerce Protocol (SACP), även kallad Agentic Trade Standard (Agenthandelstandard på svenska): öppet utkast 1.4.0 för AI-agenter som köper från webbutiker. Överlämning sker med Swish, IBAN, kort och krypto. Inte en ISO-standard.">
-<meta name="author" content="LineSpotting AB">
+<meta name="author" content="David Radszuweit, LineSpotting AB">
 <link rel="canonical" href="https://agenthandelstandard.se/sv/">
 <link rel="alternate" hreflang="en" href="https://standardagentcommerceprotocol.org/">
 <link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/sv/">
@@ -42,6 +42,7 @@
   <a class="brand" href="/sv/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Agenthandelstandard</a>
   <div class="top-meta">
     <span class="draft">SACP · 1.4.0-draft</span>
+    <span class="spec-author">Författare: David Radszuweit, LineSpotting AB / 2026-12-15</span>
     <nav class="langs" aria-label="Språk">
       <a href="https://standardagentcommerceprotocol.org/" lang="en" hreflang="en">English</a>
       <a href="/sv/" lang="sv" hreflang="sv" aria-current="page">Svenska</a>
@@ -52,6 +53,7 @@
   <nav aria-label="Dokument">
     <p>Dokument</p>
     <a href="/sv/" aria-current="page">Översikt</a>
+    <a href="/sv/om/">Om</a>
     <a class="get-verified" href="/verification/" data-get-verified aria-haspopup="dialog" aria-controls="get-verified" aria-expanded="false">Bli verifierad</a>
     <a href="/sv/architecture/">Arkitektur</a>
     <a href="/sv/nwip/">NWIP</a>
@@ -76,7 +78,7 @@
     <p class="sv" lang="en">An online API trade standard so an AI agent can buy on its own.</p>
     <div class="goal">
       <strong>Mål.</strong>
-      Utkastet namnger förhandling, insamling av varor och köp. Köpet är en kassa-handoff för Swish, IBAN, kort eller krypto. En butik kan namnge en annan tjänst. BankID är identitet, inte en betalning. API:et bär inget kortnummer och ingen privat nyckel. Utkast 1.4.0, december 2026. Inte en ISO-standard. Butiken förblir merchant of record. Referensprogrammen returnerar en kassa-URL. De skapar ingen order och drar inget kort.
+      Utkastet namnger förhandling, insamling av varor och köp. Köpet är en kassa-handoff för Swish, IBAN, kort eller krypto. En butik kan namnge en annan tjänst. BankID är identitet, inte en betalning. API:et bär inget kortnummer och ingen privat nyckel. Utkast 1.4.0 / 2026-12-15. Inte en ISO-standard. Butiken förblir merchant of record. Referensprogrammen returnerar en kassa-URL. De skapar ingen order och drar inget kort.
     </div>
     <h2>Status</h2>
     <ul class="clean">
@@ -84,7 +86,7 @@
       <li>Föreslås som ett nytt arbetsobjekt (New Work Item) till ISO/TC 321 via SIS.</li>
       <li>De tio butiksinsticksprogrammen (referensimplementationer för tio plattformar) är sluten programvara. Vart och ett kostar 5 USD och säljs bara på <a href="https://standardagentcommerceprotocol.org/plugins/">standardagentcommerceprotocol.org</a>.</li>
       <li>Verifieringsmärket kostar 10 USD per domän och år, plus moms, och utfärdas bara på standardagentcommerceprotocol.org. Ett certifikat gäller bara så länge den webbplatsen listar dess id.</li>
-      <li>Licens: <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>. Version 1.4.0-draft. December 2026. Inte en ISO-standard.</li>
+      <li>Licens: <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>. Version 1.4.0-draft / 2026-12-15. Inte en ISO-standard.</li>
       <li>Ett externt exempel har sin förslagskanal på <a href="https://mcp.commercegov.io/mcp">https://mcp.commercegov.io/mcp</a> och sitt kontrollplan på <a href="https://app.commercegov.io">https://app.commercegov.io</a>. De adresserna är inte ändpunkter i detta utkast. Se <a href="https://standardagentcommerceprotocol.org/architecture/#governed-change">styrd ändring</a>.</li>
       <li>Det levande utkastet lägger till en valfri varuretur, <code>POST /returns</code>. Butiken tilldelar retur-id och ger en person en adress hos butiken. Anropet återbetalar inte pengar. Se <a href="/sv/api/#returns">REST-profilen</a>.</li>
       <li>Utkast 1.4.0 lägger till avräkningsvaluta och en växelkurs eller kryptokurs, tillståndet abandoned för en övergiven handoff, delad betalning, samt en tvist- och återbetalningsresurs på ordern. Se <a href="/sv/changelog/#v1-4-0">ändringsloggen</a>.</li>
@@ -117,11 +119,11 @@
       <li><a href="/schemas/rest.schema.json"><code>/schemas/</code></a> — JSON-scheman för kroppar, fel och upptäckt</li>
       <li><a href="/llms.txt"><code>/llms.txt</code></a> — kort index för språkmodeller</li>
     </ul>
-    <p class="note">Framtaget av LineSpotting AB. Källkod: <a href="https://github.com/LinespottingOrg/AgentHandelStandard">LinespottingOrg/AgentHandelStandard</a>. Kontakt: info@linespotting.com. Huvudsajten är <a href="https://standardagentcommerceprotocol.org/">standardagentcommerceprotocol.org</a>. Den svenska utgåvan finns på agenthandelstandard.se/sv/. Alla versioner listas på <a href="/sv/versioner/">Versioner</a>.</p>
+    <p class="note">Författare: David Radszuweit, LineSpotting AB / 2026-12-15. Källkod: <a href="https://github.com/LinespottingOrg/AgentHandelStandard">LinespottingOrg/AgentHandelStandard</a>. Kontakt: info@linespotting.com. Huvudsajten är <a href="https://standardagentcommerceprotocol.org/">standardagentcommerceprotocol.org</a>. Den svenska utgåvan finns på agenthandelstandard.se/sv/. Alla versioner listas på <a href="/sv/versioner/">Versioner</a>.</p>
   </main>
 </div>
 <footer>
-  <span>LineSpotting AB · December 2026</span>
+  <span>LineSpotting AB · 2026-12-15</span>
   <nav aria-label="Juridik">
     <a href="/sv/versioner/">Versioner</a>
     <a href="/sv/tos/">Villkor</a>

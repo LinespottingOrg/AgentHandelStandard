@@ -2,6 +2,20 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
+    <loc>https://standardagentcommerceprotocol.org/about/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://standardagentcommerceprotocol.org/about/"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/sv/om/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://standardagentcommerceprotocol.org/about/"/>
+  </url>
+  <url>
+    <loc>https://agenthandelstandard.se/sv/om/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://standardagentcommerceprotocol.org/about/"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/sv/om/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://standardagentcommerceprotocol.org/about/"/>
+  </url>
+  <url>
     <loc>https://standardagentcommerceprotocol.org/</loc>
     <lastmod>2026-12-09</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://standardagentcommerceprotocol.org/"/>

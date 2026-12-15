@@ -2,6 +2,8 @@
 
 The Standard Agent Commerce Protocol (SACP) is an online API trade standard so an AI agent can buy on its own. The agent calls the shop API. A person does not have to browse the store. The Swedish edition is called Agenthandelstandard.
 
+Author: David Radszuweit, LineSpotting AB / 2026-12-15.
+
 **Goal**: The draft names negotiation, item collection, and purchase. Purchase is a checkout handoff for Swish, IBAN, card, or crypto. A shop may name another service. BankID is identity, not a payment. The API does not carry a card number or a private key. Draft 1.4.0. Not an ISO standard. Version 1.1.0 adds approved terms (intent binding) and an authority layer. Version 1.2.0 adds the declared agent lane and separates agentic shopping from agentic checkout. See the [changelog](CHANGELOG.md). The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card. An optional POST /returns asks for goods to come back. It does not refund money. A money refund is a dispute on the order.
 
 ## Status

@@ -8,7 +8,7 @@
     "description": "Standard Agent Commerce Protocol (SACP). The REST profile of 1.4.0-draft: catalog search, shipping quotes, negotiation, item collection, a purchase handoff and, where the shop offers it, autonomous confirmation. Human readable rules: https://standardagentcommerceprotocol.org/api/ . Handoff names are Swish, IBAN, card and crypto. A shop may name another service. BankID is identity, not a payment. The call does not carry a card number or a private key. Errors are RFC 9457 problem+json with the codes of https://standardagentcommerceprotocol.org/api/#error-registry . POST calls that change state need an Idempotency-Key. Checkout calls are signed with RFC 9421 or sent over mutual TLS. Money is a decimal string with an ISO 4217 currency. Timestamps are RFC 3339 in UTC. Every checkout, order and webhook carries agent_reference (agent key id, mandate id, checkout id), which the shop keeps through settlement and reconciliation. 1.1.0-draft added optional terms binding and an authority layer. 1.2.0-draft added the declared agent lane. An optional POST /returns records a goods-return request and hands a person a merchant URL. It does not refund money and it does not decide a statutory right of withdrawal. Draft 1.4.0 adds a settlement currency, an abandoned handoff, split payments and a dispute resource. Not an ISO standard.",
     "termsOfService": "https://standardagentcommerceprotocol.org/tos/",
     "contact": {
-      "name": "LineSpotting AB",
+      "name": "David Radszuweit, LineSpotting AB",
       "email": "info@linespotting.com",
       "url": "https://standardagentcommerceprotocol.org/"
     },

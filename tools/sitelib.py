@@ -9,7 +9,9 @@ SV_HOST = 'https://agenthandelstandard.se'
 GH = 'https://github.com/LinespottingOrg/AgentHandelStandard'
 VERSION = open(os.path.join(ROOT, 'VERSION'), encoding='utf-8').read().strip()
 SEMVER = VERSION.split('-')[0]          # 1.3.0
-TODAY = '2026-12-05'
+TODAY = '2026-12-15'
+AUTHOR_EN = 'Author: David Radszuweit, LineSpotting AB / 2026-12-15'
+AUTHOR_SV = 'Författare: David Radszuweit, LineSpotting AB / 2026-12-15'
 
 
 def rd(p):
@@ -165,7 +167,7 @@ def page(lang, path, title, desc, kicker, lede, body, *, h1=None, alt=None, faq=
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%(t_esc)s</title>
 <meta name="description" content="%(d_esc)s">
-<meta name="author" content="LineSpotting AB">
+<meta name="author" content="David Radszuweit, LineSpotting AB">
 <link rel="canonical" href="%(canon)s">
 %(alts)s<link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
 <meta property="og:title" content="%(t_esc)s">
@@ -199,6 +201,7 @@ def page(lang, path, title, desc, kicker, lede, body, *, h1=None, alt=None, faq=
   <a class="brand" href="%(home)s"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>%(brand)s</a>
   <div class="top-meta">
     <span class="draft">SACP · %(version)s</span>
+    <span class="spec-author">%(author)s</span>
     <nav class="langs" aria-label="%(lang_label)s">
       %(langs)s
     </nav>
@@ -218,5 +221,6 @@ def page(lang, path, title, desc, kicker, lede, body, *, h1=None, alt=None, faq=
 </html>
 ''' % dict(lang=lang, t_esc=esc(t), d_esc=esc(desc), canon=canon, alts=alts, en=EN_HOST, og_alt=og_alt, site_name=site_name, brand=brand,
            locale=locale, loc_alt=loc_alt, ld=ld, skip=skip, home=home, version=VERSION, lang_label=lang_label, langs=langs,
+           author=AUTHOR_SV if lang == 'sv' else AUTHOR_EN,
            nav=nav, kicker=kicker, h1=html.escape(h1 or title.split(' — ')[0]), lede=lede, body=body, note_html=note_html,
            footer=footer_block(lang), modal=verify_modal(lang))
