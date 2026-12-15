@@ -111,6 +111,8 @@ def build_nav():
                 s = re.sub(r'(\n[ ]*)(<a href="/tos/">Terms</a>)', r'\1<a href="/versions/">Versions</a>\1\2', s, count=1)
             s = re.sub(r'<a href="(/sv/[^"]*)" lang="sv" hreflang="sv"', lambda m: '<a href="%s%s" lang="sv" hreflang="sv"' % (SV_HOST, m.group(1)), s)
         s = ensure_verify_ui(s, 'sv' if sv else 'en')
+        if not is_frozen_snapshot(f):
+            s = ensure_visible_badge(s, 'sv' if sv else 'en')
         if s != o:
             wr(f, s)
 

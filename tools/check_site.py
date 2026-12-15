@@ -168,6 +168,12 @@ for f in all_html() + [ROOT + '/README.md']:
 # ---- worker syntax and host redirects
 r = subprocess.run(['node', '--check', ROOT + '/worker.js'], capture_output=True, text=True)
 (ok if r.returncode == 0 else fail)('worker.js syntax')
+r = subprocess.run([sys.executable, ROOT + '/tools/test_visible_badge.py'], capture_output=True, text=True)
+if r.returncode != 0:
+    fail('visible badge: ' + (r.stdout + r.stderr).strip().replace('\n', ' | ')[-500:])
+else:
+    ok('visible badge: ' + [ln for ln in r.stdout.splitlines() if ln.startswith('ok')][-1])
+
 r = subprocess.run(['node', ROOT + '/tools/test_redirects.mjs'], capture_output=True, text=True)
 if r.returncode != 0:
     fail('host redirects: ' + (r.stdout + r.stderr).strip().replace('\n', ' | ')[-500:])

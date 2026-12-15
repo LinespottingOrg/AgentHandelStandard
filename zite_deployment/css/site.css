@@ -412,3 +412,25 @@ table.versions td { vertical-align: top; }
 .seal-preview { margin: 1rem 0 0.2rem; }
 .seal-preview img { width: 160px; height: 160px; }
 body.modal-open { overflow: hidden; }
+
+/* Visible trust mark. Same place as a PayPal or Trustpilot seal: header and footer, not a floating window. */
+.verify-badge {
+  display: inline-flex;
+  flex: none;
+  line-height: 0;
+  text-decoration: none;
+}
+.verify-badge img {
+  width: 64px;
+  height: 64px;
+  display: block;
+}
+.verify-badge-footer img {
+  width: 96px;
+  height: 96px;
+}
+footer { align-items: center; }
+@media (max-width: 800px) {
+  .verify-badge img { width: 56px; height: 56px; }
+  .verify-badge-footer img { width: 80px; height: 80px; }
+}

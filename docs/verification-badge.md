@@ -35,6 +35,14 @@ The page displays:
 - Capabilities (catalog.search, shipping.quote, checkout.handoff, authority.mandate, …)
 - Payment handoff methods supported (Swish, BankID session, checkout URL, Klarna, …)
 
+## Where the mark sits
+
+PayPal, Visa, Trustpilot, and Norton put the mark in the page chrome. It stays visible. The click opens the issuer's own page. A window the visitor can drag is a chat widget. Trust marks do not do that.
+
+On this site the seal is in the header and the footer of the living pages, including the homepage. Both copies link to `/verification/`. The Get Verified item in the document list still opens the short dialog. The seal itself does not.
+
+Frozen copies under `/versions/` keep the text they were published with.
+
 ## Integration modes (PayPal-style)
 
 ### 1. Static HTML snippet (easiest)

@@ -112,6 +112,39 @@ def ensure_verify_ui(s, lang):
     return s
 
 
+def verify_badge(lang, footer=False):
+    """Visible seal. Click goes to the verification page. It is not a dialog and not draggable."""
+    alt = 'SACP-verifieringsmärke, version x.x' if lang == 'sv' else 'SACP Verification Mark, version x.x'
+    cls = 'verify-badge verify-badge-footer' if footer else 'verify-badge'
+    size = '96' if footer else '64'
+    return ('<a class="%s" href="%s"><img src="/seal.svg" width="%s" height="%s" alt="%s"></a>'
+            % (cls, VERIFY_HREF, size, size, esc(alt)))
+
+
+def is_frozen_snapshot(path):
+    """Version snapshots stay as published. The living pages are the ones that show the seal."""
+    rel = os.path.relpath(path, Z).replace(os.sep, '/')
+    return rel.startswith('versions/') and not rel.startswith('versions/index.html')
+
+
+def ensure_visible_badge(s, lang):
+    """Put one seal in the header and one in the footer. Leave a page alone when the header shape differs."""
+    header = re.search(r'<header class="top">.*?</header>', s, re.S)
+    if header and 'class="verify-badge"' not in header.group(0):
+        s2, n = re.subn(
+            r'(<header class="top">\s*<a class="brand"[^>]*>.*?</a>)',
+            lambda m: m.group(1) + '\n  ' + verify_badge(lang, False),
+            s, count=1, flags=re.S)
+        if n:
+            s = s2
+    footer = re.search(r'<footer>.*?</footer>', s, re.S)
+    if footer and 'verify-badge-footer' not in footer.group(0):
+        s2, n = re.subn(r'<footer>', '<footer>\n  ' + verify_badge(lang, True), s, count=1)
+        if n:
+            s = s2
+    return s
+
+
 def page(lang, path, title, desc, kicker, lede, body, *, h1=None, alt=None, faq=None, graph_name=None, note='', og_title=None,
          site_name=None):
     """Render a page in the same template as the generated pages. `alt` maps hreflang -> absolute URL."""
@@ -199,6 +232,7 @@ def page(lang, path, title, desc, kicker, lede, body, *, h1=None, alt=None, faq=
 <a class="skip" href="#main">%(skip)s</a>
 <header class="top">
   <a class="brand" href="%(home)s"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>%(brand)s</a>
+  %(header_badge)s
   <div class="top-meta">
     <span class="draft">SACP · %(version)s</span>
     <span class="spec-author">%(author)s</span>
@@ -223,4 +257,4 @@ def page(lang, path, title, desc, kicker, lede, body, *, h1=None, alt=None, faq=
            locale=locale, loc_alt=loc_alt, ld=ld, skip=skip, home=home, version=VERSION, lang_label=lang_label, langs=langs,
            author=AUTHOR_SV if lang == 'sv' else AUTHOR_EN,
            nav=nav, kicker=kicker, h1=html.escape(h1 or title.split(' — ')[0]), lede=lede, body=body, note_html=note_html,
-           footer=footer_block(lang), modal=verify_modal(lang))
+           header_badge=verify_badge(lang, False), footer=footer_block(lang), modal=verify_modal(lang))

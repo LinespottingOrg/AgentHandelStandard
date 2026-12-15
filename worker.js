@@ -116,6 +116,7 @@ function page(title, description, main, path = "/verification/", label = "Verifi
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>SACP</a>
+  <a class="verify-badge" href="/verification/"><img src="/seal.svg" width="64" height="64" alt="SACP Verification Mark, version x.x"></a>
   <span class="draft">${esc(label)}</span>
   <span class="spec-author">Author: David Radszuweit, LineSpotting AB / 2026-12-15</span>
 </header>
@@ -134,6 +135,7 @@ function page(title, description, main, path = "/verification/", label = "Verifi
   </main>
 </div>
 <footer>
+  <a class="verify-badge verify-badge-footer" href="/verification/"><img src="/seal.svg" width="96" height="96" alt="SACP Verification Mark, version x.x"></a>
   <span>LineSpotting AB · 2026-12-15</span>
   <a href="/tos/">Terms</a>
   <a href="https://linespotting.com/privacy-policy/">Privacy</a>
