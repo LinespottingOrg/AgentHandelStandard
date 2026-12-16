@@ -445,9 +445,56 @@ async function verificationPage(env, url, error, certificateId) {
   );
 }
 
+function safeErrorParts(error) {
+  const body = error && typeof error === "object" ? error : {};
+  const text = (value, max) => (typeof value === "string" ? value.slice(0, max) : "");
+  return {
+    type: text(body.type, 80),
+    code: text(body.code, 80),
+    message: text(body.message, 500),
+    param: text(body.param, 160),
+  };
+}
+
+function logProviderError(event, error) {
+  console.error(JSON.stringify({ event, ...safeErrorParts(error) }));
+}
+
+function publicErrorCode(error, fallback) {
+  const parts = safeErrorParts(error);
+  for (const value of [parts.code, parts.type]) {
+    const chosen = value.trim().toLowerCase();
+    if (/^[a-z0-9_]{1,64}$/.test(chosen)) return chosen;
+  }
+  return fallback;
+}
+
+function paypalUpgradeError(payload) {
+  if (!payload || typeof payload !== "object") {
+    return { type: "unreachable", message: "PayPal did not return an order" };
+  }
+  const details = Array.isArray(payload.details) ? payload.details : [];
+  const detail = details.find((item) => item && typeof item === "object" && (item.issue || item.field || item.description));
+  if (payload.name || detail) {
+    return {
+      type: typeof payload.name === "string" ? payload.name : "",
+      code: detail && typeof detail.issue === "string" ? detail.issue : "",
+      message: detail && typeof detail.description === "string"
+        ? detail.description
+        : (typeof payload.message === "string" ? payload.message : ""),
+      param: detail && typeof detail.field === "string" ? detail.field : "",
+    };
+  }
+  return { type: "approve_url", message: "PayPal did not return an approval link" };
+}
+
 async function stripeRequest(env, path, params, method = "POST") {
   const secret = env.STRIPE_SECRET_KEY;
-  if (!secret) return { error: { message: "not configured" } };
+  if (!secret) {
+    const error = { type: "not_configured", message: "not configured" };
+    logProviderError("stripe_error", error);
+    return { error };
+  }
   let response;
   try {
     response = await fetch("https://api.stripe.com/v1/" + path, {
@@ -459,13 +506,21 @@ async function stripeRequest(env, path, params, method = "POST") {
       body: method === "GET" ? undefined : params,
     });
   } catch {
-    return { error: { message: "unreachable" } };
+    const error = { type: "unreachable", message: "unreachable" };
+    logProviderError("stripe_error", error);
+    return { error };
   }
+  let json;
   try {
-    return await response.json();
+    json = await response.json();
   } catch {
-    return { error: { message: "unreachable" } };
+    const error = { type: "unreachable", message: "unreachable" };
+    logProviderError("stripe_error", error);
+    return { error };
   }
+  if (json && json.error) logProviderError("stripe_error", json.error);
+  else if (!response.ok) logProviderError("stripe_error", { type: "api_error", message: "stripe http " + response.status });
+  return json;
 }
 
 function shopDomain(value) {
@@ -2066,7 +2121,12 @@ async function handleVerification(request, env, url) {
       const cfg = paypalSettings(env, paypalModeFlag(env));
       if (!cfg) return fail(404, "paypal_unavailable");
       const token = await paypalToken(cfg);
-      const created = token && await paypalJson(cfg, "/v2/checkout/orders", {
+      if (!token) {
+        const error = { type: "paypal_auth_failed", message: "PayPal did not return an access token" };
+        logProviderError("paypal_upgrade_start_error", error);
+        return fail(502, publicErrorCode(error, "start"));
+      }
+      const created = await paypalJson(cfg, "/v2/checkout/orders", {
         intent: "CAPTURE",
         purchase_units: [{
           custom_id: record.id,
@@ -2087,7 +2147,11 @@ async function handleVerification(request, env, url) {
         },
       }, token);
       const approve = created && paypalOrderApproveUrl(created.links, cfg);
-      if (!approve) return fail(502, "start");
+      if (!approve) {
+        const error = paypalUpgradeError(created);
+        logProviderError("paypal_upgrade_start_error", error);
+        return fail(502, publicErrorCode(error, "start"));
+      }
       if (input.json) return upgradeJson({ url: approve, provider: "paypal", certificate_id: record.id });
       return Response.redirect(approve, 303);
     }
@@ -2099,7 +2163,8 @@ async function handleVerification(request, env, url) {
     fields.set("line_items[0][price_data][product_data][name]", "SACP Verification Mark upgrade to " + SPEC_VERSION);
     fields.set("line_items[0][price_data][product_data][description]", "One-time upgrade of the paid seal. The renewal date stays the same. Open draft, not an ISO certification.");
     fields.set("allow_promotion_codes", "true");
-    fields.set("payment_method_collection", "if_required");
+    // payment_method_collection is subscription mode only. A 100% promotion in
+    // payment mode still ends as payment_status no_payment_required.
     if (vatEnabled(env)) {
       fields.set("automatic_tax[enabled]", "true");
       fields.set("billing_address_collection", "required");
@@ -2113,7 +2178,7 @@ async function handleVerification(request, env, url) {
     fields.set("cancel_url", AUTHORITY + "/verify/" + record.id);
     const stripeBody = fields.toString() + "&success_url=" + encodeURI(AUTHORITY + "/verify/upgrade/complete?session_id={CHECKOUT_SESSION_ID}");
     const session = await stripeRequest(env, "checkout/sessions", stripeBody);
-    if (!session || !session.url) return fail(502, "start");
+    if (!session || !session.url) return fail(502, publicErrorCode(session && session.error, "start"));
     if (input.json) return upgradeJson({ url: session.url, provider: "stripe", certificate_id: record.id });
     return Response.redirect(session.url, 303);
   }
