@@ -190,7 +190,11 @@ def build_pages():
         ver = v['version']
         rows = []
         for h, p in read_sums(ver):
-            size = os.path.getsize('%s/%s/%s' % (VDIR, ver, p))
+            # Blob length, not the working-tree size. Windows checkout adds CR and would rewrite this column.
+            if p.startswith('files/'):
+                size = len(git('show', '%s:%s' % (v['commit'], p[len('files/'):]), binary=True))
+            else:
+                size = os.path.getsize('%s/%s/%s' % (VDIR, ver, p))
             rows.append('<tr><td><a href="/versions/%s/%s"><code>%s</code></a></td><td>%d</td><td><code class="hash">%s</code></td></tr>' % (ver, p, esc(p), size, h))
         table = ('    <table class="versions">\n      <thead><tr><th scope="col">File</th><th scope="col">Bytes</th><th scope="col">SHA-256</th></tr></thead>\n      <tbody>\n        '
                  + '\n        '.join(rows) + '\n      </tbody>\n    </table>')

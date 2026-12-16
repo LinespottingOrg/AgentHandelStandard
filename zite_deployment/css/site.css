@@ -372,7 +372,7 @@ table.versions td { vertical-align: top; }
 }
 .verify-modal-panel {
   position: relative;
-  width: min(28rem, 100%);
+  width: min(36rem, 100%);
   max-height: calc(100vh - 2rem);
   overflow: auto;
   background: var(--paper);
@@ -394,8 +394,13 @@ table.versions td { vertical-align: top; }
   line-height: 1;
   cursor: pointer;
 }
-.verify-seal { display: block; width: 160px; height: 160px; margin: 0.2rem auto 0.8rem; }
+.verify-seal { display: block; width: 96px; height: 96px; margin: 0.2rem auto 0.6rem; }
 .verify-modal-panel h2 { margin-top: 0.2rem; }
+.verify-lead { margin: 0.15rem 0 0.35rem; }
+.verify-modal-panel h3 { font-size: 1rem; margin: 0.6rem 0 0.2rem; }
+.verify-steps { margin: 0.2rem 0 0.8rem; padding-left: 1.25rem; line-height: 1.45; }
+.verify-steps li { margin: 0.55rem 0; }
+.verify-steps strong { font-weight: 650; }
 .verify-cta {
   display: inline-flex;
   align-items: center;
