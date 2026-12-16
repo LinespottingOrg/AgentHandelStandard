@@ -20,9 +20,9 @@ def chrome(html):
     return html.split('id="get-verified"', 1)[0]
 
 
-ALT = 'SACP Verification Mark – Agentic Shopping Verification, open draft 1.4'
-HEADER_SRC = '/assets/mark/sacp-verification-mark-128.png'
-FOOTER_SRC = '/assets/mark/sacp-verification-mark-256.png'
+ALT = 'AI Agent Approved'
+HEADER_SRC = '/assets/mark/ai-agent-approved.svg'
+FOOTER_SRC = '/assets/mark/ai-agent-approved.svg'
 
 
 def require_badge(path, html, lang):

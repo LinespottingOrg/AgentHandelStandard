@@ -37,6 +37,11 @@ import {
 
 const MARK_PNG = "/assets/mark/sacp-verification-mark-256.png";
 
+function originalMark(width, css) {
+  const cls = css ? ' class="' + css + '"' : "";
+  return '<img' + cls + ' src="/assets/mark/ai-agent-approved.svg" width="' + width + '" height="' + width + '" alt="AI Agent Approved">';
+}
+
 function markImg(width, srcPx, css) {
   const png = "/assets/mark/sacp-verification-mark-" + srcPx + ".png";
   const webp = "/assets/mark/sacp-verification-mark-" + srcPx + ".webp";
@@ -251,7 +256,7 @@ ${headExtra}</head>
 <a class="skip" href="#main">${sv ? "Hoppa till innehållet" : "Skip to content"}</a>
 <header class="top">
   <a class="brand" href="${home}"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>${brand}</a>
-  <a class="verify-badge" href="/verification/">${markImg(64, 128)}</a>
+  <a class="verify-badge" href="/verification/">${originalMark(64)}</a>
   <span class="draft">${esc(label)}</span>
   <span class="spec-author">${sv ? "Författare" : "Author"}: David Radszuweit, LineSpotting AB / 2026-12-15</span>
 </header>
@@ -270,7 +275,7 @@ ${headExtra}</head>
   </main>
 </div>
 <footer>
-  <a class="verify-badge verify-badge-footer" href="/verification/">${markImg(96, 256)}</a>
+  <a class="verify-badge verify-badge-footer" href="/verification/">${originalMark(96)}</a>
   <span>LineSpotting AB · 2026-12-15</span>
   <a href="${sv ? "/sv/tos/" : "/tos/"}">${sv ? "Villkor" : "Terms"}</a>
   <a href="https://linespotting.com/privacy-policy/">${sv ? "Integritet" : "Privacy"}</a>
@@ -278,7 +283,7 @@ ${headExtra}</head>
 <div id="get-verified" class="verify-modal" role="dialog" aria-modal="true" aria-labelledby="get-verified-title" hidden>
   <div class="verify-modal-panel">
     <button type="button" class="verify-close" data-close aria-label="${sv ? "Stäng" : "Close"}">×</button>
-    ${markImg(96, 256, "verify-seal")}
+    ${originalMark(200, "verify-seal")}
     <h2 id="get-verified-title">${sv ? "Bli verifierad" : "Get Verified"}</h2>
     <p>${dialogPrice}</p>
     <p class="verify-lead">${lead}</p>
@@ -391,7 +396,7 @@ async function verificationPage(env, url, error, certificateId) {
     ? `<p class="kicker">Certifikat</p>
     <h1>Verifieringsmärke</h1>
     <p class="lede">${lede}</p>
-    <p class="seal-preview">${markImg(240, 512)}</p>
+    <p class="seal-preview">${originalMark(240)}</p>
     <p>Det är inte en ISO-certifiering. Det öppna utkastet är fritt att läsa. Insticksprogrammen är slutna. Varje insticksprogram kostar ${esc(PRICE_SV)} på sidan för insticksprogram. Det här märket är ett separat betalt certifikat.</p>
     ${notice}
     ${existing}
@@ -414,7 +419,7 @@ async function verificationPage(env, url, error, certificateId) {
     : `<p class="kicker">Certificate</p>
     <h1>Verification mark</h1>
     <p class="lede">${lede}</p>
-    <p class="seal-preview">${markImg(240, 512)}</p>
+    <p class="seal-preview">${originalMark(240)}</p>
     <p>It is not an ISO certification. The open draft stays free to read. The plugins stay closed. Each plugin costs ${esc(PRICE_EN)} on the plugins page. This mark is a separate paid certificate.</p>
     ${notice}
     ${existing}
