@@ -7,6 +7,16 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker from "../worker.js";
+
+const MARK_PNG = readFileSync(new URL("../zite_deployment/assets/mark/sacp-verification-mark-256.png", import.meta.url));
+
+function assetsFetch(request) {
+  const url = String((request && request.url) || "");
+  if (url.includes("/assets/mark/sacp-verification-mark-256.png")) {
+    return new Response(MARK_PNG, { status: 200, headers: { "content-type": "image/png" } });
+  }
+  return new Response("page", { status: 200 });
+}
 import {
   PAYPAL_INTERVAL_UNIT,
   PRICE_CENTS,
@@ -275,7 +285,7 @@ function envFor(db) {
     CERTIFICATES: db,
     STRIPE_SECRET_KEY: "sk_test_placeholder",
     STRIPE_WEBHOOK_SECRET: SECRET,
-    ASSETS: { fetch: async () => new Response("page", { status: 200 }) },
+    ASSETS: { fetch: assetsFetch },
   };
 }
 
@@ -462,7 +472,10 @@ await check("subscription row shows 10.00 USD per year and is valid", async () =
   assert.equal(body.valid_until, "2099-01-01");
   const mark = await worker.fetch(new Request(CANON + "/mark/" + subId + ".svg"), env);
   assert.equal(mark.status, 200);
-  assert.match(await mark.text(), /Verified/);
+  const svg = await mark.text();
+  assert.match(svg, /Verified/);
+  assert.match(svg, new RegExp(subId));
+  assert.match(svg, /data:image\/png;base64,/);
 });
 
 await check("lapsed subscription is not valid", async () => {
@@ -490,7 +503,9 @@ await check("lapsed subscription is not valid", async () => {
     assert.equal(page.status, 404);
     const mark = await worker.fetch(new Request(CANON + "/mark/" + lapsedId + ".svg"), env);
     assert.equal(mark.status, 404);
-    assert.match(await mark.text(), /Not verified/);
+    const svg = await mark.text();
+    assert.match(svg, /Not verified/);
+    assert.match(svg, /data:image\/png;base64,/);
     assert.equal(stripe.calls.length, 0);
   } finally {
     stripe.restore();

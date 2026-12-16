@@ -395,6 +395,9 @@ table.versions td { vertical-align: top; }
   cursor: pointer;
 }
 .verify-seal { display: block; width: 96px; height: 96px; margin: 0.2rem auto 0.6rem; }
+.verify-badge picture,
+.verify-modal-panel picture,
+.seal-preview picture { display: contents; }
 .verify-modal-panel h2 { margin-top: 0.2rem; }
 .verify-lead { margin: 0.15rem 0 0.35rem; }
 .verify-modal-panel h3 { font-size: 1rem; margin: 0.6rem 0 0.2rem; }

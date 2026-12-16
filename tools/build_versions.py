@@ -212,7 +212,11 @@ def build_pages():
                    body, h1=ver, graph_name='SACP %s frozen copy' % ver, site_name='Standard Agent Commerce Protocol',
                    alt={'en': EN_HOST + '/versions/%s/' % ver},
                    note='LineSpotting AB · Apache License 2.0.')
-        wr('%s/%s/index.html' % (VDIR, ver), out)
+        dest = '%s/%s/index.html' % (VDIR, ver)
+        # A published frozen landing page stays as it was, including its seal.
+        # A version that does not have a page yet still gets one.
+        if not os.path.isfile(dest):
+            wr(dest, out)
 
 
 if __name__ == '__main__':

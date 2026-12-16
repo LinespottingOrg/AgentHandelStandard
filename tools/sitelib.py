@@ -38,6 +38,10 @@ PRICE_EN = PRICE['en']
 PRICE_SV = PRICE['sv']
 PRICE_LABEL = PRICE['label']
 
+# The seal on the mark is this open draft. Alt text is the same on both hosts.
+MARK_ALT = 'SACP Verification Mark – Agentic Shopping Verification, open draft 1.4'
+MARK_PATH = '/assets/mark/sacp-verification-mark.png'
+
 
 def wr(p, s):
     os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -118,11 +122,12 @@ def verify_nav_link(lang):
 
 
 def verify_modal(lang):
-    """Accessible dialog. The seal file shows version x.x, not a fixed draft number.
+    """Accessible dialog. The image is the SACP Verification Mark for this open draft.
 
     VAT is off. The price sentence has no VAT. The steps say what to type and which button to use.
     The visibility line and link stay.
     """
+    seal = mark_img('96', 256, 'verify-seal')
     if lang == 'sv':
         title, close = 'Bli verifierad', 'Stäng'
         body = ('Verifieringsmärket kostar %s. '
@@ -138,7 +143,6 @@ def verify_modal(lang):
         line, link = MODAL_LINE_SV, VISIBILITY_HEADING_SV
         href = VERIFY_HREF + '#synlighet'
         cta = 'Gå till formuläret'
-        alt = 'SACP-verifieringsmärke, version x.x'
     else:
         title, close = 'Get Verified', 'Close'
         body = ('The Verification Mark costs %s. '
@@ -154,12 +158,11 @@ def verify_modal(lang):
         line, link = MODAL_LINE_EN, VISIBILITY_HEADING_EN
         href = VERIFY_HREF + '#visibility'
         cta = 'Continue to the form'
-        alt = 'SACP Verification Mark, version x.x'
     items = ''.join('<li><strong>%s</strong> %s</li>' % (esc(title), esc(detail)) for title, detail in steps)
     return '''<div id="get-verified" class="verify-modal" role="dialog" aria-modal="true" aria-labelledby="get-verified-title" hidden>
   <div class="verify-modal-panel">
     <button type="button" class="verify-close" data-close aria-label="%s">×</button>
-    <img class="verify-seal" src="/seal.svg" width="96" height="96" alt="%s">
+    %s
     <h2 id="get-verified-title">%s</h2>
     <p>%s</p>
     <p class="verify-lead">%s</p>
@@ -171,7 +174,7 @@ def verify_modal(lang):
   </div>
 </div>
 <script src="/js/get-verified.js"></script>
-''' % (esc(close), esc(alt), esc(title), esc(body), esc(lead), esc(heading), items, esc(line), esc(href), esc(link), VERIFY_HREF, esc(cta))
+''' % (esc(close), seal, esc(title), esc(body), esc(lead), esc(heading), items, esc(line), esc(href), esc(link), VERIFY_HREF, esc(cta))
 
 
 _MODAL_RE = re.compile(
@@ -200,13 +203,39 @@ def ensure_verify_ui(s, lang):
     return s
 
 
+def mark_img(width, src_px, css=''):
+    """PNG fallback plus a WebP source. width is the displayed size in CSS pixels."""
+    png = '/assets/mark/sacp-verification-mark-%d.png' % int(src_px)
+    webp = '/assets/mark/sacp-verification-mark-%d.webp' % int(src_px)
+    cls = (' class="%s"' % css) if css else ''
+    return ('<picture><source type="image/webp" srcset="%s">'
+            '<img%s src="%s" width="%s" height="%s" alt="%s"></picture>'
+            % (webp, cls, png, width, width, esc(MARK_ALT)))
+
+
+_SEAL_IMG = re.compile(
+    r'<img(?: class="([^"]*)")? src="/seal\.svg" width="(\d+)" height="\d+" alt="[^"]*">'
+)
+_MARK_SRC = {'64': 128, '96': 256, '160': 256, '240': 512}
+
+
+def use_verification_mark(s):
+    """Replace stand-in seals on a living page. Do not pass a frozen snapshot."""
+    def repl(match):
+        css, width = match.group(1) or '', match.group(2)
+        return mark_img(width, _MARK_SRC.get(width, 256), css)
+    s = _SEAL_IMG.sub(repl, s)
+    old = '"image":"%s/og.png"' % EN_HOST
+    new = '"image":"%s%s"' % (EN_HOST, MARK_PATH)
+    return s.replace(old, new)
+
+
 def verify_badge(lang, footer=False):
     """Visible seal. Click goes to the verification page. It is not a dialog and not draggable."""
-    alt = 'SACP-verifieringsmärke, version x.x' if lang == 'sv' else 'SACP Verification Mark, version x.x'
+    del lang
     cls = 'verify-badge verify-badge-footer' if footer else 'verify-badge'
-    size = '96' if footer else '64'
-    return ('<a class="%s" href="%s"><img src="/seal.svg" width="%s" height="%s" alt="%s"></a>'
-            % (cls, VERIFY_HREF, size, size, esc(alt)))
+    size, src = ('96', 256) if footer else ('64', 128)
+    return '<a class="%s" href="%s">%s</a>' % (cls, VERIFY_HREF, mark_img(size, src))
 
 
 def is_frozen_snapshot(path):
@@ -260,7 +289,7 @@ def page(lang, path, title, desc, kicker, lede, body, *, h1=None, alt=None, faq=
             "inLanguage": ["en", "sv"], "publisher": {"@id": "https://linespotting.com/#organization"}}
     art = {"@type": "TechArticle", "@id": canon + "#article", "headline": title, "name": graph_name or title, "description": desc,
            "url": canon, "inLanguage": lang, "datePublished": TODAY, "dateModified": TODAY, "isAccessibleForFree": True,
-           "license": "https://www.apache.org/licenses/LICENSE-2.0", "image": EN_HOST + "/og.png",
+           "license": "https://www.apache.org/licenses/LICENSE-2.0", "image": EN_HOST + MARK_PATH,
            "author": {"@id": "https://linespotting.com/#organization"}, "publisher": {"@id": "https://linespotting.com/#organization"},
            "isPartOf": {"@id": EN_HOST + "/#website"}}
     lds = [{"@context": "https://schema.org", "@graph": [org, site, art]}]
