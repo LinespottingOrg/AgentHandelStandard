@@ -174,10 +174,10 @@ for phrase, where in (
     (VISIBILITY_Q_SV, Z + '/sv/faq/index.html'),
     (MODAL_LINE_EN, Z + '/index.html'),
     (VISIBILITY_HEADING_EN, Z + '/index.html'),
-    ('The Verification Mark costs 10 USD per domain per year, plus VAT.', Z + '/index.html'),
+    ('The Verification Mark costs 10 USD per domain per year.', Z + '/index.html'),
     (MODAL_LINE_SV, Z + '/sv/index.html'),
     (VISIBILITY_HEADING_SV, Z + '/sv/index.html'),
-    ('Verifieringsmärket kostar 10 USD per domän och år, plus moms.', Z + '/sv/index.html'),
+    ('Verifieringsmärket kostar 10 USD per domän och år.', Z + '/sv/index.html'),
 ):
     if phrase not in rd(where):
         fail('missing visibility copy in %s' % os.path.relpath(where, ROOT))
@@ -185,8 +185,12 @@ for phrase, where in (
 worker_txt = rd(ROOT + '/worker.js')
 for phrase in (VISIBILITY_EN, VISIBILITY_SV, VISIBILITY_Q_EN, VISIBILITY_Q_SV,
                VISIBILITY_HEADING_EN, VISIBILITY_HEADING_SV, MODAL_LINE_EN,
-               'Pay 10 USD per domain per year, plus VAT',
-               'The SACP Verification Mark costs 10 USD per domain per year, plus VAT.'):
+               'const PRICE_EN = "10 USD per domain per year"',
+               'const PRICE_SV = "10 USD per domän och år"',
+               'Pay with PayPal',
+               'Betala med PayPal',
+               'no_payment_required',
+               'allow_promotion_codes'):
     if phrase not in worker_txt:
         fail('worker.js missing visibility or price copy')
         copy_ok = False
@@ -196,6 +200,21 @@ if 'guaranteed' in worker_txt.lower() or 'higher ranking' in worker_txt.lower():
 if copy_ok:
     ok('verification visibility copy')
 
+# VAT is off. Living pages state the yearly price without VAT. Frozen version copies stay as published.
+vat_bad = 0
+for f in all_html() + [Z + '/llms.txt', ROOT + '/docs/aeo.md', ROOT + '/docs/related-standards/seo.md']:
+    if is_frozen_snapshot(f):
+        continue
+    text = rd(f)
+    if ", plus " + "VAT" in text or ", plus " + "moms" in text:
+        fail('VAT copy still present in %s' % os.path.relpath(f, ROOT))
+        vat_bad += 1
+if 'VAT_ENABLED' not in worker_txt or 'PAYPAL_MODE' not in worker_txt:
+    fail('worker.js is missing VAT_ENABLED or PAYPAL_MODE')
+    vat_bad += 1
+if not vat_bad:
+    ok('verification price has no VAT, and PayPal is env-configured')
+
 # ---- worker syntax and host redirects
 r = subprocess.run(['node', '--check', ROOT + '/worker.js'], capture_output=True, text=True)
 (ok if r.returncode == 0 else fail)('worker.js syntax')
@@ -204,6 +223,12 @@ if r.returncode != 0:
     fail('visible badge: ' + (r.stdout + r.stderr).strip().replace('\n', ' | ')[-500:])
 else:
     ok('visible badge: ' + [ln for ln in r.stdout.splitlines() if ln.startswith('ok')][-1])
+
+r = subprocess.run(['node', ROOT + '/tools/test_subscription.mjs'], capture_output=True, text=True)
+if r.returncode != 0:
+    fail('subscription: ' + (r.stdout + r.stderr).strip().replace('\n', ' | ')[-800:])
+else:
+    ok('subscription: ' + [ln for ln in r.stdout.splitlines() if 'passed' in ln][-1])
 
 r = subprocess.run(['node', ROOT + '/tools/test_redirects.mjs'], capture_output=True, text=True)
 if r.returncode != 0:

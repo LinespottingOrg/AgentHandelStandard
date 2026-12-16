@@ -97,6 +97,19 @@ await check("www Swedish other paths go to the canonical host", async () => {
   assert.equal(location(response), `https://${CANON}/spec/`);
 });
 
+await check("www Swedish /verification/ stays on the Swedish host", async () => {
+  const response = await worker.fetch(new Request("https://www.agenthandelstandard.se/verification/"), env);
+  assert.equal(response.status, 301);
+  assert.equal(location(response), "https://agenthandelstandard.se/verification/");
+});
+
+await check("POST /api/paypal/webhook is not redirected", async () => {
+  const response = await worker.fetch(new Request("https://sacp.linespotting.com/api/paypal/webhook", { method: "POST", body: "{}" }), env);
+  assert.notEqual(response.status, 301);
+  assert.equal(location(response), null);
+  assert.equal(response.status, 404);
+});
+
 await check("POST to an alias page still 301s", async () => {
   const response = await worker.fetch(new Request("https://agentictradestandard.org/spec/", { method: "POST", body: "x" }), env);
   assert.equal(response.status, 301);
