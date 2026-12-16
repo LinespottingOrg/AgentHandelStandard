@@ -245,11 +245,11 @@ function pricePhrase(env, lang) {
   return base + (lang === "sv" ? ", plus moms" : ", plus VAT");
 }
 
-function verificationPage(env, url, error, certificateId) {
+async function verificationPage(env, url, error, certificateId) {
   const lang = pageLang(url);
   const sv = lang === "sv";
   const price = pricePhrase(env, lang);
-  const paypalOn = paypalConfig(env) !== null;
+  const paypalOn = (await paypalConfig(env)) !== null;
   const notice = error ? `<p class="note">${esc(error)}</p>` : "";
   const existing = /^AH-[0-9a-f]{16}$/.test(certificateId || "")
     ? `<p><a href="${AUTHORITY}/verify/${certificateId}">${sv ? "Certifikat" : "Certificate"} ${esc(certificateId)}</a></p>`
@@ -850,12 +850,168 @@ function paypalSettings(env, mode) {
   };
 }
 
-// Checkout follows PAYPAL_MODE and needs a plan id. Missing settings fail closed.
-function paypalConfig(env) {
+// A var overrides the D1 row. The admin endpoint writes the row, so sandbox
+// checkout can use a new plan id without a redeploy. PAYPAL_MODE stays off
+// until it is changed; this function does not turn live on.
+async function readStoredPlanId(env, mode) {
+  if (!env || !env.CERTIFICATES || (mode !== "sandbox" && mode !== "live")) return "";
+  try {
+    const row = await env.CERTIFICATES.prepare(
+      "SELECT plan_id FROM paypal_plans WHERE mode = ?"
+    ).bind(mode).first();
+    const id = row && row.plan_id ? String(row.plan_id).trim() : "";
+    return /^P-[A-Z0-9]+$/.test(id) ? id : "";
+  } catch {
+    return "";
+  }
+}
+
+async function withPaypalPlan(env, cfg) {
+  if (!cfg) return null;
+  if (cfg.planId) return cfg;
+  const planId = await readStoredPlanId(env, cfg.mode);
+  return { ...cfg, planId };
+}
+
+async function paypalConfig(env) {
   const mode = paypalModeFlag(env);
-  const cfg = paypalSettings(env, mode);
+  const cfg = await withPaypalPlan(env, paypalSettings(env, mode));
   if (!cfg || !cfg.planId) return null;
   return cfg;
+}
+
+function adminAuthorised(request, env) {
+  const token = String((env && env.ADMIN_TOKEN) || "");
+  if (!token) return false;
+  const header = request.headers.get("authorization") || "";
+  return timingSafeEqual(header, "Bearer " + token);
+}
+
+function adminJson(body, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+      "x-content-type-options": "nosniff",
+    },
+  });
+}
+
+async function paypalCall(cfg, path, body, token) {
+  let response;
+  try {
+    response = await fetch(cfg.base + path, {
+      method: body ? "POST" : "GET",
+      headers: {
+        authorization: "Bearer " + token,
+        "content-type": "application/json",
+        accept: "application/json",
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    return { status: 0, json: null };
+  }
+  let json = null;
+  try {
+    json = await response.json();
+  } catch {
+    json = null;
+  }
+  return { status: response.status, json };
+}
+
+function paypalPlanIsYearlyTen(plan) {
+  const cycles = plan && Array.isArray(plan.billing_cycles) ? plan.billing_cycles : [];
+  const tax = plan && plan.taxes && Number(plan.taxes.percentage);
+  if (tax) return false;
+  return cycles.some((cycle) => {
+    const freq = cycle && cycle.frequency;
+    const price = cycle && cycle.pricing_scheme && cycle.pricing_scheme.fixed_price;
+    return freq && freq.interval_unit === "YEAR" && Number(freq.interval_count) === 1
+      && price && price.currency_code === "USD" && Number(price.value) === 10;
+  });
+}
+
+async function storePaypalPlanId(env, mode, planId) {
+  await env.CERTIFICATES.prepare(
+    "INSERT INTO paypal_plans (mode, plan_id, updated) VALUES (?, ?, ?) ON CONFLICT(mode) DO UPDATE SET plan_id = excluded.plan_id, updated = excluded.updated"
+  ).bind(mode, planId, new Date().toISOString()).run();
+}
+
+// Creates the 10 USD yearly plan with no tax, or reuses the existing one.
+// The return value is the plan id only. Secrets are not logged.
+async function ensurePaypalPlan(env, mode) {
+  const clientId = paypalValue(env, mode, "CLIENT_ID");
+  const secret = paypalValue(env, mode, "CLIENT_SECRET");
+  if (!clientId || !secret || !env.CERTIFICATES) return { error: "not_configured" };
+  const cfg = {
+    mode,
+    clientId,
+    secret,
+    base: mode === "live" ? "https://api-m.paypal.com" : "https://api-m.sandbox.paypal.com",
+  };
+  const token = await paypalToken(cfg);
+  if (!token) return { error: "paypal_auth_failed" };
+  const productId = "SACP-VERIFICATION-MARK";
+  let product = await paypalCall(cfg, "/v1/catalogs/products/" + productId, null, token);
+  if (product.status === 404) {
+    product = await paypalCall(cfg, "/v1/catalogs/products", {
+      id: productId,
+      name: "SACP Verification Mark",
+      description: "Certificate issued only by standardagentcommerceprotocol.org",
+      type: "SERVICE",
+      category: "SOFTWARE",
+    }, token);
+  }
+  if (!product.json || product.json.id !== productId) return { error: "paypal_product_failed", status: product.status };
+  const listed = await paypalCall(cfg, "/v1/billing/plans?product_id=" + productId + "&page_size=20", null, token);
+  const plans = listed.json && Array.isArray(listed.json.plans) ? listed.json.plans : [];
+  for (const item of plans) {
+    if (!item || item.status !== "ACTIVE" || !item.id) continue;
+    const full = await paypalCall(cfg, "/v1/billing/plans/" + encodeURIComponent(item.id), null, token);
+    if (full.json && paypalPlanIsYearlyTen(full.json)) {
+      const stored = await rememberPaypalPlan(env, mode, full.json.id);
+      console.log(JSON.stringify({ event: "paypal_plan", mode, plan_id: full.json.id, created: false }));
+      return { plan_id: full.json.id, created: false, stored };
+    }
+  }
+  const created = await paypalCall(cfg, "/v1/billing/plans", {
+    product_id: productId,
+    name: "SACP Verification Mark yearly",
+    description: "10 USD per domain per year",
+    status: "ACTIVE",
+    billing_cycles: [
+      {
+        frequency: { interval_unit: "YEAR", interval_count: 1 },
+        tenure_type: "REGULAR",
+        sequence: 1,
+        total_cycles: 0,
+        pricing_scheme: { fixed_price: { value: "10.00", currency_code: "USD" } },
+      },
+    ],
+    payment_preferences: {
+      auto_bill_outstanding: true,
+      setup_fee_failure_action: "CANCEL",
+      payment_failure_threshold: 1,
+    },
+  }, token);
+  const planId = created.json && created.json.id;
+  if (!planId || !paypalPlanIsYearlyTen(created.json)) return { error: "paypal_plan_failed", status: created.status };
+  const stored = await rememberPaypalPlan(env, mode, planId);
+  console.log(JSON.stringify({ event: "paypal_plan", mode, plan_id: planId, created: true }));
+  return { plan_id: planId, created: true, stored };
+}
+
+async function rememberPaypalPlan(env, mode, planId) {
+  try {
+    await storePaypalPlanId(env, mode, planId);
+    return true;
+  } catch (err) {
+    console.log(JSON.stringify({ event: "paypal_plan_store_error", mode, message: String((err && err.message) || err) }));
+    return false;
+  }
 }
 
 function paypalSubscriptionId(value) {
@@ -969,7 +1125,7 @@ async function loadIntent(env, id) {
 }
 
 async function issueFromPaypal(env, subscription, intent, mode) {
-  const cfg = paypalSettings(env, mode || paypalModeFlag(env));
+  const cfg = await withPaypalPlan(env, paypalSettings(env, mode || paypalModeFlag(env)));
   if (!cfg || !cfg.planId || !env.CERTIFICATES || !subscription) return null;
   const subId = paypalSubscriptionId(subscription.id);
   if (!subId || subscription.status !== "ACTIVE" || subscription.plan_id !== cfg.planId) return null;
@@ -1235,22 +1391,57 @@ async function handleVerification(request, env, url) {
     const id = url.searchParams.get("id") || "";
     return Response.redirect(AUTHORITY + "/verify/" + encodeURIComponent(id), 302);
   }
+  if (path === "/api/admin/paypal/ensure-plan" && request.method === "POST") {
+    if (!adminAuthorised(request, env)) return adminJson({ error: "unauthorised" }, 401);
+    const mode = url.searchParams.get("env") === "sandbox" ? "sandbox" : (url.searchParams.get("env") === "live" ? "live" : "");
+    if (!mode) return adminJson({ error: "env_must_be_sandbox_or_live" }, 400);
+    let result;
+    try {
+      result = await ensurePaypalPlan(env, mode);
+    } catch (err) {
+      console.log(JSON.stringify({ event: "paypal_plan_error", mode, message: String((err && err.message) || err) }));
+      return adminJson({ error: "plan_not_stored" }, 500);
+    }
+    if (!result || result.error) {
+      const status = result && result.error === "not_configured" ? 404 : 502;
+      return adminJson({ error: result && result.error ? result.error : "paypal_failed" }, status);
+    }
+    return adminJson(
+      { env: mode, plan_id: result.plan_id, created: result.created, stored: result.stored ? "d1" : false },
+      result.stored ? 200 : 500
+    );
+  }
   if ((path === "/api/verification/checkout" || path === "/api/verification/paypal/checkout") && request.method === "POST") {
     const paypal = path.endsWith("/paypal/checkout");
-    const form = await request.formData();
+    const type = String(request.headers.get("content-type") || "").toLowerCase();
+    if (type && !type.includes("application/x-www-form-urlencoded") && !type.includes("multipart/form-data")) {
+      return new Response("Send the shop fields as a form.", {
+        status: 400,
+        headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" },
+      });
+    }
+    let form;
+    try {
+      form = await request.formData();
+    } catch {
+      return new Response("Send the shop fields as a form.", {
+        status: 400,
+        headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" },
+      });
+    }
     const name = shopName(form.get("shop_name"));
     const site = shopUrl(form.get("shop_url"));
     const email = buyerEmail(form.get("email"));
     const missingShop = sv ? "Ange ett butiksnamn och en https-adress till butiken." : "Enter a shop name and an https shop URL.";
     const already = sv ? "Den här domänen har redan ett aktivt märke." : "This domain already has an active mark.";
     if (!name || !site) return verificationPage(env, url, missingShop);
-    if (paypal && !paypalConfig(env)) {
+    if (paypal && !(await paypalConfig(env))) {
       return verificationPage(env, url, sv ? "PayPal är inte tillgängligt." : "PayPal is not available.");
     }
     const active = await findActiveMark(env, site);
     if (active && active.id) return verificationPage(env, url, already, active.id);
     if (paypal) {
-      const cfg = paypalConfig(env);
+      const cfg = await paypalConfig(env);
       const intent = { id: newIntentId(), shop_name: name, shop_url: site, email, created: new Date().toISOString() };
       try {
         await saveIntent(env, intent);
@@ -1316,7 +1507,7 @@ async function handleVerification(request, env, url) {
   }
   if (path === "/verify/paypal/return") {
     const mode = url.searchParams.get("env") === "sandbox" ? "sandbox" : paypalModeFlag(env);
-    const cfg = paypalSettings(env, mode);
+    const cfg = await withPaypalPlan(env, paypalSettings(env, mode));
     const subId = paypalSubscriptionId(url.searchParams.get("subscription_id"));
     if (!cfg || !cfg.planId) return verificationPage(env, url, sv ? "PayPal är inte tillgängligt." : "PayPal is not available.");
     if (!subId) return verificationPage(env, url, sv ? "Den här returen saknade en PayPal-prenumeration." : "This return did not include a PayPal subscription.");
@@ -1819,7 +2010,7 @@ function isSwedishPath(pathname) {
 // Stripe posts the webhook here, and the shop.linespotting.com Worker calls /api/shop/*
 // on agentictradestandard.org with a bearer token (a redirect would drop the body and the token).
 function isServerToServer(request, url) {
-  if (request.method === "POST" && (url.pathname === "/api/stripe/webhook" || url.pathname === "/api/paypal/webhook")) return true;
+  if (request.method === "POST" && (url.pathname === "/api/stripe/webhook" || url.pathname === "/api/paypal/webhook" || url.pathname === "/api/admin/paypal/ensure-plan")) return true;
   return url.pathname.startsWith("/api/shop/");
 }
 

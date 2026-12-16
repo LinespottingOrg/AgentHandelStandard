@@ -37,3 +37,9 @@ CREATE TABLE IF NOT EXISTS verification_intents (
   email TEXT,
   created TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS paypal_plans (
+  mode TEXT PRIMARY KEY,
+  plan_id TEXT NOT NULL,
+  updated TEXT NOT NULL
+);

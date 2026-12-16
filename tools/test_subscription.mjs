@@ -33,6 +33,7 @@ function memoryDb(seed) {
   const rows = seed.map((row) => ({ ...row }));
   const intents = [];
   const events = [];
+  const plans = [];
   const byId = (id) => rows.find((row) => row.id === id) || null;
   const bySession = (id) => rows.find((row) => row.stripe_session_id === id) || null;
   const bySubscription = (id) => rows.find((row) => row.stripe_subscription_id === id || row.provider_subscription_id === id) || null;
@@ -40,11 +41,16 @@ function memoryDb(seed) {
     rows,
     intents,
     events,
+    plans,
     prepare(sql) {
       return {
         bind(...args) {
           return {
             async first() {
+              if (sql.includes("FROM paypal_plans")) {
+                const plan = plans.find((item) => item.mode === args[0]);
+                return plan ? { plan_id: plan.plan_id } : null;
+              }
               if (sql.includes("FROM processed_events")) {
                 return events.find((event) => event.id === args[0]) || null;
               }
@@ -75,6 +81,16 @@ function memoryDb(seed) {
               };
             },
             async run() {
+              if (sql.includes("INSERT INTO paypal_plans")) {
+                const existing = plans.find((item) => item.mode === args[0]);
+                if (existing) {
+                  existing.plan_id = args[1];
+                  existing.updated = args[2];
+                } else {
+                  plans.push({ mode: args[0], plan_id: args[1], updated: args[2] });
+                }
+                return { success: true };
+              }
               if (sql.startsWith("INSERT INTO processed_events")) {
                 if (events.some((event) => event.id === args[0])) {
                   throw new Error("UNIQUE constraint failed: processed_events.id");
@@ -1395,6 +1411,152 @@ await check("?env=sandbox selects sandbox credentials and live stays off", async
     assert.equal(started.status, 303);
   } finally {
     create.restore();
+  }
+});
+
+const YEARLY_PLAN = {
+  status: "ACTIVE",
+  billing_cycles: [
+    {
+      frequency: { interval_unit: "YEAR", interval_count: 1 },
+      tenure_type: "REGULAR",
+      sequence: 1,
+      total_cycles: 0,
+      pricing_scheme: { fixed_price: { value: "10.00", currency_code: "USD" } },
+    },
+  ],
+};
+
+await check("admin ensure-plan stores a sandbox plan id and checkout reads it", async () => {
+  const db = memoryDb([]);
+  const secret = "sandbox-secret-placeholder";
+  const env = {
+    ...envFor(db),
+    ADMIN_TOKEN: "admin-token-placeholder",
+    PAYPAL_MODE: "off",
+    PAYPAL_SANDBOX_CLIENT_ID: "sandbox-client-id",
+    PAYPAL_SANDBOX_CLIENT_SECRET: secret,
+    PAYPAL_SANDBOX_WEBHOOK_ID: "SANDHOOK",
+    PAYPAL_CLIENT_ID: "live-client-id",
+    PAYPAL_CLIENT_SECRET: "live-secret-placeholder",
+  };
+  const denied = await worker.fetch(new Request(CANON + "/api/admin/paypal/ensure-plan?env=sandbox", { method: "POST" }), env);
+  assert.equal(denied.status, 401);
+  const wrong = await worker.fetch(new Request(CANON + "/api/admin/paypal/ensure-plan?env=sandbox", {
+    method: "POST",
+    headers: { authorization: "Bearer wrong-token-value" },
+  }), env);
+  assert.equal(wrong.status, 401);
+  const badEnv = await worker.fetch(new Request(CANON + "/api/admin/paypal/ensure-plan?env=nope", {
+    method: "POST",
+    headers: { authorization: "Bearer admin-token-placeholder" },
+  }), env);
+  assert.equal(badEnv.status, 400);
+  assert.equal(env.PAYPAL_MODE, "off");
+
+  let createdPlans = 0;
+  const paypal = installFetch((hit) => {
+    assert.ok(!String(hit.body || "").includes(secret));
+    if (hit.url.endsWith("/v1/oauth2/token")) return jsonResponse({ access_token: "paypal-token" });
+    if (hit.url.endsWith("/v1/catalogs/products/SACP-VERIFICATION-MARK")) {
+      return new Response("{}", { status: hit.body ? 201 : 404, headers: { "content-type": "application/json" } });
+    }
+    if (hit.url.endsWith("/v1/catalogs/products") && hit.body) {
+      return jsonResponse({ id: "SACP-VERIFICATION-MARK", name: "SACP Verification Mark" });
+    }
+    if (hit.url.includes("/v1/billing/plans?product_id=")) return jsonResponse({ plans: [] });
+    if (hit.url.endsWith("/v1/billing/plans") && hit.body) {
+      createdPlans += 1;
+      const body = JSON.parse(hit.body);
+      assert.equal(body.billing_cycles[0].pricing_scheme.fixed_price.value, "10.00");
+      assert.equal(body.taxes, undefined);
+      return jsonResponse({ id: "P-SANDBOXPLAN1", ...YEARLY_PLAN });
+    }
+    throw new Error("unexpected paypal url " + hit.url);
+  });
+  try {
+    const response = await worker.fetch(new Request(CANON + "/api/admin/paypal/ensure-plan?env=sandbox", {
+      method: "POST",
+      headers: { authorization: "Bearer admin-token-placeholder" },
+    }), env);
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.plan_id, "P-SANDBOXPLAN1");
+    assert.equal(body.created, true);
+    assert.equal(body.stored, "d1");
+    assert.equal(body.env, "sandbox");
+    assert.equal(JSON.stringify(body).includes(secret), false);
+    assert.equal(db.plans[0].plan_id, "P-SANDBOXPLAN1");
+    assert.equal(createdPlans, 1);
+    assert.equal(env.PAYPAL_MODE, "off");
+  } finally {
+    paypal.restore();
+  }
+
+  const again = installFetch((hit) => {
+    if (hit.url.endsWith("/v1/oauth2/token")) return jsonResponse({ access_token: "paypal-token" });
+    if (hit.url.endsWith("/v1/catalogs/products/SACP-VERIFICATION-MARK")) {
+      return jsonResponse({ id: "SACP-VERIFICATION-MARK" });
+    }
+    if (hit.url.includes("/v1/billing/plans?product_id=")) {
+      return jsonResponse({ plans: [{ id: "P-SANDBOXPLAN1", status: "ACTIVE" }] });
+    }
+    if (hit.url.endsWith("/v1/billing/plans/P-SANDBOXPLAN1")) {
+      return jsonResponse({ id: "P-SANDBOXPLAN1", ...YEARLY_PLAN });
+    }
+    throw new Error("unexpected paypal url " + hit.url);
+  });
+  try {
+    const response = await worker.fetch(new Request(CANON + "/api/admin/paypal/ensure-plan?env=sandbox", {
+      method: "POST",
+      headers: { authorization: "Bearer admin-token-placeholder" },
+    }), env);
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.plan_id, "P-SANDBOXPLAN1");
+    assert.equal(body.created, false);
+  } finally {
+    again.restore();
+  }
+
+  const hidden = await worker.fetch(new Request(CANON + "/verification/"), env);
+  assert.doesNotMatch(await hidden.text(), /Pay with PayPal/);
+  env.PAYPAL_MODE = "sandbox";
+  const shown = await worker.fetch(new Request(CANON + "/verification/"), env);
+  assert.match(await shown.text(), /Pay with PayPal/);
+  const create = installFetch((hit) => {
+    if (hit.url.endsWith("/v1/oauth2/token")) return jsonResponse({ access_token: "paypal-token" });
+    if (hit.url.endsWith("/v1/billing/subscriptions")) {
+      assert.equal(JSON.parse(hit.body).plan_id, "P-SANDBOXPLAN1");
+      return jsonResponse({
+        id: "I-SUBSCRIPTION1",
+        links: [{ rel: "approve", href: "https://www.sandbox.paypal.com/webapps/billing/subscriptions?ba_token=BA-1" }],
+      });
+    }
+    throw new Error("unexpected paypal url " + hit.url);
+  });
+  try {
+    const started = await postForm(env, "/api/verification/paypal/checkout", {
+      shop_name: "Sandbox Shop",
+      shop_url: "https://sandbox.example",
+      email: "sand@example.com",
+    });
+    assert.equal(started.status, 303);
+  } finally {
+    create.restore();
+  }
+});
+
+await check("checkout rejects a JSON body with 400", async () => {
+  const env = envFor(memoryDb([]));
+  for (const path of ["/api/verification/checkout", "/api/verification/paypal/checkout"]) {
+    const response = await worker.fetch(new Request(CANON + path, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ shop_name: "Json Shop", shop_url: "https://json.example" }),
+    }), env);
+    assert.equal(response.status, 400, path);
+    assert.match(await response.text(), /form/);
   }
 });
 
