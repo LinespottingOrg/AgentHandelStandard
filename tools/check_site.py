@@ -190,7 +190,9 @@ for phrase in (VISIBILITY_EN, VISIBILITY_SV, VISIBILITY_Q_EN, VISIBILITY_Q_SV,
                'Pay with PayPal',
                'Betala med PayPal',
                'no_payment_required',
-               'allow_promotion_codes'):
+               'allow_promotion_codes',
+               'payment_method_collection',
+               'if_required'):
     if phrase not in worker_txt:
         fail('worker.js missing visibility or price copy')
         copy_ok = False
