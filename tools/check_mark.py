@@ -4,6 +4,9 @@
 VERSION is the spec (for example 1.4.0-draft). assets/mark/mark.json names the
 canonical PNG and the major.minor printed on that seal. This fails when they differ,
 or when the PNG bytes are not the file mark.json names.
+
+mark.json versions[] lists each paid seal. The canonical PNG of the current
+version is the marketing seal. Older versions stay as per-version assets.
 """
 import hashlib
 import json
@@ -59,7 +62,47 @@ def main():
     served = os.path.join(SERVED, name)
     if not os.path.isfile(served) or sha256(served) != digest:
         fail('site copy zite_deployment/assets/mark/%s does not match the canonical mark' % name)
-    print('ok   seal %s matches spec %s (%s)' % (got, want, spec))
+    versions = mark.get('versions')
+    if not isinstance(versions, list) or not versions:
+        fail('mark.json versions must list each paid seal')
+    sizes = mark.get('sizes')
+    if sizes != [512, 256, 128, 64]:
+        fail('mark.json sizes must be 512, 256, 128, 64')
+    seen = set()
+    current_listed = False
+    for entry in versions:
+        if not isinstance(entry, dict):
+            fail('mark.json version entry must be an object')
+        ver = str(entry.get('version', '')).strip()
+        if not re.match(r'^\d+\.\d+$', ver) or ver in seen:
+            fail('mark.json version must be a unique major.minor: %r' % ver)
+        seen.add(ver)
+        rel = entry.get('file')
+        if not isinstance(rel, str) or rel != 'versions/%s.png' % ver:
+            fail('mark.json version %s file must be versions/%s.png' % (ver, ver))
+        path = os.path.join(ROOT, 'assets', 'mark', rel)
+        if not os.path.isfile(path):
+            fail('missing per-version seal ' + rel)
+        digest_v = sha256(path)
+        if digest_v != entry.get('sha256'):
+            fail('mark.json sha256 does not match %s' % rel)
+        served_v = os.path.join(SERVED, rel)
+        if not os.path.isfile(served_v) or sha256(served_v) != digest_v:
+            fail('site copy zite_deployment/assets/mark/%s does not match' % rel)
+        if ver == got:
+            current_listed = True
+            if digest_v != digest:
+                fail('current seal %s does not match the marketing file %s' % (rel, name))
+        for size in sizes:
+            for ext in ('png', 'webp'):
+                sized = 'versions/%s-%s.%s' % (ver, size, ext)
+                left = os.path.join(ROOT, 'assets', 'mark', sized)
+                right = os.path.join(SERVED, sized)
+                if not os.path.isfile(left) or not os.path.isfile(right) or sha256(left) != sha256(right):
+                    fail('web size %s is missing or the site copy differs' % sized)
+    if not current_listed:
+        fail('mark.json versions does not include the current seal ' + got)
+    print('ok   seal %s matches spec %s (%s); versions %s' % (got, want, spec, ' '.join(sorted(seen))))
 
 
 if __name__ == '__main__':

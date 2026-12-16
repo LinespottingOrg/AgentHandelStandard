@@ -16,7 +16,8 @@ CREATE TABLE IF NOT EXISTS certificates (
   provider_subscription_id TEXT,
   provider_payment_id TEXT,
   test INTEGER,
-  vat_amount INTEGER
+  vat_amount INTEGER,
+  spec_version TEXT
 );
 
 CREATE INDEX IF NOT EXISTS certificates_domain ON certificates(domain);
@@ -42,4 +43,14 @@ CREATE TABLE IF NOT EXISTS paypal_plans (
   mode TEXT PRIMARY KEY,
   plan_id TEXT NOT NULL,
   updated TEXT NOT NULL
+);
+
+-- One row per confirmed upgrade payment. A repeat of the same payment id is a no-op.
+-- spec_version here is the version that payment moved the certificate to.
+CREATE TABLE IF NOT EXISTS upgrade_payments (
+  payment_id TEXT PRIMARY KEY,
+  provider TEXT NOT NULL,
+  certificate_id TEXT NOT NULL,
+  spec_version TEXT NOT NULL,
+  received TEXT NOT NULL
 );

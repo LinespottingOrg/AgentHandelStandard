@@ -21,3 +21,11 @@ export const PRICE_LABEL = PRICE_AMOUNT + " " + PRICE_CURRENCY;
 export const PRICE_EN = PRICE_LABEL + " per domain per " + PRICE_PERIOD;
 export const PRICE_SV = PRICE_LABEL + " per domän och " + PERIOD_SV[PRICE_PERIOD];
 export const PAYPAL_INTERVAL_UNIT = PRICE_PERIOD === "year" ? "YEAR" : PRICE_PERIOD.toUpperCase();
+
+/**
+ * One-time upgrade of the spec version a certificate already paid for, per domain.
+ * This is not the yearly subscription price. Stripe unit_amount is cents.
+ * PayPal orders use UPGRADE_VALUE in major units. 1000 cents is 10 USD.
+ */
+export const UPGRADE_CENTS = 1000;
+export const UPGRADE_VALUE = (UPGRADE_CENTS / 100).toFixed(2);
