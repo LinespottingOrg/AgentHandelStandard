@@ -37,11 +37,6 @@ import {
 
 const MARK_PNG = "/assets/mark/sacp-verification-mark-256.png";
 
-function originalMark(width, css) {
-  const cls = css ? ' class="' + css + '"' : "";
-  return '<img' + cls + ' src="/assets/mark/ai-agent-approved.svg" width="' + width + '" height="' + width + '" alt="AI Agent Approved">';
-}
-
 function markImg(width, srcPx, css) {
   const png = "/assets/mark/sacp-verification-mark-" + srcPx + ".png";
   const webp = "/assets/mark/sacp-verification-mark-" + srcPx + ".webp";
@@ -229,16 +224,16 @@ function page(title, description, main, path = "/verification/", label = "Verifi
         ["Öppna formuläret.", "Tryck på Gå till formuläret. Formuläret finns på den här webbplatsen."],
         ["Namnge butiken.", "Skriv butikens namn och butikens adress. Adressen måste börja med https://. E-post för kvitto är valfri och skrivs inte ut på certifikatet."],
         ["Betala.", paypalOn
-          ? "Tryck på Betala med PayPal. Det är den första knappen. Du godkänner betalningen på nästa sida. Ingenting dras förrän du godkänner den. Knappen under den betalar med kort."
-          : "Tryck på betalknappen. Du godkänner betalningen på nästa sida. Ingenting dras förrän du godkänner den."],
+          ? "Tryck på Betala med PayPal. Det är den första knappen. Du godkänner betalningen på nästa sida. Ingenting dras förrän du godkänner den. Knappen under den betalar med Stripe (kort)."
+          : "Tryck på Betala med Stripe (kort). Du godkänner betalningen på nästa sida. Ingenting dras förrän du godkänner den."],
         ["Spara id:t.", "Webbplatsen visar ett certifikat-id. Kontrollen är den här webbplatsen, sedan /verify/, sedan det id:t. Märket gäller bara så länge den här webbplatsen listar det id:t. En kopierad bild är inte ett certifikat."],
       ]
     : [
         ["Open the form.", "Press Continue to the form. The form is on this site."],
         ["Name the shop.", "Type the shop name and the shop address. The address must start with https://. A receipt email is optional and is not printed on the certificate."],
         ["Pay.", paypalOn
-          ? "Press Pay with PayPal. That is the first button. You approve the payment on the next page. Nothing is charged until you approve it. The button under it pays by card."
-          : "Press the payment button. You approve the payment on the next page. Nothing is charged until you approve it."],
+          ? "Press Pay with PayPal. That is the first button. You approve the payment on the next page. Nothing is charged until you approve it. The button under it pays with Stripe (card)."
+          : "Press Pay with Stripe (card). You approve the payment on the next page. Nothing is charged until you approve it."],
         ["Save the id.", "This site shows a certificate id. The check is this site, then /verify/, then that id. The mark is valid only while this site lists that id. A copied image is not a certificate."],
       ];
   const stepHtml = steps.map(([title, detail]) => `<li><strong>${esc(title)}</strong> ${esc(detail)}</li>`).join("");
@@ -256,7 +251,7 @@ ${headExtra}</head>
 <a class="skip" href="#main">${sv ? "Hoppa till innehållet" : "Skip to content"}</a>
 <header class="top">
   <a class="brand" href="${home}"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>${brand}</a>
-  <a class="verify-badge" href="/verification/">${originalMark(64)}</a>
+  <a class="verify-badge" href="/verification/">${markImg(64, 128)}</a>
   <span class="draft">${esc(label)}</span>
   <span class="spec-author">${sv ? "Författare" : "Author"}: David Radszuweit, LineSpotting AB / 2026-12-15</span>
 </header>
@@ -275,7 +270,7 @@ ${headExtra}</head>
   </main>
 </div>
 <footer>
-  <a class="verify-badge verify-badge-footer" href="/verification/">${originalMark(96)}</a>
+  <a class="verify-badge verify-badge-footer" href="/verification/">${markImg(96, 256)}</a>
   <span>LineSpotting AB · 2026-12-15</span>
   <a href="${sv ? "/sv/tos/" : "/tos/"}">${sv ? "Villkor" : "Terms"}</a>
   <a href="https://linespotting.com/privacy-policy/">${sv ? "Integritet" : "Privacy"}</a>
@@ -283,7 +278,7 @@ ${headExtra}</head>
 <div id="get-verified" class="verify-modal" role="dialog" aria-modal="true" aria-labelledby="get-verified-title" hidden>
   <div class="verify-modal-panel">
     <button type="button" class="verify-close" data-close aria-label="${sv ? "Stäng" : "Close"}">×</button>
-    ${originalMark(200, "verify-seal")}
+    ${markImg(200, 512, "verify-seal")}
     <h2 id="get-verified-title">${sv ? "Bli verifierad" : "Get Verified"}</h2>
     <p>${dialogPrice}</p>
     <p class="verify-lead">${lead}</p>
@@ -385,6 +380,9 @@ async function verificationPage(env, url, error, certificateId) {
   const paypalButton = paypalOn
     ? `<button type="submit" formaction="/api/verification/paypal/checkout">${sv ? "Betala med PayPal" : "Pay with PayPal"}</button>`
     : "";
+  const stripeButton = sv
+    ? `Betala med Stripe (kort) — ${esc(price)}`
+    : `Pay with Stripe (card) — ${esc(price)}`;
   const upgradePrice = UPGRADE_VALUE + " " + PRICE_CURRENCY;
   const lede = sv
     ? `SACP-verifieringsmärket kostar ${esc(price)}. LineSpotting AB utfärdar det bara på den här webbplatsen. Ett certifikat gäller bara så länge webbplatsen listar det id:t. En kopierad bild är inte ett certifikat.`
@@ -396,7 +394,7 @@ async function verificationPage(env, url, error, certificateId) {
     ? `<p class="kicker">Certifikat</p>
     <h1>Verifieringsmärke</h1>
     <p class="lede">${lede}</p>
-    <p class="seal-preview">${originalMark(240)}</p>
+    <p class="seal-preview">${markImg(240, 512)}</p>
     <p>Det är inte en ISO-certifiering. Det öppna utkastet är fritt att läsa. Insticksprogrammen är slutna. Varje insticksprogram kostar ${esc(PRICE_SV)} på sidan för insticksprogram. Det här märket är ett separat betalt certifikat.</p>
     ${notice}
     ${existing}
@@ -405,7 +403,7 @@ async function verificationPage(env, url, error, certificateId) {
       <label>Butiksadress <input name="shop_url" type="url" required placeholder="https://example.com" inputmode="url"></label>
       <label>Kvitto-e-post, valfri <input name="email" type="email" autocomplete="email"></label>
       ${paypalButton}
-      <button type="submit">Betala ${esc(price)}</button>
+      <button type="submit">${stripeButton}</button>
     </form>
     <p>Kvitto-e-posten skrivs inte ut på certifikatet.</p>
     <h2>Så förblir ett certifikat giltigt</h2>
@@ -419,7 +417,7 @@ async function verificationPage(env, url, error, certificateId) {
     : `<p class="kicker">Certificate</p>
     <h1>Verification mark</h1>
     <p class="lede">${lede}</p>
-    <p class="seal-preview">${originalMark(240)}</p>
+    <p class="seal-preview">${markImg(240, 512)}</p>
     <p>It is not an ISO certification. The open draft stays free to read. The plugins stay closed. Each plugin costs ${esc(PRICE_EN)} on the plugins page. This mark is a separate paid certificate.</p>
     ${notice}
     ${existing}
@@ -428,7 +426,7 @@ async function verificationPage(env, url, error, certificateId) {
       <label>Shop URL <input name="shop_url" type="url" required placeholder="https://example.com" inputmode="url"></label>
       <label>Receipt email, optional <input name="email" type="email" autocomplete="email"></label>
       ${paypalButton}
-      <button type="submit">Pay ${esc(price)}</button>
+      <button type="submit">${stripeButton}</button>
     </form>
     <p>The receipt email goes to the card page. It is not printed on the certificate.</p>
     <h2>How a certificate stays valid</h2>

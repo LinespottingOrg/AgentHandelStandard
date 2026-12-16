@@ -8,7 +8,9 @@ or when the PNG bytes are not the file mark.json names.
 mark.json versions[] lists each paid seal. The canonical PNG of the current
 version is the marketing seal. Older versions stay as per-version assets.
 
-seal.svg was deleted. No file may still reference that path.
+The old marks were deleted. No file may reference ai-agent-approved,
+"Suggested verification logo", or seal.svg. tools/check_mark.py itself
+is the exception, because it names those strings in order to reject them.
 """
 import hashlib
 import json
@@ -108,21 +110,33 @@ def main():
     print('ok   seal %s matches spec %s (%s); versions %s' % (got, want, spec, ' '.join(sorted(seen))))
 
 
+# Contiguous byte strings. The checker file names them and is skipped.
+FORBIDDEN_MARKS = (
+    b'ai-agent-approved',
+    'Suggested verification logo'.encode('utf-8'),
+    b'seal.svg',
+)
+MARK_CHECK_SKIP = {os.path.normpath('tools/check_mark.py')}
+
+
 def reject_deleted_seal():
-    needle = b'/' + b'seal.svg'
-    skip = {'.git', 'node_modules'}
+    skip_dirs = {'.git', 'node_modules'}
     hits = []
     for dirpath, dirnames, filenames in os.walk(ROOT):
-        dirnames[:] = [name for name in dirnames if name not in skip]
+        dirnames[:] = [name for name in dirnames if name not in skip_dirs]
         for name in filenames:
             path = os.path.join(dirpath, name)
+            rel = os.path.normpath(os.path.relpath(path, ROOT))
+            if rel in MARK_CHECK_SKIP:
+                continue
+            blob = name.encode('utf-8', 'surrogateescape')
             try:
                 with open(path, 'rb') as handle:
-                    data = handle.read()
+                    blob += b'\n' + handle.read()
             except OSError:
-                continue
-            if needle in data:
-                hits.append(os.path.relpath(path, ROOT))
+                pass
+            if any(needle in blob for needle in FORBIDDEN_MARKS):
+                hits.append(rel.replace(os.sep, '/'))
     if hits:
         fail('deleted seal is still referenced: ' + ', '.join(hits[:8]))
 

@@ -127,7 +127,7 @@ def verify_modal(lang):
     VAT is off. The price sentence has no VAT. The steps say what to type and which button to use.
     The visibility line and link stay.
     """
-    seal = original_mark('200', 'verify-seal')
+    seal = mark_img('200', 512, 'verify-seal')
     if lang == 'sv':
         title, close = 'Bli verifierad', 'Stäng'
         body = ('Verifieringsmärket kostar %s. '
@@ -137,7 +137,7 @@ def verify_modal(lang):
         steps = (
             ('Öppna formuläret.', 'Tryck på Gå till formuläret. Formuläret finns på den här webbplatsen.'),
             ('Namnge butiken.', 'Skriv butikens namn och butikens adress. Adressen måste börja med https://. E-post för kvitto är valfri och skrivs inte ut på certifikatet.'),
-            ('Betala.', 'Tryck på Betala med PayPal. Det är den första knappen. Du godkänner betalningen på nästa sida. Ingenting dras förrän du godkänner den. Knappen under den betalar med kort.'),
+            ('Betala.', 'Tryck på Betala med PayPal. Det är den första knappen. Du godkänner betalningen på nästa sida. Ingenting dras förrän du godkänner den. Knappen under den betalar med Stripe (kort).'),
             ('Spara id:t.', 'Webbplatsen visar ett certifikat-id. Kontrollen är den här webbplatsen, sedan /verify/, sedan det id:t. Märket gäller bara så länge den här webbplatsen listar det id:t. En kopierad bild är inte ett certifikat.'),
         )
         line, link = MODAL_LINE_SV, VISIBILITY_HEADING_SV
@@ -152,7 +152,7 @@ def verify_modal(lang):
         steps = (
             ('Open the form.', 'Press Continue to the form. The form is on this site.'),
             ('Name the shop.', 'Type the shop name and the shop address. The address must start with https://. A receipt email is optional and is not printed on the certificate.'),
-            ('Pay.', 'Press Pay with PayPal. That is the first button. You approve the payment on the next page. Nothing is charged until you approve it. The button under it pays by card.'),
+            ('Pay.', 'Press Pay with PayPal. That is the first button. You approve the payment on the next page. Nothing is charged until you approve it. The button under it pays with Stripe (card).'),
             ('Save the id.', 'This site shows a certificate id. The check is this site, then /verify/, then that id. The mark is valid only while this site lists that id. A copied image is not a certificate.'),
         )
         line, link = MODAL_LINE_EN, VISIBILITY_HEADING_EN
@@ -203,26 +203,6 @@ def ensure_verify_ui(s, lang):
     return s
 
 
-def use_original_mark(s):
-    """Header, footer, and dialog show the mark from images/, not the versioned seal."""
-    s = re.sub(
-        r'(<a class="verify-badge" href="/verification/">)<picture>.*?</picture>',
-        lambda m: m.group(1) + original_mark('64'),
-        s, count=1, flags=re.S)
-    s = re.sub(
-        r'(<a class="verify-badge verify-badge-footer" href="/verification/">)<picture>.*?</picture>',
-        lambda m: m.group(1) + original_mark('96'),
-        s, count=1, flags=re.S)
-    return s
-
-
-def original_mark(width, css=''):
-    """The mark David added. It is not the later versioned seal."""
-    cls = (' class="%s"' % css) if css else ''
-    return ('<img%s src="/assets/mark/ai-agent-approved.svg" width="%s" height="%s" alt="%s">'
-            % (cls, width, width, esc('AI Agent Approved')))
-
-
 def mark_img(width, src_px, css=''):
     """PNG fallback plus a WebP source. width is the displayed size in CSS pixels."""
     png = '/assets/mark/sacp-verification-mark-%d.png' % int(src_px)
@@ -250,12 +230,27 @@ def use_verification_mark(s):
     return s.replace(old, new)
 
 
+def use_current_mark(s):
+    """Header and footer seals are the current 1.4 mark, whether the page still has an old image."""
+    header = mark_img('64', 128)
+    footer = mark_img('96', 256)
+    s = re.sub(
+        r'(<a class="verify-badge" href="/verification/">)(?:<picture>.*?</picture>|<img\b[^>]*>)',
+        lambda m: m.group(1) + header,
+        s, count=1, flags=re.S)
+    s = re.sub(
+        r'(<a class="verify-badge verify-badge-footer" href="/verification/">)(?:<picture>.*?</picture>|<img\b[^>]*>)',
+        lambda m: m.group(1) + footer,
+        s, count=1, flags=re.S)
+    return s
+
+
 def verify_badge(lang, footer=False):
     """Visible seal. Click goes to the verification page. It is not a dialog and not draggable."""
     del lang
     cls = 'verify-badge verify-badge-footer' if footer else 'verify-badge'
-    size = '96' if footer else '64'
-    return '<a class="%s" href="%s">%s</a>' % (cls, VERIFY_HREF, original_mark(size))
+    size, src = ('96', 256) if footer else ('64', 128)
+    return '<a class="%s" href="%s">%s</a>' % (cls, VERIFY_HREF, mark_img(size, src))
 
 
 def is_frozen_snapshot(path):
@@ -279,7 +274,7 @@ def ensure_visible_badge(s, lang):
         s2, n = re.subn(r'<footer>', '<footer>\n  ' + verify_badge(lang, True), s, count=1)
         if n:
             s = s2
-    return s
+    return use_current_mark(s)
 
 
 def page(lang, path, title, desc, kicker, lede, body, *, h1=None, alt=None, faq=None, graph_name=None, note='', og_title=None,

@@ -189,6 +189,8 @@ for phrase in (VISIBILITY_EN, VISIBILITY_SV, VISIBILITY_Q_EN, VISIBILITY_Q_SV,
                'PRICE_CENTS',
                'Pay with PayPal',
                'Betala med PayPal',
+               'Pay with Stripe (card)',
+               'Betala med Stripe (kort)',
                'no_payment_required',
                'allow_promotion_codes',
                'payment_method_collection',
@@ -226,7 +228,11 @@ if 'unit_amount"], "500"' in worker_txt or 'unit_amount"], "1000"' in worker_txt
 if '"PAYPAL_MODE": "live"' not in rd(ROOT + '/wrangler.jsonc'):
     fail('PAYPAL_MODE is not live')
     vat_bad += 1
-if worker_txt.find('Pay with PayPal') > worker_txt.find('Pay ${esc(price)}'):
+paypal_at = worker_txt.find('Pay with PayPal')
+stripe_at = worker_txt.find('Pay with Stripe (card)')
+sv_paypal = worker_txt.find('Betala med PayPal')
+sv_stripe = worker_txt.find('Betala med Stripe (kort)')
+if paypal_at < 0 or stripe_at < 0 or paypal_at > stripe_at or sv_paypal < 0 or sv_stripe < 0 or sv_paypal > sv_stripe:
     fail('PayPal is not the primary checkout button')
     vat_bad += 1
 for f in all_html() + [Z + '/llms.txt', ROOT + '/README.md'] + glob.glob(ROOT + '/docs/**/*.md', recursive=True):

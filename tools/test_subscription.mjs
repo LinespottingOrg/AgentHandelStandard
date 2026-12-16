@@ -709,7 +709,8 @@ await check("shop plugin checkout uses the same 10 USD price", async () => {
 await check("public verification copy has no VAT while the flag is off", async () => {
   const response = await worker.fetch(new Request(CANON + "/verification/"), envFor(memoryDb([])));
   const html = await response.text();
-  assert.match(html, /Pay 10 USD per domain per year/);
+  assert.match(html, /Pay with Stripe \(card\) — 10 USD per domain per year/);
+  assert.match(html, /Press Pay with Stripe \(card\)\./);
   assert.match(html, /The SACP Verification Mark costs 10 USD per domain per year\./);
   assert.doesNotMatch(html, /plus VAT/);
   assert.doesNotMatch(html, /Pay with PayPal/);
@@ -1645,16 +1646,19 @@ await check("Swedish verification page matches the price and puts PayPal first",
   const html = await page.text();
   assert.match(html, /lang="sv"/);
   assert.match(html, /Betala med PayPal/);
-  assert.match(html, /Betala 10 USD per domän och år/);
+  assert.match(html, /Betala med Stripe \(kort\) — 10 USD per domän och år/);
+  assert.match(html, /Knappen under den betalar med Stripe \(kort\)/);
   assert.doesNotMatch(html, /plus moms/);
   assert.match(html, /Det är inte en ISO-certifiering/);
   assert.match(html, /Varje insticksprogram kostar 10 USD per domän och år/);
   assert.doesNotMatch(html, /5 USD/);
   assert.match(html, /Bättre synlighet i AI-svar och sök/);
-  assert.ok(html.indexOf("Betala med PayPal") < html.indexOf("Betala 10 USD per domän och år"));
+  assert.ok(html.indexOf("Betala med PayPal") < html.indexOf("Betala med Stripe (kort)"));
   const english = await worker.fetch(new Request(CANON + "/verification/"), env);
   const en = await english.text();
-  assert.ok(en.indexOf("Pay with PayPal") < en.indexOf("Pay 10 USD per domain per year"));
+  assert.match(en, /Pay with Stripe \(card\) — 10 USD per domain per year/);
+  assert.match(en, /The button under it pays with Stripe \(card\)/);
+  assert.ok(en.indexOf("Pay with PayPal") < en.indexOf("Pay with Stripe (card)"));
 });
 
 const PAYPAL_FORM_ACTION = "form-action 'self' https://checkout.stripe.com https://www.sandbox.paypal.com https://www.paypal.com";
