@@ -29,7 +29,7 @@
   // PAYPAL_CLIENT_SECRET (live) and PAYPAL_SANDBOX_CLIENT_SECRET (sandbox).
   // Plan ids are set after tools/paypal_plan.mjs: PAYPAL_PLAN_ID and PAYPAL_SANDBOX_PLAN_ID.
   "vars": {
-    "PAYPAL_MODE": "off",
+    "PAYPAL_MODE": "sandbox",
     "PAYPAL_CLIENT_ID": "BAAiVSvr8doDQTZkzFBf4X_KAu_RbenQMxGrE0eRTfLg0Gw67AD_31Dw_nE-lInpOc7V5RqiINsVRA8qho",
     "PAYPAL_WEBHOOK_ID": "5G7433064C089141T",
     "PAYPAL_SANDBOX_CLIENT_ID": "BAALHw_3JigbZxH_oC4OlGW-Fv2whfICSzG4Xguf7HzjJ9R5alpb68Q7PrFMWsqwlzok6AhrTlB9t7n8e0",
