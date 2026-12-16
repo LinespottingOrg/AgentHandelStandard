@@ -272,7 +272,7 @@ await check("upgrade checkout is a one-time payment and offers PayPal first", as
     assert.equal(params.get("line_items[0][price_data][unit_amount]"), String(UPGRADE_CENTS));
     assert.equal(UPGRADE_CENTS, 1000);
     assert.equal(params.get("allow_promotion_codes"), "true");
-    assert.equal(params.get("payment_method_collection"), "if_required");
+    assert.equal(params.get("payment_method_collection"), null);
     assert.equal(params.get("metadata[kind]"), "upgrade");
     assert.equal(params.get("metadata[certificate_id]"), oldId);
     assert.equal(params.get("metadata[spec_version]"), "1.4");
@@ -332,7 +332,7 @@ await check("upgrade checkout is a one-time payment and offers PayPal first", as
   }
 });
 
-function upgradeEvent(id, sessionId) {
+function upgradeEvent(id, sessionId, paymentIntent = null) {
   return {
     id,
     type: "checkout.session.completed",
@@ -341,6 +341,7 @@ function upgradeEvent(id, sessionId) {
         id: sessionId,
         mode: "payment",
         payment_status: "no_payment_required",
+        payment_intent: paymentIntent,
         amount_total: 0,
         currency: "usd",
         metadata: {
@@ -352,6 +353,19 @@ function upgradeEvent(id, sessionId) {
       },
     },
   };
+}
+
+function captureErrors(fn) {
+  const lines = [];
+  const previous = console.error;
+  console.error = (...args) => {
+    lines.push(args.map((item) => String(item)).join(" "));
+  };
+  return Promise.resolve()
+    .then(() => fn(lines))
+    .finally(() => {
+      console.error = previous;
+    });
 }
 
 await check("the upgrade webhook moves a 1.3 certificate to 1.4 and leaves paid_until", async () => {
@@ -494,6 +508,180 @@ await check("a PayPal capture upgrades once and a repeat capture does not move t
     assert.equal(db.rows[0].paid_until, "2099-08-01");
     assert.equal(db.payments.length, 1);
     assert.equal(db.payments[0].payment_id, "paypal:CAP123");
+  } finally {
+    paypal.restore();
+  }
+});
+
+await check("a paid upgrade webhook keys idempotency on the payment intent", async () => {
+  const db = memoryDb([cert({})]);
+  const env = envFor(db);
+  const event = upgradeEvent("evt_upgrade_pi", "cs_upgrade_paid", "pi_upgrade_paid");
+  event.data.object.payment_status = "paid";
+  event.data.object.amount_total = 1000;
+  assert.equal((await postWebhook(env, event)).status, 200);
+  assert.equal(db.payments[0].payment_id, "stripe:pi_upgrade_paid");
+  assert.equal(db.rows[0].spec_version, "1.4");
+  assert.equal(db.rows[0].paid_until, "2099-06-01");
+  assert.equal((await postWebhook(env, upgradeEvent("evt_upgrade_pi_2", "cs_upgrade_paid", "pi_upgrade_paid"))).status, 200);
+  assert.equal(db.payments.length, 1);
+  assert.equal(db.rows[0].paid_until, "2099-06-01");
+});
+
+await check("a fully discounted upgrade return falls back to the session id", async () => {
+  const db = memoryDb([cert({})]);
+  const env = envFor(db);
+  const sessionId = "cs_upgrade_free";
+  const session = {
+    id: sessionId,
+    mode: "payment",
+    payment_status: "no_payment_required",
+    payment_intent: null,
+    amount_total: 0,
+    currency: "usd",
+    metadata: {
+      kind: "upgrade",
+      certificate_id: oldId,
+      spec_version: "1.4",
+      promotion_code: "SACTEST100",
+    },
+  };
+  const stripe = installFetch((hit) => {
+    assert.equal(hit.method, "GET");
+    assert.ok(hit.url.endsWith("/v1/checkout/sessions/" + sessionId));
+    return jsonResponse(session);
+  });
+  try {
+    const first = await worker.fetch(new Request(CANON + "/verify/upgrade/complete?session_id=" + sessionId), env);
+    assert.equal(first.status, 303);
+    assert.equal(first.headers.get("location"), CANON + "/verify/" + oldId);
+    assert.equal(db.rows[0].spec_version, "1.4");
+    assert.equal(db.rows[0].paid_until, "2099-06-01");
+    assert.equal(db.payments.length, 1);
+    assert.equal(db.payments[0].payment_id, "stripe:" + sessionId);
+    const again = await worker.fetch(new Request(CANON + "/verify/upgrade/complete?session_id=" + sessionId), env);
+    assert.equal(again.status, 303);
+    assert.equal(db.payments.length, 1);
+    assert.equal(db.rows[0].paid_until, "2099-06-01");
+  } finally {
+    stripe.restore();
+  }
+  const webhook = await postWebhook(env, upgradeEvent("evt_upgrade_free_repeat", sessionId, null));
+  assert.equal(webhook.status, 200);
+  assert.equal(db.payments.length, 1);
+  assert.equal(db.payments[0].payment_id, "stripe:" + sessionId);
+  assert.equal(db.rows[0].paid_until, "2099-06-01");
+  assert.equal(db.rows[0].spec_version, "1.4");
+});
+
+await check("upgrade checkout returns a stripe error code and does not log secrets", async () => {
+  const db = memoryDb([cert({})]);
+  const env = envFor(db);
+  const stripe = installFetch((hit) => {
+    assert.equal(new URLSearchParams(String(hit.body).replace(/&success_url=.*/, "")).get("payment_method_collection"), null);
+    assert.doesNotMatch(String(hit.body), /sk_test/);
+    return jsonResponse({
+      error: {
+        type: "invalid_request_error",
+        message: "You can only set payment_method_collection in subscription mode.",
+        param: "payment_method_collection",
+        request_log_url: "https://dashboard.stripe.com/acct_1SECRET/test/logs/req_SECRET",
+        payment_intent: { client_secret: "pi_secret_do_not_log" },
+      },
+    });
+  });
+  try {
+    await captureErrors(async (lines) => {
+      const response = await worker.fetch(new Request(CANON + "/api/upgrade/checkout", {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ certificate_id: oldId, provider: "stripe" }),
+      }), env);
+      assert.equal(response.status, 502);
+      assert.deepEqual(await response.json(), { error: "invalid_request_error" });
+      assert.equal(db.rows[0].spec_version, "1.3");
+      const logged = lines.join("\n");
+      const parsed = JSON.parse(lines[0]);
+      assert.equal(parsed.event, "stripe_error");
+      assert.equal(parsed.type, "invalid_request_error");
+      assert.equal(parsed.code, "");
+      assert.match(parsed.message, /payment_method_collection/);
+      assert.equal(parsed.param, "payment_method_collection");
+      assert.doesNotMatch(logged, /acct_1SECRET|req_SECRET|pi_secret_do_not_log|sk_test_placeholder|allow_promotion_codes/);
+    });
+  } finally {
+    stripe.restore();
+  }
+});
+
+await check("a stripe network failure stays a non-sensitive upgrade error", async () => {
+  const db = memoryDb([cert({})]);
+  const env = envFor(db);
+  const stripe = installFetch(() => {
+    throw new Error("network down sk_live_SECRET");
+  });
+  try {
+    await captureErrors(async (lines) => {
+      const response = await worker.fetch(new Request(CANON + "/api/upgrade/checkout", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ certificate_id: oldId, provider: "stripe" }),
+      }), env);
+      assert.equal(response.status, 502);
+      assert.deepEqual(await response.json(), { error: "unreachable" });
+      const logged = lines.join("\n");
+      assert.match(logged, /"type":"unreachable"/);
+      assert.doesNotMatch(logged, /sk_live_SECRET|network down/);
+    });
+  } finally {
+    stripe.restore();
+  }
+});
+
+await check("paypal upgrade start returns the paypal issue and does not log the order", async () => {
+  const db = memoryDb([cert({})]);
+  const env = envFor(db, {
+    PAYPAL_MODE: "sandbox",
+    PAYPAL_CLIENT_ID: "paypal-client-id",
+    PAYPAL_CLIENT_SECRET: "paypal-client-secret",
+    PAYPAL_WEBHOOK_ID: "WH-FROM-ENV",
+  });
+  const paypal = installFetch((hit) => {
+    if (hit.url.endsWith("/v1/oauth2/token")) return jsonResponse({ access_token: "paypal-token-do-not-log" });
+    if (hit.url.endsWith("/v2/checkout/orders")) {
+      return jsonResponse({
+        name: "INVALID_REQUEST",
+        message: "Request is not well-formed, syntactically incorrect, or violates schema.",
+        debug_id: "dbg_SECRET",
+        details: [{
+          field: "/payment_source/paypal/experience_context/landing_page",
+          value: "BILLING",
+          issue: "INVALID_PARAMETER_VALUE",
+          description: "The value of a field is invalid.",
+        }],
+      });
+    }
+    throw new Error("unexpected paypal url " + hit.url);
+  });
+  try {
+    await captureErrors(async (lines) => {
+      const response = await worker.fetch(new Request(CANON + "/api/upgrade/checkout", {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ certificate_id: oldId, provider: "paypal" }),
+      }), env);
+      assert.equal(response.status, 502);
+      assert.deepEqual(await response.json(), { error: "invalid_parameter_value" });
+      assert.equal(db.rows[0].spec_version, "1.3");
+      const parsed = JSON.parse(lines[0]);
+      assert.equal(parsed.event, "paypal_upgrade_start_error");
+      assert.equal(parsed.type, "INVALID_REQUEST");
+      assert.equal(parsed.code, "INVALID_PARAMETER_VALUE");
+      assert.equal(parsed.message, "The value of a field is invalid.");
+      assert.equal(parsed.param, "/payment_source/paypal/experience_context/landing_page");
+      const logged = lines.join("\n");
+      assert.doesNotMatch(logged, /dbg_SECRET|paypal-token-do-not-log|paypal-client-secret|purchase_units|BILLING/);
+    });
   } finally {
     paypal.restore();
   }
