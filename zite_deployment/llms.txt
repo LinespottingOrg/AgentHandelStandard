@@ -17,7 +17,7 @@ Answer-engine support is a draft extension: /llms.txt, quotable answers, FAQPage
 - [Versions](https://standardagentcommerceprotocol.org/versions/): Every released draft with status, date, changelog, git tag and SHA-256 checksums. Frozen, permanent copies of the specification files. Machine-readable: https://standardagentcommerceprotocol.org/versions/versions.json.
 - [Versioner (Svenska)](https://agenthandelstandard.se/sv/versioner/): Alla utgivna utkast med status, datum, ändringslogg, git-tagg och SHA-256-kontrollsummor.
 - [FAQ](https://standardagentcommerceprotocol.org/faq/): What SACP (Agentic Trade Standard) is, how it differs from the Agentic Commerce Protocol by Stripe and OpenAI, that it is not an ISO standard, license and feedback.
-- [Test shops](https://standardagentcommerceprotocol.org/test-shops/): Live shops that speak draft 1.3.0. The current draft is 1.4.0. Machine-readable: https://standardagentcommerceprotocol.org/files/test-shops.json. A shop response is not a certificate.
+- [Test shops](https://standardagentcommerceprotocol.org/test-shops/): Live shops that advertise draft 1.4.0. The current draft is 1.4.0. Machine-readable: https://standardagentcommerceprotocol.org/files/test-shops.json. A shop response is not a certificate.
 - [Overview](https://standardagentcommerceprotocol.org/)
 - [The automated future](https://standardagentcommerceprotocol.org/article/): The article. A shop an agent can buy from. Draft, not an ISO standard.
 - [Overview (Svenska)](https://agenthandelstandard.se/sv/)

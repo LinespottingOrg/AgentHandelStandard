@@ -29,7 +29,7 @@ Author: David Radszuweit, LineSpotting AB / 2026-12-15.
 - [Discovery Document Example](discovery/example-well-known-sacp.json)
 - [AEO](docs/aeo.md)
 - [Related standards](docs/related-standards/README.md)
-- [Test shops](docs/test-shops.md) — live shops that speak draft 1.3.0. Not part of the normative draft.
+- [Test shops](docs/test-shops.md) — live shops that advertise draft 1.4.0. Not part of the normative draft.
 
 ## Hosted documentation
 
