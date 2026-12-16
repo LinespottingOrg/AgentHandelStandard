@@ -20,20 +20,25 @@ def chrome(html):
     return html.split('id="get-verified"', 1)[0]
 
 
+ALT = 'SACP Verification Mark – Agentic Shopping Verification, open draft 1.4'
+HEADER_SRC = '/assets/mark/sacp-verification-mark-128.png'
+FOOTER_SRC = '/assets/mark/sacp-verification-mark-256.png'
+
+
 def require_badge(path, html, lang):
+    del lang
     visible = chrome(html)
-    alt = 'SACP-verifieringsmärke, version x.x' if lang == 'sv' else 'SACP Verification Mark, version x.x'
     header = re.search(r'<header class="top">.*?</header>', visible, re.S)
     footer = re.search(r'<footer>.*?</footer>', visible, re.S)
     if not header or 'class="verify-badge"' not in header.group(0):
         fail(path + ': header has no visible seal')
-    elif 'href="/verification/"' not in header.group(0) or 'src="/seal.svg"' not in header.group(0):
+    elif 'href="/verification/"' not in header.group(0) or ('src="%s"' % HEADER_SRC) not in header.group(0):
         fail(path + ': header seal does not link to /verification/')
-    elif alt not in header.group(0):
+    elif ALT not in header.group(0):
         fail(path + ': header seal alt text')
     if not footer or 'verify-badge-footer' not in footer.group(0):
         fail(path + ': footer has no visible seal')
-    elif 'href="/verification/"' not in footer.group(0) or 'src="/seal.svg"' not in footer.group(0):
+    elif 'href="/verification/"' not in footer.group(0) or ('src="%s"' % FOOTER_SRC) not in footer.group(0):
         fail(path + ': footer seal does not link to /verification/')
 
 

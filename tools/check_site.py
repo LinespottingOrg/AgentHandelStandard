@@ -245,6 +245,13 @@ if '5 USD' in plugins_html:
 if not vat_bad:
     ok('verification price has no VAT, PayPal is live, and the shared price is 10 USD')
 
+# ---- the seal version matches the spec major.minor
+r = subprocess.run([sys.executable, ROOT + '/tools/check_mark.py'], capture_output=True, text=True)
+if r.returncode != 0:
+    fail('verification mark: ' + (r.stdout + r.stderr).strip().replace('\n', ' | ')[-500:])
+else:
+    ok('verification mark: ' + (r.stdout.strip().splitlines() or ['ok'])[-1])
+
 # ---- worker syntax and host redirects
 r = subprocess.run(['node', '--check', ROOT + '/worker.js'], capture_output=True, text=True)
 (ok if r.returncode == 0 else fail)('worker.js syntax')

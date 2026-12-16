@@ -28,5 +28,7 @@ jobs:
         run: |
           python tools/build_site.py
           git diff --exit-code -- zite_deployment README.md worker.js || (echo "Run python tools/build_site.py and commit the result" && exit 1)
+      - name: Verification mark matches the spec version
+        run: python tools/check_mark.py
       - name: Validate schemas, examples, OpenAPI, frozen versions, HTML and links
         run: python tools/check_site.py

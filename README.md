@@ -51,9 +51,13 @@ Swedish and English pages are published side by side (`/sv/…`) with `hreflang`
 
 Contact: info@linespotting.com
 
+## Verification mark
+
+The mark is [`assets/mark/sacp-verification-mark.png`](assets/mark/sacp-verification-mark.png). [`assets/mark/mark.json`](assets/mark/mark.json) records its version and SHA-256. The version on the seal is the spec version's major.minor (`VERSION` is `1.4.0-draft`, so the seal is 1.4). Every spec version bump needs a new seal and an updated `mark.json`. `python tools/check_mark.py` fails when they differ. Alt text: SACP Verification Mark – Agentic Shopping Verification, open draft 1.4. SACP is an open draft. It is not an ISO standard.
+
 ## Tools and CI
 
-- `VERSION` is the one place that states the current draft. `python tools/sync_version.py` writes it into the home pages and `worker.js`; `--check` reports drift.
+- `VERSION` is the one place that states the current draft. `python tools/sync_version.py` writes it into the home pages and `worker.js`; `--check` reports drift. Every spec version bump needs a new seal and an updated `assets/mark/mark.json`.
 - `python tools/build_site.py` adds the public name, FAQ, `/versions/` pages, navigation links, sitemap and `llms.txt` entries. It is idempotent. Frozen copies under `zite_deployment/versions/<version>/` are written once from the commit named in `tools/versions.json` and never rewritten.
 - `python tools/check_site.py` (needs `pip install pyyaml jsonschema`) validates the JSON Schemas and examples, the OpenAPI document, the frozen copies against git, the HTML pages and every internal link.
 - GitHub Actions runs both on every push and pull request (`.github/workflows/ci.yml`).

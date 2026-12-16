@@ -31,6 +31,16 @@ import {
   PRICE_VALUE,
 } from "./pricing.mjs";
 
+const MARK_ALT = "SACP Verification Mark – Agentic Shopping Verification, open draft 1.4";
+const MARK_PNG = "/assets/mark/sacp-verification-mark-256.png";
+
+function markImg(width, srcPx, css) {
+  const png = "/assets/mark/sacp-verification-mark-" + srcPx + ".png";
+  const webp = "/assets/mark/sacp-verification-mark-" + srcPx + ".webp";
+  const cls = css ? ' class="' + css + '"' : "";
+  return '<picture><source type="image/webp" srcset="' + webp + '"><img' + cls + ' src="' + png + '" width="' + width + '" height="' + width + '" alt="' + esc(MARK_ALT) + '"></picture>';
+}
+
 const SPEC_DISCOVERY = {
   protocol: "sacp",
   version: "1.4.0-draft",
@@ -121,7 +131,6 @@ function page(title, description, main, path = "/verification/", label = "Verifi
   const sv = lang === "sv";
   const price = options.price || (sv ? PRICE_SV : PRICE_EN);
   const origin = sv ? "https://agenthandelstandard.se" : AUTHORITY;
-  const alt = sv ? "SACP-verifieringsmärke, version x.x" : "SACP Verification Mark, version x.x";
   const home = sv ? "/sv/" : "/";
   const brand = sv ? "Agenthandelstandard" : "SACP";
   const dialogPrice = sv
@@ -168,7 +177,7 @@ ${headExtra}</head>
 <a class="skip" href="#main">${sv ? "Hoppa till innehållet" : "Skip to content"}</a>
 <header class="top">
   <a class="brand" href="${home}"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>${brand}</a>
-  <a class="verify-badge" href="/verification/"><img src="/seal.svg" width="64" height="64" alt="${alt}"></a>
+  <a class="verify-badge" href="/verification/">${markImg(64, 128)}</a>
   <span class="draft">${esc(label)}</span>
   <span class="spec-author">${sv ? "Författare" : "Author"}: David Radszuweit, LineSpotting AB / 2026-12-15</span>
 </header>
@@ -187,7 +196,7 @@ ${headExtra}</head>
   </main>
 </div>
 <footer>
-  <a class="verify-badge verify-badge-footer" href="/verification/"><img src="/seal.svg" width="96" height="96" alt="${alt}"></a>
+  <a class="verify-badge verify-badge-footer" href="/verification/">${markImg(96, 256)}</a>
   <span>LineSpotting AB · 2026-12-15</span>
   <a href="${sv ? "/sv/tos/" : "/tos/"}">${sv ? "Villkor" : "Terms"}</a>
   <a href="https://linespotting.com/privacy-policy/">${sv ? "Integritet" : "Privacy"}</a>
@@ -195,7 +204,7 @@ ${headExtra}</head>
 <div id="get-verified" class="verify-modal" role="dialog" aria-modal="true" aria-labelledby="get-verified-title" hidden>
   <div class="verify-modal-panel">
     <button type="button" class="verify-close" data-close aria-label="${sv ? "Stäng" : "Close"}">×</button>
-    <img class="verify-seal" src="/seal.svg" width="96" height="96" alt="${alt}">
+    ${markImg(96, 256, "verify-seal")}
     <h2 id="get-verified-title">${sv ? "Bli verifierad" : "Get Verified"}</h2>
     <p>${dialogPrice}</p>
     <p class="verify-lead">${lead}</p>
@@ -297,7 +306,6 @@ async function verificationPage(env, url, error, certificateId) {
   const paypalButton = paypalOn
     ? `<button type="submit" formaction="/api/verification/paypal/checkout">${sv ? "Betala med PayPal" : "Pay with PayPal"}</button>`
     : "";
-  const alt = sv ? "SACP-verifieringsmärke, version x.x" : "SACP Verification Mark, version x.x";
   const lede = sv
     ? `SACP-verifieringsmärket kostar ${esc(price)}. LineSpotting AB utfärdar det bara på den här webbplatsen. Ett certifikat gäller bara så länge webbplatsen listar det id:t. En kopierad bild är inte ett certifikat.`
     : `The SACP Verification Mark costs ${esc(price)}. LineSpotting AB issues it only on this site. A certificate is valid only while this site lists that certificate id. A copied image is not a certificate.`;
@@ -308,7 +316,7 @@ async function verificationPage(env, url, error, certificateId) {
     ? `<p class="kicker">Certifikat</p>
     <h1>Verifieringsmärke</h1>
     <p class="lede">${lede}</p>
-    <p class="seal-preview"><img src="/seal.svg" width="240" height="240" alt="${alt}"></p>
+    <p class="seal-preview">${markImg(240, 512)}</p>
     <p>Det är inte en ISO-certifiering. Det öppna utkastet är fritt att läsa. Insticksprogrammen är slutna. Varje insticksprogram kostar ${esc(PRICE_SV)} på sidan för insticksprogram. Det här märket är ett separat betalt certifikat.</p>
     ${notice}
     ${existing}
@@ -329,7 +337,7 @@ async function verificationPage(env, url, error, certificateId) {
     : `<p class="kicker">Certificate</p>
     <h1>Verification mark</h1>
     <p class="lede">${lede}</p>
-    <p class="seal-preview"><img src="/seal.svg" width="240" height="240" alt="${alt}"></p>
+    <p class="seal-preview">${markImg(240, 512)}</p>
     <p>It is not an ISO certification. The open draft stays free to read. The plugins stay closed. Each plugin costs ${esc(PRICE_EN)} on the plugins page. This mark is a separate paid certificate.</p>
     ${notice}
     ${existing}
@@ -746,20 +754,47 @@ async function applyInvoiceFailed(env, invoice) {
   ).bind(subId, subId).run();
 }
 
-function markSvg(record) {
+let markPngDataUri = "";
+
+function bytesToBase64(bytes) {
+  let binary = "";
+  const chunk = 0x1000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
+async function loadMarkPng(env) {
+  if (markPngDataUri) return markPngDataUri;
+  if (!env || !env.ASSETS || typeof env.ASSETS.fetch !== "function") return "";
+  let response;
+  try {
+    response = await env.ASSETS.fetch(new Request("https://standardagentcommerceprotocol.org" + MARK_PNG));
+  } catch {
+    return "";
+  }
+  if (!response || !response.ok) return "";
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (bytes.length < 8 || bytes[0] !== 0x89 || bytes[1] !== 0x50 || bytes[2] !== 0x4e || bytes[3] !== 0x47) return "";
+  markPngDataUri = "data:image/png;base64," + bytesToBase64(bytes);
+  return markPngDataUri;
+}
+
+async function markSvg(env, record) {
   const label = record ? "Verified" : "Not verified";
   const fullName = record ? String(record.shop_name) : "No certificate";
   const shop = esc(fullName.length > 28 ? fullName.slice(0, 27) + "…" : fullName);
   const id = record ? esc(record.id) : "";
+  const dataUri = await loadMarkPng(env);
+  const href = dataUri || ("https://standardagentcommerceprotocol.org" + MARK_PNG);
   return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
-  <rect width="240" height="240" rx="28" fill="#163A5F"/>
-  <circle cx="120" cy="92" r="46" fill="none" stroke="#c6a15b" stroke-width="6"/>
-  <path d="M100 92 l14 14 26-30" fill="none" stroke="#f7f4ee" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="120" y="162" text-anchor="middle" fill="#f7f4ee" font-family="Georgia, serif" font-size="18">SACP</text>
-  <text x="120" y="184" text-anchor="middle" fill="#c6a15b" font-family="Segoe UI, sans-serif" font-size="13">${label}</text>
-  <text x="120" y="206" text-anchor="middle" fill="#f7f4ee" font-family="Segoe UI, sans-serif" font-size="11">${shop}</text>
-  <text x="120" y="224" text-anchor="middle" fill="#d9d0c2" font-family="Consolas, monospace" font-size="9">${id}</text>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="240" height="320" viewBox="0 0 240 320" role="img" aria-label="${esc(MARK_ALT)}">
+  <title>${esc(MARK_ALT)}</title>
+  <image href="${href}" xlink:href="${href}" x="8" y="0" width="224" height="224"/>
+  <text x="120" y="252" text-anchor="middle" fill="#163A5F" font-family="Segoe UI, sans-serif" font-size="16">${label}</text>
+  <text x="120" y="276" text-anchor="middle" fill="#163A5F" font-family="Segoe UI, sans-serif" font-size="12">${shop}</text>
+  <text x="120" y="300" text-anchor="middle" fill="#5c564c" font-family="Consolas, monospace" font-size="11">${id}</text>
 </svg>`;
 }
 
@@ -1721,14 +1756,14 @@ async function handleVerification(request, env, url) {
     const until = isSubscriptionRecord(priced) && priced.paid_until
       ? `<li>Valid until: ${esc(priced.paid_until)}</li>`
       : "";
-    const embed = `<a href="${AUTHORITY}/verify/${priced.id}"><img src="${AUTHORITY}/mark/${priced.id}.svg" width="240" height="240" alt="SACP Verification Mark"></a>`;
+    const embed = `<a href="${AUTHORITY}/verify/${priced.id}"><img src="${AUTHORITY}/mark/${priced.id}.svg" width="240" height="320" alt="${MARK_ALT}"></a>`;
     return page(
       "Certificate " + priced.id,
       priced.shop_name + " holds an SACP Verification Mark. It is valid only on this site.",
       `<p class="kicker">Valid</p>
       <h1>${esc(priced.shop_name)}</h1>
       <p class="lede">This certificate is valid. It is valid only on this site.</p>
-      <p><img src="/mark/${esc(priced.id)}.svg" width="240" height="240" alt="SACP Verification Mark"></p>
+      <p><img src="/mark/${esc(priced.id)}.svg" width="240" height="320" alt="${esc(MARK_ALT)}"></p>
       <ul class="clean">
         <li>Id: <code>${esc(priced.id)}</code></li>
         <li>Shop: <a href="${esc(priced.shop_url)}">${esc(priced.shop_url)}</a></li>
@@ -1748,12 +1783,12 @@ async function handleVerification(request, env, url) {
   if (markMatch) {
     const record = await readCertificate(env, markMatch[1]);
     if (!record) {
-      return new Response(markSvg(null), {
+      return new Response(await markSvg(env, null), {
         status: 404,
         headers: { "content-type": "image/svg+xml; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" },
       });
     }
-    return new Response(markSvg(record), {
+    return new Response(await markSvg(env, record), {
       status: 200,
       headers: {
         "content-type": "image/svg+xml; charset=utf-8",

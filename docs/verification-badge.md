@@ -52,45 +52,25 @@ On this site the seal is in the header and the footer of the living pages, inclu
 
 Frozen copies under `/versions/` keep the text they were published with.
 
-## Integration modes (PayPal-style)
+## Integration
 
-### 1. Static HTML snippet (easiest)
+The mark is one image: the SACP Verification Mark for this open draft. It is not an ISO standard. Alt text is `SACP Verification Mark – Agentic Shopping Verification, open draft 1.4`.
+
+The file in this repository is `assets/mark/sacp-verification-mark.png`. The site serves it at `/assets/mark/sacp-verification-mark.png`, with PNG and WebP copies at 512, 256, 128 and 64.
+
+### Embeddable badge
+
+`/mark/{id}.svg` stays the badge URL. The SVG shows the mark and, as before, the certificate id and the status (`Verified` or `Not verified`).
 
 ```html
-<a href="https://standardagentcommerceprotocol.org/verify/shop.example.se" target="_blank" rel="noopener">
-  <img src="https://standardagentcommerceprotocol.org/badges/agenthandel-approved.svg"
-       alt="AI Agent Approved – SACP"
-       width="120" height="120">
+<a href="https://standardagentcommerceprotocol.org/verify/AH-0123456789abcdef">
+  <img src="https://standardagentcommerceprotocol.org/mark/AH-0123456789abcdef.svg"
+       alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.4"
+       width="240" height="320">
 </a>
 ```
 
-### 2. Banner / horizontal
-
-```html
-<a href="https://standardagentcommerceprotocol.org/verify/shop.example.se" target="_blank" rel="noopener">
-  <img src="https://standardagentcommerceprotocol.org/badges/agenthandel-banner.svg"
-       alt="AI Agent Approved" width="200">
-</a>
-```
-
-### 3. Dynamic JS widget (recommended for live status)
-
-```html
-<div id="sacp-badge" data-shop="shop.example.se"></div>
-<script src="https://standardagentcommerceprotocol.org/badges/widget.js" async></script>
-```
-
-The widget fetches current status and renders the appropriate badge.
-
-## Logo variants
-
-- Square seal (AI Agent Approved)
-- Horizontal banner
-- Dark / light backgrounds
-- Swedish text variant ("AI Agent Godkänd")
-- Small monogram for footer
-
-Assets live under `/badges/` on the site and in the repository `images/` folder.
+A saved copy of that image is not a certificate. The public check is `/verify/` plus the id.
 
 ## Anti-copy measures
 

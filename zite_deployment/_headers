@@ -19,12 +19,15 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
   Content-Type: application/javascript; charset=utf-8
 
-/seal.svg
+/assets/mark/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
-  Content-Type: image/svg+xml; charset=utf-8
 
 /*.png
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/*.webp
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Content-Type: image/webp
 
 /*.ico
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
