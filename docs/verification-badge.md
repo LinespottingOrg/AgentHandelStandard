@@ -54,13 +54,19 @@ Frozen copies under `/versions/` keep the text they were published with.
 
 ## Integration
 
-The mark is one image: the SACP Verification Mark for this open draft. It is not an ISO standard. Alt text is `SACP Verification Mark – Agentic Shopping Verification, open draft 1.4`.
+The mark on the marketing pages and the shop is the current open draft. It is not an ISO standard. Alt text for that current seal is `SACP Verification Mark – Agentic Shopping Verification, open draft 1.4`.
 
-The file in this repository is `assets/mark/sacp-verification-mark.png`. The site serves it at `/assets/mark/sacp-verification-mark.png`, with PNG and WebP copies at 512, 256, 128 and 64.
+The file in this repository is `assets/mark/sacp-verification-mark.png`. The site serves it at `/assets/mark/sacp-verification-mark.png`, with PNG and WebP copies at 512, 256, 128 and 64. Each paid version also has its own file under `assets/mark/versions/`, for example `versions/1.3.png` and `versions/1.4.png`.
+
+A certificate shows the seal of the spec version it paid for. A yearly renewal keeps that version and keeps the renewal date. When the paid version is older than the current draft, the certificate page says that an upgrade is available. The displayed version stays on the paid seal until the one-time upgrade payment is confirmed.
 
 ### Embeddable badge
 
-`/mark/{id}.svg` stays the badge URL. The SVG shows the mark and, as before, the certificate id and the status (`Verified` or `Not verified`).
+`/mark/{id}.svg` stays the badge URL. The SVG shows the paid version's seal, that version number, the certificate id, and the status (`Verified` or `Not verified`).
+
+The verify JSON adds `spec_version`, `current_version`, and `upgrade_available`. Plugins read the paid version from that JSON. They do not hardcode a seal version.
+
+`POST /api/upgrade/checkout` with `{ "certificate_id", "provider" }` starts the one-time upgrade. `provider` is `paypal` or `stripe`. PayPal is the first button on the certificate page. The price is 10 USD per domain, from `UPGRADE_CENTS` in `pricing.mjs`. Stripe Checkout uses `mode=payment` and `allow_promotion_codes=true`. A confirmed payment sets `spec_version` to the current draft and leaves `paid_until` unchanged. The same payment id is a no-op the second time.
 
 ```html
 <a href="https://standardagentcommerceprotocol.org/verify/AH-0123456789abcdef">

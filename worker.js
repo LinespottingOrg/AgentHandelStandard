@@ -16,6 +16,8 @@
  * Certificates live in D1 binding CERTIFICATES. A mark is valid only
  * while that database lists the id. A legacy one-time row has no
  * paid_until and stays valid. A subscription row is valid through paid_until.
+ * spec_version is the major.minor the customer paid for. A renewal keeps it.
+ * An upgrade payment sets it to the current version and leaves paid_until.
  *
  * The price, currency, and period live in pricing.mjs.
  */
@@ -29,9 +31,10 @@ import {
   PRICE_PERIOD,
   PRICE_SV,
   PRICE_VALUE,
+  UPGRADE_CENTS,
+  UPGRADE_VALUE,
 } from "./pricing.mjs";
 
-const MARK_ALT = "SACP Verification Mark – Agentic Shopping Verification, open draft 1.4";
 const MARK_PNG = "/assets/mark/sacp-verification-mark-256.png";
 
 function markImg(width, srcPx, css) {
@@ -78,6 +81,77 @@ const SPEC_DISCOVERY = {
   contact: "info@linespotting.com",
   intended_host: "https://standardagentcommerceprotocol.org",
 };
+
+// Marketing pages use this seal. A certificate shows the version it paid for.
+const SPEC_VERSION = (/^(\d+\.\d+)/.exec(SPEC_DISCOVERY.version) || ["", ""])[1];
+const MARK_ALT = "SACP Verification Mark – Agentic Shopping Verification, open draft " + SPEC_VERSION;
+// issued is a UTC date. The same cut is documented in d1/2026-12-16-certificate-spec-version.sql.
+const SPEC_VERSION_CUTOVER = "2026-12-10";
+const MARK_VERSIONS = new Set(["1.3", "1.4"]);
+
+function markAlt(version) {
+  return "SACP Verification Mark – Agentic Shopping Verification, open draft " + version;
+}
+
+function versionParts(value) {
+  const match = /^(\d+)\.(\d+)$/.exec(String(value || "").trim());
+  if (!match) return null;
+  return [Number(match[1]), Number(match[2])];
+}
+
+function versionLess(left, right) {
+  const a = versionParts(left);
+  const b = versionParts(right);
+  if (!a || !b) return false;
+  return a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]);
+}
+
+// Stored spec_version wins. A row from before the column existed uses the
+// VERSION-file cut, and never the newer seal just because the draft moved on.
+function paidSpecVersion(record) {
+  const stored = record && String(record.spec_version || "").trim();
+  if (versionParts(stored)) return stored;
+  const issued = record && String(record.issued || "");
+  if (/^\d{4}-\d{2}-\d{2}$/.test(issued) && issued < SPEC_VERSION_CUTOVER) return "1.3";
+  return SPEC_VERSION;
+}
+
+function upgradeAvailable(record) {
+  return versionLess(paidSpecVersion(record), SPEC_VERSION);
+}
+
+function sealPng(version, size) {
+  if (!MARK_VERSIONS.has(version)) return "";
+  if (size) return "/assets/mark/versions/" + version + "-" + size + ".png";
+  return "/assets/mark/versions/" + version + ".png";
+}
+
+function sealWebp(version, size) {
+  if (!MARK_VERSIONS.has(version)) return "";
+  return "/assets/mark/versions/" + version + "-" + size + ".webp";
+}
+
+function paidSealHtml(version, width) {
+  const png = sealPng(version, 256);
+  if (!png) return "";
+  const alt = markAlt(version);
+  return '<p class="paid-seal"><picture><source type="image/webp" srcset="' + sealWebp(version, 256) + '"><img src="' + png + '" width="' + width + '" height="' + width + '" alt="' + esc(alt) + '"></picture></p>';
+}
+
+function upgradeCheckoutForm(id, provider, label) {
+  return '<form class="buy" method="post" action="/api/upgrade/checkout"><input type="hidden" name="certificate_id" value="' + esc(id) + '"><input type="hidden" name="provider" value="' + provider + '"><button type="submit">' + esc(label) + "</button></form>";
+}
+
+function upgradeBlock(record, sv, paypalOn) {
+  if (!upgradeAvailable(record)) return "";
+  const current = SPEC_VERSION;
+  const label = (sv ? "Uppgradera till " : "Upgrade to ") + current;
+  const paypal = paypalOn ? upgradeCheckoutForm(record.id, "paypal", label) : "";
+  const cardLabel = paypalOn ? label + (sv ? " med kort" : " with card") : label;
+  return '<p class="upgrade-notice" lang="en">Upgrade available to ' + esc(current) + "</p>" +
+    '<p class="upgrade-notice" lang="sv">Uppgradering tillgänglig till ' + esc(current) + "</p>" +
+    paypal + upgradeCheckoutForm(record.id, "stripe", cardLabel);
+}
 
 const WELL_KNOWN = new Set([
   "/.well-known/sacp.json",
@@ -306,6 +380,7 @@ async function verificationPage(env, url, error, certificateId) {
   const paypalButton = paypalOn
     ? `<button type="submit" formaction="/api/verification/paypal/checkout">${sv ? "Betala med PayPal" : "Pay with PayPal"}</button>`
     : "";
+  const upgradePrice = UPGRADE_VALUE + " " + PRICE_CURRENCY;
   const lede = sv
     ? `SACP-verifieringsmärket kostar ${esc(price)}. LineSpotting AB utfärdar det bara på den här webbplatsen. Ett certifikat gäller bara så länge webbplatsen listar det id:t. En kopierad bild är inte ett certifikat.`
     : `The SACP Verification Mark costs ${esc(price)}. LineSpotting AB issues it only on this site. A certificate is valid only while this site lists that certificate id. A copied image is not a certificate.`;
@@ -330,8 +405,10 @@ async function verificationPage(env, url, error, certificateId) {
     <p>Kvitto-e-posten skrivs inte ut på certifikatet.</p>
     <h2>Så förblir ett certifikat giltigt</h2>
     <p>Efter betalningen ger den här webbplatsen butiken ett certifikat-id. Den offentliga kontrollen är <code>${AUTHORITY}/verify/</code> plus det id:t. Märkesbilden hämtas från den här webbplatsen bara för ett giltigt id. Betalningen granskar inte butikens API och det är inte en ISO-certifiering.</p>
+    <h2>Uppgradering av det betalda märket</h2>
+    <p>Märket på ett certifikat är den spec-version som är betald. En årsförnyelse behåller den versionen och ändrar inte förnyelsedatumet. Att flytta märket till det aktuella utkastet kostar ${esc(upgradePrice)} per domän, en gång. Det öppna utkastet är fritt att läsa. Det är inte en ISO-certifiering.</p>
     <h2>Uppgradering av det annonserade utkastet</h2>
-    <p>En butik behåller det utkast den redan annonserar tills den uppgraderar. En uppgradering till det aktuella utkastet kräver den här betalningen för den uppgraderingen och ett godkänt test av butiksflödet. Varje senare utkast kräver båda igen. En betalning eller ett godkänt test för ett äldre utkast täcker inte nästa utkast. Testet läser upptäcktsdata, söker i katalogen och kontrollerar att en osignerad varuretur nekas. Det lägger ingen order och signerar ingen kassa.</p>
+    <p>En butik behåller det utkast den redan annonserar tills den uppgraderar. Att annonsera det aktuella utkastet kräver det betalda märket för det utkastet och ett godkänt test av butiksflödet. Varje senare utkast kräver båda igen. En betalning eller ett godkänt test för ett äldre utkast täcker inte nästa utkast. Testet läser upptäcktsdata, söker i katalogen och kontrollerar att en osignerad varuretur nekas. Det lägger ingen order och signerar ingen kassa.</p>
     ${visibilityBlock(VISIBILITY_SV, "sv")}
     ${visibilityBlock(VISIBILITY_EN, "en")}`
     : `<p class="kicker">Certificate</p>
@@ -351,8 +428,10 @@ async function verificationPage(env, url, error, certificateId) {
     <p>The receipt email goes to the card page. It is not printed on the certificate.</p>
     <h2>How a certificate stays valid</h2>
     <p>After payment, this site gives the shop a certificate id. The public check is <code>${AUTHORITY}/verify/</code> plus that id. The badge image is served from this site for a valid id only. Paying does not audit the shop API and it is not an ISO certification.</p>
+    <h2>Upgrading the paid seal</h2>
+    <p>The seal on a certificate is the spec version that was paid for. A yearly renewal keeps that version and does not change the renewal date. Moving the seal to the current draft costs ${esc(upgradePrice)} per domain, once. The open draft stays free to read. This is not an ISO certification.</p>
     <h2>Upgrading the advertised draft</h2>
-    <p>A shop keeps the draft it already advertises until it upgrades. An upgrade to the current draft requires this payment for that upgrade and a passed test of the shop flow. Each later draft requires both again. A payment or a passed test for an older draft does not cover the next draft. The test reads discovery, searches the catalog, and checks that an unsigned goods-return is refused. It does not place an order and does not sign a checkout.</p>
+    <p>A shop keeps the draft it already advertises until it upgrades. Advertising the current draft requires the paid seal for that draft and a passed test of the shop flow. Each later draft requires both again. A payment or a passed test for an older draft does not cover the next draft. The test reads discovery, searches the catalog, and checks that an unsigned goods-return is refused. It does not place an order and does not sign a checkout.</p>
     ${visibilityBlock(VISIBILITY_EN)}
     ${visibilityBlock(VISIBILITY_SV, "sv")}`;
   return page(
@@ -446,14 +525,17 @@ function certificateIsCurrent(row, today) {
   return String(row.paid_until) >= String(today);
 }
 
-function priceSentence(record) {
+function priceSentence(record, lang) {
   const money = moneyParts(record && record.amount_paid);
   const currency = record && record.currency ? String(record.currency).toUpperCase() : "";
-  if (!money || !/^[A-Z]{3}$/.test(currency)) return "Price paid: see your Stripe receipt";
-  if (isSubscriptionRecord(record)) {
-    return "Price paid: " + money.decimal + " " + currency + " per " + PRICE_PERIOD;
+  const sv = lang === "sv";
+  if (!money || !/^[A-Z]{3}$/.test(currency)) {
+    return sv ? "Betalt pris: se kvittot" : "Price paid: see your Stripe receipt";
   }
-  return "Price paid: " + money.decimal + " " + currency + " (one-time)";
+  if (isSubscriptionRecord(record)) {
+    return (sv ? "Betalt pris: " : "Price paid: ") + money.decimal + " " + currency + (sv ? " per år" : " per " + PRICE_PERIOD);
+  }
+  return (sv ? "Betalt pris: " : "Price paid: ") + money.decimal + " " + currency + (sv ? " (engångsbetalning)" : " (one-time)");
 }
 
 function stripeId(value, prefix) {
@@ -594,7 +676,7 @@ async function issueFromSession(env, session) {
   return id;
 }
 
-const CERTIFICATE_COLUMNS = "id, stripe_session_id, shop_name, shop_url, issued, status, domain, stripe_subscription_id, stripe_customer_id, amount_paid, currency, paid_until, subscription_status, provider, provider_subscription_id, provider_payment_id, test, vat_amount";
+const CERTIFICATE_COLUMNS = "id, stripe_session_id, shop_name, shop_url, issued, status, domain, stripe_subscription_id, stripe_customer_id, amount_paid, currency, paid_until, subscription_status, provider, provider_subscription_id, provider_payment_id, test, vat_amount, spec_version";
 const CERTIFICATE_COLUMNS_V1 = "id, stripe_session_id, shop_name, shop_url, issued, status, domain, stripe_subscription_id, stripe_customer_id, amount_paid, currency, paid_until, subscription_status";
 
 async function readCertificate(env, id) {
@@ -646,6 +728,7 @@ async function withStoredPrice(env, record) {
 }
 
 function publicRecord(record) {
+  const paid = paidSpecVersion(record);
   const body = {
     mark: "agenthandel-verification",
     valid: true,
@@ -653,6 +736,9 @@ function publicRecord(record) {
     shop_name: record.shop_name,
     shop_url: record.shop_url,
     issued: record.issued,
+    spec_version: paid,
+    current_version: SPEC_VERSION,
+    upgrade_available: versionLess(paid, SPEC_VERSION),
     valid_until: record.paid_until || null,
     billing: isSubscriptionRecord(record) ? "yearly subscription" : "one-time",
     authority: AUTHORITY,
@@ -754,7 +840,7 @@ async function applyInvoiceFailed(env, invoice) {
   ).bind(subId, subId).run();
 }
 
-let markPngDataUri = "";
+const markPngDataUris = new Map();
 
 function bytesToBase64(bytes) {
   let binary = "";
@@ -765,36 +851,47 @@ function bytesToBase64(bytes) {
   return btoa(binary);
 }
 
-async function loadMarkPng(env) {
-  if (markPngDataUri) return markPngDataUri;
+async function loadMarkPng(env, path) {
+  const asset = path || MARK_PNG;
+  if (markPngDataUris.has(asset)) return markPngDataUris.get(asset);
   if (!env || !env.ASSETS || typeof env.ASSETS.fetch !== "function") return "";
   let response;
   try {
-    response = await env.ASSETS.fetch(new Request("https://standardagentcommerceprotocol.org" + MARK_PNG));
+    response = await env.ASSETS.fetch(new Request("https://standardagentcommerceprotocol.org" + asset));
   } catch {
     return "";
   }
   if (!response || !response.ok) return "";
   const bytes = new Uint8Array(await response.arrayBuffer());
   if (bytes.length < 8 || bytes[0] !== 0x89 || bytes[1] !== 0x50 || bytes[2] !== 0x4e || bytes[3] !== 0x47) return "";
-  markPngDataUri = "data:image/png;base64," + bytesToBase64(bytes);
-  return markPngDataUri;
+  const uri = "data:image/png;base64," + bytesToBase64(bytes);
+  markPngDataUris.set(asset, uri);
+  return uri;
 }
 
 async function markSvg(env, record) {
+  const version = record ? paidSpecVersion(record) : "";
+  const alt = record ? markAlt(version) : MARK_ALT;
   const label = record ? "Verified" : "Not verified";
   const fullName = record ? String(record.shop_name) : "No certificate";
   const shop = esc(fullName.length > 28 ? fullName.slice(0, 27) + "…" : fullName);
   const id = record ? esc(record.id) : "";
-  const dataUri = await loadMarkPng(env);
-  const href = dataUri || ("https://standardagentcommerceprotocol.org" + MARK_PNG);
+  // A paid certificate uses that version's seal. It does not fall back to the current one.
+  const pngPath = record ? sealPng(version, 256) : MARK_PNG;
+  const dataUri = pngPath ? await loadMarkPng(env, pngPath) : "";
+  const href = dataUri || (pngPath ? "https://standardagentcommerceprotocol.org" + pngPath : "");
+  const image = href
+    ? `<image href="${href}" xlink:href="${href}" x="8" y="0" width="224" height="224"/>`
+    : "";
+  const draft = version ? esc("open draft " + version) : "";
   return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="240" height="320" viewBox="0 0 240 320" role="img" aria-label="${esc(MARK_ALT)}">
-  <title>${esc(MARK_ALT)}</title>
-  <image href="${href}" xlink:href="${href}" x="8" y="0" width="224" height="224"/>
-  <text x="120" y="252" text-anchor="middle" fill="#163A5F" font-family="Segoe UI, sans-serif" font-size="16">${label}</text>
-  <text x="120" y="276" text-anchor="middle" fill="#163A5F" font-family="Segoe UI, sans-serif" font-size="12">${shop}</text>
-  <text x="120" y="300" text-anchor="middle" fill="#5c564c" font-family="Consolas, monospace" font-size="11">${id}</text>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="240" height="320" viewBox="0 0 240 320" role="img" aria-label="${esc(alt)}" data-spec-version="${esc(version)}">
+  <title>${esc(alt)}</title>
+  ${image}
+  <text x="120" y="244" text-anchor="middle" fill="#163A5F" font-family="Segoe UI, sans-serif" font-size="16">${label}</text>
+  <text x="120" y="266" text-anchor="middle" fill="#163A5F" font-family="Segoe UI, sans-serif" font-size="13">${draft}</text>
+  <text x="120" y="288" text-anchor="middle" fill="#163A5F" font-family="Segoe UI, sans-serif" font-size="12">${shop}</text>
+  <text x="120" y="308" text-anchor="middle" fill="#5c564c" font-family="Consolas, monospace" font-size="11">${id}</text>
 </svg>`;
 }
 
@@ -849,14 +946,15 @@ async function readCertificateId(db, sessionId) {
 }
 
 async function insertCertificate(db, row) {
-  const full = "INSERT INTO certificates (id, stripe_session_id, shop_name, shop_url, issued, status, domain, stripe_subscription_id, stripe_customer_id, amount_paid, currency, paid_until, subscription_status, provider, provider_subscription_id, provider_payment_id, test, vat_amount) VALUES (?, ?, ?, ?, ?, 'valid', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+  const specVersion = versionParts(row.specVersion) ? String(row.specVersion).trim() : SPEC_VERSION;
+  const full = "INSERT INTO certificates (id, stripe_session_id, shop_name, shop_url, issued, status, domain, stripe_subscription_id, stripe_customer_id, amount_paid, currency, paid_until, subscription_status, provider, provider_subscription_id, provider_payment_id, test, vat_amount, spec_version) VALUES (?, ?, ?, ?, ?, 'valid', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
   const mid = "INSERT INTO certificates (id, stripe_session_id, shop_name, shop_url, issued, status, domain, stripe_subscription_id, stripe_customer_id, amount_paid, currency, paid_until, subscription_status) VALUES (?, ?, ?, ?, ?, 'valid', ?, ?, ?, ?, ?, ?, ?)";
   const legacy = "INSERT INTO certificates (id, stripe_session_id, shop_name, shop_url, issued, status) VALUES (?, ?, ?, ?, ?, 'valid')";
   try {
     await db.prepare(full).bind(
       row.id, row.sessionId, row.name, row.site, row.issued, row.domain,
       row.subscriptionId, row.customerId, row.amount, row.currency, row.paidUntil, row.subscriptionStatus,
-      row.provider, row.providerSubscriptionId, row.providerPaymentId, row.testFlag, row.vatAmount
+      row.provider, row.providerSubscriptionId, row.providerPaymentId, row.testFlag, row.vatAmount, specVersion
     ).run();
     return "ok";
   } catch (err) {
@@ -1409,6 +1507,10 @@ async function applyPaypalStatus(env, subscription, status) {
 async function dispatchStripeEvent(env, event) {
   const object = event.data && event.data.object;
   if (event.type === "checkout.session.completed") {
+    if (object && object.metadata && object.metadata.kind === "upgrade") {
+      await upgradeFromStripeSession(env, object);
+      return;
+    }
     if (object && object.metadata && object.metadata.kind === "plugin") {
       await issuePluginOrder(env, object);
     } else {
@@ -1480,6 +1582,16 @@ async function dispatchPaypalEvent(env, event, mode) {
   if (type === "PAYMENT.SALE.REFUNDED") {
     const subId = paypalSubscriptionId(resource && resource.billing_agreement_id);
     await endVerification(env, subId, "refunded", "PAYMENT.SALE.REFUNDED", resource && resource.id);
+    return;
+  }
+  // A one-time seal upgrade is an order whose custom_id is the certificate id.
+  // Any other order is accepted and does not change a certificate.
+  if (type === "CHECKOUT.ORDER.APPROVED") {
+    await capturePaypalUpgrade(env, resource, mode);
+    return;
+  }
+  if (type === "PAYMENT.CAPTURE.COMPLETED") {
+    await applyPaypalUpgradeCapture(env, resource);
   }
 }
 
@@ -1500,6 +1612,189 @@ async function withEventClaim(env, provider, id, eventType, fn) {
     return new Response("retry", { status: 500 });
   }
   return new Response("ok", { status: 200 });
+}
+
+function paypalUpgradeAmount(amount) {
+  if (!amount || typeof amount !== "object") return false;
+  const currency = currencyCode(amount.currency_code || amount.currency);
+  const raw = amount.value != null ? amount.value : amount.total;
+  const cents = Math.round(Number(raw) * 100);
+  return currency === PRICE_CURRENCY_LOWER && cents === UPGRADE_CENTS;
+}
+
+function paypalOrderCustomId(order) {
+  const units = order && Array.isArray(order.purchase_units) ? order.purchase_units : [];
+  const custom = units[0] && units[0].custom_id;
+  return /^AH-[0-9a-f]{16}$/.test(custom || "") ? custom : "";
+}
+
+function upgradeFromPaypalOrder(order) {
+  const units = order && Array.isArray(order.purchase_units) ? order.purchase_units : [];
+  const unit = units[0];
+  const certificateId = paypalOrderCustomId(order);
+  if (!certificateId || !unit) return null;
+  const captures = unit.payments && Array.isArray(unit.payments.captures) ? unit.payments.captures : [];
+  const capture = captures.find((item) => item && item.status === "COMPLETED");
+  if (!capture || !paypalUpgradeAmount(capture.amount || unit.amount)) return null;
+  const captureId = typeof capture.id === "string" && /^[A-Z0-9]+$/.test(capture.id) ? capture.id : "";
+  if (!captureId) return null;
+  return { certificateId, paymentId: "paypal:" + captureId };
+}
+
+function upgradePaymentKey(value) {
+  const id = String(value || "");
+  return /^[a-z]+:[A-Za-z0-9_]{4,80}$/.test(id) ? id : "";
+}
+
+function stripeUpgradePaymentId(session) {
+  const paymentIntent = stripeId(session && session.payment_intent, "pi_");
+  if (paymentIntent) return "stripe:" + paymentIntent;
+  const sessionId = session && session.id;
+  if (/^cs_[A-Za-z0-9_]+$/.test(sessionId || "")) return "stripe:" + sessionId;
+  return "";
+}
+
+// Keyed by payment id. A second delivery sets the same spec_version and does not
+// touch paid_until. The insert makes the second delivery a no-op even when the
+// provider uses a new event id for the same payment.
+async function applySpecUpgrade(env, payment) {
+  if (!env || !env.CERTIFICATES || !payment) return { ok: false };
+  const paymentId = upgradePaymentKey(payment.paymentId);
+  const certificateId = /^AH-[0-9a-f]{16}$/.test(payment.certificateId || "") ? payment.certificateId : "";
+  if (!paymentId || !certificateId) return { ok: false };
+  const db = env.CERTIFICATES;
+  const row = await db.prepare(
+    "SELECT id, paid_until, spec_version, status FROM certificates WHERE id = ?"
+  ).bind(certificateId).first();
+  if (!row || row.id !== certificateId) return { ok: false };
+  let duplicate = false;
+  const prior = await db.prepare(
+    "SELECT payment_id FROM upgrade_payments WHERE payment_id = ?"
+  ).bind(paymentId).first();
+  if (prior && prior.payment_id) {
+    duplicate = true;
+  } else {
+    try {
+      await db.prepare(
+        "INSERT INTO upgrade_payments (payment_id, provider, certificate_id, spec_version, received) VALUES (?, ?, ?, ?, ?)"
+      ).bind(paymentId, String(payment.provider || ""), certificateId, SPEC_VERSION, new Date().toISOString()).run();
+    } catch (err) {
+      if (dbErrorKind(err) !== "unique") throw err;
+      duplicate = true;
+    }
+  }
+  // A repeated payment id does not write again once the paid version is current.
+  // paid_until is not in this statement.
+  if (versionLess(paidSpecVersion(row), SPEC_VERSION)) {
+    await db.prepare(
+      "UPDATE certificates SET spec_version = ? WHERE id = ?"
+    ).bind(SPEC_VERSION, certificateId).run();
+  }
+  return { ok: true, duplicate, certificateId };
+}
+
+async function upgradeFromStripeSession(env, session) {
+  if (!session || !session.metadata || session.metadata.kind !== "upgrade") return null;
+  if (session.mode !== "payment" || !sessionPayable(session)) return null;
+  const certificateId = session.metadata.certificate_id;
+  if (!/^AH-[0-9a-f]{16}$/.test(certificateId || "")) return null;
+  const paymentId = stripeUpgradePaymentId(session);
+  if (!paymentId) return null;
+  return applySpecUpgrade(env, { paymentId, provider: "stripe", certificateId });
+}
+
+async function applyPaypalUpgradeCapture(env, resource) {
+  const certificateId = resource && resource.custom_id;
+  if (!/^AH-[0-9a-f]{16}$/.test(certificateId || "")) return null;
+  if (resource.status && resource.status !== "COMPLETED") return null;
+  if (!paypalUpgradeAmount(resource.amount)) return null;
+  const captureId = typeof resource.id === "string" && /^[A-Z0-9]+$/.test(resource.id) ? resource.id : "";
+  if (!captureId) return null;
+  return applySpecUpgrade(env, { paymentId: "paypal:" + captureId, provider: "paypal", certificateId });
+}
+
+async function capturePaypalUpgrade(env, order, mode) {
+  const certificateId = paypalOrderCustomId(order);
+  const orderId = typeof (order && order.id) === "string" && /^[A-Z0-9]{8,32}$/.test(order.id) ? order.id : "";
+  if (!certificateId || !orderId) return null;
+  const unit = order.purchase_units[0];
+  if (!paypalUpgradeAmount(unit && unit.amount)) return null;
+  const cfg = paypalSettings(env, mode || paypalModeFlag(env));
+  if (!cfg) return null;
+  const token = await paypalToken(cfg);
+  if (!token) return null;
+  let completed = order.status === "COMPLETED" ? order : null;
+  if (!completed) {
+    const captured = await paypalJson(cfg, "/v2/checkout/orders/" + encodeURIComponent(orderId) + "/capture", {}, token);
+    completed = captured && captured.status === "COMPLETED" ? captured : null;
+    if (!completed) {
+      completed = await paypalJson(cfg, "/v2/checkout/orders/" + encodeURIComponent(orderId), null, token);
+    }
+  }
+  const upgrade = upgradeFromPaypalOrder(completed);
+  if (!upgrade || upgrade.certificateId !== certificateId) return null;
+  return applySpecUpgrade(env, { ...upgrade, provider: "paypal" });
+}
+
+function paypalOrderApproveUrl(links, cfg) {
+  if (!Array.isArray(links) || !cfg) return null;
+  const link = links.find((item) => item && (item.rel === "payer-action" || item.rel === "approve") && typeof item.href === "string");
+  if (!link) return null;
+  let url;
+  try {
+    url = new URL(link.href);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" || url.hostname !== cfg.webHost) return null;
+  return url.toString();
+}
+
+function paypalReady(env) {
+  return paypalSettings(env, paypalModeFlag(env)) !== null;
+}
+
+const UPGRADE_HEADERS = {
+  "content-type": "application/json; charset=utf-8",
+  "cache-control": "no-store",
+  "access-control-allow-origin": "*",
+  "access-control-allow-methods": "POST, OPTIONS",
+  "access-control-allow-headers": "content-type, accept",
+  "x-content-type-options": "nosniff",
+};
+
+function upgradeJson(body, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: UPGRADE_HEADERS });
+}
+
+function upgradeWantsJson(request) {
+  const type = String(request.headers.get("content-type") || "").toLowerCase();
+  const accept = String(request.headers.get("accept") || "").toLowerCase();
+  return type.includes("application/json") || accept.includes("application/json");
+}
+
+async function readUpgradeRequest(request) {
+  const json = upgradeWantsJson(request);
+  const type = String(request.headers.get("content-type") || "").toLowerCase();
+  if (type.includes("application/json")) {
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return { json: true, error: "invalid_json" };
+    }
+    return { json: true, certificate_id: body && body.certificate_id, provider: body && body.provider };
+  }
+  if (type && !type.includes("application/x-www-form-urlencoded") && !type.includes("multipart/form-data")) {
+    return { json, error: "form" };
+  }
+  let form;
+  try {
+    form = await request.formData();
+  } catch {
+    return { json: false, error: "form" };
+  }
+  return { json: false, certificate_id: form.get("certificate_id"), provider: form.get("provider") };
 }
 
 function buyerEmail(value) {
@@ -1702,7 +1997,9 @@ async function handleVerification(request, env, url) {
   if (path === "/api/paypal/webhook" && request.method === "POST") {
     // The sandbox webhook is registered with ?env=sandbox. Live has no query and
     // stays closed until PAYPAL_MODE is live. CHECKOUT.ORDER.APPROVED and
-    // PAYMENT.CAPTURE.COMPLETED are accepted and do not change a certificate.
+    // PAYMENT.CAPTURE.COMPLETED upgrade a certificate only when custom_id is that
+    // certificate and the amount is the one-time upgrade price. Any other order
+    // is accepted and does not change a certificate.
     const mode = url.searchParams.get("env") === "sandbox" ? "sandbox" : "live";
     if (mode === "live" && paypalModeFlag(env) !== "live") {
       return new Response("PayPal is not available.", { status: 404 });
@@ -1741,6 +2038,123 @@ async function handleVerification(request, env, url) {
     return withEventClaim(env, "paypal", eventId, event.event_type, () => dispatchPaypalEvent(env, event, mode));
   }
 
+  if (path === "/api/upgrade/checkout" && (request.method === "POST" || request.method === "OPTIONS")) {
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: UPGRADE_HEADERS });
+    const input = await readUpgradeRequest(request);
+    const provider = String(input.provider || "").trim().toLowerCase();
+    const certificateId = String(input.certificate_id || "");
+    const fail = (status, error) => {
+      if (input.json) return upgradeJson({ error }, status);
+      const text = {
+        invalid_json: sv ? "JSON-kroppen kunde inte läsas." : "The JSON body could not be read.",
+        form: sv ? "Skicka certifikat-id och betalsätt." : "Send the certificate id and the provider.",
+        not_found: sv ? "Det certifikatet är inte giltigt." : "That certificate is not valid.",
+        already_current: sv ? "Det här certifikatet är redan på det aktuella utkastet." : "This certificate is already on the current draft.",
+        paypal_unavailable: sv ? "PayPal är inte tillgängligt." : "PayPal is not available.",
+        provider: sv ? "Välj PayPal eller kort." : "Choose PayPal or card.",
+        start: sv ? "Betalningen kunde inte starta. Inget drogs." : "Payment could not start. Nothing was charged.",
+      };
+      return verificationPage(env, url, text[error] || text.start);
+    };
+    if (input.error) return fail(400, input.error);
+    if (!/^AH-[0-9a-f]{16}$/.test(certificateId)) return fail(404, "not_found");
+    if (provider !== "paypal" && provider !== "stripe") return fail(400, "provider");
+    const record = await readCertificate(env, certificateId);
+    if (!record) return fail(404, "not_found");
+    if (!upgradeAvailable(record)) return fail(409, "already_current");
+    if (provider === "paypal") {
+      const cfg = paypalSettings(env, paypalModeFlag(env));
+      if (!cfg) return fail(404, "paypal_unavailable");
+      const token = await paypalToken(cfg);
+      const created = token && await paypalJson(cfg, "/v2/checkout/orders", {
+        intent: "CAPTURE",
+        purchase_units: [{
+          custom_id: record.id,
+          description: "SACP Verification Mark upgrade to " + SPEC_VERSION,
+          amount: { currency_code: PRICE_CURRENCY, value: UPGRADE_VALUE },
+        }],
+        payment_source: {
+          paypal: {
+            experience_context: {
+              brand_name: "SACP Verification Mark",
+              locale: sv ? "sv-SE" : "en-US",
+              shipping_preference: "NO_SHIPPING",
+              user_action: "PAY_NOW",
+              return_url: AUTHORITY + "/verify/upgrade/paypal/return" + (cfg.mode === "sandbox" ? "?env=sandbox" : ""),
+              cancel_url: AUTHORITY + "/verify/" + record.id,
+            },
+          },
+        },
+      }, token);
+      const approve = created && paypalOrderApproveUrl(created.links, cfg);
+      if (!approve) return fail(502, "start");
+      if (input.json) return upgradeJson({ url: approve, provider: "paypal", certificate_id: record.id });
+      return Response.redirect(approve, 303);
+    }
+    const fields = new URLSearchParams();
+    fields.set("mode", "payment");
+    fields.set("line_items[0][quantity]", "1");
+    fields.set("line_items[0][price_data][currency]", PRICE_CURRENCY_LOWER);
+    fields.set("line_items[0][price_data][unit_amount]", String(UPGRADE_CENTS));
+    fields.set("line_items[0][price_data][product_data][name]", "SACP Verification Mark upgrade to " + SPEC_VERSION);
+    fields.set("line_items[0][price_data][product_data][description]", "One-time upgrade of the paid seal. The renewal date stays the same. Open draft, not an ISO certification.");
+    fields.set("allow_promotion_codes", "true");
+    fields.set("payment_method_collection", "if_required");
+    if (vatEnabled(env)) {
+      fields.set("automatic_tax[enabled]", "true");
+      fields.set("billing_address_collection", "required");
+    } else {
+      fields.set("automatic_tax[enabled]", "false");
+    }
+    fields.set("metadata[kind]", "upgrade");
+    fields.set("metadata[certificate_id]", record.id);
+    fields.set("metadata[spec_version]", SPEC_VERSION);
+    fields.set("client_reference_id", record.id);
+    fields.set("cancel_url", AUTHORITY + "/verify/" + record.id);
+    const stripeBody = fields.toString() + "&success_url=" + encodeURI(AUTHORITY + "/verify/upgrade/complete?session_id={CHECKOUT_SESSION_ID}");
+    const session = await stripeRequest(env, "checkout/sessions", stripeBody);
+    if (!session || !session.url) return fail(502, "start");
+    if (input.json) return upgradeJson({ url: session.url, provider: "stripe", certificate_id: record.id });
+    return Response.redirect(session.url, 303);
+  }
+  if (path === "/verify/upgrade/paypal/return") {
+    const mode = url.searchParams.get("env") === "sandbox" ? "sandbox" : paypalModeFlag(env);
+    const cfg = paypalSettings(env, mode);
+    const orderId = /^[A-Z0-9]{8,32}$/.test(url.searchParams.get("token") || "") ? url.searchParams.get("token") : "";
+    if (!cfg || !orderId) return verificationPage(env, url, sv ? "PayPal är inte tillgängligt." : "PayPal is not available.");
+    const token = await paypalToken(cfg);
+    let order = token && await paypalJson(cfg, "/v2/checkout/orders/" + encodeURIComponent(orderId) + "/capture", {}, token);
+    if (!order || order.status !== "COMPLETED") {
+      order = token && await paypalJson(cfg, "/v2/checkout/orders/" + encodeURIComponent(orderId), null, token);
+    }
+    const upgrade = upgradeFromPaypalOrder(order);
+    let result = null;
+    try {
+      result = upgrade && await applySpecUpgrade(env, { ...upgrade, provider: "paypal" });
+    } catch (err) {
+      console.log(JSON.stringify({ event: "paypal_upgrade_error", message: String((err && err.message) || err) }));
+      return verificationPage(env, url, sv ? "PayPal-betalningen är inte klar. Inget uppgraderades." : "PayPal payment is not complete. Nothing was upgraded.");
+    }
+    if (!result || !result.ok) return verificationPage(env, url, sv ? "PayPal-betalningen är inte klar. Inget uppgraderades." : "PayPal payment is not complete. Nothing was upgraded.");
+    return Response.redirect(AUTHORITY + "/verify/" + result.certificateId, 303);
+  }
+  if (path === "/verify/upgrade/complete") {
+    const sessionId = url.searchParams.get("session_id") || "";
+    if (!/^cs_[A-Za-z0-9_]+$/.test(sessionId)) {
+      return verificationPage(env, url, sv ? "Den här returen saknade en betalning." : "This return did not include a payment.");
+    }
+    const session = await stripeRequest(env, "checkout/sessions/" + sessionId, null, "GET");
+    let result = null;
+    try {
+      result = await upgradeFromStripeSession(env, session);
+    } catch (err) {
+      console.log(JSON.stringify({ event: "stripe_upgrade_error", message: String((err && err.message) || err) }));
+      return verificationPage(env, url, sv ? "Betalningen är inte klar. Inget uppgraderades." : "Payment is not complete. Nothing was upgraded.");
+    }
+    if (!result || !result.ok) return verificationPage(env, url, sv ? "Betalningen är inte klar. Inget uppgraderades." : "Payment is not complete. Nothing was upgraded.");
+    return Response.redirect(AUTHORITY + "/verify/" + result.certificateId, 303);
+  }
+
   const verifyMatch = path.match(/^\/(?:api\/)?verify\/(AH-[0-9a-f]{16})$/);
   if (verifyMatch) {
     const record = await readCertificate(env, verifyMatch[1]);
@@ -1751,31 +2165,68 @@ async function handleVerification(request, env, url) {
     const priced = await withStoredPrice(env, record);
     const body = publicRecord(priced);
     if (path.startsWith("/api/") || request.headers.get("accept") === "application/json") {
-      return new Response(JSON.stringify(body), { status: 200, headers: JSON_HEADERS });
+      return new Response(JSON.stringify(body), {
+        status: 200,
+        headers: { ...JSON_HEADERS, "cache-control": "no-store" },
+      });
     }
+    const version = paidSpecVersion(priced);
+    const alt = markAlt(version);
     const until = isSubscriptionRecord(priced) && priced.paid_until
-      ? `<li>Valid until: ${esc(priced.paid_until)}</li>`
+      ? `<li>${sv ? "Giltigt till" : "Valid until"}: ${esc(priced.paid_until)}</li>`
       : "";
-    const embed = `<a href="${AUTHORITY}/verify/${priced.id}"><img src="${AUTHORITY}/mark/${priced.id}.svg" width="240" height="320" alt="${MARK_ALT}"></a>`;
-    return page(
-      "Certificate " + priced.id,
-      priced.shop_name + " holds an SACP Verification Mark. It is valid only on this site.",
-      `<p class="kicker">Valid</p>
+    const embed = `<a href="${AUTHORITY}/verify/${priced.id}"><img src="${AUTHORITY}/mark/${priced.id}.svg" width="240" height="320" alt="${alt}"></a>`;
+    const upgrade = upgradeBlock(priced, sv, paypalReady(env));
+    const versionLine = sv
+      ? `<li>Betald version: ${esc(version)}</li>`
+      : `<li>Paid version: ${esc(version)}</li>`;
+    const main = sv
+      ? `<p class="kicker">Giltigt</p>
+      <h1>${esc(priced.shop_name)}</h1>
+      <p class="lede">Det här certifikatet är giltigt. Det gäller bara på den här webbplatsen.</p>
+      ${paidSealHtml(version, 240)}
+      <p><img src="/mark/${esc(priced.id)}.svg" width="240" height="320" alt="${esc(alt)}"></p>
+      ${upgrade}
+      <ul class="clean">
+        <li>Id: <code>${esc(priced.id)}</code></li>
+        <li>Butik: <a href="${esc(priced.shop_url)}">${esc(priced.shop_url)}</a></li>
+        <li>Utfärdat: ${esc(priced.issued)}</li>
+        ${versionLine}
+        <li>${esc(priceSentence(priced, "sv"))}</li>
+        ${until}
+        <li>Auktoritet: ${AUTHORITY}</li>
+      </ul>
+      <h2>Bädda in</h2>
+      <p>Använd den här länken. En sparad kopia av bilden är inte ett certifikat.</p>
+      <pre><code>${esc(embed)}</code></pre>`
+      : `<p class="kicker">Valid</p>
       <h1>${esc(priced.shop_name)}</h1>
       <p class="lede">This certificate is valid. It is valid only on this site.</p>
-      <p><img src="/mark/${esc(priced.id)}.svg" width="240" height="320" alt="${esc(MARK_ALT)}"></p>
+      ${paidSealHtml(version, 240)}
+      <p><img src="/mark/${esc(priced.id)}.svg" width="240" height="320" alt="${esc(alt)}"></p>
+      ${upgrade}
       <ul class="clean">
         <li>Id: <code>${esc(priced.id)}</code></li>
         <li>Shop: <a href="${esc(priced.shop_url)}">${esc(priced.shop_url)}</a></li>
         <li>Issued: ${esc(priced.issued)}</li>
+        ${versionLine}
         <li>${esc(priceSentence(priced))}</li>
         ${until}
         <li>Authority: ${AUTHORITY}</li>
       </ul>
       <h2>Embed</h2>
       <p>Use this link. A saved copy of the image is not a certificate.</p>
-      <pre><code>${esc(embed)}</code></pre>`,
-      "/verify/" + priced.id
+      <pre><code>${esc(embed)}</code></pre>`;
+    return page(
+      (sv ? "Certifikat " : "Certificate ") + priced.id,
+      sv
+        ? priced.shop_name + " har ett SACP-verifieringsmärke. Det gäller bara på den här webbplatsen."
+        : priced.shop_name + " holds an SACP Verification Mark. It is valid only on this site.",
+      main,
+      "/verify/" + priced.id,
+      sv ? "Verifieringsmärke" : "Verification mark",
+      "",
+      { lang }
     );
   }
 
@@ -1792,7 +2243,7 @@ async function handleVerification(request, env, url) {
       status: 200,
       headers: {
         "content-type": "image/svg+xml; charset=utf-8",
-        "cache-control": "public, max-age=300",
+        "cache-control": "no-store",
         "x-content-type-options": "nosniff",
       },
     });
@@ -2152,7 +2603,8 @@ function isSwedishPath(pathname) {
 // Stripe posts the webhook here, and the shop.linespotting.com Worker calls /api/shop/*
 // on agentictradestandard.org with a bearer token (a redirect would drop the body and the token).
 function isServerToServer(request, url) {
-  if (request.method === "POST" && (url.pathname === "/api/stripe/webhook" || url.pathname === "/api/paypal/webhook" || url.pathname === "/api/admin/paypal/ensure-plan")) return true;
+  if (request.method === "POST" && (url.pathname === "/api/stripe/webhook" || url.pathname === "/api/paypal/webhook" || url.pathname === "/api/admin/paypal/ensure-plan" || url.pathname === "/api/upgrade/checkout")) return true;
+  if (request.method === "OPTIONS" && url.pathname === "/api/upgrade/checkout") return true;
   return url.pathname.startsWith("/api/shop/");
 }
 

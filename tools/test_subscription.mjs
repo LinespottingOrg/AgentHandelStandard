@@ -12,7 +12,7 @@ const MARK_PNG = readFileSync(new URL("../zite_deployment/assets/mark/sacp-verif
 
 function assetsFetch(request) {
   const url = String((request && request.url) || "");
-  if (url.includes("/assets/mark/sacp-verification-mark-256.png")) {
+  if (url.includes("/assets/mark/") && url.includes(".png")) {
     return new Response(MARK_PNG, { status: 200, headers: { "content-type": "image/png" } });
   }
   return new Response("page", { status: 200 });
@@ -250,6 +250,7 @@ function memoryDb(seed) {
                   provider_payment_id: args[14] || null,
                   test: args[15] == null ? null : args[15],
                   vat_amount: args[16] == null ? null : args[16],
+                  spec_version: args[17] || null,
                 });
                 return { success: true };
               }
@@ -1014,6 +1015,7 @@ await check("a 100 percent promotion still issues one test certificate", async (
     assert.equal(db.rows[0].paid_until, "2099-06-01");
     assert.equal(db.rows[0].amount_paid, 0);
     assert.equal(db.rows[0].provider, "stripe");
+    assert.equal(db.rows[0].spec_version, "1.4");
     const again = await postWebhook(env, {
       id: "evt_free_1",
       type: "checkout.session.completed",
@@ -1700,6 +1702,7 @@ await check("PayPal sandbox creates, returns, renews, cancels and refunds", asyn
     assert.equal(row.amount_paid, 1000);
     assert.equal(row.test, 1);
     assert.equal(row.status, "valid");
+    assert.equal(row.spec_version, "1.4");
     assert.equal(returned.headers.get("location"), CANON + "/verify/" + row.id);
     const page = await worker.fetch(new Request(CANON + "/verify/" + row.id), env);
     const certificate = await page.text();
@@ -1734,6 +1737,7 @@ await check("PayPal sandbox creates, returns, renews, cancels and refunds", asyn
     });
     assert.equal(response.status, 200);
     assert.equal(db.rows[0].paid_until, "2100-12-16");
+    assert.equal(db.rows[0].spec_version, "1.4");
     response = await postPaypalWebhook(env, {
       id: "WH-SALE-2",
       event_type: "PAYMENT.SALE.COMPLETED",
