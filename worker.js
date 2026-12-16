@@ -195,7 +195,7 @@ ${headExtra}</head>
 <div id="get-verified" class="verify-modal" role="dialog" aria-modal="true" aria-labelledby="get-verified-title" hidden>
   <div class="verify-modal-panel">
     <button type="button" class="verify-close" data-close aria-label="${sv ? "Stäng" : "Close"}">×</button>
-    <img class="verify-seal" src="/seal.svg" width="96" height="96" alt="${alt}">
+    <img class="verify-seal" src="/seal.svg" width="200" height="200" alt="${alt}">
     <h2 id="get-verified-title">${sv ? "Bli verifierad" : "Get Verified"}</h2>
     <p>${dialogPrice}</p>
     <p class="verify-lead">${lead}</p>

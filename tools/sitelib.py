@@ -118,7 +118,7 @@ def verify_nav_link(lang):
 
 
 def verify_modal(lang):
-    """Accessible dialog. The seal file shows version x.x, not a fixed draft number.
+    """Accessible dialog. The seal file is the original AI Agent Approved mark.
 
     VAT is off. The price sentence has no VAT. The steps say what to type and which button to use.
     The visibility line and link stay.
@@ -159,7 +159,7 @@ def verify_modal(lang):
     return '''<div id="get-verified" class="verify-modal" role="dialog" aria-modal="true" aria-labelledby="get-verified-title" hidden>
   <div class="verify-modal-panel">
     <button type="button" class="verify-close" data-close aria-label="%s">×</button>
-    <img class="verify-seal" src="/seal.svg" width="96" height="96" alt="%s">
+    <img class="verify-seal" src="/seal.svg" width="200" height="200" alt="%s">
     <h2 id="get-verified-title">%s</h2>
     <p>%s</p>
     <p class="verify-lead">%s</p>
