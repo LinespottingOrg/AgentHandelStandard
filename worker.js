@@ -656,6 +656,10 @@ async function findActiveMark(env, site) {
   return best;
 }
 
+// A refund or dispute sets status to revoked. Later invoices and subscription
+// updates must not extend paid_until or write subscription_status on that row.
+const NOT_REVOKED = " AND status != 'revoked'";
+
 async function applyInvoicePaid(env, invoice) {
   if (!env.CERTIFICATES || !invoice) return;
   const subId = invoiceSubscriptionId(invoice);
@@ -663,14 +667,15 @@ async function applyInvoicePaid(env, invoice) {
   if (!subId || !paidUntil) return;
   const amount = minorAmount(invoice.amount_paid);
   const currency = currencyCode(invoice.currency);
+  const where = " WHERE (stripe_subscription_id = ? OR provider_subscription_id = ?)" + NOT_REVOKED;
   if (amount != null && currency) {
     await env.CERTIFICATES.prepare(
-      "UPDATE certificates SET paid_until = ?, amount_paid = ?, currency = ?, subscription_status = 'active' WHERE stripe_subscription_id = ? OR provider_subscription_id = ?"
+      "UPDATE certificates SET paid_until = ?, amount_paid = ?, currency = ?, subscription_status = 'active'" + where
     ).bind(paidUntil, amount, currency, subId, subId).run();
     return;
   }
   await env.CERTIFICATES.prepare(
-    "UPDATE certificates SET paid_until = ?, subscription_status = 'active' WHERE stripe_subscription_id = ? OR provider_subscription_id = ?"
+    "UPDATE certificates SET paid_until = ?, subscription_status = 'active'" + where
   ).bind(paidUntil, subId, subId).run();
 }
 
@@ -679,15 +684,16 @@ async function applySubscriptionUpdated(env, sub) {
   const subId = stripeId(sub.id, "sub_");
   if (!subId || typeof sub.status !== "string" || !/^[a-z_]{1,40}$/.test(sub.status)) return;
   const paidUntil = unixDate(periodEndUnix(sub));
+  const where = " WHERE (stripe_subscription_id = ? OR provider_subscription_id = ?)" + NOT_REVOKED;
   // cancel_at_period_end leaves the certificate valid until paid_until.
   if (paidUntil) {
     await env.CERTIFICATES.prepare(
-      "UPDATE certificates SET subscription_status = ?, paid_until = ? WHERE stripe_subscription_id = ? OR provider_subscription_id = ?"
+      "UPDATE certificates SET subscription_status = ?, paid_until = ?" + where
     ).bind(sub.status, paidUntil, subId, subId).run();
     return;
   }
   await env.CERTIFICATES.prepare(
-    "UPDATE certificates SET subscription_status = ? WHERE stripe_subscription_id = ? OR provider_subscription_id = ?"
+    "UPDATE certificates SET subscription_status = ?" + where
   ).bind(sub.status, subId, subId).run();
 }
 
@@ -1221,6 +1227,51 @@ async function endVerification(env, subId, subscriptionStatus, reason, detail) {
   console.log(JSON.stringify({ event: "verification_ended", reason, detail: detail || "", subscription_id: subId }));
 }
 
+// DELETE cancels immediately. invoice_now and prorate stay false so a refund
+// or dispute does not open another invoice. Already gone is the state we want.
+async function cancelStripeSubscription(env, subId) {
+  if (!subId) return;
+  const result = await stripeRequest(
+    env,
+    "subscriptions/" + encodeURIComponent(subId),
+    "invoice_now=false&prorate=false",
+    "DELETE"
+  );
+  const error = result && result.error;
+  if (!error) {
+    console.log(JSON.stringify({ event: "verification_subscription_canceled", subscription_id: subId }));
+    return;
+  }
+  const message = String(error.message || "cancel failed");
+  const code = String(error.code || "");
+  if (code === "resource_missing" || /already cancel[l]?ed/i.test(message)) {
+    console.log(JSON.stringify({ event: "verification_subscription_canceled", subscription_id: subId, result: "already_canceled" }));
+    return;
+  }
+  console.log(JSON.stringify({ event: "verification_subscription_cancel_failed", subscription_id: subId, message }));
+  throw new Error("stripe subscription cancel failed");
+}
+
+// Won gives the paid period back. Lost, and every other closed status, stays revoked.
+// paid_until uses the same UTC date rule as the public check, including that date.
+// A refunded row is not restored: the charge did not stand.
+async function applyDisputeClosed(env, dispute) {
+  if (!dispute) return;
+  const outcome = typeof dispute.status === "string" ? dispute.status : "";
+  if (outcome !== "won") {
+    console.log(JSON.stringify({ event: "verification_dispute_closed", result: outcome, detail: dispute.id || "" }));
+    return;
+  }
+  if (!env.CERTIFICATES) return;
+  const subId = await stripeSubscriptionFromDispute(env, dispute);
+  if (!subId) return;
+  const today = todayUtc();
+  await env.CERTIFICATES.prepare(
+    "UPDATE certificates SET status = 'valid' WHERE (stripe_subscription_id = ? OR provider_subscription_id = ?) AND status = 'revoked' AND subscription_status IS NOT 'refunded' AND paid_until >= ?"
+  ).bind(subId, subId, today).run();
+  console.log(JSON.stringify({ event: "verification_dispute_closed", result: "won", subscription_id: subId }));
+}
+
 function chargeFullyRefunded(charge) {
   if (!charge || charge.object === "dispute") return false;
   if (charge.refunded === true) return true;
@@ -1321,11 +1372,17 @@ async function dispatchStripeEvent(env, event) {
     }
     const subId = await stripeSubscriptionFromCharge(env, object);
     await endVerification(env, subId, "refunded", "charge.refunded", object && object.id);
+    await cancelStripeSubscription(env, subId);
     return;
   }
   if (event.type === "charge.dispute.created") {
     const subId = await stripeSubscriptionFromDispute(env, object);
     await endVerification(env, subId, "disputed", "charge.dispute.created", object && (object.reason || object.id));
+    await cancelStripeSubscription(env, subId);
+    return;
+  }
+  if (event.type === "charge.dispute.closed") {
+    await applyDisputeClosed(env, object);
   }
 }
 

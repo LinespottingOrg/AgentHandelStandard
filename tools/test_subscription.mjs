@@ -117,7 +117,27 @@ function memoryDb(seed) {
                 intents.push({ id: args[0], shop_name: args[1], shop_url: args[2], email: args[3], created: args[4] });
                 return { success: true };
               }
-              if (sql.includes("status = 'revoked'")) {
+              const openRow = (id) => {
+                const row = bySubscription(id);
+                if (!row) return null;
+                if (sql.includes("status != 'revoked'") && row.status === "revoked") return null;
+                return row;
+              };
+              if (sql.includes("SET status = 'valid'")) {
+                const row = bySubscription(args[0]);
+                const today = args[2];
+                if (
+                  row &&
+                  row.status === "revoked" &&
+                  row.subscription_status !== "refunded" &&
+                  row.paid_until &&
+                  String(row.paid_until) >= String(today)
+                ) {
+                  row.status = "valid";
+                }
+                return { success: true };
+              }
+              if (sql.includes("SET status = 'revoked'")) {
                 for (const row of rows) {
                   if (row.stripe_subscription_id === args[1] || row.provider_subscription_id === args[1]) {
                     row.status = "revoked";
@@ -155,7 +175,7 @@ function memoryDb(seed) {
                 return { success: true };
               }
               if (sql.includes("SET paid_until = ?, amount_paid = ?, currency = ?, subscription_status = 'active'")) {
-                const row = bySubscription(args[3]);
+                const row = openRow(args[3]);
                 if (row) {
                   row.paid_until = args[0];
                   row.amount_paid = args[1];
@@ -165,7 +185,7 @@ function memoryDb(seed) {
                 return { success: true };
               }
               if (sql.includes("SET paid_until = ?, subscription_status = 'active'")) {
-                const row = bySubscription(args[1]);
+                const row = openRow(args[1]);
                 if (row) {
                   row.paid_until = args[0];
                   row.subscription_status = "active";
@@ -173,7 +193,7 @@ function memoryDb(seed) {
                 return { success: true };
               }
               if (sql.includes("SET subscription_status = ?, paid_until = ?")) {
-                const row = bySubscription(args[2]);
+                const row = openRow(args[2]);
                 if (row) {
                   row.subscription_status = args[0];
                   row.paid_until = args[1];
@@ -191,7 +211,7 @@ function memoryDb(seed) {
                 return { success: true };
               }
               if (sql.includes("SET subscription_status = ? WHERE")) {
-                const row = bySubscription(args[1]);
+                const row = openRow(args[1]);
                 if (row) row.subscription_status = args[0];
                 return { success: true };
               }
@@ -265,7 +285,7 @@ function installFetch(fn) {
   const previous = globalThis.fetch;
   const calls = [];
   globalThis.fetch = async (url, init) => {
-    const hit = { url: String(url), body: init && init.body };
+    const hit = { url: String(url), method: (init && init.method) || "GET", body: init && init.body };
     calls.push(hit);
     return fn(hit);
   };
@@ -1098,26 +1118,35 @@ await check("a full refund and a dispute revoke the mark", async () => {
   assert.equal(response.status, 200);
   assert.equal(db.rows[0].status, "valid");
 
-  response = await postWebhook(env, {
-    id: "evt_refund",
-    type: "charge.refunded",
-    data: { object: { id: "ch_full", refunded: true, amount: 1000, amount_refunded: 1000, subscription: "sub_year" } },
+  const refundCancel = installFetch((hit) => {
+    assert.equal(hit.method, "DELETE");
+    assert.equal(hit.url, "https://api.stripe.com/v1/subscriptions/sub_year");
+    assert.equal(hit.body, "invoice_now=false&prorate=false");
+    return jsonResponse({ id: "sub_year", status: "canceled" });
   });
-  assert.equal(response.status, 200);
+  try {
+    response = await postWebhook(env, {
+      id: "evt_refund",
+      type: "charge.refunded",
+      data: { object: { id: "ch_full", refunded: true, amount: 1000, amount_refunded: 1000, subscription: "sub_year" } },
+    });
+    assert.equal(response.status, 200);
+    assert.equal(refundCancel.calls.length, 1);
+  } finally {
+    refundCancel.restore();
+  }
   assert.equal(db.rows[0].status, "revoked");
   assert.equal(db.rows[0].subscription_status, "refunded");
   const hidden = await worker.fetch(new Request(CANON + "/api/verify/" + subId), env);
   assert.equal(hidden.status, 404);
 
-  const stripe = installFetch((hit) => {
-    assert.match(hit.url, /\/charges\/ch_dispute$/);
-    return jsonResponse({ id: "ch_dispute", invoice: "in_dispute" });
-  });
-  // The charge has no subscription, so the handler reads the invoice. Replace the mock.
-  stripe.restore();
   const lookup = installFetch((hit) => {
     if (hit.url.includes("/charges/ch_dispute")) return jsonResponse({ id: "ch_dispute", subscription: "sub_other" });
-    throw new Error("unexpected stripe url " + hit.url);
+    if (hit.method === "DELETE" && hit.url === "https://api.stripe.com/v1/subscriptions/sub_other") {
+      assert.equal(hit.body, "invoice_now=false&prorate=false");
+      return jsonResponse({ id: "sub_other", status: "canceled" });
+    }
+    throw new Error("unexpected stripe url " + hit.method + " " + hit.url);
   });
   try {
     response = await postWebhook(env, {
@@ -1128,9 +1157,370 @@ await check("a full refund and a dispute revoke the mark", async () => {
     assert.equal(response.status, 200);
     assert.equal(db.rows[1].status, "revoked");
     assert.equal(db.rows[1].subscription_status, "disputed");
-    assert.equal(lookup.calls.length, 1);
+    assert.equal(lookup.calls.length, 2);
+    assert.match(lookup.calls[0].url, /\/charges\/ch_dispute$/);
+    assert.equal(lookup.calls[1].method, "DELETE");
   } finally {
     lookup.restore();
+  }
+});
+
+await check("renewal webhooks do not restore or extend a revoked certificate", async () => {
+  const liveId = "AH-9988776655443322";
+  const db = memoryDb([
+    cert({
+      id: subId,
+      stripe_subscription_id: "sub_year",
+      provider_subscription_id: "sub_year",
+      subscription_status: "refunded",
+      paid_until: "2099-06-01",
+      amount_paid: 1000,
+      currency: "usd",
+      status: "revoked",
+    }),
+    cert({
+      id: lapsedId,
+      stripe_session_id: "cs_disputed",
+      stripe_subscription_id: "sub_other",
+      provider_subscription_id: "sub_other",
+      shop_url: "https://other.example",
+      domain: "other.example",
+      subscription_status: "disputed",
+      paid_until: "2099-06-01",
+      amount_paid: 1000,
+      currency: "usd",
+      status: "revoked",
+    }),
+    cert({
+      id: liveId,
+      stripe_session_id: "cs_live",
+      stripe_subscription_id: "sub_live",
+      provider_subscription_id: "sub_live",
+      shop_url: "https://live.example",
+      domain: "live.example",
+      subscription_status: "active",
+      paid_until: "2099-06-01",
+      amount_paid: 1000,
+      currency: "usd",
+      status: "valid",
+    }),
+  ]);
+  const env = envFor(db);
+  const laterEnd = Date.parse("2100-06-01T12:00:00Z") / 1000;
+  let response = await postWebhook(env, {
+    id: "evt_revoked_invoice",
+    type: "invoice.paid",
+    data: {
+      object: {
+        amount_paid: 2500,
+        currency: "eur",
+        subscription: "sub_year",
+        lines: { data: [{ period: { end: laterEnd } }] },
+      },
+    },
+  });
+  assert.equal(response.status, 200);
+  response = await postWebhook(env, {
+    id: "evt_revoked_invoice_plain",
+    type: "invoice.paid",
+    data: {
+      object: {
+        subscription: "sub_other",
+        lines: { data: [{ period: { end: laterEnd } }] },
+      },
+    },
+  });
+  assert.equal(response.status, 200);
+  response = await postWebhook(env, {
+    id: "evt_revoked_sub",
+    type: "customer.subscription.updated",
+    data: { object: { id: "sub_year", status: "active", current_period_end: laterEnd } },
+  });
+  assert.equal(response.status, 200);
+  response = await postWebhook(env, {
+    id: "evt_revoked_sub_status",
+    type: "customer.subscription.updated",
+    data: { object: { id: "sub_other", status: "active" } },
+  });
+  assert.equal(response.status, 200);
+  assert.equal(db.rows[0].status, "revoked");
+  assert.equal(db.rows[0].paid_until, "2099-06-01");
+  assert.equal(db.rows[0].subscription_status, "refunded");
+  assert.equal(db.rows[0].amount_paid, 1000);
+  assert.equal(db.rows[0].currency, "usd");
+  assert.equal(db.rows[1].status, "revoked");
+  assert.equal(db.rows[1].paid_until, "2099-06-01");
+  assert.equal(db.rows[1].subscription_status, "disputed");
+  assert.equal((await worker.fetch(new Request(CANON + "/api/verify/" + subId), env)).status, 404);
+  assert.equal((await worker.fetch(new Request(CANON + "/api/verify/" + lapsedId), env)).status, 404);
+
+  response = await postWebhook(env, {
+    id: "evt_live_invoice",
+    type: "invoice.paid",
+    data: {
+      object: {
+        amount_paid: 1000,
+        currency: "usd",
+        subscription: "sub_live",
+        lines: { data: [{ period: { end: laterEnd } }] },
+      },
+    },
+  });
+  assert.equal(response.status, 200);
+  assert.equal(db.rows[2].status, "valid");
+  assert.equal(db.rows[2].paid_until, "2100-06-01");
+  assert.equal(db.rows[2].subscription_status, "active");
+  assert.equal((await worker.fetch(new Request(CANON + "/api/verify/" + liveId), env)).status, 200);
+});
+
+function utcDay(offset) {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() + offset);
+  return date.toISOString().slice(0, 10);
+}
+
+await check("charge.dispute.closed restores a won dispute only while the paid period remains", async () => {
+  const todayId = "AH-aabbccddeeff0011";
+  const pastId = "AH-1122334455667788";
+  const refundedId = "AH-2222334455667788";
+  const db = memoryDb([
+    cert({
+      id: subId,
+      stripe_subscription_id: "sub_won",
+      provider_subscription_id: "sub_won",
+      subscription_status: "canceled",
+      paid_until: "2099-06-01",
+      amount_paid: 1000,
+      currency: "usd",
+      status: "revoked",
+    }),
+    cert({
+      id: lapsedId,
+      stripe_session_id: "cs_lost",
+      stripe_subscription_id: "sub_lost",
+      provider_subscription_id: "sub_lost",
+      shop_url: "https://lost.example",
+      domain: "lost.example",
+      subscription_status: "disputed",
+      paid_until: "2099-06-01",
+      amount_paid: 1000,
+      currency: "usd",
+      status: "revoked",
+    }),
+    cert({
+      id: todayId,
+      stripe_session_id: "cs_today",
+      stripe_subscription_id: "sub_today",
+      provider_subscription_id: "sub_today",
+      shop_url: "https://today.example",
+      domain: "today.example",
+      subscription_status: "disputed",
+      paid_until: utcDay(0),
+      amount_paid: 1000,
+      currency: "usd",
+      status: "revoked",
+    }),
+    cert({
+      id: pastId,
+      stripe_session_id: "cs_past",
+      stripe_subscription_id: "sub_past",
+      provider_subscription_id: "sub_past",
+      shop_url: "https://past.example",
+      domain: "past.example",
+      subscription_status: "disputed",
+      paid_until: "2000-01-01",
+      amount_paid: 1000,
+      currency: "usd",
+      status: "revoked",
+    }),
+    cert({
+      id: refundedId,
+      stripe_session_id: "cs_refunded_row",
+      stripe_subscription_id: "sub_refunded",
+      provider_subscription_id: "sub_refunded",
+      shop_url: "https://refunded.example",
+      domain: "refunded.example",
+      subscription_status: "refunded",
+      paid_until: "2099-06-01",
+      amount_paid: 1000,
+      currency: "usd",
+      status: "revoked",
+    }),
+  ]);
+  const env = envFor(db);
+  const charges = {
+    ch_won: "sub_won",
+    ch_lost: "sub_lost",
+    ch_today: "sub_today",
+    ch_past: "sub_past",
+    ch_refunded: "sub_refunded",
+  };
+  const stripe = installFetch((hit) => {
+    assert.equal(hit.method, "GET");
+    const match = hit.url.match(/\/charges\/(ch_[a-z_]+)$/);
+    if (match && hit.url.includes("/charges/ch_missing")) return jsonResponse({ error: { message: "missing" } });
+    if (match && charges[match[1]]) return jsonResponse({ id: match[1], subscription: charges[match[1]] });
+    throw new Error("unexpected stripe url " + hit.url);
+  });
+  async function closeDispute(id, charge, status) {
+    return postWebhook(env, {
+      id,
+      type: "charge.dispute.closed",
+      data: { object: { id: "dp_" + charge, object: "dispute", charge, status } },
+    });
+  }
+  try {
+    let response = await closeDispute("evt_closed_won", "ch_won", "won");
+    assert.equal(response.status, 200);
+    assert.equal(db.rows[0].status, "valid");
+    assert.equal(db.rows[0].paid_until, "2099-06-01");
+    assert.equal(db.rows[0].subscription_status, "canceled");
+    assert.equal(db.rows[0].amount_paid, 1000);
+    const restored = await worker.fetch(new Request(CANON + "/api/verify/" + subId), env);
+    assert.equal(restored.status, 200);
+    assert.equal((await restored.json()).valid, true);
+
+    response = await closeDispute("evt_closed_warning", "ch_lost", "warning_closed");
+    assert.equal(response.status, 200);
+    response = await closeDispute("evt_closed_lost", "ch_lost", "lost");
+    assert.equal(response.status, 200);
+    assert.equal(db.rows[1].status, "revoked");
+    assert.equal(db.rows[1].subscription_status, "disputed");
+    assert.equal(db.rows[1].paid_until, "2099-06-01");
+    assert.equal((await worker.fetch(new Request(CANON + "/api/verify/" + lapsedId), env)).status, 404);
+
+    response = await closeDispute("evt_closed_today", "ch_today", "won");
+    assert.equal(response.status, 200);
+    assert.equal(db.rows[2].status, "valid");
+    assert.equal((await worker.fetch(new Request(CANON + "/api/verify/" + todayId), env)).status, 200);
+
+    response = await closeDispute("evt_closed_missing", "ch_missing", "won");
+    assert.equal(response.status, 200);
+    response = await closeDispute("evt_closed_past", "ch_past", "won");
+    assert.equal(response.status, 200);
+    assert.equal(db.rows[3].status, "revoked");
+    assert.equal((await worker.fetch(new Request(CANON + "/api/verify/" + pastId), env)).status, 404);
+
+    response = await closeDispute("evt_closed_refunded", "ch_refunded", "won");
+    assert.equal(response.status, 200);
+    assert.equal(db.rows[4].status, "revoked");
+    assert.equal(db.rows[4].subscription_status, "refunded");
+    assert.equal((await worker.fetch(new Request(CANON + "/api/verify/" + refundedId), env)).status, 404);
+    assert.equal(stripe.calls.every((hit) => hit.method === "GET"), true);
+  } finally {
+    stripe.restore();
+  }
+});
+
+await check("a full refund or dispute cancels the Stripe subscription immediately", async () => {
+  const db = memoryDb([
+    cert({
+      id: subId,
+      stripe_subscription_id: "sub_year",
+      provider_subscription_id: "sub_year",
+      subscription_status: "active",
+      paid_until: "2099-06-01",
+      amount_paid: 1000,
+      currency: "usd",
+      status: "valid",
+    }),
+    cert({
+      id: lapsedId,
+      stripe_session_id: "cs_other",
+      stripe_subscription_id: "sub_other",
+      provider_subscription_id: "sub_other",
+      shop_url: "https://other.example",
+      domain: "other.example",
+      subscription_status: "active",
+      paid_until: "2099-06-01",
+      amount_paid: 1000,
+      currency: "usd",
+      status: "valid",
+    }),
+  ]);
+  const env = envFor(db);
+  const charge = {
+    id: "ch_full",
+    refunded: true,
+    amount: 1000,
+    amount_refunded: 1000,
+    subscription: "sub_year",
+  };
+
+  const blocked = installFetch(() => {
+    throw new Error("partial refund must not call Stripe");
+  });
+  try {
+    const response = await postWebhook(env, {
+      id: "evt_partial_cancel",
+      type: "charge.refunded",
+      data: { object: { id: "ch_partial", refunded: false, amount: 1000, amount_refunded: 100, subscription: "sub_year" } },
+    });
+    assert.equal(response.status, 200);
+    assert.equal(db.rows[0].status, "valid");
+    assert.equal(blocked.calls.length, 0);
+  } finally {
+    blocked.restore();
+  }
+
+  const failing = installFetch((hit) => {
+    assert.equal(hit.method, "DELETE");
+    assert.equal(hit.url, "https://api.stripe.com/v1/subscriptions/sub_year");
+    assert.equal(hit.body, "invoice_now=false&prorate=false");
+    return jsonResponse({ error: { message: "unreachable" } });
+  });
+  try {
+    const response = await postWebhook(env, {
+      id: "evt_refund_cancel",
+      type: "charge.refunded",
+      data: { object: charge },
+    });
+    assert.equal(response.status, 500);
+    assert.equal(db.rows[0].status, "revoked");
+    assert.equal(db.rows[0].subscription_status, "refunded");
+    assert.equal(db.rows[0].paid_until, "2099-06-01");
+    assert.equal(db.events.some((event) => event.id === "stripe:evt_refund_cancel"), false);
+  } finally {
+    failing.restore();
+  }
+
+  const settled = installFetch((hit) => {
+    assert.equal(hit.method, "DELETE");
+    assert.equal(hit.url, "https://api.stripe.com/v1/subscriptions/sub_year");
+    return jsonResponse({ error: { message: "This subscription is already canceled." } });
+  });
+  try {
+    const response = await postWebhook(env, {
+      id: "evt_refund_cancel",
+      type: "charge.refunded",
+      data: { object: charge },
+    });
+    assert.equal(response.status, 200);
+    assert.equal(db.rows[0].status, "revoked");
+    assert.equal(db.events.some((event) => event.id === "stripe:evt_refund_cancel"), true);
+    assert.equal((await worker.fetch(new Request(CANON + "/api/verify/" + subId), env)).status, 404);
+  } finally {
+    settled.restore();
+  }
+
+  const missing = installFetch((hit) => {
+    if (hit.url.includes("/charges/ch_gone")) return jsonResponse({ id: "ch_gone", subscription: "sub_other" });
+    assert.equal(hit.method, "DELETE");
+    assert.equal(hit.url, "https://api.stripe.com/v1/subscriptions/sub_other");
+    return jsonResponse({ error: { code: "resource_missing", message: "No such subscription: 'sub_other'" } });
+  });
+  try {
+    const response = await postWebhook(env, {
+      id: "evt_dispute_gone",
+      type: "charge.dispute.created",
+      data: { object: { id: "dp_gone", object: "dispute", charge: "ch_gone", reason: "fraudulent" } },
+    });
+    assert.equal(response.status, 200);
+    assert.equal(db.rows[1].status, "revoked");
+    assert.equal(db.rows[1].subscription_status, "disputed");
+    assert.equal(missing.calls.length, 2);
+  } finally {
+    missing.restore();
   }
 });
 
