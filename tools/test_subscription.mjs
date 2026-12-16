@@ -7,6 +7,15 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import worker from "../worker.js";
+import {
+  PAYPAL_INTERVAL_UNIT,
+  PRICE_CENTS,
+  PRICE_CURRENCY,
+  PRICE_CURRENCY_LOWER,
+  PRICE_EN,
+  PRICE_PERIOD,
+  PRICE_VALUE,
+} from "../pricing.mjs";
 
 const CANON = "https://standardagentcommerceprotocol.org";
 const SECRET = "whsec_test_placeholder";
@@ -436,7 +445,8 @@ await check("subscription row shows 10.00 USD per year and is valid", async () =
   const page = await worker.fetch(new Request(CANON + "/verify/" + subId), env);
   assert.equal(page.status, 200);
   const html = await page.text();
-  assert.match(html, /Price paid: 10\.00 USD per year \(including any VAT\)/);
+  assert.match(html, /Price paid: 10\.00 USD per year/);
+  assert.doesNotMatch(html, /VAT/);
   assert.match(html, /Valid until: 2099-01-01/);
   const api = await worker.fetch(new Request(CANON + "/api/verify/" + subId), env);
   const body = await api.json();
@@ -585,9 +595,10 @@ await check("checkout opens a yearly subscription and does not charge an active 
     assert.equal(fresh.headers.get("location"), "https://checkout.stripe.com/c/pay/cs_new");
     const params = new URLSearchParams(stripe.calls[0].body);
     assert.equal(params.get("mode"), "subscription");
-    assert.equal(params.get("line_items[0][price_data][currency]"), "usd");
-    assert.equal(params.get("line_items[0][price_data][unit_amount]"), "1000");
-    assert.equal(params.get("line_items[0][price_data][recurring][interval]"), "year");
+    assert.equal(PRICE_CENTS, 1000);
+    assert.equal(params.get("line_items[0][price_data][currency]"), PRICE_CURRENCY_LOWER);
+    assert.equal(params.get("line_items[0][price_data][unit_amount]"), String(PRICE_CENTS));
+    assert.equal(params.get("line_items[0][price_data][recurring][interval]"), PRICE_PERIOD);
     assert.equal(params.get("line_items[0][price_data][product_data][name]"), "SACP Verification Mark");
     assert.equal(params.get("line_items[0][price_data][product_data][description]"), "Certificate issued only by standardagentcommerceprotocol.org");
     assert.equal(params.get("line_items[0][price_data][tax_behavior]"), "exclusive");
@@ -619,7 +630,7 @@ await check("checkout opens a yearly subscription and does not charge an active 
   }
 });
 
-await check("plugin checkout stays a 5 USD one-time payment", async () => {
+await check("plugin checkout charges the shared 10 USD price once", async () => {
   const env = envFor(memoryDb([]));
   const stripe = installFetch(() => jsonResponse({ id: "cs_plugin", url: "https://checkout.stripe.com/c/pay/cs_plugin" }));
   try {
@@ -627,10 +638,44 @@ await check("plugin checkout stays a 5 USD one-time payment", async () => {
     assert.equal(response.status, 303);
     const params = new URLSearchParams(stripe.calls[0].body);
     assert.equal(params.get("mode"), "payment");
-    assert.equal(params.get("line_items[0][price_data][unit_amount]"), "500");
+    assert.equal(params.get("line_items[0][price_data][currency]"), PRICE_CURRENCY_LOWER);
+    assert.equal(params.get("line_items[0][price_data][unit_amount]"), String(PRICE_CENTS));
     assert.equal(params.get("metadata[kind]"), "plugin");
     assert.equal(params.get("line_items[0][price_data][recurring][interval]"), null);
     assert.equal(params.get("automatic_tax[enabled]"), null);
+  } finally {
+    stripe.restore();
+  }
+});
+
+await check("shop plugin checkout uses the same 10 USD price", async () => {
+  const env = envFor(memoryDb([]));
+  env.SHOP_CHECKOUT_TOKEN = "shop-token-placeholder-32chars!!";
+  const stripe = installFetch(() => jsonResponse({
+    id: "cs_shop_plugin",
+    url: "https://checkout.stripe.com/c/pay/cs_shop_plugin",
+    amount_total: PRICE_CENTS,
+    currency: "usd",
+  }));
+  try {
+    const response = await worker.fetch(new Request(CANON + "/api/shop/checkout", {
+      method: "POST",
+      headers: {
+        authorization: "Bearer " + env.SHOP_CHECKOUT_TOKEN,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        sku: "plugin-wordpress",
+        success_url: "https://shop.linespotting.com/ok",
+        cancel_url: "https://shop.linespotting.com/cancel",
+      }),
+    }), env);
+    assert.equal(response.status, 200);
+    const params = new URLSearchParams(stripe.calls[0].body);
+    assert.equal(params.get("line_items[0][price_data][currency]"), PRICE_CURRENCY_LOWER);
+    assert.equal(params.get("line_items[0][price_data][unit_amount]"), String(PRICE_CENTS));
+    assert.equal(params.get("metadata[kind]"), "plugin");
+    assert.equal(params.get("metadata[product]"), "wordpress");
   } finally {
     stripe.restore();
   }
@@ -643,7 +688,7 @@ await check("public verification copy has no VAT while the flag is off", async (
   assert.match(html, /The SACP Verification Mark costs 10 USD per domain per year\./);
   assert.doesNotMatch(html, /plus VAT/);
   assert.doesNotMatch(html, /Pay with PayPal/);
-  assert.match(html, /Each plugin costs 5 USD on the plugins page/);
+  assert.match(html, new RegExp("Each plugin costs " + PRICE_EN + " on the plugins page"));
   assert.match(html, /It is not an ISO certification/);
   assert.match(html, /The Verification Mark costs 10 USD per domain per year\. SACP is an open draft\. It is not an ISO standard\./);
   assert.match(html, /id="visibility"/);
@@ -727,7 +772,9 @@ await check("a subscription session issues one certificate and a repeat is idemp
     assert.equal(again.headers.get("location"), done.headers.get("location"));
     assert.equal(db.rows.length, 1);
     const page = await worker.fetch(new Request(CANON + "/verify/" + row.id), env);
-    assert.match(await page.text(), /Price paid: 10\.00 USD per year \(including any VAT\)/);
+    const text = await page.text();
+    assert.match(text, /Price paid: 10\.00 USD per year/);
+    assert.doesNotMatch(text, /VAT/);
   } finally {
     stripe.restore();
   }
@@ -1513,6 +1560,8 @@ await check("Swedish verification page matches the price and puts PayPal first",
   assert.match(html, /Betala 10 USD per domän och år/);
   assert.doesNotMatch(html, /plus moms/);
   assert.match(html, /Det är inte en ISO-certifiering/);
+  assert.match(html, /Varje insticksprogram kostar 10 USD per domän och år/);
+  assert.doesNotMatch(html, /5 USD/);
   assert.match(html, /Bättre synlighet i AI-svar och sök/);
   assert.ok(html.indexOf("Betala med PayPal") < html.indexOf("Betala 10 USD per domän och år"));
   const english = await worker.fetch(new Request(CANON + "/verification/"), env);
@@ -1829,11 +1878,11 @@ const YEARLY_PLAN = {
   status: "ACTIVE",
   billing_cycles: [
     {
-      frequency: { interval_unit: "YEAR", interval_count: 1 },
+      frequency: { interval_unit: PAYPAL_INTERVAL_UNIT, interval_count: 1 },
       tenure_type: "REGULAR",
       sequence: 1,
       total_cycles: 0,
-      pricing_scheme: { fixed_price: { value: "10.00", currency_code: "USD" } },
+      pricing_scheme: { fixed_price: { value: PRICE_VALUE, currency_code: PRICE_CURRENCY } },
     },
   ],
 };
@@ -1879,7 +1928,10 @@ await check("admin ensure-plan stores a sandbox plan id and checkout reads it", 
     if (hit.url.endsWith("/v1/billing/plans") && hit.body) {
       createdPlans += 1;
       const body = JSON.parse(hit.body);
-      assert.equal(body.billing_cycles[0].pricing_scheme.fixed_price.value, "10.00");
+      assert.equal(body.billing_cycles[0].pricing_scheme.fixed_price.value, PRICE_VALUE);
+      assert.equal(body.billing_cycles[0].pricing_scheme.fixed_price.currency_code, PRICE_CURRENCY);
+      assert.equal(body.billing_cycles[0].frequency.interval_unit, PAYPAL_INTERVAL_UNIT);
+      assert.equal(body.description, PRICE_EN);
       assert.equal(body.taxes, undefined);
       // PayPal's create response omits billing_cycles. The worker must read the plan back.
       return jsonResponse({ id: "P-SANDBOXPLAN1", status: "ACTIVE", name: body.name });
