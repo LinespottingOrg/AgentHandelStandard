@@ -223,4 +223,11 @@
     <loc>https://standardagentcommerceprotocol.org/versions/1.0.0-draft/</loc>
     <lastmod>2026-12-05</lastmod>
   </url>
+  <url>
+    <loc>https://agenthandelstandard.se/sv/faq/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://standardagentcommerceprotocol.org/faq/"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/sv/faq/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://standardagentcommerceprotocol.org/faq/"/>
+  </url>
 </urlset>

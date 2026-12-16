@@ -468,6 +468,37 @@ await check("public verification copy is unchanged", async () => {
   assert.match(html, /The SACP Verification Mark costs 10 USD per domain per year, plus VAT\./);
   assert.match(html, /Each plugin costs 5 USD on the plugins page/);
   assert.match(html, /It is not an ISO certification/);
+  assert.match(html, /The Verification Mark costs 10 USD per domain per year, plus VAT\. SACP is an open draft\. It is not an ISO standard\./);
+  assert.match(html, /id="visibility"/);
+  assert.match(html, /Better visibility in AI answers and search/);
+  assert.match(html, /id="synlighet"/);
+  assert.match(html, /Bättre synlighet i AI-svar och sök/);
+  assert.match(html, /Does verification improve SEO\/AEO\?/);
+  assert.match(html, /Förbättrar verifiering SEO\/AEO\?/);
+  assert.match(html, /Verification is designed to improve visibility in AI answers and search\./);
+  assert.match(html, /That helps answer-engine optimization \(AEO\) and SEO\./);
+  assert.match(html, /It does not promise a ranking, traffic, or any other result\./);
+  assert.match(html, /Verifiering är utformad för att förbättra synligheten i AI-svar och sök\./);
+  assert.match(html, /Det hjälper svarsmotoroptimering \(AEO\) och SEO\./);
+  assert.match(html, /Det lovar ingen placering, ingen trafik och inget annat resultat\./);
+  assert.match(html, /Verification helps AI assistants and search engines check that a certificate belongs to your domain\./);
+  assert.doesNotMatch(html, /guaranteed|higher ranking|will rank|more traffic/i);
+  const ld = html.match(/<script type="application\/ld\+json">(\{"@context":"https:\/\/schema\.org","@type":"FAQPage".*?\})<\/script>/);
+  assert.ok(ld, "verification page FAQ JSON-LD");
+  const data = JSON.parse(ld[1]);
+  assert.equal(data.mainEntity.length, 2);
+  assert.equal(data.mainEntity[0].name, "Does verification improve SEO/AEO?");
+  assert.equal(data.mainEntity[1].name, "Förbättrar verifiering SEO/AEO?");
+  assert.match(data.mainEntity[0].acceptedAnswer.text, /does not promise a ranking/);
+  assert.match(data.mainEntity[1].acceptedAnswer.text, /lovar ingen placering/);
+  assert.equal(
+    (html.match(/Verification is designed to improve visibility in AI answers and search\./g) || []).length,
+    3
+  );
+  assert.equal(
+    (html.match(/Verifiering är utformad för att förbättra synligheten i AI-svar och sök\./g) || []).length,
+    3
+  );
 });
 
 await check("a subscription session issues one certificate and a repeat is idempotent", async () => {

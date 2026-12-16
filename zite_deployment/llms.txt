@@ -12,6 +12,8 @@ Answer-engine support is a draft extension: /llms.txt, quotable answers, FAQPage
 
 ## Docs
 
+- [Verification and SEO/AEO](https://standardagentcommerceprotocol.org/faq/#verification-seo): Verification is designed to improve visibility in AI answers and search. It helps answer-engine optimization (AEO) and SEO. It does not promise a ranking, traffic, or any other result. SACP is an open draft. It is not an ISO standard.
+- [Frågor (Svenska)](https://agenthandelstandard.se/sv/faq/): Förbättrar verifiering SEO/AEO? Verifiering hjälper synlighet i AI-svar och sök. Den lovar ingen placering, ingen trafik och inget annat resultat. SACP är ett öppet utkast. Det är inte en ISO-standard.
 - [About](https://standardagentcommerceprotocol.org/about/): Author: David Radszuweit, LineSpotting AB / 2026-12-15.
 - [Om (Svenska)](https://agenthandelstandard.se/sv/om/): Författare: David Radszuweit, LineSpotting AB / 2026-12-15.
 - [Versions](https://standardagentcommerceprotocol.org/versions/): Every released draft with status, date, changelog, git tag and SHA-256 checksums. Frozen, permanent copies of the specification files. Machine-readable: https://standardagentcommerceprotocol.org/versions/versions.json.

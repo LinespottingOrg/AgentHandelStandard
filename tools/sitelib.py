@@ -61,6 +61,34 @@ def footer_block(lang):
 # The verification checkout lives on /verification/ for both hosts. There is no /sv/verification/ page.
 VERIFY_HREF = '/verification/'
 
+# Careful visibility copy. Say "helps" or "designed to improve". Do not promise a ranking,
+# traffic, or any other result. The same sentences are repeated in worker.js; check_site.py
+# fails if that copy drifts.
+VISIBILITY_HEADING_EN = 'Better visibility in AI answers and search'
+VISIBILITY_HEADING_SV = 'Bättre synlighet i AI-svar och sök'
+VISIBILITY_Q_EN = 'Does verification improve SEO/AEO?'
+VISIBILITY_Q_SV = 'Förbättrar verifiering SEO/AEO?'
+VISIBILITY_EN = (
+    'Verification is designed to improve visibility in AI answers and search. '
+    'A shop that follows this open draft can publish machine-readable discovery, catalog and shipping data. '
+    'Checkout calls in that draft are signed. '
+    'AI assistants and search engines can read the published data directly and check, on this site, that a certificate belongs to the shop\'s domain. '
+    'That helps answer-engine optimization (AEO) and SEO. '
+    'It does not promise a ranking, traffic, or any other result. '
+    'SACP is an open draft. It is not an ISO standard.'
+)
+VISIBILITY_SV = (
+    'Verifiering är utformad för att förbättra synligheten i AI-svar och sök. '
+    'En butik som följer det här öppna utkastet kan publicera maskinläsbar upptäcktsdata, katalogdata och fraktdata. '
+    'Kassaanrop i det utkastet är signerade. '
+    'AI-assistenter och sökmotorer kan läsa den publicerade datan direkt och kontrollera på den här webbplatsen att ett certifikat hör till butikens domän. '
+    'Det hjälper svarsmotoroptimering (AEO) och SEO. '
+    'Det lovar ingen placering, ingen trafik och inget annat resultat. '
+    'SACP är ett öppet utkast. Det är inte en ISO-standard.'
+)
+MODAL_LINE_EN = 'Verification helps AI assistants and search engines check that a certificate belongs to your domain.'
+MODAL_LINE_SV = 'Verifiering hjälper AI-assistenter och sökmotorer att kontrollera att ett certifikat hör till din domän.'
+
 
 def verify_nav_link(lang):
     """Nav item beside Overview. The href is the no-JS fallback; the script opens the dialog."""
@@ -70,17 +98,24 @@ def verify_nav_link(lang):
 
 
 def verify_modal(lang):
-    """Accessible dialog. The seal file shows version x.x, not a fixed draft number."""
+    """Accessible dialog. The seal file shows version x.x, not a fixed draft number.
+
+    The price sentence stays as it is. The next line and the link are the visibility note.
+    """
     if lang == 'sv':
         title, close = 'Bli verifierad', 'Stäng'
         body = ('Verifieringsmärket kostar 10 USD per domän och år, plus moms. '
                 'SACP är ett öppet utkast. Det är inte en ISO-standard.')
+        line, link = MODAL_LINE_SV, VISIBILITY_HEADING_SV
+        href = VERIFY_HREF + '#synlighet'
         cta = 'Gå till verifieringen'
         alt = 'SACP-verifieringsmärke, version x.x'
     else:
         title, close = 'Get Verified', 'Close'
         body = ('The Verification Mark costs 10 USD per domain per year, plus VAT. '
                 'SACP is an open draft. It is not an ISO standard.')
+        line, link = MODAL_LINE_EN, VISIBILITY_HEADING_EN
+        href = VERIFY_HREF + '#visibility'
         cta = 'Continue to verification'
         alt = 'SACP Verification Mark, version x.x'
     return '''<div id="get-verified" class="verify-modal" role="dialog" aria-modal="true" aria-labelledby="get-verified-title" hidden>
@@ -89,15 +124,22 @@ def verify_modal(lang):
     <img class="verify-seal" src="/seal.svg" width="160" height="160" alt="%s">
     <h2 id="get-verified-title">%s</h2>
     <p>%s</p>
+    <p>%s</p>
+    <p><a href="%s">%s</a></p>
     <a class="verify-cta" href="%s">%s</a>
   </div>
 </div>
 <script src="/js/get-verified.js"></script>
-''' % (esc(close), esc(alt), esc(title), esc(body), VERIFY_HREF, esc(cta))
+''' % (esc(close), esc(alt), esc(title), esc(body), esc(line), esc(href), esc(link), VERIFY_HREF, esc(cta))
+
+
+_MODAL_RE = re.compile(
+    r'<div id="get-verified" class="verify-modal"[\s\S]*?<script src="/js/get-verified.js"></script>\n?'
+)
 
 
 def ensure_verify_ui(s, lang):
-    """Insert the nav item and dialog once. Pages without an Overview link are left alone."""
+    """Insert the nav item and dialog once, and refresh dialog copy. Pages without an Overview link are left alone."""
     if 'data-get-verified' not in s:
         if lang == 'sv':
             s2, n = re.subn(r'(<a href="/sv/"[^>]*>Översikt</a>)',
@@ -107,8 +149,13 @@ def ensure_verify_ui(s, lang):
                             lambda m: m.group(1) + '\n    ' + verify_nav_link('en'), s, count=1)
         if n:
             s = s2
-    if 'id="get-verified"' not in s and 'data-get-verified' in s:
-        s = s.replace('</body>', verify_modal(lang) + '</body>', 1)
+    modal = verify_modal(lang)
+    if 'id="get-verified"' in s:
+        s2, n = _MODAL_RE.subn(lambda m: modal, s, count=1)
+        if n:
+            s = s2
+    elif 'data-get-verified' in s:
+        s = s.replace('</body>', modal + '</body>', 1)
     return s
 
 
