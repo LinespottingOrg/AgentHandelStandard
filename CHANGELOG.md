@@ -2,6 +2,12 @@
 
 What changed in each version of the Standard Agent Commerce Protocol (SACP).
 
+## Site note · 2026-12-16
+
+Not a new version number. The living draft stays 1.4.0-draft. Frozen snapshots are not rewritten.
+
+- An upgrade of the advertised draft requires the verification payment for that draft and a passed test of the shop flow. Each later draft requires both again. A payment or a passed test for an older draft does not cover the next draft. The test reads discovery, searches the catalog, and checks that an unsigned goods-return is refused. It does not place an order and does not sign a checkout. Writing a newer version into discovery without both is not an upgrade. See [versioning](https://standardagentcommerceprotocol.org/api/#versioning).
+
 ## Site note · 2026-12-15
 
 Not a new version number. The living draft stays 1.4.0-draft. Frozen snapshots are not rewritten.

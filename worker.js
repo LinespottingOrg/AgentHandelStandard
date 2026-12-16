@@ -188,7 +188,9 @@ function verificationPage(error, certificateId) {
     </form>
     <p>The receipt email goes to the card page. It is not printed on the certificate.</p>
     <h2>How a certificate stays valid</h2>
-    <p>After payment, this site gives the shop a certificate id. The public check is <code>${AUTHORITY}/verify/</code> plus that id. The badge image is served from this site for a valid id only. Paying does not audit the shop API.</p>`
+    <p>After payment, this site gives the shop a certificate id. The public check is <code>${AUTHORITY}/verify/</code> plus that id. The badge image is served from this site for a valid id only. Paying does not audit the shop API and it is not an ISO certification.</p>
+    <h2>Upgrading the advertised draft</h2>
+    <p>A shop keeps the draft it already advertises until it upgrades. An upgrade to the current draft requires this payment for that upgrade and a passed test of the shop flow. Each later draft requires both again. A payment or a passed test for an older draft does not cover the next draft. The test reads discovery, searches the catalog, and checks that an unsigned goods-return is refused. It does not place an order and does not sign a checkout.</p>`
   );
 }
 

@@ -27,6 +27,10 @@ The major version is the last segment of the base path, for example `/wp-json/ag
 - The request header `SACP-Version` (for example `1.3`) is optional. It names the minor version the agent was written for. If the shop cannot serve it, it answers 400 `version_unsupported` and lists `supported_versions`. Without the header the shop serves its latest minor version of that major version. The shop SHOULD send `SACP-Version` in every answer.
 - A deprecated operation MUST carry `Deprecation` (RFC 9745) and, when a removal date is set, `Sunset` (RFC 8594) with a `Link` to the replacement. Once a major version is final, a deprecated operation MUST keep working for at least 12 months after the Sunset date is announced.
 - While SACP is a draft (`-draft`), changes can come in any minor version. Every change is listed in the [changelog](https://standardagentcommerceprotocol.org/changelog/). One change in 1.3.0-draft is deprecated, not removed: a plain number as `max_price` in catalog search. Use a money object.
+- Discovery `version` is the draft the shop advertises. Moving that field from an older draft to the current draft is an upgrade. The shop MUST keep the older version until both of the following are true for the draft it wants to advertise, and it MUST repeat both for every later draft. A payment or a passed test for an older draft does not cover the next draft.
+  - The verification mark has been paid for that upgrade.
+  - A test of the shop flow has passed for that draft. The test reads `/.well-known/sacp.json`, searches the catalog, and checks that an unsigned `POST /returns` is refused with 401 `signature_required`. The test does not place an order and does not sign a checkout.
+- Writing a newer version into discovery without both is not an upgrade. The open draft stays free to read. The payment is not an ISO audit.
 
 ## Authentication and agent identification
 

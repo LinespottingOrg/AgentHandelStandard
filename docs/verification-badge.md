@@ -35,6 +35,15 @@ The page displays:
 - Capabilities (catalog.search, shipping.quote, checkout.handoff, authority.mandate, …)
 - Payment handoff methods supported (Swish, BankID session, checkout URL, Klarna, …)
 
+## Upgrading the advertised draft
+
+Discovery `version` is the draft the shop advertises. Moving it from an older draft to the current draft is an upgrade. The shop keeps the older version until both of these are done for the draft it wants to advertise. Each later draft requires both again. A payment or a passed test for an older draft does not cover the next draft.
+
+- The verification mark is paid for that upgrade.
+- A test of the shop flow has passed. The test reads `/.well-known/sacp.json`, searches the catalog, and checks that an unsigned `POST /returns` is refused with 401 `signature_required`. It does not place an order and does not sign a checkout.
+
+Writing a newer version into discovery without both is not an upgrade. The open draft stays free to read. The payment is not an ISO audit.
+
 ## Where the mark sits
 
 PayPal, Visa, Trustpilot, and Norton put the mark in the page chrome. It stays visible. The click opens the issuer's own page. A window the visitor can drag is a chat widget. Trust marks do not do that.
