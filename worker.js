@@ -16,7 +16,21 @@
  * Certificates live in D1 binding CERTIFICATES. A mark is valid only
  * while that database lists the id. A legacy one-time row has no
  * paid_until and stays valid. A subscription row is valid through paid_until.
+ *
+ * The price, currency, and period live in pricing.mjs.
  */
+import {
+  PAYPAL_INTERVAL_UNIT,
+  PRICE_AMOUNT,
+  PRICE_CENTS,
+  PRICE_CURRENCY,
+  PRICE_CURRENCY_LOWER,
+  PRICE_EN,
+  PRICE_PERIOD,
+  PRICE_SV,
+  PRICE_VALUE,
+} from "./pricing.mjs";
+
 const SPEC_DISCOVERY = {
   protocol: "sacp",
   version: "1.4.0-draft",
@@ -183,9 +197,8 @@ ${headExtra}</head>
   });
 }
 
-// Price copy while VAT_ENABLED is off. The VAT phrase is appended only when the flag is on.
-const PRICE_EN = "10 USD per domain per year";
-const PRICE_SV = "10 USD per domän och år";
+// Price copy while VAT_ENABLED is off. The phrases come from pricing.mjs.
+// The VAT phrase is appended only when the flag is on.
 
 // Keep these sentences identical to VISIBILITY_EN and VISIBILITY_SV in tools/sitelib.py.
 const VISIBILITY_EN = {
@@ -269,7 +282,7 @@ async function verificationPage(env, url, error, certificateId) {
     <h1>Verifieringsmärke</h1>
     <p class="lede">${lede}</p>
     <p class="seal-preview"><img src="/seal.svg" width="240" height="240" alt="${alt}"></p>
-    <p>Det är inte en ISO-certifiering. Det öppna utkastet är fritt att läsa. Insticksprogrammen är slutna. Varje insticksprogram kostar 5 USD på sidan för insticksprogram. Det här märket är ett separat betalt certifikat.</p>
+    <p>Det är inte en ISO-certifiering. Det öppna utkastet är fritt att läsa. Insticksprogrammen är slutna. Varje insticksprogram kostar ${esc(PRICE_SV)} på sidan för insticksprogram. Det här märket är ett separat betalt certifikat.</p>
     ${notice}
     ${existing}
     <form class="buy" method="post" action="/api/verification/checkout">
@@ -290,7 +303,7 @@ async function verificationPage(env, url, error, certificateId) {
     <h1>Verification mark</h1>
     <p class="lede">${lede}</p>
     <p class="seal-preview"><img src="/seal.svg" width="240" height="240" alt="${alt}"></p>
-    <p>It is not an ISO certification. The open standard stays free to read. The plugins stay closed. Each plugin costs 5 USD on the plugins page. This mark is a separate paid certificate.</p>
+    <p>It is not an ISO certification. The open draft stays free to read. The plugins stay closed. Each plugin costs ${esc(PRICE_EN)} on the plugins page. This mark is a separate paid certificate.</p>
     ${notice}
     ${existing}
     <form class="buy" method="post" action="/api/verification/checkout">
@@ -403,7 +416,7 @@ function priceSentence(record) {
   const currency = record && record.currency ? String(record.currency).toUpperCase() : "";
   if (!money || !/^[A-Z]{3}$/.test(currency)) return "Price paid: see your Stripe receipt";
   if (isSubscriptionRecord(record)) {
-    return "Price paid: " + money.decimal + " " + currency + " per year (including any VAT)";
+    return "Price paid: " + money.decimal + " " + currency + " per " + PRICE_PERIOD;
   }
   return "Price paid: " + money.decimal + " " + currency + " (one-time)";
 }
@@ -851,8 +864,8 @@ function paypalSettings(env, mode) {
 }
 
 // A var overrides the D1 row. The admin endpoint writes the row, so sandbox
-// checkout can use a new plan id without a redeploy. PAYPAL_MODE stays off
-// until it is changed; this function does not turn live on.
+// checkout can use a new plan id without a redeploy. PAYPAL_MODE selects
+// sandbox or live. This function does not change the mode.
 async function readStoredPlanId(env, mode) {
   if (!env || !env.CERTIFICATES || (mode !== "sandbox" && mode !== "live")) return "";
   try {
@@ -922,15 +935,15 @@ async function paypalCall(cfg, path, body, token) {
   return { status: response.status, json };
 }
 
-function paypalPlanIsYearlyTen(plan) {
+function paypalPlanMatchesPrice(plan) {
   const cycles = plan && Array.isArray(plan.billing_cycles) ? plan.billing_cycles : [];
   const tax = plan && plan.taxes && Number(plan.taxes.percentage);
   if (tax) return false;
   return cycles.some((cycle) => {
     const freq = cycle && cycle.frequency;
     const price = cycle && cycle.pricing_scheme && cycle.pricing_scheme.fixed_price;
-    return freq && freq.interval_unit === "YEAR" && Number(freq.interval_count) === 1
-      && price && price.currency_code === "USD" && Number(price.value) === 10;
+    return freq && freq.interval_unit === PAYPAL_INTERVAL_UNIT && Number(freq.interval_count) === 1
+      && price && price.currency_code === PRICE_CURRENCY && Number(price.value) === PRICE_AMOUNT;
   });
 }
 
@@ -971,7 +984,7 @@ async function ensurePaypalPlan(env, mode) {
   for (const item of plans) {
     if (!item || item.status !== "ACTIVE" || !item.id) continue;
     const full = await paypalCall(cfg, "/v1/billing/plans/" + encodeURIComponent(item.id), null, token);
-    if (full.json && paypalPlanIsYearlyTen(full.json)) {
+    if (full.json && paypalPlanMatchesPrice(full.json)) {
       const stored = await rememberPaypalPlan(env, mode, full.json.id);
       console.log(JSON.stringify({ event: "paypal_plan", mode, plan_id: full.json.id, created: false }));
       return { plan_id: full.json.id, created: false, stored };
@@ -980,15 +993,15 @@ async function ensurePaypalPlan(env, mode) {
   const created = await paypalCall(cfg, "/v1/billing/plans", {
     product_id: productId,
     name: "SACP Verification Mark yearly",
-    description: "10 USD per domain per year",
+    description: PRICE_EN,
     status: "ACTIVE",
     billing_cycles: [
       {
-        frequency: { interval_unit: "YEAR", interval_count: 1 },
+        frequency: { interval_unit: PAYPAL_INTERVAL_UNIT, interval_count: 1 },
         tenure_type: "REGULAR",
         sequence: 1,
         total_cycles: 0,
-        pricing_scheme: { fixed_price: { value: "10.00", currency_code: "USD" } },
+        pricing_scheme: { fixed_price: { value: PRICE_VALUE, currency_code: PRICE_CURRENCY } },
       },
     ],
     payment_preferences: {
@@ -1001,7 +1014,7 @@ async function ensurePaypalPlan(env, mode) {
   if (!planId) return { error: "paypal_plan_failed", status: created.status };
   // Create often omits billing_cycles. Read the plan back and validate that body before storing it.
   const full = await paypalCall(cfg, "/v1/billing/plans/" + encodeURIComponent(planId), null, token);
-  if (!full.json || !paypalPlanIsYearlyTen(full.json)) return { error: "paypal_plan_failed", status: full.status };
+  if (!full.json || !paypalPlanMatchesPrice(full.json)) return { error: "paypal_plan_failed", status: full.status };
   const stored = await rememberPaypalPlan(env, mode, planId);
   console.log(JSON.stringify({ event: "paypal_plan", mode, plan_id: planId, created: true }));
   return { plan_id: planId, created: true, stored };
@@ -1141,8 +1154,8 @@ async function issueFromPaypal(env, subscription, intent, mode) {
   const paidUntil = paypalPaidUntil(subscription);
   if (!paidUntil) return null;
   const money = paypalMoney(subscription.billing_info && subscription.billing_info.last_payment && subscription.billing_info.last_payment.amount);
-  const amount = money.amount != null ? money.amount : 1000;
-  const currency = money.currency || "usd";
+  const amount = money.amount != null ? money.amount : PRICE_CENTS;
+  const currency = money.currency || PRICE_CURRENCY_LOWER;
   const id = newCertificateId();
   const testFlag = cfg.mode === "sandbox" ? 1 : 0;
   const inserted = await insertCertificate(env.CERTIFICATES, {
@@ -1476,9 +1489,9 @@ async function handleVerification(request, env, url) {
     const fields = new URLSearchParams();
     fields.set("mode", "subscription");
     fields.set("line_items[0][quantity]", "1");
-    fields.set("line_items[0][price_data][currency]", "usd");
-    fields.set("line_items[0][price_data][unit_amount]", "1000");
-    fields.set("line_items[0][price_data][recurring][interval]", "year");
+    fields.set("line_items[0][price_data][currency]", PRICE_CURRENCY_LOWER);
+    fields.set("line_items[0][price_data][unit_amount]", String(PRICE_CENTS));
+    fields.set("line_items[0][price_data][recurring][interval]", PRICE_PERIOD);
     fields.set("line_items[0][price_data][product_data][name]", "SACP Verification Mark");
     fields.set("line_items[0][price_data][product_data][description]", "Certificate issued only by standardagentcommerceprotocol.org");
     fields.set("line_items[0][price_data][tax_behavior]", "exclusive");
@@ -1664,53 +1677,53 @@ async function handleVerification(request, env, url) {
 const PLUGIN_FILES = {
   wordpress: {
     name: "AgentHandel WordPress plugin",
-    key: "wordpress/1.0.0.zip",
-    download: "agenthandel-wordpress-1.0.0.zip",
+    key: "wordpress/1.4.1.zip",
+    download: "agenthandel-wordpress-1.4.1.zip",
   },
   shopify: {
     name: "AgentHandel Shopify plugin",
-    key: "shopify/1.0.0.zip",
-    download: "agenthandel-shopify-1.0.0.zip",
+    key: "shopify/1.4.0.zip",
+    download: "agenthandel-shopify-1.4.0.zip",
   },
   wix: {
     name: "AgentHandel Wix plugin",
-    key: "wix/1.0.0.zip",
-    download: "agenthandel-wix-1.0.0.zip",
+    key: "wix/1.4.0.zip",
+    download: "agenthandel-wix-1.4.0.zip",
   },
   squarespace: {
     name: "AgentHandel Squarespace plugin",
-    key: "squarespace/1.0.0.zip",
-    download: "agenthandel-squarespace-1.0.0.zip",
+    key: "squarespace/1.4.0.zip",
+    download: "agenthandel-squarespace-1.4.0.zip",
   },
   prestashop: {
     name: "AgentHandel PrestaShop plugin",
-    key: "prestashop/1.0.0.zip",
-    download: "agenthandel-prestashop-1.0.0.zip",
+    key: "prestashop/1.4.0.zip",
+    download: "agenthandel-prestashop-1.4.0.zip",
   },
   bitrix: {
     name: "AgentHandel 1C-Bitrix plugin",
-    key: "bitrix/1.0.0.zip",
-    download: "agenthandel-bitrix-1.0.0.zip",
+    key: "bitrix/1.4.0.zip",
+    download: "agenthandel-bitrix-1.4.0.zip",
   },
   magento: {
     name: "AgentHandel Magento plugin",
-    key: "magento/1.0.0.zip",
-    download: "agenthandel-magento-1.0.0.zip",
+    key: "magento/1.4.0.zip",
+    download: "agenthandel-magento-1.4.0.zip",
   },
   opencart: {
     name: "AgentHandel OpenCart plugin",
-    key: "opencart/1.0.0.zip",
-    download: "agenthandel-opencart-1.0.0.zip",
+    key: "opencart/1.4.0.zip",
+    download: "agenthandel-opencart-1.4.0.zip",
   },
   tiendanube: {
     name: "AgentHandel Tiendanube plugin",
-    key: "tiendanube/1.0.0.zip",
-    download: "agenthandel-tiendanube-1.0.0.zip",
+    key: "tiendanube/1.4.0.zip",
+    download: "agenthandel-tiendanube-1.4.0.zip",
   },
   bigcommerce: {
     name: "AgentHandel BigCommerce plugin",
-    key: "bigcommerce/1.0.0.zip",
-    download: "agenthandel-bigcommerce-1.0.0.zip",
+    key: "bigcommerce/1.4.0.zip",
+    download: "agenthandel-bigcommerce-1.4.0.zip",
   },
 };
 
@@ -1774,8 +1787,8 @@ async function handlePlugins(request, env, url) {
     const fields = new URLSearchParams();
     fields.set("mode", "payment");
     fields.set("line_items[0][quantity]", "1");
-    fields.set("line_items[0][price_data][currency]", "usd");
-    fields.set("line_items[0][price_data][unit_amount]", "500");
+    fields.set("line_items[0][price_data][currency]", PRICE_CURRENCY_LOWER);
+    fields.set("line_items[0][price_data][unit_amount]", String(PRICE_CENTS));
     fields.set("line_items[0][price_data][product_data][name]", product.name);
     fields.set("line_items[0][price_data][product_data][description]", "Closed plugin sold only by agenthandelstandard.se");
     fields.set("metadata[kind]", "plugin");
@@ -1804,14 +1817,14 @@ async function handlePlugins(request, env, url) {
     const fileUrl = "/download/" + order.id + "/" + order.file.download;
     return page(
       order.file.name,
-      order.file.name + " costs 5 USD and is sold only on this site.",
+      order.file.name + " costs " + PRICE_EN + " and is sold only on this site.",
       `<p class="kicker">Paid</p>
       <h1>${esc(order.file.name)}</h1>
       <p class="lede">This order is valid. The download is issued only on this site.</p>
       <ul class="clean">
         <li>Order: <code>${esc(order.id)}</code></li>
         <li>Issued: ${esc(order.issued)}</li>
-        <li>Price paid: 5 USD</li>
+        <li>Price paid: ${esc(PRICE_EN)}</li>
       </ul>
       <p><a href="${esc(fileUrl)}">Download ${esc(order.file.download)}</a></p>
       <p>The file is closed software. The open standard stays free to read. Keep this link. It is the download.</p>`,
@@ -1944,8 +1957,8 @@ async function handleShop(request, env, url) {
       const slug = sku.replace(/^plugin-/, "");
       const product = pluginProduct(slug);
       if (!product || !sku.startsWith("plugin-")) return shopJson({ error: "unknown_sku" }, 400);
-      fields.set("line_items[0][price_data][currency]", "usd");
-      fields.set("line_items[0][price_data][unit_amount]", "500");
+      fields.set("line_items[0][price_data][currency]", PRICE_CURRENCY_LOWER);
+      fields.set("line_items[0][price_data][unit_amount]", String(PRICE_CENTS));
       fields.set("line_items[0][price_data][product_data][name]", product.name);
       fields.set("metadata[kind]", "plugin");
       fields.set("metadata[product]", slug);

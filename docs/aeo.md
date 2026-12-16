@@ -55,7 +55,7 @@ The OpenAPI document defines request and response schemas from 1.3.0-draft. The 
 
 ## Plugins
 
-The ten shop plugins are closed software. Each one costs 5 USD and is sold only on this site. This site does not publish the source. A download is issued only after payment. They return a checkout URL. They do not create an order and they do not charge a card.
+The ten shop plugins are closed software. Each one costs 10 USD per domain per year and is sold only on this site. This site does not publish the source. A download is issued only after payment. They return a checkout URL. They do not create an order and they do not charge a card.
 
 ## Questions
 
@@ -85,7 +85,7 @@ Yes, from 1.3.0-draft. The OpenAPI document defines request and response schemas
 
 ### Are the plugins part of this public draft?
 
-No. The ten shop plugins are closed software. Each one costs 5 USD and is sold only on this site. This site does not publish the source. A download is issued only after payment.
+No. The ten shop plugins are closed software. Each one costs 10 USD per domain per year and is sold only on this site. This site does not publish the source. A download is issued only after payment.
 
 ### Which shop platforms need this standard?
 
@@ -93,7 +93,7 @@ WooCommerce (PHP), custom storefronts (the site's own language), Shopify (Liquid
 
 ### What is open on this site?
 
-The draft pages, /llms.txt, /robots.txt, the OpenAPI document, the JSON Schemas, and the discovery example are open. The draft is Apache-2.0. The plugins are closed and cost 5 USD each on this site.
+The draft pages, /llms.txt, /robots.txt, the OpenAPI document, the JSON Schemas, and the discovery example are open. The draft is Apache-2.0. The plugins are closed and cost 10 USD per domain per year on this site.
 
 ### What does the Verification Mark cost?
 

@@ -164,4 +164,4 @@ Draft 1.3.0 already separates a signature from authority, keeps a human in the l
 The live draft defines one goods-return request, `POST /returns`. It asks for goods to come back against a checkout. The shop assigns the return id. A person completes it with the merchant. The call does not move money, does not change the checkout, and does not decide a statutory right of withdrawal. A money refund is the dispute resource (`payments.disputes`). One refund per capture and a refund share of one capture remain outside this draft. This is not a new part name.
 
 ## Reference Implementation
-The ten shop plugins are closed software. Each one costs 5 USD and is sold only on this site. They are not in this public repository. They do not create an order and they do not charge a card.
+The ten shop plugins are closed software. Each one costs 10 USD per domain per year and is sold only on this site. They are not in this public repository. They do not create an order and they do not charge a card.
