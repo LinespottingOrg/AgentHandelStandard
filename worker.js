@@ -817,27 +817,45 @@ async function maybeEmailCertificate(env, note) {
   }
 }
 
-function paypalConfig(env) {
+function paypalModeFlag(env) {
   const mode = String((env && env.PAYPAL_MODE) || "off").trim().toLowerCase();
+  return mode === "sandbox" || mode === "live" ? mode : "off";
+}
+
+// Sandbox and live are separate vars on the same Worker. A sandbox-specific
+// value wins for sandbox; otherwise the unsuffixed var is used. Secrets are
+// PAYPAL_SANDBOX_CLIENT_SECRET and PAYPAL_CLIENT_SECRET. They are never logged.
+function paypalValue(env, mode, suffix) {
+  const specific = mode === "sandbox" ? env && env["PAYPAL_SANDBOX_" + suffix] : "";
+  const value = String(specific || (env && env["PAYPAL_" + suffix]) || "").trim();
+  return value;
+}
+
+function paypalSettings(env, mode) {
   if (mode !== "sandbox" && mode !== "live") return null;
-  const clientId = String((env && env.PAYPAL_CLIENT_ID) || "").trim();
-  const secret = String((env && env.PAYPAL_CLIENT_SECRET) || "").trim();
-  const planId = String((env && env.PAYPAL_PLAN_ID) || "").trim();
-  const webhookId = String((env && env.PAYPAL_WEBHOOK_ID) || "").trim();
-  const payee = String((env && env.PAYPAL_PAYEE_EMAIL) || "").trim();
-  if (!clientId || !secret || !planId || !webhookId || !payee) return null;
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payee)) return null;
-  if (clientId.length > 200 || secret.length > 200 || planId.length > 80 || webhookId.length > 80) return null;
+  const clientId = paypalValue(env, mode, "CLIENT_ID");
+  const secret = paypalValue(env, mode, "CLIENT_SECRET");
+  const planId = paypalValue(env, mode, "PLAN_ID");
+  const webhookId = paypalValue(env, mode, "WEBHOOK_ID");
+  if (!clientId || !secret || !webhookId) return null;
+  if (clientId.length > 256 || secret.length > 256 || planId.length > 80 || webhookId.length > 40) return null;
   return {
     mode,
     clientId,
     secret,
     planId,
     webhookId,
-    payee,
     base: mode === "live" ? "https://api-m.paypal.com" : "https://api-m.sandbox.paypal.com",
     webHost: mode === "live" ? "www.paypal.com" : "www.sandbox.paypal.com",
   };
+}
+
+// Checkout follows PAYPAL_MODE and needs a plan id. Missing settings fail closed.
+function paypalConfig(env) {
+  const mode = paypalModeFlag(env);
+  const cfg = paypalSettings(env, mode);
+  if (!cfg || !cfg.planId) return null;
+  return cfg;
 }
 
 function paypalSubscriptionId(value) {
@@ -950,9 +968,9 @@ async function loadIntent(env, id) {
   ).bind(id).first();
 }
 
-async function issueFromPaypal(env, subscription, intent) {
-  const cfg = paypalConfig(env);
-  if (!cfg || !env.CERTIFICATES || !subscription) return null;
+async function issueFromPaypal(env, subscription, intent, mode) {
+  const cfg = paypalSettings(env, mode || paypalModeFlag(env));
+  if (!cfg || !cfg.planId || !env.CERTIFICATES || !subscription) return null;
   const subId = paypalSubscriptionId(subscription.id);
   if (!subId || subscription.status !== "ACTIVE" || subscription.plan_id !== cfg.planId) return null;
   const name = shopName(intent && intent.shop_name);
@@ -1139,12 +1157,12 @@ async function dispatchStripeEvent(env, event) {
   }
 }
 
-async function dispatchPaypalEvent(env, event) {
+async function dispatchPaypalEvent(env, event, mode) {
   const type = event && event.event_type;
   const resource = event && event.resource;
   if (type === "BILLING.SUBSCRIPTION.ACTIVATED") {
     const intent = await loadIntent(env, resource && resource.custom_id);
-    await issueFromPaypal(env, resource, intent);
+    await issueFromPaypal(env, resource, intent, mode);
     return;
   }
   if (type === "PAYMENT.SALE.COMPLETED") {
@@ -1249,7 +1267,7 @@ async function handleVerification(request, env, url) {
           locale: sv ? "sv-SE" : "en-US",
           shipping_preference: "NO_SHIPPING",
           user_action: "SUBSCRIBE_NOW",
-          return_url: AUTHORITY + "/verify/paypal/return",
+          return_url: AUTHORITY + "/verify/paypal/return" + (cfg.mode === "sandbox" ? "?env=sandbox" : ""),
           cancel_url: (sv ? "https://agenthandelstandard.se" : AUTHORITY) + "/verification/",
         },
       };
@@ -1297,16 +1315,17 @@ async function handleVerification(request, env, url) {
     return Response.redirect(session.url, 303);
   }
   if (path === "/verify/paypal/return") {
-    const cfg = paypalConfig(env);
+    const mode = url.searchParams.get("env") === "sandbox" ? "sandbox" : paypalModeFlag(env);
+    const cfg = paypalSettings(env, mode);
     const subId = paypalSubscriptionId(url.searchParams.get("subscription_id"));
-    if (!cfg) return verificationPage(env, url, sv ? "PayPal är inte tillgängligt." : "PayPal is not available.");
+    if (!cfg || !cfg.planId) return verificationPage(env, url, sv ? "PayPal är inte tillgängligt." : "PayPal is not available.");
     if (!subId) return verificationPage(env, url, sv ? "Den här returen saknade en PayPal-prenumeration." : "This return did not include a PayPal subscription.");
     const token = await paypalToken(cfg);
     const subscription = token && await paypalJson(cfg, "/v1/billing/subscriptions/" + encodeURIComponent(subId), null, token);
     const intent = await loadIntent(env, subscription && subscription.custom_id);
     let id = null;
     try {
-      id = await issueFromPaypal(env, subscription, intent);
+      id = await issueFromPaypal(env, subscription, intent, mode);
     } catch (err) {
       console.log(JSON.stringify({ event: "paypal_return_error", message: String((err && err.message) || err) }));
       return verificationPage(env, url, sv ? "PayPal-betalningen är inte klar. Inget utfärdades." : "PayPal payment is not complete. Nothing was issued.");
@@ -1348,7 +1367,14 @@ async function handleVerification(request, env, url) {
     return withEventClaim(env, "stripe", eventId, event.type, () => dispatchStripeEvent(env, event));
   }
   if (path === "/api/paypal/webhook" && request.method === "POST") {
-    const cfg = paypalConfig(env);
+    // The sandbox webhook is registered with ?env=sandbox. Live has no query and
+    // stays closed until PAYPAL_MODE is live. CHECKOUT.ORDER.APPROVED and
+    // PAYMENT.CAPTURE.COMPLETED are accepted and do not change a certificate.
+    const mode = url.searchParams.get("env") === "sandbox" ? "sandbox" : "live";
+    if (mode === "live" && paypalModeFlag(env) !== "live") {
+      return new Response("PayPal is not available.", { status: 404 });
+    }
+    const cfg = paypalSettings(env, mode);
     if (!cfg) return new Response("PayPal is not available.", { status: 404 });
     const payload = await request.text();
     let event;
@@ -1379,7 +1405,7 @@ async function handleVerification(request, env, url) {
       return new Response("invalid signature", { status: 400 });
     }
     const eventId = storedEventId(event.id);
-    return withEventClaim(env, "paypal", eventId, event.event_type, () => dispatchPaypalEvent(env, event));
+    return withEventClaim(env, "paypal", eventId, event.event_type, () => dispatchPaypalEvent(env, event, mode));
   }
 
   const verifyMatch = path.match(/^\/(?:api\/)?verify\/(AH-[0-9a-f]{16})$/);

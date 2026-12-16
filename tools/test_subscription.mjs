@@ -313,6 +313,8 @@ function paypalFetch(mode, db) {
       const body = JSON.parse(hit.body);
       assert.equal(body.plan_id, "P-PLAN-FROM-ENV");
       assert.equal(body.application_context.user_action, "SUBSCRIBE_NOW");
+      const returnUrl = CANON + "/verify/paypal/return" + (mode === "sandbox" ? "?env=sandbox" : "");
+      assert.equal(body.application_context.return_url, returnUrl);
       assert.equal(Object.prototype.hasOwnProperty.call(body, "plan"), false);
       return jsonResponse({
         id: "I-SUBSCRIPTION1",
@@ -343,7 +345,9 @@ function paypalFetch(mode, db) {
 }
 
 async function postPaypalWebhook(env, event) {
-  return worker.fetch(new Request(CANON + "/api/paypal/webhook", {
+  const live = String(env.PAYPAL_MODE || "") === "live";
+  const path = live ? "/api/paypal/webhook" : "/api/paypal/webhook?env=sandbox";
+  return worker.fetch(new Request(CANON + path, {
     method: "POST",
     headers: PAYPAL_HEADERS,
     body: JSON.stringify(event),
@@ -1234,7 +1238,7 @@ await check("PayPal live uses the live host and a bad signature is refused", asy
     throw new Error("unexpected paypal url " + hit.url);
   });
   try {
-    const response = await worker.fetch(new Request(CANON + "/api/paypal/webhook", {
+    const response = await worker.fetch(new Request(CANON + "/api/paypal/webhook?env=sandbox", {
       method: "POST",
       headers: PAYPAL_HEADERS,
       body: JSON.stringify({ id: "WH-BAD", event_type: "BILLING.SUBSCRIPTION.SUSPENDED", resource: { id: "I-SUBSCRIPTION1" } }),
@@ -1325,6 +1329,72 @@ await check("an optional email is sent when an email API is configured", async (
     assert.ok(stripe.calls.some((hit) => hit.url === "https://email.example/send"));
   } finally {
     stripe.restore();
+  }
+});
+
+await check("?env=sandbox selects sandbox credentials and live stays off", async () => {
+  const db = memoryDb([]);
+  const env = {
+    ...envFor(db),
+    PAYPAL_MODE: "off",
+    PAYPAL_CLIENT_ID: "live-client-id",
+    PAYPAL_CLIENT_SECRET: "live-secret-placeholder",
+    PAYPAL_PLAN_ID: "P-LIVEPLAN",
+    PAYPAL_WEBHOOK_ID: "LIVEHOOK",
+    PAYPAL_SANDBOX_CLIENT_ID: "sandbox-client-id",
+    PAYPAL_SANDBOX_CLIENT_SECRET: "sandbox-secret-placeholder",
+    PAYPAL_SANDBOX_PLAN_ID: "P-SANDPLAN",
+    PAYPAL_SANDBOX_WEBHOOK_ID: "SANDHOOK",
+  };
+  const page = await worker.fetch(new Request(CANON + "/verification/"), env);
+  assert.doesNotMatch(await page.text(), /Pay with PayPal/);
+  const blocked = await worker.fetch(new Request(CANON + "/api/paypal/webhook", {
+    method: "POST",
+    headers: PAYPAL_HEADERS,
+    body: JSON.stringify({ id: "WH-LIVE", event_type: "PAYMENT.CAPTURE.COMPLETED", resource: {} }),
+  }), env);
+  assert.equal(blocked.status, 404);
+  const paypal = installFetch((hit) => {
+    assert.match(hit.url, /^https:\/\/api-m\.sandbox\.paypal\.com\//);
+    if (hit.url.endsWith("/v1/oauth2/token")) return jsonResponse({ access_token: "paypal-token" });
+    if (hit.url.endsWith("/v1/notifications/verify-webhook-signature")) {
+      assert.equal(JSON.parse(hit.body).webhook_id, "SANDHOOK");
+      return jsonResponse({ verification_status: "SUCCESS" });
+    }
+    throw new Error("unexpected paypal url " + hit.url);
+  });
+  try {
+    const response = await worker.fetch(new Request(CANON + "/api/paypal/webhook?env=sandbox", {
+      method: "POST",
+      headers: PAYPAL_HEADERS,
+      body: JSON.stringify({ id: "WH-SAND", event_type: "CHECKOUT.ORDER.APPROVED", resource: {} }),
+    }), env);
+    assert.equal(response.status, 200);
+    assert.equal(db.rows.length, 0);
+  } finally {
+    paypal.restore();
+  }
+  env.PAYPAL_MODE = "sandbox";
+  const create = installFetch((hit) => {
+    if (hit.url.endsWith("/v1/oauth2/token")) return jsonResponse({ access_token: "paypal-token" });
+    if (hit.url.endsWith("/v1/billing/subscriptions")) {
+      assert.equal(JSON.parse(hit.body).plan_id, "P-SANDPLAN");
+      return jsonResponse({
+        id: "I-SUBSCRIPTION1",
+        links: [{ rel: "approve", href: "https://www.sandbox.paypal.com/webapps/billing/subscriptions?ba_token=BA-1" }],
+      });
+    }
+    throw new Error("unexpected paypal url " + hit.url);
+  });
+  try {
+    const started = await postForm(env, "/api/verification/paypal/checkout", {
+      shop_name: "Sandbox Shop",
+      shop_url: "https://sandbox.example",
+      email: "sand@example.com",
+    });
+    assert.equal(started.status, 303);
+  } finally {
+    create.restore();
   }
 });
 

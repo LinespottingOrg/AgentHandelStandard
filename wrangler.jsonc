@@ -24,6 +24,17 @@
       "database_id": "cb706b68-91a4-4503-96d7-3821bb88721b"
     }
   ],
+  // PayPal client ids and webhook ids are public vars. Live checkout stays off
+  // until PAYPAL_MODE is changed to "live". Secrets are not in this file:
+  // PAYPAL_CLIENT_SECRET (live) and PAYPAL_SANDBOX_CLIENT_SECRET (sandbox).
+  // Plan ids are set after tools/paypal_plan.mjs: PAYPAL_PLAN_ID and PAYPAL_SANDBOX_PLAN_ID.
+  "vars": {
+    "PAYPAL_MODE": "off",
+    "PAYPAL_CLIENT_ID": "BAAiVSvr8doDQTZkzFBf4X_KAu_RbenQMxGrE0eRTfLg0Gw67AD_31Dw_nE-lInpOc7V5RqiINsVRA8qho",
+    "PAYPAL_WEBHOOK_ID": "5G7433064C089141T",
+    "PAYPAL_SANDBOX_CLIENT_ID": "BAALHw_3JigbZxH_oC4OlGW-Fv2whfICSzG4Xguf7HzjJ9R5alpb68Q7PrFMWsqwlzok6AhrTlB9t7n8e0",
+    "PAYPAL_SANDBOX_WEBHOOK_ID": "0CG615683L226861B"
+  },
   "routes": [
     { "pattern": "sacp.linespotting.com", "custom_domain": true },
     { "pattern": "agenthandelstandard.se", "custom_domain": true },
