@@ -140,6 +140,7 @@ def build_nav():
             s = ensure_verify_ui(s, 'sv' if sv else 'en')
             s = ensure_visible_badge(s, 'sv' if sv else 'en')
             s = use_verification_mark(s)
+            s = use_original_mark(s)
         if s != o:
             wr(f, s)
 

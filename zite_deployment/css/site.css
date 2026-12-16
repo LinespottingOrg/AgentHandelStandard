@@ -394,7 +394,7 @@ table.versions td { vertical-align: top; }
   line-height: 1;
   cursor: pointer;
 }
-.verify-seal { display: block; width: 96px; height: 96px; margin: 0.2rem auto 0.6rem; }
+.verify-seal { display: block; width: 200px; height: 200px; margin: 0.2rem auto 0.6rem; }
 .verify-badge picture,
 .verify-modal-panel picture,
 .seal-preview picture { display: contents; }

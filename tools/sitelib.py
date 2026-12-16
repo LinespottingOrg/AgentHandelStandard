@@ -127,7 +127,7 @@ def verify_modal(lang):
     VAT is off. The price sentence has no VAT. The steps say what to type and which button to use.
     The visibility line and link stay.
     """
-    seal = mark_img('96', 256, 'verify-seal')
+    seal = original_mark('200', 'verify-seal')
     if lang == 'sv':
         title, close = 'Bli verifierad', 'Stäng'
         body = ('Verifieringsmärket kostar %s. '
@@ -203,6 +203,26 @@ def ensure_verify_ui(s, lang):
     return s
 
 
+def use_original_mark(s):
+    """Header, footer, and dialog show the mark from images/, not the versioned seal."""
+    s = re.sub(
+        r'(<a class="verify-badge" href="/verification/">)<picture>.*?</picture>',
+        lambda m: m.group(1) + original_mark('64'),
+        s, count=1, flags=re.S)
+    s = re.sub(
+        r'(<a class="verify-badge verify-badge-footer" href="/verification/">)<picture>.*?</picture>',
+        lambda m: m.group(1) + original_mark('96'),
+        s, count=1, flags=re.S)
+    return s
+
+
+def original_mark(width, css=''):
+    """The mark David added. It is not the later versioned seal."""
+    cls = (' class="%s"' % css) if css else ''
+    return ('<img%s src="/assets/mark/ai-agent-approved.svg" width="%s" height="%s" alt="%s">'
+            % (cls, width, width, esc('AI Agent Approved')))
+
+
 def mark_img(width, src_px, css=''):
     """PNG fallback plus a WebP source. width is the displayed size in CSS pixels."""
     png = '/assets/mark/sacp-verification-mark-%d.png' % int(src_px)
@@ -234,8 +254,8 @@ def verify_badge(lang, footer=False):
     """Visible seal. Click goes to the verification page. It is not a dialog and not draggable."""
     del lang
     cls = 'verify-badge verify-badge-footer' if footer else 'verify-badge'
-    size, src = ('96', 256) if footer else ('64', 128)
-    return '<a class="%s" href="%s">%s</a>' % (cls, VERIFY_HREF, mark_img(size, src))
+    size = '96' if footer else '64'
+    return '<a class="%s" href="%s">%s</a>' % (cls, VERIFY_HREF, original_mark(size))
 
 
 def is_frozen_snapshot(path):
