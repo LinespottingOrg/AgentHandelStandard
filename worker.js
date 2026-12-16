@@ -118,6 +118,28 @@ function page(title, description, main, path = "/verification/", label = "Verifi
     : "Verification helps AI assistants and search engines check that a certificate belongs to your domain.";
   const visibilityHref = sv ? "/verification/#synlighet" : "/verification/#visibility";
   const visibilityLabel = sv ? "Bättre synlighet i AI-svar och sök" : "Better visibility in AI answers and search";
+  const paypalOn = options.paypalOn === true;
+  const lead = sv
+    ? "Fyra steg. Du fyller i formuläret på den här webbplatsen och godkänner sedan betalningen."
+    : "Four steps. You fill in the form on this site, then you approve the payment.";
+  const steps = sv
+    ? [
+        ["Öppna formuläret.", "Tryck på Gå till formuläret. Formuläret finns på den här webbplatsen."],
+        ["Namnge butiken.", "Skriv butikens namn och butikens adress. Adressen måste börja med https://. E-post för kvitto är valfri och skrivs inte ut på certifikatet."],
+        ["Betala.", paypalOn
+          ? "Tryck på Betala med PayPal. Det är den första knappen. Du godkänner betalningen på nästa sida. Ingenting dras förrän du godkänner den. Knappen under den betalar med kort."
+          : "Tryck på betalknappen. Du godkänner betalningen på nästa sida. Ingenting dras förrän du godkänner den."],
+        ["Spara id:t.", "Webbplatsen visar ett certifikat-id. Kontrollen är den här webbplatsen, sedan /verify/, sedan det id:t. Märket gäller bara så länge den här webbplatsen listar det id:t. En kopierad bild är inte ett certifikat."],
+      ]
+    : [
+        ["Open the form.", "Press Continue to the form. The form is on this site."],
+        ["Name the shop.", "Type the shop name and the shop address. The address must start with https://. A receipt email is optional and is not printed on the certificate."],
+        ["Pay.", paypalOn
+          ? "Press Pay with PayPal. That is the first button. You approve the payment on the next page. Nothing is charged until you approve it. The button under it pays by card."
+          : "Press the payment button. You approve the payment on the next page. Nothing is charged until you approve it."],
+        ["Save the id.", "This site shows a certificate id. The check is this site, then /verify/, then that id. The mark is valid only while this site lists that id. A copied image is not a certificate."],
+      ];
+  const stepHtml = steps.map(([title, detail]) => `<li><strong>${esc(title)}</strong> ${esc(detail)}</li>`).join("");
   const html = `<!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -159,12 +181,17 @@ ${headExtra}</head>
 <div id="get-verified" class="verify-modal" role="dialog" aria-modal="true" aria-labelledby="get-verified-title" hidden>
   <div class="verify-modal-panel">
     <button type="button" class="verify-close" data-close aria-label="${sv ? "Stäng" : "Close"}">×</button>
-    <img class="verify-seal" src="/seal.svg" width="160" height="160" alt="${alt}">
+    <img class="verify-seal" src="/seal.svg" width="96" height="96" alt="${alt}">
     <h2 id="get-verified-title">${sv ? "Bli verifierad" : "Get Verified"}</h2>
     <p>${dialogPrice}</p>
+    <p class="verify-lead">${lead}</p>
+    <h3>${sv ? "Det här gör du" : "What you do"}</h3>
+    <ol class="verify-steps">
+      ${stepHtml}
+    </ol>
     <p>${modalLine}</p>
     <p><a href="${visibilityHref}">${visibilityLabel}</a></p>
-    <a class="verify-cta" href="/verification/">${sv ? "Gå till verifieringen" : "Continue to verification"}</a>
+    <a class="verify-cta" href="/verification/">${sv ? "Gå till formuläret" : "Continue to the form"}</a>
   </div>
 </div>
 <script src="/js/get-verified.js"></script>
@@ -314,7 +341,7 @@ async function verificationPage(env, url, error, certificateId) {
     "/verification/",
     sv ? "Verifieringsmärke" : "Verification mark",
     visibilityFaqLd([VISIBILITY_EN, VISIBILITY_SV]),
-    { lang, price }
+    { lang, price, paypalOn }
   );
 }
 

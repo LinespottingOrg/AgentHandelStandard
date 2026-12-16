@@ -100,37 +100,58 @@ def verify_nav_link(lang):
 def verify_modal(lang):
     """Accessible dialog. The seal file shows version x.x, not a fixed draft number.
 
-    VAT is off. The price sentence has no VAT. The next line and the link are the visibility note.
+    VAT is off. The price sentence has no VAT. The steps say what to type and which button to use.
+    The visibility line and link stay.
     """
     if lang == 'sv':
         title, close = 'Bli verifierad', 'Stäng'
         body = ('Verifieringsmärket kostar 10 USD per domän och år. '
                 'SACP är ett öppet utkast. Det är inte en ISO-standard.')
+        lead = 'Fyra steg. Du fyller i formuläret på den här webbplatsen och godkänner sedan betalningen.'
+        heading = 'Det här gör du'
+        steps = (
+            ('Öppna formuläret.', 'Tryck på Gå till formuläret. Formuläret finns på den här webbplatsen.'),
+            ('Namnge butiken.', 'Skriv butikens namn och butikens adress. Adressen måste börja med https://. E-post för kvitto är valfri och skrivs inte ut på certifikatet.'),
+            ('Betala.', 'Tryck på Betala med PayPal. Det är den första knappen. Du godkänner betalningen på nästa sida. Ingenting dras förrän du godkänner den. Knappen under den betalar med kort.'),
+            ('Spara id:t.', 'Webbplatsen visar ett certifikat-id. Kontrollen är den här webbplatsen, sedan /verify/, sedan det id:t. Märket gäller bara så länge den här webbplatsen listar det id:t. En kopierad bild är inte ett certifikat.'),
+        )
         line, link = MODAL_LINE_SV, VISIBILITY_HEADING_SV
         href = VERIFY_HREF + '#synlighet'
-        cta = 'Gå till verifieringen'
+        cta = 'Gå till formuläret'
         alt = 'SACP-verifieringsmärke, version x.x'
     else:
         title, close = 'Get Verified', 'Close'
         body = ('The Verification Mark costs 10 USD per domain per year. '
                 'SACP is an open draft. It is not an ISO standard.')
+        lead = 'Four steps. You fill in the form on this site, then you approve the payment.'
+        heading = 'What you do'
+        steps = (
+            ('Open the form.', 'Press Continue to the form. The form is on this site.'),
+            ('Name the shop.', 'Type the shop name and the shop address. The address must start with https://. A receipt email is optional and is not printed on the certificate.'),
+            ('Pay.', 'Press Pay with PayPal. That is the first button. You approve the payment on the next page. Nothing is charged until you approve it. The button under it pays by card.'),
+            ('Save the id.', 'This site shows a certificate id. The check is this site, then /verify/, then that id. The mark is valid only while this site lists that id. A copied image is not a certificate.'),
+        )
         line, link = MODAL_LINE_EN, VISIBILITY_HEADING_EN
         href = VERIFY_HREF + '#visibility'
-        cta = 'Continue to verification'
+        cta = 'Continue to the form'
         alt = 'SACP Verification Mark, version x.x'
+    items = ''.join('<li><strong>%s</strong> %s</li>' % (esc(title), esc(detail)) for title, detail in steps)
     return '''<div id="get-verified" class="verify-modal" role="dialog" aria-modal="true" aria-labelledby="get-verified-title" hidden>
   <div class="verify-modal-panel">
     <button type="button" class="verify-close" data-close aria-label="%s">×</button>
-    <img class="verify-seal" src="/seal.svg" width="160" height="160" alt="%s">
+    <img class="verify-seal" src="/seal.svg" width="96" height="96" alt="%s">
     <h2 id="get-verified-title">%s</h2>
     <p>%s</p>
+    <p class="verify-lead">%s</p>
+    <h3>%s</h3>
+    <ol class="verify-steps">%s</ol>
     <p>%s</p>
     <p><a href="%s">%s</a></p>
     <a class="verify-cta" href="%s">%s</a>
   </div>
 </div>
 <script src="/js/get-verified.js"></script>
-''' % (esc(close), esc(alt), esc(title), esc(body), esc(line), esc(href), esc(link), VERIFY_HREF, esc(cta))
+''' % (esc(close), esc(alt), esc(title), esc(body), esc(lead), esc(heading), items, esc(line), esc(href), esc(link), VERIFY_HREF, esc(cta))
 
 
 _MODAL_RE = re.compile(
