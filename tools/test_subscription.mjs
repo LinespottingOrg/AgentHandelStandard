@@ -138,13 +138,16 @@ function memoryDb(seed) {
                 return { success: true };
               }
               if (sql.includes("SET status = 'revoked'")) {
+                let changes = 0;
                 for (const row of rows) {
                   if (row.stripe_subscription_id === args[1] || row.provider_subscription_id === args[1]) {
+                    if (sql.includes("status != 'revoked'") && row.status === "revoked") continue;
                     row.status = "revoked";
                     row.subscription_status = args[0];
+                    changes += 1;
                   }
                 }
-                return { success: true };
+                return { success: true, meta: { changes } };
               }
               if (sql.includes("SET paid_until = ?") && sql.includes("provider_payment_id = ?") && sql.includes("WHERE id = ?")) {
                 const row = byId(args[4]);
@@ -207,7 +210,9 @@ function memoryDb(seed) {
               }
               if (sql.includes("subscription_status = 'past_due'")) {
                 const row = bySubscription(args[0]);
-                if (row) row.subscription_status = "past_due";
+                if (row && !(sql.includes("status != 'revoked'") && row.status === "revoked")) {
+                  row.subscription_status = "past_due";
+                }
                 return { success: true };
               }
               if (sql.includes("SET subscription_status = ? WHERE")) {
@@ -603,6 +608,7 @@ await check("checkout opens a yearly subscription and does not charge an active 
     assert.equal(params.get("line_items[0][price_data][product_data][description]"), "Certificate issued only by standardagentcommerceprotocol.org");
     assert.equal(params.get("line_items[0][price_data][tax_behavior]"), "exclusive");
     assert.equal(params.get("allow_promotion_codes"), "true");
+    assert.equal(params.get("payment_method_collection"), "if_required");
     assert.equal(params.get("automatic_tax[enabled]"), "false");
     assert.equal(params.get("billing_address_collection"), null);
     assert.equal(params.get("tax_id_collection[enabled]"), null);
@@ -642,6 +648,7 @@ await check("plugin checkout charges the shared 10 USD price once", async () => 
     assert.equal(params.get("line_items[0][price_data][unit_amount]"), String(PRICE_CENTS));
     assert.equal(params.get("metadata[kind]"), "plugin");
     assert.equal(params.get("line_items[0][price_data][recurring][interval]"), null);
+    assert.equal(params.get("payment_method_collection"), null);
     assert.equal(params.get("automatic_tax[enabled]"), null);
   } finally {
     stripe.restore();
@@ -674,6 +681,8 @@ await check("shop plugin checkout uses the same 10 USD price", async () => {
     const params = new URLSearchParams(stripe.calls[0].body);
     assert.equal(params.get("line_items[0][price_data][currency]"), PRICE_CURRENCY_LOWER);
     assert.equal(params.get("line_items[0][price_data][unit_amount]"), String(PRICE_CENTS));
+    assert.equal(params.get("mode"), "payment");
+    assert.equal(params.get("payment_method_collection"), null);
     assert.equal(params.get("metadata[kind]"), "plugin");
     assert.equal(params.get("metadata[product]"), "wordpress");
   } finally {
@@ -811,7 +820,7 @@ await check("a legacy payment session still issues a one-time certificate", asyn
   }
 });
 
-await check("webhooks renew, cancel at period end, and do not extend a failed payment", async () => {
+await check("webhooks renew, keep a scheduled cancel, and revoke when the subscription ends", async () => {
   const db = memoryDb([cert({
     id: subId,
     stripe_subscription_id: "sub_year",
@@ -901,9 +910,9 @@ await check("webhooks renew, cancel at period end, and do not extend a failed pa
   assert.equal(response.status, 200);
   assert.equal(db.rows[0].subscription_status, "canceled");
   assert.equal(db.rows[0].paid_until, "2099-12-01");
-  assert.equal(db.rows[0].status, "valid");
+  assert.equal(db.rows[0].status, "revoked");
   const untilEnd = await worker.fetch(new Request(CANON + "/api/verify/" + subId), env);
-  assert.equal((await untilEnd.json()).valid, true);
+  assert.equal(untilEnd.status, 404);
 });
 
 await check("an unfinished subscription session issues nothing", async () => {
@@ -942,6 +951,8 @@ await check("VAT_ENABLED turns Stripe Tax and the price sentence back on", async
     assert.equal(params.get("billing_address_collection"), "required");
     assert.equal(params.get("tax_id_collection[enabled]"), "true");
     assert.equal(params.get("allow_promotion_codes"), "true");
+    assert.equal(params.get("payment_method_collection"), "if_required");
+    assert.equal(params.get("line_items[0][price_data][unit_amount]"), String(PRICE_CENTS));
   } finally {
     stripe.restore();
   }
@@ -997,6 +1008,58 @@ await check("a 100 percent promotion still issues one test certificate", async (
     assert.equal(db.rows.length, 1);
     const api = await worker.fetch(new Request(CANON + "/api/verify/" + db.rows[0].id), env);
     assert.equal(api.status, 200);
+
+    const laterEnd = Date.parse("2100-01-01T12:00:00Z") / 1000;
+    const failed = await postWebhook(env, {
+      id: "evt_free_fail",
+      type: "invoice.payment_failed",
+      data: {
+        object: {
+          subscription: "sub_free",
+          lines: { data: [{ period: { end: laterEnd } }] },
+        },
+      },
+    });
+    assert.equal(failed.status, 200);
+    assert.equal(db.rows[0].subscription_status, "past_due");
+    assert.equal(db.rows[0].paid_until, "2099-06-01");
+    assert.equal(db.rows[0].status, "valid");
+
+    const stillDue = await postWebhook(env, {
+      id: "evt_free_past_due",
+      type: "customer.subscription.updated",
+      data: {
+        object: {
+          id: "sub_free",
+          status: "past_due",
+          items: { data: [{ current_period_end: laterEnd }] },
+        },
+      },
+    });
+    assert.equal(stillDue.status, 200);
+    assert.equal(db.rows[0].subscription_status, "past_due");
+    assert.equal(db.rows[0].paid_until, "2099-06-01");
+    assert.equal(db.rows[0].status, "valid");
+
+    const unpaid = await postWebhook(env, {
+      id: "evt_free_unpaid",
+      type: "customer.subscription.updated",
+      data: { object: { id: "sub_free", status: "unpaid", current_period_end: laterEnd } },
+    });
+    assert.equal(unpaid.status, 200);
+    assert.equal(db.rows[0].status, "revoked");
+    assert.equal(db.rows[0].subscription_status, "unpaid");
+    assert.equal(db.rows[0].paid_until, "2099-06-01");
+    assert.equal((await worker.fetch(new Request(CANON + "/api/verify/" + db.rows[0].id), env)).status, 404);
+
+    const deleted = await postWebhook(env, {
+      id: "evt_free_deleted",
+      type: "customer.subscription.deleted",
+      data: { object: { id: "sub_free", status: "canceled" } },
+    });
+    assert.equal(deleted.status, 200);
+    assert.equal(db.rows[0].status, "revoked");
+    assert.equal(db.rows[0].subscription_status, "unpaid");
   } finally {
     stripe.restore();
   }
@@ -1139,6 +1202,14 @@ await check("a full refund and a dispute revoke the mark", async () => {
   assert.equal(db.rows[0].subscription_status, "refunded");
   const hidden = await worker.fetch(new Request(CANON + "/api/verify/" + subId), env);
   assert.equal(hidden.status, 404);
+  response = await postWebhook(env, {
+    id: "evt_refund_deleted",
+    type: "customer.subscription.deleted",
+    data: { object: { id: "sub_year", status: "canceled" } },
+  });
+  assert.equal(response.status, 200);
+  assert.equal(db.rows[0].status, "revoked");
+  assert.equal(db.rows[0].subscription_status, "refunded");
 
   const lookup = installFetch((hit) => {
     if (hit.url.includes("/charges/ch_dispute")) return jsonResponse({ id: "ch_dispute", subscription: "sub_other" });

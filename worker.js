@@ -710,10 +710,16 @@ async function applySubscriptionUpdated(env, sub) {
   if (!env.CERTIFICATES || !sub) return;
   const subId = stripeId(sub.id, "sub_");
   if (!subId || typeof sub.status !== "string" || !/^[a-z_]{1,40}$/.test(sub.status)) return;
+  // past_due still retries. canceled and unpaid are the end of a failed renewal.
+  if (sub.status === "canceled" || sub.status === "unpaid") {
+    await endVerification(env, subId, sub.status, "customer.subscription.updated", sub.status);
+    return;
+  }
   const paidUntil = unixDate(periodEndUnix(sub));
   const where = " WHERE (stripe_subscription_id = ? OR provider_subscription_id = ?)" + NOT_REVOKED;
-  // cancel_at_period_end leaves the certificate valid until paid_until.
-  if (paidUntil) {
+  // cancel_at_period_end stays active and leaves the certificate valid until paid_until.
+  // A failed renewal must not move that date forward.
+  if (paidUntil && (sub.status === "active" || sub.status === "trialing")) {
     await env.CERTIFICATES.prepare(
       "UPDATE certificates SET subscription_status = ?, paid_until = ?" + where
     ).bind(sub.status, paidUntil, subId, subId).run();
@@ -728,9 +734,7 @@ async function applySubscriptionDeleted(env, sub) {
   if (!env.CERTIFICATES || !sub) return;
   const subId = stripeId(sub.id, "sub_");
   if (!subId) return;
-  await env.CERTIFICATES.prepare(
-    "UPDATE certificates SET subscription_status = 'canceled' WHERE stripe_subscription_id = ? OR provider_subscription_id = ?"
-  ).bind(subId, subId).run();
+  await endVerification(env, subId, "canceled", "customer.subscription.deleted", sub.id);
 }
 
 async function applyInvoiceFailed(env, invoice) {
@@ -738,7 +742,7 @@ async function applyInvoiceFailed(env, invoice) {
   const subId = invoiceSubscriptionId(invoice);
   if (!subId) return;
   await env.CERTIFICATES.prepare(
-    "UPDATE certificates SET subscription_status = 'past_due' WHERE stripe_subscription_id = ? OR provider_subscription_id = ?"
+    "UPDATE certificates SET subscription_status = 'past_due' WHERE (stripe_subscription_id = ? OR provider_subscription_id = ?) AND status != 'revoked'"
   ).bind(subId, subId).run();
 }
 
@@ -1248,9 +1252,10 @@ async function releaseEvent(env, provider, id) {
 
 async function endVerification(env, subId, subscriptionStatus, reason, detail) {
   if (!env.CERTIFICATES || !subId) return;
-  await env.CERTIFICATES.prepare(
-    "UPDATE certificates SET status = 'revoked', subscription_status = ? WHERE stripe_subscription_id = ? OR provider_subscription_id = ?"
+  const result = await env.CERTIFICATES.prepare(
+    "UPDATE certificates SET status = 'revoked', subscription_status = ? WHERE (stripe_subscription_id = ? OR provider_subscription_id = ?) AND status != 'revoked'"
   ).bind(subscriptionStatus, subId, subId).run();
+  if (result && result.meta && result.meta.changes === 0) return;
   console.log(JSON.stringify({ event: "verification_ended", reason, detail: detail || "", subscription_id: subId }));
 }
 
@@ -1580,6 +1585,8 @@ async function handleVerification(request, env, url) {
     fields.set("line_items[0][price_data][product_data][description]", "Certificate issued only by standardagentcommerceprotocol.org");
     fields.set("line_items[0][price_data][tax_behavior]", "exclusive");
     fields.set("allow_promotion_codes", "true");
+    // A 100% promotion makes the first invoice 0. Collect a card only when money is due.
+    fields.set("payment_method_collection", "if_required");
     if (vatEnabled(env)) {
       fields.set("automatic_tax[enabled]", "true");
       fields.set("billing_address_collection", "required");
