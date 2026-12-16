@@ -110,6 +110,13 @@ await check("POST /api/paypal/webhook is not redirected", async () => {
   assert.equal(response.status, 404);
 });
 
+await check("POST /api/admin/paypal/ensure-plan is not redirected", async () => {
+  const response = await worker.fetch(new Request("https://sacp.linespotting.com/api/admin/paypal/ensure-plan?env=sandbox", { method: "POST" }), env);
+  assert.notEqual(response.status, 301);
+  assert.equal(location(response), null);
+  assert.equal(response.status, 401);
+});
+
 await check("POST to an alias page still 301s", async () => {
   const response = await worker.fetch(new Request("https://agentictradestandard.org/spec/", { method: "POST", body: "x" }), env);
   assert.equal(response.status, 301);

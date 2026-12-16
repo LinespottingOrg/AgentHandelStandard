@@ -1,9 +1,11 @@
 /**
  * Create the 10 USD per year PayPal plan, with no tax, if it does not exist yet.
  *
- * Credentials come from the environment. This file has no secret values.
- * David sets the client secret in the shell for the run, then copies the printed
- * plan id into the Worker var. Do not commit that secret.
+ * The Worker secrets stay on the Worker. Prefer
+ * POST /api/admin/paypal/ensure-plan?env=sandbox
+ * with Authorization: Bearer $ADMIN_TOKEN. That call stores the plan id in D1.
+ * This script is the same PayPal calls for a shell that already has the secret.
+ * Do not commit that secret.
  *
  * Sandbox:
  *   PAYPAL_MODE=sandbox \
