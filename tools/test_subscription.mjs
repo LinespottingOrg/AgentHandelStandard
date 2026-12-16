@@ -5,6 +5,7 @@
  * The Stripe key below is a placeholder. It is not a live secret.
  */
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import worker from "../worker.js";
 
 const CANON = "https://standardagentcommerceprotocol.org";
@@ -1127,6 +1128,26 @@ await check("Swedish verification page matches the price and puts PayPal first",
   const english = await worker.fetch(new Request(CANON + "/verification/"), env);
   const en = await english.text();
   assert.ok(en.indexOf("Pay with PayPal") < en.indexOf("Pay 10 USD per domain per year"));
+});
+
+const PAYPAL_FORM_ACTION = "form-action 'self' https://checkout.stripe.com https://www.sandbox.paypal.com https://www.paypal.com";
+
+function formActionDirective(csp) {
+  return String(csp || "")
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith("form-action "));
+}
+
+await check("CSP form-action allows PayPal checkout on both language hosts", async () => {
+  const env = paypalEnv(memoryDb([]));
+  for (const url of [CANON + "/verification/", "https://agenthandelstandard.se/verification/"]) {
+    const response = await worker.fetch(new Request(url), env);
+    assert.equal(formActionDirective(response.headers.get("content-security-policy")), PAYPAL_FORM_ACTION, url);
+  }
+  const headersFile = readFileSync(new URL("../zite_deployment/_headers", import.meta.url), "utf8");
+  const staticCsp = headersFile.split("\n").find((row) => row.includes("Content-Security-Policy:"));
+  assert.equal(formActionDirective(staticCsp), PAYPAL_FORM_ACTION, "zite_deployment/_headers");
 });
 
 await check("PayPal sandbox creates, returns, renews, cancels and refunds", async () => {

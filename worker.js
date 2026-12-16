@@ -178,7 +178,7 @@ ${headExtra}</head>
       "x-content-type-options": "nosniff",
       "x-frame-options": "DENY",
       "referrer-policy": "strict-origin-when-cross-origin",
-      "content-security-policy": "default-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; script-src 'self'; base-uri 'self'; form-action 'self' https://checkout.stripe.com; frame-ancestors 'none'",
+      "content-security-policy": "default-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; script-src 'self'; base-uri 'self'; form-action 'self' https://checkout.stripe.com https://www.sandbox.paypal.com https://www.paypal.com; frame-ancestors 'none'",
     },
   });
 }
