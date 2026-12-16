@@ -7,6 +7,8 @@ or when the PNG bytes are not the file mark.json names.
 
 mark.json versions[] lists each paid seal. The canonical PNG of the current
 version is the marketing seal. Older versions stay as per-version assets.
+
+seal.svg was deleted. No file may still reference that path.
 """
 import hashlib
 import json
@@ -102,7 +104,27 @@ def main():
                     fail('web size %s is missing or the site copy differs' % sized)
     if not current_listed:
         fail('mark.json versions does not include the current seal ' + got)
+    reject_deleted_seal()
     print('ok   seal %s matches spec %s (%s); versions %s' % (got, want, spec, ' '.join(sorted(seen))))
+
+
+def reject_deleted_seal():
+    needle = b'/' + b'seal.svg'
+    skip = {'.git', 'node_modules'}
+    hits = []
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        dirnames[:] = [name for name in dirnames if name not in skip]
+        for name in filenames:
+            path = os.path.join(dirpath, name)
+            try:
+                with open(path, 'rb') as handle:
+                    data = handle.read()
+            except OSError:
+                continue
+            if needle in data:
+                hits.append(os.path.relpath(path, ROOT))
+    if hits:
+        fail('deleted seal is still referenced: ' + ', '.join(hits[:8]))
 
 
 if __name__ == '__main__':

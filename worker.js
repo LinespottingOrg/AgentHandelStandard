@@ -2251,57 +2251,34 @@ async function handleVerification(request, env, url) {
   return null;
 }
 
+// Newest objects in R2 bucket 2026-12-02-agenthandel-plugins.
+// Bump a version here. The object key and the download filename both follow it.
+const PLUGIN_ZIP_VERSION = {
+  wordpress: "1.4.3",
+  default: "1.4.2",
+};
+
+function pluginZip(id, name) {
+  const version = PLUGIN_ZIP_VERSION[id] || PLUGIN_ZIP_VERSION.default;
+  return {
+    name,
+    version,
+    key: id + "/" + version + ".zip",
+    download: "agenthandel-" + id + "-" + version + ".zip",
+  };
+}
+
 const PLUGIN_FILES = {
-  wordpress: {
-    name: "AgentHandel WordPress plugin",
-    key: "wordpress/1.4.1.zip",
-    download: "agenthandel-wordpress-1.4.1.zip",
-  },
-  shopify: {
-    name: "AgentHandel Shopify plugin",
-    key: "shopify/1.4.0.zip",
-    download: "agenthandel-shopify-1.4.0.zip",
-  },
-  wix: {
-    name: "AgentHandel Wix plugin",
-    key: "wix/1.4.0.zip",
-    download: "agenthandel-wix-1.4.0.zip",
-  },
-  squarespace: {
-    name: "AgentHandel Squarespace plugin",
-    key: "squarespace/1.4.0.zip",
-    download: "agenthandel-squarespace-1.4.0.zip",
-  },
-  prestashop: {
-    name: "AgentHandel PrestaShop plugin",
-    key: "prestashop/1.4.0.zip",
-    download: "agenthandel-prestashop-1.4.0.zip",
-  },
-  bitrix: {
-    name: "AgentHandel 1C-Bitrix plugin",
-    key: "bitrix/1.4.0.zip",
-    download: "agenthandel-bitrix-1.4.0.zip",
-  },
-  magento: {
-    name: "AgentHandel Magento plugin",
-    key: "magento/1.4.0.zip",
-    download: "agenthandel-magento-1.4.0.zip",
-  },
-  opencart: {
-    name: "AgentHandel OpenCart plugin",
-    key: "opencart/1.4.0.zip",
-    download: "agenthandel-opencart-1.4.0.zip",
-  },
-  tiendanube: {
-    name: "AgentHandel Tiendanube plugin",
-    key: "tiendanube/1.4.0.zip",
-    download: "agenthandel-tiendanube-1.4.0.zip",
-  },
-  bigcommerce: {
-    name: "AgentHandel BigCommerce plugin",
-    key: "bigcommerce/1.4.0.zip",
-    download: "agenthandel-bigcommerce-1.4.0.zip",
-  },
+  wordpress: pluginZip("wordpress", "AgentHandel WordPress plugin"),
+  shopify: pluginZip("shopify", "AgentHandel Shopify plugin"),
+  wix: pluginZip("wix", "AgentHandel Wix plugin"),
+  squarespace: pluginZip("squarespace", "AgentHandel Squarespace plugin"),
+  prestashop: pluginZip("prestashop", "AgentHandel PrestaShop plugin"),
+  bitrix: pluginZip("bitrix", "AgentHandel 1C-Bitrix plugin"),
+  magento: pluginZip("magento", "AgentHandel Magento plugin"),
+  opencart: pluginZip("opencart", "AgentHandel OpenCart plugin"),
+  tiendanube: pluginZip("tiendanube", "AgentHandel Tiendanube plugin"),
+  bigcommerce: pluginZip("bigcommerce", "AgentHandel BigCommerce plugin"),
 };
 
 function pluginProduct(value) {
