@@ -105,7 +105,7 @@ Machine-readable check: https://standardagentcommerceprotocol.org/api/verify/{id
 
 ## Plugins
 
-Ten shop plugins each cost 5 USD. LineSpotting AB sells them only at https://standardagentcommerceprotocol.org/plugins/ . The source is not published. A download is issued only after payment. They return a checkout URL. They do not create an order and they do not charge a card.
+Ten shop plugins each cost 10 USD per domain per year. LineSpotting AB sells them only at https://standardagentcommerceprotocol.org/plugins/ . The source is not published. A download is issued only after payment. They return a checkout URL. They do not create an order and they do not charge a card.
 
 ## Machine-readable
 

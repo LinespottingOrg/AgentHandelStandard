@@ -19,6 +19,26 @@ def rd(p):
         return f.read()
 
 
+def price_config():
+    """The phrases in pricing.mjs. Python does not keep a second copy of the numbers."""
+    r = subprocess.run(
+        ['node', '--input-type=module', '-e',
+         'import * as p from "./pricing.mjs";'
+         'process.stdout.write(JSON.stringify({en:p.PRICE_EN,sv:p.PRICE_SV,label:p.PRICE_LABEL,'
+         'cents:p.PRICE_CENTS,currency:p.PRICE_CURRENCY,period:p.PRICE_PERIOD,amount:p.PRICE_AMOUNT,'
+         'value:p.PRICE_VALUE}))'],
+        cwd=ROOT, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise SystemExit('pricing.mjs: ' + (r.stderr or r.stdout).strip())
+    return json.loads(r.stdout)
+
+
+PRICE = price_config()
+PRICE_EN = PRICE['en']
+PRICE_SV = PRICE['sv']
+PRICE_LABEL = PRICE['label']
+
+
 def wr(p, s):
     os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p, 'w', encoding='utf-8', newline='\n') as f:
@@ -105,8 +125,8 @@ def verify_modal(lang):
     """
     if lang == 'sv':
         title, close = 'Bli verifierad', 'Stäng'
-        body = ('Verifieringsmärket kostar 10 USD per domän och år. '
-                'SACP är ett öppet utkast. Det är inte en ISO-standard.')
+        body = ('Verifieringsmärket kostar %s. '
+                'SACP är ett öppet utkast. Det är inte en ISO-standard.' % PRICE_SV)
         lead = 'Fyra steg. Du fyller i formuläret på den här webbplatsen och godkänner sedan betalningen.'
         heading = 'Det här gör du'
         steps = (
@@ -121,8 +141,8 @@ def verify_modal(lang):
         alt = 'SACP-verifieringsmärke, version x.x'
     else:
         title, close = 'Get Verified', 'Close'
-        body = ('The Verification Mark costs 10 USD per domain per year. '
-                'SACP is an open draft. It is not an ISO standard.')
+        body = ('The Verification Mark costs %s. '
+                'SACP is an open draft. It is not an ISO standard.' % PRICE_EN)
         lead = 'Four steps. You fill in the form on this site, then you approve the payment.'
         heading = 'What you do'
         steps = (

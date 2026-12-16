@@ -174,10 +174,10 @@ for phrase, where in (
     (VISIBILITY_Q_SV, Z + '/sv/faq/index.html'),
     (MODAL_LINE_EN, Z + '/index.html'),
     (VISIBILITY_HEADING_EN, Z + '/index.html'),
-    ('The Verification Mark costs 10 USD per domain per year.', Z + '/index.html'),
+    ('The Verification Mark costs %s.' % PRICE_EN, Z + '/index.html'),
     (MODAL_LINE_SV, Z + '/sv/index.html'),
     (VISIBILITY_HEADING_SV, Z + '/sv/index.html'),
-    ('Verifieringsmärket kostar 10 USD per domän och år.', Z + '/sv/index.html'),
+    ('Verifieringsmärket kostar %s.' % PRICE_SV, Z + '/sv/index.html'),
 ):
     if phrase not in rd(where):
         fail('missing visibility copy in %s' % os.path.relpath(where, ROOT))
@@ -185,8 +185,8 @@ for phrase, where in (
 worker_txt = rd(ROOT + '/worker.js')
 for phrase in (VISIBILITY_EN, VISIBILITY_SV, VISIBILITY_Q_EN, VISIBILITY_Q_SV,
                VISIBILITY_HEADING_EN, VISIBILITY_HEADING_SV, MODAL_LINE_EN,
-               'const PRICE_EN = "10 USD per domain per year"',
-               'const PRICE_SV = "10 USD per domän och år"',
+               'from "./pricing.mjs"',
+               'PRICE_CENTS',
                'Pay with PayPal',
                'Betala med PayPal',
                'no_payment_required',
@@ -212,8 +212,36 @@ for f in all_html() + [Z + '/llms.txt', ROOT + '/docs/aeo.md', ROOT + '/docs/rel
 if 'VAT_ENABLED' not in worker_txt or 'PAYPAL_MODE' not in worker_txt:
     fail('worker.js is missing VAT_ENABLED or PAYPAL_MODE')
     vat_bad += 1
+if PRICE['cents'] != 1000 or PRICE['currency'] != 'USD' or PRICE['period'] != 'year':
+    fail('pricing.mjs is not 10 USD per domain per year')
+    vat_bad += 1
+if PRICE_EN != '10 USD per domain per year' or PRICE_SV != '10 USD per domän och år' or PRICE_LABEL != '10 USD':
+    fail('price phrases drifted from 10 USD per domain per year')
+    vat_bad += 1
+if 'unit_amount"], "500"' in worker_txt or 'unit_amount"], "1000"' in worker_txt or '5 USD' in worker_txt:
+    fail('worker.js still has a hardcoded checkout amount')
+    vat_bad += 1
+if '"PAYPAL_MODE": "live"' not in rd(ROOT + '/wrangler.jsonc'):
+    fail('PAYPAL_MODE is not live')
+    vat_bad += 1
+if worker_txt.find('Pay with PayPal') > worker_txt.find('Pay ${esc(price)}'):
+    fail('PayPal is not the primary checkout button')
+    vat_bad += 1
+for f in all_html() + [Z + '/llms.txt', ROOT + '/README.md'] + glob.glob(ROOT + '/docs/**/*.md', recursive=True):
+    if is_frozen_snapshot(f):
+        continue
+    if '5 USD' in rd(f):
+        fail('stale 5 USD price in %s' % os.path.relpath(f, ROOT))
+        vat_bad += 1
+plugins_html = rd(Z + '/plugins/index.html')
+if ('Pay ' + PRICE_EN) not in plugins_html or plugins_html.count('Pay ' + PRICE_EN) != 10:
+    fail('plugins page buttons are missing the shared yearly price')
+    vat_bad += 1
+if '5 USD' in plugins_html:
+    fail('plugins page still says 5 USD')
+    vat_bad += 1
 if not vat_bad:
-    ok('verification price has no VAT, and PayPal is env-configured')
+    ok('verification price has no VAT, PayPal is live, and the shared price is 10 USD')
 
 # ---- worker syntax and host redirects
 r = subprocess.run(['node', '--check', ROOT + '/worker.js'], capture_output=True, text=True)

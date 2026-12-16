@@ -42,8 +42,8 @@ def build_home():
     p = Z + '/sv/index.html'
     s = rd(p)
     s = s.replace('      <li>Referensimplementation planeras som ett tillägg till WordPress / WooCommerce.</li>\n',
-                  '      <li>De tio butiksinsticksprogrammen (referensimplementationer för tio plattformar) är sluten programvara. Vart och ett kostar 5 USD och säljs bara på <a href="https://standardagentcommerceprotocol.org/plugins/">standardagentcommerceprotocol.org</a>.</li>\n'
-                  '      <li>Verifieringsmärket kostar 10 USD per domän och år och utfärdas bara på standardagentcommerceprotocol.org. Ett certifikat gäller bara så länge den webbplatsen listar dess id.</li>\n')
+                  '      <li>De tio butiksinsticksprogrammen (referensimplementationer för tio plattformar) är sluten programvara. Vart och ett kostar %s och säljs bara på <a href="https://standardagentcommerceprotocol.org/plugins/">standardagentcommerceprotocol.org</a>.</li>\n'
+                  '      <li>Verifieringsmärket kostar %s och utfärdas bara på standardagentcommerceprotocol.org. Ett certifikat gäller bara så länge den webbplatsen listar dess id.</li>\n' % (PRICE_SV, PRICE_SV))
     s = s.replace('      <li>Licens: <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>. Version 1.3.0-draft. December 2026.</li>',
                   '      <li>Licens: <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>. Version %s. December 2026. Inte en ISO-standard.</li>' % VERSION)
     s = s.replace('Det publika värdnamnet är agenthandelstandard.se.</p>',
