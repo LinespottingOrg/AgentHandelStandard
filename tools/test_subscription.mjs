@@ -1491,6 +1491,11 @@ await check("admin ensure-plan stores a sandbox plan id and checkout reads it", 
       const body = JSON.parse(hit.body);
       assert.equal(body.billing_cycles[0].pricing_scheme.fixed_price.value, "10.00");
       assert.equal(body.taxes, undefined);
+      // PayPal's create response omits billing_cycles. The worker must read the plan back.
+      return jsonResponse({ id: "P-SANDBOXPLAN1", status: "ACTIVE", name: body.name });
+    }
+    if (hit.url.endsWith("/v1/billing/plans/P-SANDBOXPLAN1")) {
+      assert.equal(db.plans.length, 0);
       return jsonResponse({ id: "P-SANDBOXPLAN1", ...YEARLY_PLAN });
     }
     throw new Error("unexpected paypal url " + hit.url);
@@ -1509,6 +1514,7 @@ await check("admin ensure-plan stores a sandbox plan id and checkout reads it", 
     assert.equal(JSON.stringify(body).includes(secret), false);
     assert.equal(db.plans[0].plan_id, "P-SANDBOXPLAN1");
     assert.equal(createdPlans, 1);
+    assert.ok(paypal.calls.some((hit) => hit.url.endsWith("/v1/billing/plans/P-SANDBOXPLAN1") && !hit.body));
     assert.equal(env.PAYPAL_MODE, "off");
   } finally {
     paypal.restore();
@@ -1565,6 +1571,51 @@ await check("admin ensure-plan stores a sandbox plan id and checkout reads it", 
     assert.equal(started.status, 303);
   } finally {
     create.restore();
+  }
+});
+
+await check("admin ensure-plan rejects a created plan that is not 10 USD yearly", async () => {
+  const db = memoryDb([]);
+  const env = {
+    ...envFor(db),
+    ADMIN_TOKEN: "admin-token-placeholder",
+    PAYPAL_MODE: "off",
+    PAYPAL_SANDBOX_CLIENT_ID: "sandbox-client-id",
+    PAYPAL_SANDBOX_CLIENT_SECRET: "sandbox-secret-placeholder",
+  };
+  const paypal = installFetch((hit) => {
+    if (hit.url.endsWith("/v1/oauth2/token")) return jsonResponse({ access_token: "paypal-token" });
+    if (hit.url.endsWith("/v1/catalogs/products/SACP-VERIFICATION-MARK")) {
+      return jsonResponse({ id: "SACP-VERIFICATION-MARK" });
+    }
+    if (hit.url.includes("/v1/billing/plans?product_id=")) return jsonResponse({ plans: [] });
+    if (hit.url.endsWith("/v1/billing/plans") && hit.body) {
+      return jsonResponse({ id: "P-NOTYEARLY", status: "ACTIVE" });
+    }
+    if (hit.url.endsWith("/v1/billing/plans/P-NOTYEARLY")) {
+      return jsonResponse({
+        id: "P-NOTYEARLY",
+        status: "ACTIVE",
+        billing_cycles: [
+          {
+            frequency: { interval_unit: "MONTH", interval_count: 1 },
+            pricing_scheme: { fixed_price: { value: "10.00", currency_code: "USD" } },
+          },
+        ],
+      });
+    }
+    throw new Error("unexpected paypal url " + hit.url);
+  });
+  try {
+    const response = await worker.fetch(new Request(CANON + "/api/admin/paypal/ensure-plan?env=sandbox", {
+      method: "POST",
+      headers: { authorization: "Bearer admin-token-placeholder" },
+    }), env);
+    assert.equal(response.status, 502);
+    assert.equal((await response.json()).error, "paypal_plan_failed");
+    assert.equal(db.plans.length, 0);
+  } finally {
+    paypal.restore();
   }
 });
 

@@ -998,7 +998,10 @@ async function ensurePaypalPlan(env, mode) {
     },
   }, token);
   const planId = created.json && created.json.id;
-  if (!planId || !paypalPlanIsYearlyTen(created.json)) return { error: "paypal_plan_failed", status: created.status };
+  if (!planId) return { error: "paypal_plan_failed", status: created.status };
+  // Create often omits billing_cycles. Read the plan back and validate that body before storing it.
+  const full = await paypalCall(cfg, "/v1/billing/plans/" + encodeURIComponent(planId), null, token);
+  if (!full.json || !paypalPlanIsYearlyTen(full.json)) return { error: "paypal_plan_failed", status: full.status };
   const stored = await rememberPaypalPlan(env, mode, planId);
   console.log(JSON.stringify({ event: "paypal_plan", mode, plan_id: planId, created: true }));
   return { plan_id: planId, created: true, stored };
