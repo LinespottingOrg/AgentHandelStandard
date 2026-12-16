@@ -165,6 +165,37 @@ for f in all_html() + [ROOT + '/README.md']:
         if not re.search(r'\b(not|no|never|inte|ingen|isn\'t|whether|if)\b', ctx, re.I):
             fail('possible ISO claim in %s: %r' % (os.path.relpath(f, ROOT), ctx))
 
+# ---- verification visibility copy stays careful, and the price sentence stays
+copy_ok = True
+for phrase, where in (
+    (VISIBILITY_EN, Z + '/faq/index.html'),
+    (VISIBILITY_Q_EN, Z + '/faq/index.html'),
+    (VISIBILITY_SV, Z + '/sv/faq/index.html'),
+    (VISIBILITY_Q_SV, Z + '/sv/faq/index.html'),
+    (MODAL_LINE_EN, Z + '/index.html'),
+    (VISIBILITY_HEADING_EN, Z + '/index.html'),
+    ('The Verification Mark costs 10 USD per domain per year, plus VAT.', Z + '/index.html'),
+    (MODAL_LINE_SV, Z + '/sv/index.html'),
+    (VISIBILITY_HEADING_SV, Z + '/sv/index.html'),
+    ('Verifieringsmärket kostar 10 USD per domän och år, plus moms.', Z + '/sv/index.html'),
+):
+    if phrase not in rd(where):
+        fail('missing visibility copy in %s' % os.path.relpath(where, ROOT))
+        copy_ok = False
+worker_txt = rd(ROOT + '/worker.js')
+for phrase in (VISIBILITY_EN, VISIBILITY_SV, VISIBILITY_Q_EN, VISIBILITY_Q_SV,
+               VISIBILITY_HEADING_EN, VISIBILITY_HEADING_SV, MODAL_LINE_EN,
+               'Pay 10 USD per domain per year, plus VAT',
+               'The SACP Verification Mark costs 10 USD per domain per year, plus VAT.'):
+    if phrase not in worker_txt:
+        fail('worker.js missing visibility or price copy')
+        copy_ok = False
+if 'guaranteed' in worker_txt.lower() or 'higher ranking' in worker_txt.lower():
+    fail('worker.js promises a ranking')
+    copy_ok = False
+if copy_ok:
+    ok('verification visibility copy')
+
 # ---- worker syntax and host redirects
 r = subprocess.run(['node', '--check', ROOT + '/worker.js'], capture_output=True, text=True)
 (ok if r.returncode == 0 else fail)('worker.js syntax')

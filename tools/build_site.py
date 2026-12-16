@@ -75,6 +75,11 @@ FAQ = [
   'The successful end of a checkout is <code>confirmed</code>, which means an order exists. There is no <code>completed</code> alias. <code>abandoned</code> means the person left a human handoff without cancelling. <code>expired</code> and <code>cancelled</code> are different. A later refund or chargeback is a dispute, not a new checkout state. See the <a href="/api/#checkout">checkout resource</a>.'),
  ('feedback', 'How do I give feedback?',
   'Open an issue or a pull request at <a href="https://github.com/LinespottingOrg/AgentHandelStandard">LinespottingOrg/AgentHandelStandard</a>, or write to info@linespotting.com. Every released draft is listed on <a href="/versions/">Versions</a>.'),
+ ('verification-seo', VISIBILITY_Q_EN, VISIBILITY_EN),
+]
+
+FAQ_SV = [
+ ('verifiering-seo', VISIBILITY_Q_SV, VISIBILITY_SV),
 ]
 
 
@@ -87,8 +92,23 @@ def build_faq():
     out = page('en', '/faq/', 'FAQ — Standard Agent Commerce Protocol (SACP)', desc, 'Questions',
                'Short answers about the Standard Agent Commerce Protocol (SACP), also called the Agentic Trade Standard. An open draft. Not an ISO standard.',
                '\n'.join(body), h1='FAQ', faq=FAQ, graph_name='SACP FAQ', site_name='Standard Agent Commerce Protocol',
-               note='LineSpotting AB · %s. Open draft. Not an ISO standard.' % VERSION)
+               note='LineSpotting AB · %s. Open draft. Not an ISO standard.' % VERSION,
+               alt={'en': EN_HOST + '/faq/', 'sv': SV_HOST + '/sv/faq/', 'x-default': EN_HOST + '/faq/'})
     wr(Z + '/faq/index.html', out)
+
+    body = []
+    for i, q, a in FAQ_SV:
+        body.append('    <h2 id="%s">%s</h2>\n    <p>%s</p>' % (i, esc(q), a))
+    body.append('    <p>Övriga frågor och svar finns på den engelska <a href="%s/faq/">FAQ-sidan</a>.</p>' % EN_HOST)
+    desc_sv = ('Förbättrar verifiering SEO/AEO? Verifiering är utformad för att förbättra synligheten i AI-svar och sök. '
+               'Det hjälper svarsmotoroptimering (AEO) och SEO. Det lovar ingen placering, ingen trafik och inget annat resultat. '
+               'SACP är ett öppet utkast. Det är inte en ISO-standard.')
+    out = page('sv', '/sv/faq/', 'Frågor — Agenthandelstandard (SACP)', desc_sv, 'Frågor',
+               'Kort svar om verifiering och synlighet i AI-svar och sök. SACP är ett öppet utkast. Det är inte en ISO-standard.',
+               '\n'.join(body), h1='Frågor', faq=FAQ_SV, graph_name='Agenthandelstandard FAQ',
+               note='LineSpotting AB · Öppet utkast. Inte en ISO-standard.',
+               alt={'en': EN_HOST + '/faq/', 'sv': SV_HOST + '/sv/faq/', 'x-default': EN_HOST + '/faq/'})
+    wr(Z + '/sv/faq/index.html', out)
 
 
 # ----------------------------------------------------------------------------- nav and footer links on every page
@@ -102,6 +122,11 @@ def build_nav():
                 s = re.sub(r'(\n[ ]*)(<a href="/sv/changelog/"[^>]*>Ändringslogg</a>)', r'\1\2\1<a href="/sv/versioner/">Versioner</a>', s, count=1)
             if not re.search(r'<a href="/sv/versioner/">Versioner</a>\n[ ]*<a href="/sv/tos/">', s):
                 s = re.sub(r'(\n[ ]*)(<a href="/sv/tos/">Villkor</a>)', r'\1<a href="/sv/versioner/">Versioner</a>\1\2', s, count=1)
+            if 'href="/sv/faq/"' not in s:
+                s2, n = re.subn(r'(<a href="/sv/versioner/"[^>]*>Versioner</a>)(\s*</nav>)',
+                                r'\1\n    <a href="/sv/faq/">Frågor</a>\2', s, count=1)
+                if n:
+                    s = s2
             # English switch goes straight to the main site
             s = re.sub(r'<a href="(/[^"]*)" lang="en" hreflang="en"', lambda m: '<a href="%s%s" lang="en" hreflang="en"' % (EN_HOST, m.group(1)), s)
         else:
@@ -134,7 +159,8 @@ def build_index():
     add = []
     pairs = [(EN_HOST + '/versions/', EN_HOST + '/versions/', SV_HOST + '/sv/versioner/'),
              (SV_HOST + '/sv/versioner/', EN_HOST + '/versions/', SV_HOST + '/sv/versioner/'),
-             (EN_HOST + '/faq/', None, None)]
+             (EN_HOST + '/faq/', None, None),
+             (SV_HOST + '/sv/faq/', EN_HOST + '/faq/', SV_HOST + '/sv/faq/')]
     pairs += [(EN_HOST + '/versions/%s/' % v, None, None) for v in versions]
     for loc, en, sv in pairs:
         if '<loc>%s</loc>' % loc not in sm:
@@ -147,6 +173,8 @@ def build_index():
         ('- [Versions](%s/versions/): Every released draft with status, date, changelog, git tag and SHA-256 checksums. Frozen, permanent copies of the specification files. Machine-readable: %s/versions/versions.json.' % (EN_HOST, EN_HOST)),
         ('- [Versioner (Svenska)](%s/sv/versioner/): Alla utgivna utkast med status, datum, ändringslogg, git-tagg och SHA-256-kontrollsummor.' % SV_HOST),
         ('- [FAQ](%s/faq/): What SACP (Agentic Trade Standard) is, how it differs from the Agentic Commerce Protocol by Stripe and OpenAI, that it is not an ISO standard, license and feedback.' % EN_HOST),
+        ('- [Verification and SEO/AEO](%s/faq/#verification-seo): Verification is designed to improve visibility in AI answers and search. It helps answer-engine optimization (AEO) and SEO. It does not promise a ranking, traffic, or any other result. SACP is an open draft. It is not an ISO standard.' % EN_HOST),
+        ('- [Frågor (Svenska)](%s/sv/faq/): Förbättrar verifiering SEO/AEO? Verifiering hjälper synlighet i AI-svar och sök. Den lovar ingen placering, ingen trafik och inget annat resultat. SACP är ett öppet utkast. Det är inte en ISO-standard.' % SV_HOST),
     ]
     miss = [i for i in items if i not in ll]
     if miss:
