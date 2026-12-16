@@ -31,16 +31,30 @@ function cert(partial) {
 
 function memoryDb(seed) {
   const rows = seed.map((row) => ({ ...row }));
+  const intents = [];
+  const events = [];
   const byId = (id) => rows.find((row) => row.id === id) || null;
   const bySession = (id) => rows.find((row) => row.stripe_session_id === id) || null;
-  const bySubscription = (id) => rows.find((row) => row.stripe_subscription_id === id) || null;
+  const bySubscription = (id) => rows.find((row) => row.stripe_subscription_id === id || row.provider_subscription_id === id) || null;
   return {
     rows,
+    intents,
+    events,
     prepare(sql) {
       return {
         bind(...args) {
           return {
             async first() {
+              if (sql.includes("FROM processed_events")) {
+                return events.find((event) => event.id === args[0]) || null;
+              }
+              if (sql.includes("FROM verification_intents")) {
+                return intents.find((intent) => intent.id === args[0]) || null;
+              }
+              if (sql.includes("provider_subscription_id = ?") && sql.startsWith("SELECT")) {
+                const row = bySubscription(args[0]);
+                return row ? { ...row } : null;
+              }
               if (sql.includes("WHERE stripe_session_id = ?")) {
                 const row = bySession(args[0]);
                 return row ? { id: row.id } : null;
@@ -61,6 +75,51 @@ function memoryDb(seed) {
               };
             },
             async run() {
+              if (sql.startsWith("INSERT INTO processed_events")) {
+                if (events.some((event) => event.id === args[0])) {
+                  throw new Error("UNIQUE constraint failed: processed_events.id");
+                }
+                events.push({ id: args[0], provider: args[1], event_type: args[2], received: args[3] });
+                return { success: true };
+              }
+              if (sql.startsWith("DELETE FROM processed_events")) {
+                const index = events.findIndex((event) => event.id === args[0]);
+                if (index >= 0) events.splice(index, 1);
+                return { success: true };
+              }
+              if (sql.startsWith("INSERT INTO verification_intents")) {
+                intents.push({ id: args[0], shop_name: args[1], shop_url: args[2], email: args[3], created: args[4] });
+                return { success: true };
+              }
+              if (sql.includes("status = 'revoked'")) {
+                for (const row of rows) {
+                  if (row.stripe_subscription_id === args[1] || row.provider_subscription_id === args[1]) {
+                    row.status = "revoked";
+                    row.subscription_status = args[0];
+                  }
+                }
+                return { success: true };
+              }
+              if (sql.includes("SET paid_until = ?") && sql.includes("provider_payment_id = ?") && sql.includes("WHERE id = ?")) {
+                const row = byId(args[4]);
+                if (row) {
+                  row.paid_until = args[0];
+                  row.provider_payment_id = args[1];
+                  row.amount_paid = args[2];
+                  row.currency = args[3];
+                  row.subscription_status = "active";
+                }
+                return { success: true };
+              }
+              if (sql.includes("SET provider_payment_id = ?") && sql.includes("WHERE id = ?")) {
+                const row = byId(args[3]);
+                if (row) {
+                  row.provider_payment_id = args[0];
+                  row.amount_paid = args[1];
+                  row.currency = args[2];
+                }
+                return { success: true };
+              }
               if (sql.includes("SET amount_paid = ?, currency = ? WHERE id = ?")) {
                 const row = byId(args[2]);
                 if (row) {
@@ -125,6 +184,11 @@ function memoryDb(seed) {
                   currency: args[9],
                   paid_until: args[10],
                   subscription_status: args[11],
+                  provider: args[12] || null,
+                  provider_subscription_id: args[13] || null,
+                  provider_payment_id: args[14] || null,
+                  test: args[15] == null ? null : args[15],
+                  vat_amount: args[16] == null ? null : args[16],
                 });
                 return { success: true };
               }
@@ -215,6 +279,74 @@ async function postWebhook(env, event) {
     method: "POST",
     headers: { "stripe-signature": await sign(payload), "content-type": "application/json" },
     body: payload,
+  }), env);
+}
+
+function paypalEnv(db, mode = "sandbox") {
+  return {
+    ...envFor(db),
+    PAYPAL_MODE: mode,
+    PAYPAL_CLIENT_ID: "paypal-client-id",
+    PAYPAL_CLIENT_SECRET: "paypal-client-secret",
+    PAYPAL_PLAN_ID: "P-PLAN-FROM-ENV",
+    PAYPAL_WEBHOOK_ID: "WH-FROM-ENV",
+    PAYPAL_PAYEE_EMAIL: "payee@example.com",
+  };
+}
+
+const PAYPAL_HEADERS = {
+  "content-type": "application/json",
+  "paypal-transmission-id": "tx-1",
+  "paypal-transmission-time": "2026-12-16T10:00:00Z",
+  "paypal-transmission-sig": "sig",
+  "paypal-cert-url": "https://api.sandbox.paypal.com/cert.pem",
+  "paypal-auth-algo": "SHA256withRSA",
+};
+
+function paypalFetch(mode, db) {
+  const base = mode === "live" ? "https://api-m.paypal.com" : "https://api-m.sandbox.paypal.com";
+  const web = mode === "live" ? "https://www.paypal.com/webapps/billing/subscriptions?ba_token=BA-1" : "https://www.sandbox.paypal.com/webapps/billing/subscriptions?ba_token=BA-1";
+  return installFetch((hit) => {
+    assert.ok(hit.url.startsWith(base), hit.url);
+    if (hit.url.endsWith("/v1/oauth2/token")) return jsonResponse({ access_token: "paypal-token" });
+    if (hit.url.endsWith("/v1/billing/subscriptions") && hit.body) {
+      const body = JSON.parse(hit.body);
+      assert.equal(body.plan_id, "P-PLAN-FROM-ENV");
+      assert.equal(body.application_context.user_action, "SUBSCRIBE_NOW");
+      assert.equal(Object.prototype.hasOwnProperty.call(body, "plan"), false);
+      return jsonResponse({
+        id: "I-SUBSCRIPTION1",
+        status: "APPROVAL_PENDING",
+        links: [{ rel: "approve", href: web }],
+      });
+    }
+    if (hit.url.includes("/v1/billing/subscriptions/I-SUBSCRIPTION1")) {
+      const intent = db && db.intents[0];
+      return jsonResponse({
+        id: "I-SUBSCRIPTION1",
+        status: "ACTIVE",
+        plan_id: "P-PLAN-FROM-ENV",
+        custom_id: intent ? intent.id : "",
+        billing_info: {
+          next_billing_time: "2099-12-16T00:00:00Z",
+          last_payment: { amount: { value: "10.00", currency_code: "USD" } },
+        },
+      });
+    }
+    if (hit.url.endsWith("/v1/notifications/verify-webhook-signature")) {
+      const body = JSON.parse(hit.body);
+      if (body.webhook_id !== "WH-FROM-ENV") return jsonResponse({ verification_status: "FAILURE" });
+      return jsonResponse({ verification_status: "SUCCESS" });
+    }
+    throw new Error("unexpected paypal url " + hit.url);
+  });
+}
+
+async function postPaypalWebhook(env, event) {
+  return worker.fetch(new Request(CANON + "/api/paypal/webhook", {
+    method: "POST",
+    headers: PAYPAL_HEADERS,
+    body: JSON.stringify(event),
   }), env);
 }
 
@@ -415,11 +547,13 @@ await check("checkout opens a yearly subscription and does not charge an active 
     assert.equal(params.get("line_items[0][price_data][currency]"), "usd");
     assert.equal(params.get("line_items[0][price_data][unit_amount]"), "1000");
     assert.equal(params.get("line_items[0][price_data][recurring][interval]"), "year");
-    assert.equal(params.get("line_items[0][price_data][product_data][name]"), "AgentHandel Verification Mark");
+    assert.equal(params.get("line_items[0][price_data][product_data][name]"), "SACP Verification Mark");
+    assert.equal(params.get("line_items[0][price_data][product_data][description]"), "Certificate issued only by standardagentcommerceprotocol.org");
     assert.equal(params.get("line_items[0][price_data][tax_behavior]"), "exclusive");
-    assert.equal(params.get("automatic_tax[enabled]"), "true");
-    assert.equal(params.get("billing_address_collection"), "required");
-    assert.equal(params.get("tax_id_collection[enabled]"), "true");
+    assert.equal(params.get("allow_promotion_codes"), "true");
+    assert.equal(params.get("automatic_tax[enabled]"), "false");
+    assert.equal(params.get("billing_address_collection"), null);
+    assert.equal(params.get("tax_id_collection[enabled]"), null);
     assert.equal(params.get("metadata[shop_name]"), "New Shop");
     assert.equal(params.get("metadata[shop_url]"), "https://new.example/shop");
     assert.equal(params.get("subscription_data[metadata][shop_name]"), "New Shop");
@@ -461,14 +595,16 @@ await check("plugin checkout stays a 5 USD one-time payment", async () => {
   }
 });
 
-await check("public verification copy is unchanged", async () => {
+await check("public verification copy has no VAT while the flag is off", async () => {
   const response = await worker.fetch(new Request(CANON + "/verification/"), envFor(memoryDb([])));
   const html = await response.text();
-  assert.match(html, /Pay 10 USD per domain per year, plus VAT/);
-  assert.match(html, /The SACP Verification Mark costs 10 USD per domain per year, plus VAT\./);
+  assert.match(html, /Pay 10 USD per domain per year/);
+  assert.match(html, /The SACP Verification Mark costs 10 USD per domain per year\./);
+  assert.doesNotMatch(html, /plus VAT/);
+  assert.doesNotMatch(html, /Pay with PayPal/);
   assert.match(html, /Each plugin costs 5 USD on the plugins page/);
   assert.match(html, /It is not an ISO certification/);
-  assert.match(html, /The Verification Mark costs 10 USD per domain per year, plus VAT\. SACP is an open draft\. It is not an ISO standard\./);
+  assert.match(html, /The Verification Mark costs 10 USD per domain per year\. SACP is an open draft\. It is not an ISO standard\./);
   assert.match(html, /id="visibility"/);
   assert.match(html, /Better visibility in AI answers and search/);
   assert.match(html, /id="synlighet"/);
@@ -699,6 +835,497 @@ await check("an unfinished subscription session issues nothing", async () => {
   });
   assert.equal(response.status, 200);
   assert.equal(db.rows.length, 0);
+});
+
+await check("VAT_ENABLED turns Stripe Tax and the price sentence back on", async () => {
+  const env = envFor(memoryDb([]));
+  env.VAT_ENABLED = "on";
+  const stripe = installFetch(() => jsonResponse({ id: "cs_vat", url: "https://checkout.stripe.com/c/pay/cs_vat" }));
+  try {
+    const page = await worker.fetch(new Request(CANON + "/verification/"), env);
+    assert.match(await page.text(), /10 USD per domain per year, plus VAT/);
+    const fresh = await postForm(env, "/api/verification/checkout", {
+      shop_name: "Vat Shop",
+      shop_url: "https://vat.example",
+    });
+    assert.equal(fresh.status, 303);
+    const params = new URLSearchParams(stripe.calls[0].body);
+    assert.equal(params.get("automatic_tax[enabled]"), "true");
+    assert.equal(params.get("billing_address_collection"), "required");
+    assert.equal(params.get("tax_id_collection[enabled]"), "true");
+    assert.equal(params.get("allow_promotion_codes"), "true");
+  } finally {
+    stripe.restore();
+  }
+});
+
+await check("a 100 percent promotion still issues one test certificate", async () => {
+  const db = memoryDb([]);
+  const env = envFor(db);
+  const periodEnd = Date.parse("2099-06-01T12:00:00Z") / 1000;
+  const session = {
+    id: "cs_free_sub",
+    mode: "subscription",
+    status: "complete",
+    payment_status: "no_payment_required",
+    amount_total: 0,
+    currency: "usd",
+    livemode: true,
+    customer: "cus_free",
+    subscription: "sub_free",
+    metadata: { shop_name: "Free Shop", shop_url: "https://free.example", email: "free@example.com" },
+  };
+  const stripe = installFetch((hit) => {
+    if (hit.url.includes("/subscriptions/sub_free")) {
+      return jsonResponse({
+        id: "sub_free",
+        customer: "cus_free",
+        status: "active",
+        items: { data: [{ current_period_end: periodEnd }] },
+        latest_invoice: { amount_paid: 0, currency: "usd" },
+      });
+    }
+    throw new Error("unexpected stripe url " + hit.url);
+  });
+  try {
+    const response = await postWebhook(env, {
+      id: "evt_free_1",
+      type: "checkout.session.completed",
+      data: { object: session },
+    });
+    assert.equal(response.status, 200);
+    assert.equal(db.rows.length, 1);
+    assert.equal(db.rows[0].status, "valid");
+    assert.equal(db.rows[0].test, 1);
+    assert.equal(db.rows[0].paid_until, "2099-06-01");
+    assert.equal(db.rows[0].amount_paid, 0);
+    assert.equal(db.rows[0].provider, "stripe");
+    const again = await postWebhook(env, {
+      id: "evt_free_1",
+      type: "checkout.session.completed",
+      data: { object: session },
+    });
+    assert.equal(again.status, 200);
+    assert.equal(db.rows.length, 1);
+    const api = await worker.fetch(new Request(CANON + "/api/verify/" + db.rows[0].id), env);
+    assert.equal(api.status, 200);
+  } finally {
+    stripe.restore();
+  }
+});
+
+await check("a duplicate renewal event does not extend paid_until twice", async () => {
+  const db = memoryDb([cert({
+    id: subId,
+    stripe_subscription_id: "sub_year",
+    provider_subscription_id: "sub_year",
+    subscription_status: "active",
+    amount_paid: 1000,
+    currency: "usd",
+    paid_until: "2099-06-01",
+    status: "valid",
+  })]);
+  const env = envFor(db);
+  const firstEnd = Date.parse("2099-12-01T12:00:00Z") / 1000;
+  const laterEnd = Date.parse("2100-06-01T12:00:00Z") / 1000;
+  const event = {
+    id: "evt_renew_1",
+    type: "invoice.paid",
+    data: {
+      object: {
+        amount_paid: 1000,
+        currency: "usd",
+        subscription: "sub_year",
+        lines: { data: [{ period: { end: firstEnd } }] },
+      },
+    },
+  };
+  let response = await postWebhook(env, event);
+  assert.equal(response.status, 200);
+  assert.equal(db.rows[0].paid_until, "2099-12-01");
+  event.data.object.lines.data[0].period.end = laterEnd;
+  response = await postWebhook(env, event);
+  assert.equal(response.status, 200);
+  assert.equal(db.rows[0].paid_until, "2099-12-01");
+  assert.equal(db.events.length, 1);
+});
+
+await check("a database write failure returns 500 and can be retried", async () => {
+  const db = memoryDb([cert({
+    id: subId,
+    stripe_subscription_id: "sub_year",
+    subscription_status: "active",
+    paid_until: "2099-06-01",
+    amount_paid: 1000,
+    currency: "usd",
+    status: "valid",
+  })]);
+  const original = db.prepare.bind(db);
+  db.prepare = (sql) => {
+    const statement = original(sql);
+    return {
+      bind(...args) {
+        const bound = statement.bind(...args);
+        return {
+          first: () => bound.first(),
+          all: () => bound.all(),
+          run: async () => {
+            if (sql.includes("paid_until = ?")) throw new Error("D1 write failed");
+            return bound.run();
+          },
+        };
+      },
+    };
+  };
+  const env = envFor(db);
+  const response = await postWebhook(env, {
+    id: "evt_fail_1",
+    type: "invoice.paid",
+    data: {
+      object: {
+        amount_paid: 1000,
+        currency: "usd",
+        subscription: "sub_year",
+        lines: { data: [{ period: { end: Date.parse("2099-12-01T12:00:00Z") / 1000 } }] },
+      },
+    },
+  });
+  assert.equal(response.status, 500);
+  assert.equal(db.rows[0].paid_until, "2099-06-01");
+  assert.equal(db.events.length, 0);
+});
+
+await check("a full refund and a dispute revoke the mark", async () => {
+  const db = memoryDb([
+    cert({
+      id: subId,
+      stripe_subscription_id: "sub_year",
+      provider_subscription_id: "sub_year",
+      subscription_status: "active",
+      paid_until: "2099-06-01",
+      amount_paid: 1000,
+      currency: "usd",
+      status: "valid",
+    }),
+    cert({
+      id: lapsedId,
+      stripe_session_id: "cs_other",
+      stripe_subscription_id: "sub_other",
+      provider_subscription_id: "sub_other",
+      shop_url: "https://other.example",
+      domain: "other.example",
+      subscription_status: "active",
+      paid_until: "2099-06-01",
+      amount_paid: 1000,
+      currency: "usd",
+      status: "valid",
+    }),
+  ]);
+  const env = envFor(db);
+  let response = await postWebhook(env, {
+    id: "evt_partial",
+    type: "charge.refunded",
+    data: { object: { id: "ch_partial", refunded: false, amount: 1000, amount_refunded: 100, subscription: "sub_year" } },
+  });
+  assert.equal(response.status, 200);
+  assert.equal(db.rows[0].status, "valid");
+
+  response = await postWebhook(env, {
+    id: "evt_refund",
+    type: "charge.refunded",
+    data: { object: { id: "ch_full", refunded: true, amount: 1000, amount_refunded: 1000, subscription: "sub_year" } },
+  });
+  assert.equal(response.status, 200);
+  assert.equal(db.rows[0].status, "revoked");
+  assert.equal(db.rows[0].subscription_status, "refunded");
+  const hidden = await worker.fetch(new Request(CANON + "/api/verify/" + subId), env);
+  assert.equal(hidden.status, 404);
+
+  const stripe = installFetch((hit) => {
+    assert.match(hit.url, /\/charges\/ch_dispute$/);
+    return jsonResponse({ id: "ch_dispute", invoice: "in_dispute" });
+  });
+  // The charge has no subscription, so the handler reads the invoice. Replace the mock.
+  stripe.restore();
+  const lookup = installFetch((hit) => {
+    if (hit.url.includes("/charges/ch_dispute")) return jsonResponse({ id: "ch_dispute", subscription: "sub_other" });
+    throw new Error("unexpected stripe url " + hit.url);
+  });
+  try {
+    response = await postWebhook(env, {
+      id: "evt_dispute",
+      type: "charge.dispute.created",
+      data: { object: { id: "dp_1", object: "dispute", charge: "ch_dispute", reason: "fraudulent" } },
+    });
+    assert.equal(response.status, 200);
+    assert.equal(db.rows[1].status, "revoked");
+    assert.equal(db.rows[1].subscription_status, "disputed");
+    assert.equal(lookup.calls.length, 1);
+  } finally {
+    lookup.restore();
+  }
+});
+
+await check("PayPal stays hidden unless sandbox or live settings are complete", async () => {
+  const db = memoryDb([]);
+  const blocked = installFetch(() => {
+    throw new Error("paypal should not be called");
+  });
+  try {
+    const off = await worker.fetch(new Request(CANON + "/verification/"), envFor(db));
+    assert.doesNotMatch(await off.text(), /PayPal/);
+    const posted = await postForm(envFor(db), "/api/verification/paypal/checkout", {
+      shop_name: "PayPal Shop",
+      shop_url: "https://paypal.example",
+    });
+    assert.equal(posted.status, 200);
+    assert.match(await posted.text(), /PayPal is not available/);
+    const webhook = await worker.fetch(new Request(CANON + "/api/paypal/webhook", { method: "POST", body: "{}" }), envFor(db));
+    assert.equal(webhook.status, 404);
+    const incomplete = paypalEnv(db);
+    delete incomplete.PAYPAL_CLIENT_SECRET;
+    const hidden = await worker.fetch(new Request(CANON + "/verification/"), incomplete);
+    assert.doesNotMatch(await hidden.text(), /Pay with PayPal/);
+    assert.equal(blocked.calls.length, 0);
+  } finally {
+    blocked.restore();
+  }
+});
+
+await check("Swedish verification page matches the price and puts PayPal first", async () => {
+  const db = memoryDb([]);
+  const env = paypalEnv(db);
+  const page = await worker.fetch(new Request("https://agenthandelstandard.se/verification/"), env);
+  const html = await page.text();
+  assert.match(html, /lang="sv"/);
+  assert.match(html, /Betala med PayPal/);
+  assert.match(html, /Betala 10 USD per domän och år/);
+  assert.doesNotMatch(html, /plus moms/);
+  assert.match(html, /Det är inte en ISO-certifiering/);
+  assert.match(html, /Bättre synlighet i AI-svar och sök/);
+  assert.ok(html.indexOf("Betala med PayPal") < html.indexOf("Betala 10 USD per domän och år"));
+  const english = await worker.fetch(new Request(CANON + "/verification/"), env);
+  const en = await english.text();
+  assert.ok(en.indexOf("Pay with PayPal") < en.indexOf("Pay 10 USD per domain per year"));
+});
+
+await check("PayPal sandbox creates, returns, renews, cancels and refunds", async () => {
+  const db = memoryDb([]);
+  const env = paypalEnv(db, "sandbox");
+  const paypal = paypalFetch("sandbox", db);
+  try {
+    const started = await postForm(env, "/api/verification/paypal/checkout", {
+      shop_name: "PayPal Shop",
+      shop_url: "https://www.Paypal.Example/shop",
+      email: "buyer@example.com",
+    });
+    assert.equal(started.status, 303);
+    assert.equal(started.headers.get("location"), "https://www.sandbox.paypal.com/webapps/billing/subscriptions?ba_token=BA-1");
+    assert.equal(db.intents.length, 1);
+    assert.equal(db.intents[0].shop_url, "https://www.paypal.example/shop");
+    const returned = await worker.fetch(new Request(CANON + "/verify/paypal/return?subscription_id=I-SUBSCRIPTION1"), env);
+    assert.equal(returned.status, 303);
+    assert.equal(db.rows.length, 1);
+    const row = db.rows[0];
+    assert.equal(row.provider, "paypal");
+    assert.equal(row.stripe_session_id, "paypal:I-SUBSCRIPTION1");
+    assert.equal(row.provider_subscription_id, "I-SUBSCRIPTION1");
+    assert.equal(row.paid_until, "2099-12-16");
+    assert.equal(row.amount_paid, 1000);
+    assert.equal(row.test, 1);
+    assert.equal(row.status, "valid");
+    assert.equal(returned.headers.get("location"), CANON + "/verify/" + row.id);
+    const page = await worker.fetch(new Request(CANON + "/verify/" + row.id), env);
+    const certificate = await page.text();
+    assert.match(certificate, new RegExp(row.id));
+    assert.match(certificate, /mark\/AH-/);
+
+    const again = await worker.fetch(new Request(CANON + "/verify/paypal/return?subscription_id=I-SUBSCRIPTION1"), env);
+    assert.equal(again.status, 303);
+    assert.equal(db.rows.length, 1);
+
+    let response = await postPaypalWebhook(env, {
+      id: "WH-SALE-1",
+      event_type: "PAYMENT.SALE.COMPLETED",
+      resource: {
+        id: "SALE1",
+        billing_agreement_id: "I-SUBSCRIPTION1",
+        amount: { total: "10.00", currency: "USD" },
+      },
+    });
+    assert.equal(response.status, 200);
+    assert.equal(db.rows[0].paid_until, "2099-12-16");
+    assert.equal(db.rows[0].provider_payment_id, "SALE1");
+
+    response = await postPaypalWebhook(env, {
+      id: "WH-SALE-2",
+      event_type: "PAYMENT.SALE.COMPLETED",
+      resource: {
+        id: "SALE2",
+        billing_agreement_id: "I-SUBSCRIPTION1",
+        amount: { total: "10.00", currency: "USD" },
+      },
+    });
+    assert.equal(response.status, 200);
+    assert.equal(db.rows[0].paid_until, "2100-12-16");
+    response = await postPaypalWebhook(env, {
+      id: "WH-SALE-2",
+      event_type: "PAYMENT.SALE.COMPLETED",
+      resource: {
+        id: "SALE2",
+        billing_agreement_id: "I-SUBSCRIPTION1",
+        amount: { total: "10.00", currency: "USD" },
+      },
+    });
+    assert.equal(response.status, 200);
+    assert.equal(db.rows[0].paid_until, "2100-12-16");
+
+    response = await postPaypalWebhook(env, {
+      id: "WH-CANCEL",
+      event_type: "BILLING.SUBSCRIPTION.CANCELLED",
+      resource: { id: "I-SUBSCRIPTION1", status: "CANCELLED" },
+    });
+    assert.equal(response.status, 200);
+    assert.equal(db.rows[0].subscription_status, "canceled");
+    assert.equal(db.rows[0].status, "valid");
+
+    response = await postPaypalWebhook(env, {
+      id: "WH-REFUND",
+      event_type: "PAYMENT.SALE.REFUNDED",
+      resource: { id: "SALE2", billing_agreement_id: "I-SUBSCRIPTION1" },
+    });
+    assert.equal(response.status, 200);
+    assert.equal(db.rows[0].status, "revoked");
+    const hidden = await worker.fetch(new Request(CANON + "/api/verify/" + row.id), env);
+    assert.equal(hidden.status, 404);
+  } finally {
+    paypal.restore();
+  }
+});
+
+await check("PayPal live uses the live host and a bad signature is refused", async () => {
+  const db = memoryDb([]);
+  const env = paypalEnv(db, "live");
+  const paypal = paypalFetch("live", db);
+  try {
+    const started = await postForm(env, "/api/verification/paypal/checkout", {
+      shop_name: "Live Shop",
+      shop_url: "https://live.example",
+      email: "live@example.com",
+    });
+    assert.equal(started.status, 303);
+    assert.match(started.headers.get("location"), /^https:\/\/www\.paypal\.com\//);
+    assert.match(paypal.calls[0].url, /^https:\/\/api-m\.paypal\.com\//);
+  } finally {
+    paypal.restore();
+  }
+  const refusedDb = memoryDb([cert({
+    id: subId,
+    stripe_subscription_id: "I-SUBSCRIPTION1",
+    provider_subscription_id: "I-SUBSCRIPTION1",
+    provider: "paypal",
+    subscription_status: "active",
+    paid_until: "2099-12-16",
+    status: "valid",
+  })]);
+  const refused = installFetch((hit) => {
+    if (hit.url.includes("/v1/oauth2/token")) return jsonResponse({ access_token: "paypal-token" });
+    if (hit.url.endsWith("/v1/notifications/verify-webhook-signature")) return jsonResponse({ verification_status: "FAILURE" });
+    throw new Error("unexpected paypal url " + hit.url);
+  });
+  try {
+    const response = await worker.fetch(new Request(CANON + "/api/paypal/webhook", {
+      method: "POST",
+      headers: PAYPAL_HEADERS,
+      body: JSON.stringify({ id: "WH-BAD", event_type: "BILLING.SUBSCRIPTION.SUSPENDED", resource: { id: "I-SUBSCRIPTION1" } }),
+    }), paypalEnv(refusedDb, "sandbox"));
+    assert.equal(response.status, 400);
+    assert.equal(refusedDb.rows[0].status, "valid");
+    assert.equal(refusedDb.rows[0].subscription_status, "active");
+  } finally {
+    refused.restore();
+  }
+});
+
+await check("PayPal suspend and failed payment do not extend the mark", async () => {
+  const db = memoryDb([cert({
+    id: subId,
+    stripe_subscription_id: "I-SUBSCRIPTION1",
+    provider_subscription_id: "I-SUBSCRIPTION1",
+    provider: "paypal",
+    subscription_status: "active",
+    paid_until: "2099-12-16",
+    amount_paid: 1000,
+    currency: "usd",
+    status: "valid",
+  })]);
+  const env = paypalEnv(db);
+  const paypal = paypalFetch("sandbox", db);
+  try {
+    let response = await postPaypalWebhook(env, {
+      id: "WH-FAIL",
+      event_type: "BILLING.SUBSCRIPTION.PAYMENT.FAILED",
+      resource: { id: "I-SUBSCRIPTION1" },
+    });
+    assert.equal(response.status, 200);
+    assert.equal(db.rows[0].subscription_status, "past_due");
+    assert.equal(db.rows[0].paid_until, "2099-12-16");
+    assert.equal(db.rows[0].status, "valid");
+    response = await postPaypalWebhook(env, {
+      id: "WH-SUSPEND",
+      event_type: "BILLING.SUBSCRIPTION.SUSPENDED",
+      resource: { id: "I-SUBSCRIPTION1" },
+    });
+    assert.equal(response.status, 200);
+    assert.equal(db.rows[0].subscription_status, "suspended");
+    assert.equal(db.rows[0].paid_until, "2099-12-16");
+  } finally {
+    paypal.restore();
+  }
+});
+
+await check("an optional email is sent when an email API is configured", async () => {
+  const db = memoryDb([]);
+  const env = envFor(db);
+  env.EMAIL_API_URL = "https://email.example/send";
+  env.EMAIL_API_KEY = "email-key-test";
+  const periodEnd = Date.parse("2099-06-01T12:00:00Z") / 1000;
+  const session = {
+    id: "cs_mail",
+    mode: "subscription",
+    status: "complete",
+    payment_status: "paid",
+    amount_total: 1000,
+    currency: "usd",
+    livemode: true,
+    customer_details: { email: "buyer@example.com" },
+    subscription: "sub_mail",
+    metadata: { shop_name: "Mail Shop", shop_url: "https://mail.example" },
+  };
+  const stripe = installFetch((hit) => {
+    if (hit.url.includes("email.example")) {
+      assert.equal(hit.body && JSON.parse(hit.body).to, "buyer@example.com");
+      return new Response("queued", { status: 202 });
+    }
+    if (hit.url.includes("/subscriptions/sub_mail")) {
+      return jsonResponse({
+        id: "sub_mail",
+        status: "active",
+        customer: "cus_mail",
+        items: { data: [{ current_period_end: periodEnd }] },
+      });
+    }
+    if (hit.url.includes("/checkout/sessions/")) return jsonResponse(session);
+    throw new Error("unexpected url " + hit.url);
+  });
+  try {
+    const done = await worker.fetch(new Request(CANON + "/verify/complete?session_id=cs_mail"), env);
+    assert.equal(done.status, 303);
+    assert.equal(db.rows.length, 1);
+    assert.ok(stripe.calls.some((hit) => hit.url === "https://email.example/send"));
+  } finally {
+    stripe.restore();
+  }
 });
 
 console.log("\n" + passed + " subscription checks passed");

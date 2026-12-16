@@ -11,8 +11,29 @@ CREATE TABLE IF NOT EXISTS certificates (
   amount_paid INTEGER,
   currency TEXT,
   paid_until TEXT,
-  subscription_status TEXT
+  subscription_status TEXT,
+  provider TEXT,
+  provider_subscription_id TEXT,
+  provider_payment_id TEXT,
+  test INTEGER,
+  vat_amount INTEGER
 );
 
 CREATE INDEX IF NOT EXISTS certificates_domain ON certificates(domain);
 CREATE INDEX IF NOT EXISTS certificates_stripe_subscription_id ON certificates(stripe_subscription_id);
+CREATE INDEX IF NOT EXISTS certificates_provider_subscription_id ON certificates(provider_subscription_id);
+
+CREATE TABLE IF NOT EXISTS processed_events (
+  id TEXT PRIMARY KEY,
+  provider TEXT NOT NULL,
+  event_type TEXT NOT NULL,
+  received TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS verification_intents (
+  id TEXT PRIMARY KEY,
+  shop_name TEXT NOT NULL,
+  shop_url TEXT NOT NULL,
+  email TEXT,
+  created TEXT NOT NULL
+);

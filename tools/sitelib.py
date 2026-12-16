@@ -100,11 +100,11 @@ def verify_nav_link(lang):
 def verify_modal(lang):
     """Accessible dialog. The seal file shows version x.x, not a fixed draft number.
 
-    The price sentence stays as it is. The next line and the link are the visibility note.
+    VAT is off. The price sentence has no VAT. The next line and the link are the visibility note.
     """
     if lang == 'sv':
         title, close = 'Bli verifierad', 'Stäng'
-        body = ('Verifieringsmärket kostar 10 USD per domän och år, plus moms. '
+        body = ('Verifieringsmärket kostar 10 USD per domän och år. '
                 'SACP är ett öppet utkast. Det är inte en ISO-standard.')
         line, link = MODAL_LINE_SV, VISIBILITY_HEADING_SV
         href = VERIFY_HREF + '#synlighet'
@@ -112,7 +112,7 @@ def verify_modal(lang):
         alt = 'SACP-verifieringsmärke, version x.x'
     else:
         title, close = 'Get Verified', 'Close'
-        body = ('The Verification Mark costs 10 USD per domain per year, plus VAT. '
+        body = ('The Verification Mark costs 10 USD per domain per year. '
                 'SACP is an open draft. It is not an ISO standard.')
         line, link = MODAL_LINE_EN, VISIBILITY_HEADING_EN
         href = VERIFY_HREF + '#visibility'

@@ -4,8 +4,9 @@
  * Canonical origin: https://standardagentcommerceprotocol.org
  *
  * Alias hosts 301 to the same path and query on the canonical origin.
- * POST /api/stripe/webhook is not redirected on any host, so a webhook
- * configured on sacp.linespotting.com or agentictradestandard.org still arrives.
+ * POST /api/stripe/webhook and POST /api/paypal/webhook are not redirected
+ * on any host, so a webhook configured on sacp.linespotting.com or
+ * agentictradestandard.org still arrives.
  * Swedish /sv/ paths on the canonical host 301 to agenthandelstandard.se.
  *
  * Static page views are served from Assets (free and unlimited) with
@@ -101,33 +102,48 @@ function newCertificateId() {
   return "AH-" + hex;
 }
 
-function page(title, description, main, path = "/verification/", label = "Verification mark", headExtra = "") {
+function page(title, description, main, path = "/verification/", label = "Verification mark", headExtra = "", options = {}) {
+  const lang = options.lang === "sv" ? "sv" : "en";
+  const sv = lang === "sv";
+  const price = options.price || (sv ? PRICE_SV : PRICE_EN);
+  const origin = sv ? "https://agenthandelstandard.se" : AUTHORITY;
+  const alt = sv ? "SACP-verifieringsmärke, version x.x" : "SACP Verification Mark, version x.x";
+  const home = sv ? "/sv/" : "/";
+  const brand = sv ? "Agenthandelstandard" : "SACP";
+  const dialogPrice = sv
+    ? `Verifieringsmärket kostar ${esc(price)}. SACP är ett öppet utkast. Det är inte en ISO-standard.`
+    : `The Verification Mark costs ${esc(price)}. SACP is an open draft. It is not an ISO standard.`;
+  const modalLine = sv
+    ? "Verifiering hjälper AI-assistenter och sökmotorer att kontrollera att ett certifikat hör till din domän."
+    : "Verification helps AI assistants and search engines check that a certificate belongs to your domain.";
+  const visibilityHref = sv ? "/verification/#synlighet" : "/verification/#visibility";
+  const visibilityLabel = sv ? "Bättre synlighet i AI-svar och sök" : "Better visibility in AI answers and search";
   const html = `<!DOCTYPE html>
-<html lang="en">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<link rel="canonical" href="${AUTHORITY}${path}">
+<link rel="canonical" href="${origin}${path}">
 <link rel="stylesheet" href="/css/site.css">
 ${headExtra}</head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main">${sv ? "Hoppa till innehållet" : "Skip to content"}</a>
 <header class="top">
-  <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>SACP</a>
-  <a class="verify-badge" href="/verification/"><img src="/seal.svg" width="64" height="64" alt="SACP Verification Mark, version x.x"></a>
+  <a class="brand" href="${home}"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>${brand}</a>
+  <a class="verify-badge" href="/verification/"><img src="/seal.svg" width="64" height="64" alt="${alt}"></a>
   <span class="draft">${esc(label)}</span>
-  <span class="spec-author">Author: David Radszuweit, LineSpotting AB / 2026-12-15</span>
+  <span class="spec-author">${sv ? "Författare" : "Author"}: David Radszuweit, LineSpotting AB / 2026-12-15</span>
 </header>
 <div class="sheet">
-  <nav aria-label="Documents">
-    <p>Documents</p>
-    <a href="/">Overview</a>
-    <a class="get-verified" href="/verification/" data-get-verified aria-haspopup="dialog" aria-controls="get-verified" aria-expanded="false">Get Verified</a>
-    <a href="/article/">The automated future</a>
-    <a href="/verification/"${path.startsWith("/verification") ? ' aria-current="page"' : ""}>Verification mark</a>
-    <a href="/plugins/"${path.startsWith("/plugins") ? ' aria-current="page"' : ""}>Plugins</a>
+  <nav aria-label="${sv ? "Dokument" : "Documents"}">
+    <p>${sv ? "Dokument" : "Documents"}</p>
+    <a href="${home}">${sv ? "Översikt" : "Overview"}</a>
+    <a class="get-verified" href="/verification/" data-get-verified aria-haspopup="dialog" aria-controls="get-verified" aria-expanded="false">${sv ? "Bli verifierad" : "Get Verified"}</a>
+    <a href="/article/">${sv ? "Den automatiserade framtiden" : "The automated future"}</a>
+    <a href="/verification/"${path.startsWith("/verification") ? ' aria-current="page"' : ""}>${sv ? "Verifieringsmärke" : "Verification mark"}</a>
+    <a href="/plugins/"${path.startsWith("/plugins") ? ' aria-current="page"' : ""}>${sv ? "Insticksprogram" : "Plugins"}</a>
     <a href="/aeo/">AEO</a>
   </nav>
   <main id="main">
@@ -135,20 +151,20 @@ ${headExtra}</head>
   </main>
 </div>
 <footer>
-  <a class="verify-badge verify-badge-footer" href="/verification/"><img src="/seal.svg" width="96" height="96" alt="SACP Verification Mark, version x.x"></a>
+  <a class="verify-badge verify-badge-footer" href="/verification/"><img src="/seal.svg" width="96" height="96" alt="${alt}"></a>
   <span>LineSpotting AB · 2026-12-15</span>
-  <a href="/tos/">Terms</a>
-  <a href="https://linespotting.com/privacy-policy/">Privacy</a>
+  <a href="${sv ? "/sv/tos/" : "/tos/"}">${sv ? "Villkor" : "Terms"}</a>
+  <a href="https://linespotting.com/privacy-policy/">${sv ? "Integritet" : "Privacy"}</a>
 </footer>
 <div id="get-verified" class="verify-modal" role="dialog" aria-modal="true" aria-labelledby="get-verified-title" hidden>
   <div class="verify-modal-panel">
-    <button type="button" class="verify-close" data-close aria-label="Close">×</button>
-    <img class="verify-seal" src="/seal.svg" width="160" height="160" alt="SACP Verification Mark, version x.x">
-    <h2 id="get-verified-title">Get Verified</h2>
-    <p>The Verification Mark costs 10 USD per domain per year, plus VAT. SACP is an open draft. It is not an ISO standard.</p>
-    <p>Verification helps AI assistants and search engines check that a certificate belongs to your domain.</p>
-    <p><a href="/verification/#visibility">Better visibility in AI answers and search</a></p>
-    <a class="verify-cta" href="/verification/">Continue to verification</a>
+    <button type="button" class="verify-close" data-close aria-label="${sv ? "Stäng" : "Close"}">×</button>
+    <img class="verify-seal" src="/seal.svg" width="160" height="160" alt="${alt}">
+    <h2 id="get-verified-title">${sv ? "Bli verifierad" : "Get Verified"}</h2>
+    <p>${dialogPrice}</p>
+    <p>${modalLine}</p>
+    <p><a href="${visibilityHref}">${visibilityLabel}</a></p>
+    <a class="verify-cta" href="/verification/">${sv ? "Gå till verifieringen" : "Continue to verification"}</a>
   </div>
 </div>
 <script src="/js/get-verified.js"></script>
@@ -166,6 +182,10 @@ ${headExtra}</head>
     },
   });
 }
+
+// Price copy while VAT_ENABLED is off. The VAT phrase is appended only when the flag is on.
+const PRICE_EN = "10 USD per domain per year";
+const PRICE_SV = "10 USD per domän och år";
 
 // Keep these sentences identical to VISIBILITY_EN and VISIBILITY_SV in tools/sitelib.py.
 const VISIBILITY_EN = {
@@ -209,18 +229,67 @@ function visibilityFaqLd(entries) {
   );
 }
 
-function verificationPage(error, certificateId) {
+function pageLang(url) {
+  const host = url && url.hostname;
+  return host === "agenthandelstandard.se" || host === "www.agenthandelstandard.se" ? "sv" : "en";
+}
+
+function vatEnabled(env) {
+  const value = String((env && env.VAT_ENABLED) || "").trim().toLowerCase();
+  return value === "1" || value === "true" || value === "on" || value === "yes";
+}
+
+function pricePhrase(env, lang) {
+  const base = lang === "sv" ? PRICE_SV : PRICE_EN;
+  if (!vatEnabled(env)) return base;
+  return base + (lang === "sv" ? ", plus moms" : ", plus VAT");
+}
+
+function verificationPage(env, url, error, certificateId) {
+  const lang = pageLang(url);
+  const sv = lang === "sv";
+  const price = pricePhrase(env, lang);
+  const paypalOn = paypalConfig(env) !== null;
   const notice = error ? `<p class="note">${esc(error)}</p>` : "";
   const existing = /^AH-[0-9a-f]{16}$/.test(certificateId || "")
-    ? `<p><a href="${AUTHORITY}/verify/${certificateId}">Certificate ${esc(certificateId)}</a></p>`
+    ? `<p><a href="${AUTHORITY}/verify/${certificateId}">${sv ? "Certifikat" : "Certificate"} ${esc(certificateId)}</a></p>`
     : "";
-  return page(
-    "Verification mark — 10 USD per domain per year, plus VAT",
-    "The SACP Verification Mark costs 10 USD per domain per year, plus VAT, and is issued only on this site. A certificate is valid only while this site lists its id.",
-    `<p class="kicker">Certificate</p>
+  const paypalButton = paypalOn
+    ? `<button type="submit" formaction="/api/verification/paypal/checkout">${sv ? "Betala med PayPal" : "Pay with PayPal"}</button>`
+    : "";
+  const alt = sv ? "SACP-verifieringsmärke, version x.x" : "SACP Verification Mark, version x.x";
+  const lede = sv
+    ? `SACP-verifieringsmärket kostar ${esc(price)}. LineSpotting AB utfärdar det bara på den här webbplatsen. Ett certifikat gäller bara så länge webbplatsen listar det id:t. En kopierad bild är inte ett certifikat.`
+    : `The SACP Verification Mark costs ${esc(price)}. LineSpotting AB issues it only on this site. A certificate is valid only while this site lists that certificate id. A copied image is not a certificate.`;
+  const description = sv
+    ? `SACP-verifieringsmärket kostar ${price}. Det utfärdas bara på den här webbplatsen. Ett certifikat gäller bara så länge webbplatsen listar dess id.`
+    : `The SACP Verification Mark costs ${price}. It is issued only on this site. A certificate is valid only while this site lists its id.`;
+  const main = sv
+    ? `<p class="kicker">Certifikat</p>
+    <h1>Verifieringsmärke</h1>
+    <p class="lede">${lede}</p>
+    <p class="seal-preview"><img src="/seal.svg" width="240" height="240" alt="${alt}"></p>
+    <p>Det är inte en ISO-certifiering. Det öppna utkastet är fritt att läsa. Insticksprogrammen är slutna. Varje insticksprogram kostar 5 USD på sidan för insticksprogram. Det här märket är ett separat betalt certifikat.</p>
+    ${notice}
+    ${existing}
+    <form class="buy" method="post" action="/api/verification/checkout">
+      <label>Butiksnamn <input name="shop_name" required maxlength="80" autocomplete="organization"></label>
+      <label>Butiksadress <input name="shop_url" type="url" required placeholder="https://example.com" inputmode="url"></label>
+      <label>Kvitto-e-post, valfri <input name="email" type="email" autocomplete="email"></label>
+      ${paypalButton}
+      <button type="submit">Betala ${esc(price)}</button>
+    </form>
+    <p>Kvitto-e-posten skrivs inte ut på certifikatet.</p>
+    <h2>Så förblir ett certifikat giltigt</h2>
+    <p>Efter betalningen ger den här webbplatsen butiken ett certifikat-id. Den offentliga kontrollen är <code>${AUTHORITY}/verify/</code> plus det id:t. Märkesbilden hämtas från den här webbplatsen bara för ett giltigt id. Betalningen granskar inte butikens API och det är inte en ISO-certifiering.</p>
+    <h2>Uppgradering av det annonserade utkastet</h2>
+    <p>En butik behåller det utkast den redan annonserar tills den uppgraderar. En uppgradering till det aktuella utkastet kräver den här betalningen för den uppgraderingen och ett godkänt test av butiksflödet. Varje senare utkast kräver båda igen. En betalning eller ett godkänt test för ett äldre utkast täcker inte nästa utkast. Testet läser upptäcktsdata, söker i katalogen och kontrollerar att en osignerad varuretur nekas. Det lägger ingen order och signerar ingen kassa.</p>
+    ${visibilityBlock(VISIBILITY_SV, "sv")}
+    ${visibilityBlock(VISIBILITY_EN, "en")}`
+    : `<p class="kicker">Certificate</p>
     <h1>Verification mark</h1>
-    <p class="lede">The SACP Verification Mark costs 10 USD per domain per year, plus VAT. LineSpotting AB issues it only on this site. A certificate is valid only while this site lists that certificate id. A copied image is not a certificate.</p>
-    <p class="seal-preview"><img src="/seal.svg" width="240" height="240" alt="SACP Verification Mark, version x.x"></p>
+    <p class="lede">${lede}</p>
+    <p class="seal-preview"><img src="/seal.svg" width="240" height="240" alt="${alt}"></p>
     <p>It is not an ISO certification. The open standard stays free to read. The plugins stay closed. Each plugin costs 5 USD on the plugins page. This mark is a separate paid certificate.</p>
     ${notice}
     ${existing}
@@ -228,7 +297,8 @@ function verificationPage(error, certificateId) {
       <label>Shop name <input name="shop_name" required maxlength="80" autocomplete="organization"></label>
       <label>Shop URL <input name="shop_url" type="url" required placeholder="https://example.com" inputmode="url"></label>
       <label>Receipt email, optional <input name="email" type="email" autocomplete="email"></label>
-      <button type="submit">Pay 10 USD per domain per year, plus VAT</button>
+      ${paypalButton}
+      <button type="submit">Pay ${esc(price)}</button>
     </form>
     <p>The receipt email goes to the card page. It is not printed on the certificate.</p>
     <h2>How a certificate stays valid</h2>
@@ -236,11 +306,15 @@ function verificationPage(error, certificateId) {
     <h2>Upgrading the advertised draft</h2>
     <p>A shop keeps the draft it already advertises until it upgrades. An upgrade to the current draft requires this payment for that upgrade and a passed test of the shop flow. Each later draft requires both again. A payment or a passed test for an older draft does not cover the next draft. The test reads discovery, searches the catalog, and checks that an unsigned goods-return is refused. It does not place an order and does not sign a checkout.</p>
     ${visibilityBlock(VISIBILITY_EN)}
-    ${visibilityBlock(VISIBILITY_SV, "sv")}`
-    ,
+    ${visibilityBlock(VISIBILITY_SV, "sv")}`;
+  return page(
+    (sv ? "Verifieringsmärke — " : "Verification mark — ") + price,
+    description,
+    main,
     "/verification/",
-    "Verification mark",
-    visibilityFaqLd([VISIBILITY_EN, VISIBILITY_SV])
+    sv ? "Verifieringsmärke" : "Verification mark",
+    visibilityFaqLd([VISIBILITY_EN, VISIBILITY_SV]),
+    { lang, price }
   );
 }
 
@@ -369,10 +443,37 @@ function invoiceLinePeriodEnd(invoice) {
 }
 
 function sessionPayable(session) {
-  if (!session || session.payment_status !== "paid") return false;
+  if (!session) return false;
+  if (session.payment_status !== "paid" && session.payment_status !== "no_payment_required") return false;
   if (!/^cs_[A-Za-z0-9_]+$/.test(session.id || "")) return false;
   if (session.mode === "subscription") return session.status === "complete";
   return true;
+}
+
+function sessionTestFlag(session) {
+  if (!session) return 0;
+  if (session.payment_status === "no_payment_required") return 1;
+  if (session.livemode === false) return 1;
+  if (minorAmount(session.amount_total) === 0) return 1;
+  return 0;
+}
+
+function sessionVatAmount(env, session) {
+  if (!vatEnabled(env) || !session || !session.total_details) return null;
+  return minorAmount(session.total_details.amount_tax);
+}
+
+function sessionEmail(session) {
+  const candidates = [
+    session && session.customer_details && session.customer_details.email,
+    session && session.customer_email,
+    session && session.metadata && session.metadata.email,
+  ];
+  for (const value of candidates) {
+    const email = String(value || "").trim();
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 200) return email;
+  }
+  return "";
 }
 
 async function loadSubscription(env, id) {
@@ -417,32 +518,36 @@ async function issueFromSession(env, session) {
   const id = newCertificateId();
   const issued = todayUtc();
   const domain = shopDomain(site);
-  try {
-    await db.prepare(
-      "INSERT INTO certificates (id, stripe_session_id, shop_name, shop_url, issued, status, domain, stripe_subscription_id, stripe_customer_id, amount_paid, currency, paid_until, subscription_status) VALUES (?, ?, ?, ?, ?, 'valid', ?, ?, ?, ?, ?, ?, ?)"
-    ).bind(id, session.id, name, site, issued, domain, subscriptionId, customerId, amount, currency, paidUntil, subscriptionStatus).run();
-  } catch {
-    if (session.mode === "subscription") {
-      const again = await db.prepare(
-        "SELECT id FROM certificates WHERE stripe_session_id = ?"
-      ).bind(session.id).first();
-      return again && again.id ? again.id : null;
-    }
-    try {
-      await db.prepare(
-        "INSERT INTO certificates (id, stripe_session_id, shop_name, shop_url, issued, status) VALUES (?, ?, ?, ?, ?, 'valid')"
-      ).bind(id, session.id, name, site, issued).run();
-    } catch {
-      const again = await db.prepare(
-        "SELECT id FROM certificates WHERE stripe_session_id = ?"
-      ).bind(session.id).first();
-      return again && again.id ? again.id : null;
-    }
+  const testFlag = sessionTestFlag(session);
+  const inserted = await insertCertificate(db, {
+    id,
+    sessionId: session.id,
+    name,
+    site,
+    issued,
+    domain,
+    subscriptionId,
+    customerId,
+    amount,
+    currency,
+    paidUntil,
+    subscriptionStatus,
+    provider: "stripe",
+    providerSubscriptionId: subscriptionId,
+    providerPaymentId: null,
+    testFlag,
+    vatAmount: sessionVatAmount(env, session),
+  });
+  if (inserted === "duplicate") return readCertificateId(db, session.id);
+  if (testFlag) {
+    console.log(JSON.stringify({ event: "verification_test_certificate", id, provider: "stripe", session: session.id }));
   }
+  await maybeEmailCertificate(env, { email: sessionEmail(session), id, paidUntil, shopName: name });
   return id;
 }
 
-const CERTIFICATE_COLUMNS = "id, stripe_session_id, shop_name, shop_url, issued, status, domain, stripe_subscription_id, stripe_customer_id, amount_paid, currency, paid_until, subscription_status";
+const CERTIFICATE_COLUMNS = "id, stripe_session_id, shop_name, shop_url, issued, status, domain, stripe_subscription_id, stripe_customer_id, amount_paid, currency, paid_until, subscription_status, provider, provider_subscription_id, provider_payment_id, test, vat_amount";
+const CERTIFICATE_COLUMNS_V1 = "id, stripe_session_id, shop_name, shop_url, issued, status, domain, stripe_subscription_id, stripe_customer_id, amount_paid, currency, paid_until, subscription_status";
 
 async function readCertificate(env, id) {
   if (!env.CERTIFICATES || !/^AH-[0-9a-f]{16}$/.test(id)) return null;
@@ -454,10 +559,16 @@ async function readCertificate(env, id) {
   } catch {
     try {
       row = await env.CERTIFICATES.prepare(
-        "SELECT id, stripe_session_id, shop_name, shop_url, issued, status FROM certificates WHERE id = ?"
+        "SELECT " + CERTIFICATE_COLUMNS_V1 + " FROM certificates WHERE id = ?"
       ).bind(id).first();
     } catch {
-      return null;
+      try {
+        row = await env.CERTIFICATES.prepare(
+          "SELECT id, stripe_session_id, shop_name, shop_url, issued, status FROM certificates WHERE id = ?"
+        ).bind(id).first();
+      } catch {
+        return null;
+      }
     }
   }
   if (!row || row.id !== id || !certificateIsCurrent(row, todayUtc())) return null;
@@ -541,13 +652,13 @@ async function applyInvoicePaid(env, invoice) {
   const currency = currencyCode(invoice.currency);
   if (amount != null && currency) {
     await env.CERTIFICATES.prepare(
-      "UPDATE certificates SET paid_until = ?, amount_paid = ?, currency = ?, subscription_status = 'active' WHERE stripe_subscription_id = ?"
-    ).bind(paidUntil, amount, currency, subId).run();
+      "UPDATE certificates SET paid_until = ?, amount_paid = ?, currency = ?, subscription_status = 'active' WHERE stripe_subscription_id = ? OR provider_subscription_id = ?"
+    ).bind(paidUntil, amount, currency, subId, subId).run();
     return;
   }
   await env.CERTIFICATES.prepare(
-    "UPDATE certificates SET paid_until = ?, subscription_status = 'active' WHERE stripe_subscription_id = ?"
-  ).bind(paidUntil, subId).run();
+    "UPDATE certificates SET paid_until = ?, subscription_status = 'active' WHERE stripe_subscription_id = ? OR provider_subscription_id = ?"
+  ).bind(paidUntil, subId, subId).run();
 }
 
 async function applySubscriptionUpdated(env, sub) {
@@ -558,13 +669,13 @@ async function applySubscriptionUpdated(env, sub) {
   // cancel_at_period_end leaves the certificate valid until paid_until.
   if (paidUntil) {
     await env.CERTIFICATES.prepare(
-      "UPDATE certificates SET subscription_status = ?, paid_until = ? WHERE stripe_subscription_id = ?"
-    ).bind(sub.status, paidUntil, subId).run();
+      "UPDATE certificates SET subscription_status = ?, paid_until = ? WHERE stripe_subscription_id = ? OR provider_subscription_id = ?"
+    ).bind(sub.status, paidUntil, subId, subId).run();
     return;
   }
   await env.CERTIFICATES.prepare(
-    "UPDATE certificates SET subscription_status = ? WHERE stripe_subscription_id = ?"
-  ).bind(sub.status, subId).run();
+    "UPDATE certificates SET subscription_status = ? WHERE stripe_subscription_id = ? OR provider_subscription_id = ?"
+  ).bind(sub.status, subId, subId).run();
 }
 
 async function applySubscriptionDeleted(env, sub) {
@@ -572,8 +683,8 @@ async function applySubscriptionDeleted(env, sub) {
   const subId = stripeId(sub.id, "sub_");
   if (!subId) return;
   await env.CERTIFICATES.prepare(
-    "UPDATE certificates SET subscription_status = 'canceled' WHERE stripe_subscription_id = ?"
-  ).bind(subId).run();
+    "UPDATE certificates SET subscription_status = 'canceled' WHERE stripe_subscription_id = ? OR provider_subscription_id = ?"
+  ).bind(subId, subId).run();
 }
 
 async function applyInvoiceFailed(env, invoice) {
@@ -581,8 +692,8 @@ async function applyInvoiceFailed(env, invoice) {
   const subId = invoiceSubscriptionId(invoice);
   if (!subId) return;
   await env.CERTIFICATES.prepare(
-    "UPDATE certificates SET subscription_status = 'past_due' WHERE stripe_subscription_id = ?"
-  ).bind(subId).run();
+    "UPDATE certificates SET subscription_status = 'past_due' WHERE stripe_subscription_id = ? OR provider_subscription_id = ?"
+  ).bind(subId, subId).run();
 }
 
 function markSvg(record) {
@@ -640,10 +751,454 @@ async function stripeSignatureValid(secret, header, payload) {
   return signatures.some((signature) => timingSafeEqual(hex, signature));
 }
 
+function dbErrorKind(err) {
+  const message = String((err && err.message) || err || "");
+  if (/unique/i.test(message)) return "unique";
+  if (/no such column|no such table/i.test(message)) return "schema";
+  return "other";
+}
+
+async function readCertificateId(db, sessionId) {
+  const again = await db.prepare("SELECT id FROM certificates WHERE stripe_session_id = ?").bind(sessionId).first();
+  return again && again.id ? again.id : null;
+}
+
+async function insertCertificate(db, row) {
+  const full = "INSERT INTO certificates (id, stripe_session_id, shop_name, shop_url, issued, status, domain, stripe_subscription_id, stripe_customer_id, amount_paid, currency, paid_until, subscription_status, provider, provider_subscription_id, provider_payment_id, test, vat_amount) VALUES (?, ?, ?, ?, ?, 'valid', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+  const mid = "INSERT INTO certificates (id, stripe_session_id, shop_name, shop_url, issued, status, domain, stripe_subscription_id, stripe_customer_id, amount_paid, currency, paid_until, subscription_status) VALUES (?, ?, ?, ?, ?, 'valid', ?, ?, ?, ?, ?, ?, ?)";
+  const legacy = "INSERT INTO certificates (id, stripe_session_id, shop_name, shop_url, issued, status) VALUES (?, ?, ?, ?, ?, 'valid')";
+  try {
+    await db.prepare(full).bind(
+      row.id, row.sessionId, row.name, row.site, row.issued, row.domain,
+      row.subscriptionId, row.customerId, row.amount, row.currency, row.paidUntil, row.subscriptionStatus,
+      row.provider, row.providerSubscriptionId, row.providerPaymentId, row.testFlag, row.vatAmount
+    ).run();
+    return "ok";
+  } catch (err) {
+    const kind = dbErrorKind(err);
+    if (kind === "unique") return "duplicate";
+    if (kind !== "schema") throw err;
+  }
+  try {
+    await db.prepare(mid).bind(
+      row.id, row.sessionId, row.name, row.site, row.issued, row.domain,
+      row.subscriptionId, row.customerId, row.amount, row.currency, row.paidUntil, row.subscriptionStatus
+    ).run();
+    return "ok";
+  } catch (err) {
+    const kind = dbErrorKind(err);
+    if (kind === "unique") return "duplicate";
+    if (kind !== "schema") throw err;
+  }
+  if (row.subscriptionId) throw new Error("certificate schema");
+  try {
+    await db.prepare(legacy).bind(row.id, row.sessionId, row.name, row.site, row.issued).run();
+    return "ok";
+  } catch (err) {
+    if (dbErrorKind(err) === "unique") return "duplicate";
+    throw err;
+  }
+}
+
+async function maybeEmailCertificate(env, note) {
+  const key = env && env.EMAIL_API_KEY;
+  const url = env && env.EMAIL_API_URL;
+  if (!key || !url || !note || !note.email || !note.id) return;
+  const until = note.paidUntil ? " Valid until " + note.paidUntil + "." : "";
+  const text = "SACP Verification Mark " + note.id + " for " + note.shopName + "." + until + " " + AUTHORITY + "/verify/" + note.id;
+  try {
+    await fetch(url, {
+      method: "POST",
+      headers: { authorization: "Bearer " + key, "content-type": "application/json" },
+      body: JSON.stringify({ to: note.email, subject: "SACP Verification Mark " + note.id, text }),
+    });
+  } catch {
+    // The certificate is already stored. A missing mailbox does not undo it.
+  }
+}
+
+function paypalConfig(env) {
+  const mode = String((env && env.PAYPAL_MODE) || "off").trim().toLowerCase();
+  if (mode !== "sandbox" && mode !== "live") return null;
+  const clientId = String((env && env.PAYPAL_CLIENT_ID) || "").trim();
+  const secret = String((env && env.PAYPAL_CLIENT_SECRET) || "").trim();
+  const planId = String((env && env.PAYPAL_PLAN_ID) || "").trim();
+  const webhookId = String((env && env.PAYPAL_WEBHOOK_ID) || "").trim();
+  const payee = String((env && env.PAYPAL_PAYEE_EMAIL) || "").trim();
+  if (!clientId || !secret || !planId || !webhookId || !payee) return null;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payee)) return null;
+  if (clientId.length > 200 || secret.length > 200 || planId.length > 80 || webhookId.length > 80) return null;
+  return {
+    mode,
+    clientId,
+    secret,
+    planId,
+    webhookId,
+    payee,
+    base: mode === "live" ? "https://api-m.paypal.com" : "https://api-m.sandbox.paypal.com",
+    webHost: mode === "live" ? "www.paypal.com" : "www.sandbox.paypal.com",
+  };
+}
+
+function paypalSubscriptionId(value) {
+  const id = String(value || "");
+  return /^I-[A-Z0-9]+$/.test(id) ? id : null;
+}
+
+function storedEventId(value) {
+  const id = String(value || "");
+  return /^[A-Za-z0-9_.:-]{1,180}$/.test(id) ? id : "";
+}
+
+function addOneYear(isoDate) {
+  const today = todayUtc();
+  const start = isoDate && String(isoDate) > today ? String(isoDate) : today;
+  const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(start);
+  if (!parts) return null;
+  const dt = new Date(Date.UTC(Number(parts[1]) + 1, Number(parts[2]) - 1, Number(parts[3])));
+  if (Number.isNaN(dt.getTime())) return null;
+  return dt.toISOString().slice(0, 10);
+}
+
+function paypalMoney(amount) {
+  if (!amount || typeof amount !== "object") return { amount: null, currency: null };
+  const raw = amount.total != null ? amount.total : amount.value;
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return { amount: null, currency: null };
+  return { amount: Math.round(n * 100), currency: currencyCode(amount.currency || amount.currency_code) };
+}
+
+function paypalPaidUntil(subscription) {
+  const next = subscription && subscription.billing_info && subscription.billing_info.next_billing_time;
+  if (typeof next === "string" && /^\d{4}-\d{2}-\d{2}/.test(next)) return next.slice(0, 10);
+  return addOneYear(todayUtc());
+}
+
+async function paypalToken(cfg) {
+  let response;
+  try {
+    response = await fetch(cfg.base + "/v1/oauth2/token", {
+      method: "POST",
+      headers: {
+        authorization: "Basic " + btoa(cfg.clientId + ":" + cfg.secret),
+        "content-type": "application/x-www-form-urlencoded",
+      },
+      body: "grant_type=client_credentials",
+    });
+  } catch {
+    return null;
+  }
+  try {
+    const json = await response.json();
+    return json && typeof json.access_token === "string" ? json.access_token : null;
+  } catch {
+    return null;
+  }
+}
+
+async function paypalJson(cfg, path, body, token) {
+  let response;
+  try {
+    response = await fetch(cfg.base + path, {
+      method: body ? "POST" : "GET",
+      headers: {
+        authorization: "Bearer " + token,
+        "content-type": "application/json",
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    return null;
+  }
+  try {
+    return await response.json();
+  } catch {
+    return null;
+  }
+}
+
+function paypalApproveUrl(links, cfg) {
+  if (!Array.isArray(links)) return null;
+  const link = links.find((item) => item && item.rel === "approve" && typeof item.href === "string");
+  if (!link) return null;
+  let url;
+  try {
+    url = new URL(link.href);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" || url.hostname !== cfg.webHost) return null;
+  return url.toString();
+}
+
+function newIntentId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  const hex = [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return "VI-" + hex;
+}
+
+async function saveIntent(env, intent) {
+  await env.CERTIFICATES.prepare(
+    "INSERT INTO verification_intents (id, shop_name, shop_url, email, created) VALUES (?, ?, ?, ?, ?)"
+  ).bind(intent.id, intent.shop_name, intent.shop_url, intent.email || "", intent.created).run();
+}
+
+async function loadIntent(env, id) {
+  if (!env.CERTIFICATES || !/^VI-[0-9a-f]{16}$/.test(id || "")) return null;
+  return env.CERTIFICATES.prepare(
+    "SELECT id, shop_name, shop_url, email FROM verification_intents WHERE id = ?"
+  ).bind(id).first();
+}
+
+async function issueFromPaypal(env, subscription, intent) {
+  const cfg = paypalConfig(env);
+  if (!cfg || !env.CERTIFICATES || !subscription) return null;
+  const subId = paypalSubscriptionId(subscription.id);
+  if (!subId || subscription.status !== "ACTIVE" || subscription.plan_id !== cfg.planId) return null;
+  const name = shopName(intent && intent.shop_name);
+  const site = shopUrl(intent && intent.shop_url);
+  if (!name || !site) return null;
+  const sessionId = "paypal:" + subId;
+  const existing = await readCertificateId(env.CERTIFICATES, sessionId);
+  if (existing) return existing;
+  const paidUntil = paypalPaidUntil(subscription);
+  if (!paidUntil) return null;
+  const money = paypalMoney(subscription.billing_info && subscription.billing_info.last_payment && subscription.billing_info.last_payment.amount);
+  const amount = money.amount != null ? money.amount : 1000;
+  const currency = money.currency || "usd";
+  const id = newCertificateId();
+  const testFlag = cfg.mode === "sandbox" ? 1 : 0;
+  const inserted = await insertCertificate(env.CERTIFICATES, {
+    id,
+    sessionId,
+    name,
+    site,
+    issued: todayUtc(),
+    domain: shopDomain(site),
+    subscriptionId: subId,
+    customerId: null,
+    amount,
+    currency,
+    paidUntil,
+    subscriptionStatus: "active",
+    provider: "paypal",
+    providerSubscriptionId: subId,
+    providerPaymentId: null,
+    testFlag,
+    vatAmount: null,
+  });
+  if (inserted === "duplicate") return readCertificateId(env.CERTIFICATES, sessionId);
+  if (testFlag) {
+    console.log(JSON.stringify({ event: "verification_test_certificate", id, provider: "paypal", session: sessionId }));
+  }
+  const email = (intent && intent.email) || (subscription.subscriber && subscription.subscriber.email_address) || "";
+  await maybeEmailCertificate(env, { email: sessionEmail({ customer_email: email }), id, paidUntil, shopName: name });
+  return id;
+}
+
+async function claimEvent(env, provider, id, eventType) {
+  if (!env.CERTIFICATES || !id) return "skip";
+  const key = provider + ":" + id;
+  try {
+    const existing = await env.CERTIFICATES.prepare("SELECT id FROM processed_events WHERE id = ?").bind(key).first();
+    if (existing && existing.id) return "duplicate";
+    await env.CERTIFICATES.prepare(
+      "INSERT INTO processed_events (id, provider, event_type, received) VALUES (?, ?, ?, ?)"
+    ).bind(key, provider, String(eventType || "").slice(0, 80), new Date().toISOString()).run();
+    return "new";
+  } catch (err) {
+    const kind = dbErrorKind(err);
+    if (kind === "unique") return "duplicate";
+    if (kind === "schema") return "skip";
+    throw err;
+  }
+}
+
+async function releaseEvent(env, provider, id) {
+  if (!env.CERTIFICATES || !id) return;
+  try {
+    await env.CERTIFICATES.prepare("DELETE FROM processed_events WHERE id = ?").bind(provider + ":" + id).run();
+  } catch {
+    // The claim was not stored. The provider can deliver the event again.
+  }
+}
+
+async function endVerification(env, subId, subscriptionStatus, reason, detail) {
+  if (!env.CERTIFICATES || !subId) return;
+  await env.CERTIFICATES.prepare(
+    "UPDATE certificates SET status = 'revoked', subscription_status = ? WHERE stripe_subscription_id = ? OR provider_subscription_id = ?"
+  ).bind(subscriptionStatus, subId, subId).run();
+  console.log(JSON.stringify({ event: "verification_ended", reason, detail: detail || "", subscription_id: subId }));
+}
+
+function chargeFullyRefunded(charge) {
+  if (!charge || charge.object === "dispute") return false;
+  if (charge.refunded === true) return true;
+  const amount = minorAmount(charge.amount);
+  const refunded = minorAmount(charge.amount_refunded);
+  return amount != null && amount > 0 && refunded != null && refunded >= amount;
+}
+
+async function stripeSubscriptionFromCharge(env, charge) {
+  if (!charge || typeof charge !== "object") return null;
+  const direct = stripeId(charge.subscription, "sub_")
+    || stripeId(charge.metadata && charge.metadata.subscription_id, "sub_")
+    || stripeId(charge.metadata && charge.metadata.subscription, "sub_");
+  if (direct) return direct;
+  const invoiceId = stripeId(charge.invoice, "in_");
+  if (!invoiceId) return null;
+  const invoice = await stripeRequest(env, "invoices/" + encodeURIComponent(invoiceId), null, "GET");
+  if (!invoice || invoice.error) return null;
+  return invoiceSubscriptionId(invoice);
+}
+
+async function stripeSubscriptionFromDispute(env, dispute) {
+  const chargeId = stripeId(dispute && dispute.charge, "ch_");
+  if (!chargeId) return null;
+  const charge = await stripeRequest(env, "charges/" + encodeURIComponent(chargeId), null, "GET");
+  if (!charge || charge.error) return null;
+  return stripeSubscriptionFromCharge(env, charge);
+}
+
+async function findProviderCertificate(env, subId) {
+  return env.CERTIFICATES.prepare(
+    "SELECT id, paid_until, provider_payment_id, status, amount_paid, currency FROM certificates WHERE provider_subscription_id = ? OR stripe_subscription_id = ?"
+  ).bind(subId, subId).first();
+}
+
+async function applyPaypalSale(env, sale) {
+  const subId = paypalSubscriptionId(sale && sale.billing_agreement_id);
+  const saleId = typeof (sale && sale.id) === "string" ? sale.id : "";
+  if (!subId || !/^[A-Za-z0-9]+$/.test(saleId)) return;
+  const row = await findProviderCertificate(env, subId);
+  if (!row || row.status !== "valid") return;
+  if (row.provider_payment_id === saleId) return;
+  const money = paypalMoney(sale.amount);
+  const amount = money.amount != null ? money.amount : row.amount_paid;
+  const currency = money.currency || row.currency;
+  if (!row.provider_payment_id) {
+    await env.CERTIFICATES.prepare(
+      "UPDATE certificates SET provider_payment_id = ?, amount_paid = ?, currency = ? WHERE id = ?"
+    ).bind(saleId, amount, currency, row.id).run();
+    return;
+  }
+  const until = addOneYear(row.paid_until);
+  if (!until) return;
+  await env.CERTIFICATES.prepare(
+    "UPDATE certificates SET paid_until = ?, provider_payment_id = ?, amount_paid = ?, currency = ?, subscription_status = 'active' WHERE id = ?"
+  ).bind(until, saleId, amount, currency, row.id).run();
+}
+
+async function applyPaypalStatus(env, subscription, status) {
+  const subId = paypalSubscriptionId(subscription && subscription.id);
+  if (!subId) return;
+  await env.CERTIFICATES.prepare(
+    "UPDATE certificates SET subscription_status = ? WHERE stripe_subscription_id = ? OR provider_subscription_id = ?"
+  ).bind(status, subId, subId).run();
+  console.log(JSON.stringify({ event: "verification_subscription", reason: status, subscription_id: subId }));
+}
+
+async function dispatchStripeEvent(env, event) {
+  const object = event.data && event.data.object;
+  if (event.type === "checkout.session.completed") {
+    if (object && object.metadata && object.metadata.kind === "plugin") {
+      await issuePluginOrder(env, object);
+    } else {
+      await issueFromSession(env, object);
+    }
+    return;
+  }
+  if (event.type === "invoice.paid") {
+    await applyInvoicePaid(env, object);
+    return;
+  }
+  if (event.type === "invoice.payment_failed") {
+    await applyInvoiceFailed(env, object);
+    return;
+  }
+  if (event.type === "customer.subscription.updated") {
+    await applySubscriptionUpdated(env, object);
+    return;
+  }
+  if (event.type === "customer.subscription.deleted") {
+    await applySubscriptionDeleted(env, object);
+    return;
+  }
+  if (event.type === "charge.refunded") {
+    if (!chargeFullyRefunded(object)) {
+      console.log(JSON.stringify({ event: "verification_refund_ignored", reason: "partial refund", detail: object && object.id }));
+      return;
+    }
+    const subId = await stripeSubscriptionFromCharge(env, object);
+    await endVerification(env, subId, "refunded", "charge.refunded", object && object.id);
+    return;
+  }
+  if (event.type === "charge.dispute.created") {
+    const subId = await stripeSubscriptionFromDispute(env, object);
+    await endVerification(env, subId, "disputed", "charge.dispute.created", object && (object.reason || object.id));
+  }
+}
+
+async function dispatchPaypalEvent(env, event) {
+  const type = event && event.event_type;
+  const resource = event && event.resource;
+  if (type === "BILLING.SUBSCRIPTION.ACTIVATED") {
+    const intent = await loadIntent(env, resource && resource.custom_id);
+    await issueFromPaypal(env, resource, intent);
+    return;
+  }
+  if (type === "PAYMENT.SALE.COMPLETED") {
+    await applyPaypalSale(env, resource);
+    return;
+  }
+  if (type === "BILLING.SUBSCRIPTION.PAYMENT.FAILED") {
+    await applyPaypalStatus(env, resource, "past_due");
+    return;
+  }
+  if (type === "BILLING.SUBSCRIPTION.CANCELLED" || type === "BILLING.SUBSCRIPTION.EXPIRED") {
+    await applyPaypalStatus(env, resource, type === "BILLING.SUBSCRIPTION.EXPIRED" ? "expired" : "canceled");
+    return;
+  }
+  if (type === "BILLING.SUBSCRIPTION.SUSPENDED") {
+    await applyPaypalStatus(env, resource, "suspended");
+    return;
+  }
+  if (type === "PAYMENT.SALE.REFUNDED") {
+    const subId = paypalSubscriptionId(resource && resource.billing_agreement_id);
+    await endVerification(env, subId, "refunded", "PAYMENT.SALE.REFUNDED", resource && resource.id);
+  }
+}
+
+async function withEventClaim(env, provider, id, eventType, fn) {
+  let claim = "skip";
+  try {
+    claim = await claimEvent(env, provider, id, eventType);
+  } catch (err) {
+    console.log(JSON.stringify({ event: provider + "_webhook_error", id, message: String((err && err.message) || err) }));
+    return new Response("retry", { status: 500 });
+  }
+  if (claim === "duplicate") return new Response("ok", { status: 200 });
+  try {
+    await fn();
+  } catch (err) {
+    console.log(JSON.stringify({ event: provider + "_webhook_error", id, message: String((err && err.message) || err) }));
+    if (claim === "new") await releaseEvent(env, provider, id);
+    return new Response("retry", { status: 500 });
+  }
+  return new Response("ok", { status: 200 });
+}
+
+function buyerEmail(value) {
+  const email = String(value || "").trim();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 200 ? email : "";
+}
+
 async function handleVerification(request, env, url) {
   const path = url.pathname;
+  const lang = pageLang(url);
+  const sv = lang === "sv";
   if (path === "/verification" || path === "/verification/") {
-    return verificationPage("");
+    return verificationPage(env, url, "");
   }
   if (path === "/verify" || path === "/verify/") {
     return page(
@@ -662,17 +1217,49 @@ async function handleVerification(request, env, url) {
     const id = url.searchParams.get("id") || "";
     return Response.redirect(AUTHORITY + "/verify/" + encodeURIComponent(id), 302);
   }
-  if (path === "/api/verification/checkout" && request.method === "POST") {
+  if ((path === "/api/verification/checkout" || path === "/api/verification/paypal/checkout") && request.method === "POST") {
+    const paypal = path.endsWith("/paypal/checkout");
     const form = await request.formData();
     const name = shopName(form.get("shop_name"));
     const site = shopUrl(form.get("shop_url"));
-    const email = String(form.get("email") || "").trim();
-    if (!name || !site) {
-      return verificationPage("Enter a shop name and an https shop URL.");
+    const email = buyerEmail(form.get("email"));
+    const missingShop = sv ? "Ange ett butiksnamn och en https-adress till butiken." : "Enter a shop name and an https shop URL.";
+    const already = sv ? "Den här domänen har redan ett aktivt märke." : "This domain already has an active mark.";
+    if (!name || !site) return verificationPage(env, url, missingShop);
+    if (paypal && !paypalConfig(env)) {
+      return verificationPage(env, url, sv ? "PayPal är inte tillgängligt." : "PayPal is not available.");
     }
     const active = await findActiveMark(env, site);
-    if (active && active.id) {
-      return verificationPage("This domain already has an active mark.", active.id);
+    if (active && active.id) return verificationPage(env, url, already, active.id);
+    if (paypal) {
+      const cfg = paypalConfig(env);
+      const intent = { id: newIntentId(), shop_name: name, shop_url: site, email, created: new Date().toISOString() };
+      try {
+        await saveIntent(env, intent);
+      } catch (err) {
+        console.log(JSON.stringify({ event: "paypal_intent_error", message: String((err && err.message) || err) }));
+        return verificationPage(env, url, sv ? "PayPal kunde inte starta. Inget drogs." : "PayPal could not start. Nothing was charged.");
+      }
+      const token = await paypalToken(cfg);
+      const subscriptionBody = {
+        plan_id: cfg.planId,
+        custom_id: intent.id,
+        application_context: {
+          brand_name: "SACP Verification Mark",
+          locale: sv ? "sv-SE" : "en-US",
+          shipping_preference: "NO_SHIPPING",
+          user_action: "SUBSCRIBE_NOW",
+          return_url: AUTHORITY + "/verify/paypal/return",
+          cancel_url: (sv ? "https://agenthandelstandard.se" : AUTHORITY) + "/verification/",
+        },
+      };
+      if (email) subscriptionBody.subscriber = { email_address: email };
+      const created = token && await paypalJson(cfg, "/v1/billing/subscriptions", subscriptionBody, token);
+      const approve = created && paypalApproveUrl(created.links, cfg);
+      if (!approve) {
+        return verificationPage(env, url, sv ? "PayPal kunde inte starta. Inget drogs." : "PayPal could not start. Nothing was charged.");
+      }
+      return Response.redirect(approve, 303);
     }
     const fields = new URLSearchParams();
     fields.set("mode", "subscription");
@@ -680,34 +1267,67 @@ async function handleVerification(request, env, url) {
     fields.set("line_items[0][price_data][currency]", "usd");
     fields.set("line_items[0][price_data][unit_amount]", "1000");
     fields.set("line_items[0][price_data][recurring][interval]", "year");
-    fields.set("line_items[0][price_data][product_data][name]", "AgentHandel Verification Mark");
-    fields.set("line_items[0][price_data][product_data][description]", "Certificate issued only by agenthandelstandard.se");
+    fields.set("line_items[0][price_data][product_data][name]", "SACP Verification Mark");
+    fields.set("line_items[0][price_data][product_data][description]", "Certificate issued only by standardagentcommerceprotocol.org");
     fields.set("line_items[0][price_data][tax_behavior]", "exclusive");
-    fields.set("automatic_tax[enabled]", "true");
-    fields.set("billing_address_collection", "required");
-    fields.set("tax_id_collection[enabled]", "true");
+    fields.set("allow_promotion_codes", "true");
+    if (vatEnabled(env)) {
+      fields.set("automatic_tax[enabled]", "true");
+      fields.set("billing_address_collection", "required");
+      fields.set("tax_id_collection[enabled]", "true");
+    } else {
+      fields.set("automatic_tax[enabled]", "false");
+    }
     fields.set("metadata[shop_name]", name);
     fields.set("metadata[shop_url]", site);
+    fields.set("metadata[kind]", "verification");
     fields.set("subscription_data[metadata][shop_name]", name);
     fields.set("subscription_data[metadata][shop_url]", site);
     fields.set("subscription_data[metadata][kind]", "verification");
     fields.set("cancel_url", AUTHORITY + "/verification/");
-    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fields.set("customer_email", email);
+    if (email) {
+      fields.set("customer_email", email);
+      fields.set("metadata[email]", email);
+    }
     const body = fields.toString() + "&success_url=" + encodeURI(AUTHORITY + "/verify/complete?session_id={CHECKOUT_SESSION_ID}");
     const session = await stripeRequest(env, "checkout/sessions", body);
     if (!session || !session.url) {
-      return verificationPage("Payment could not start. Nothing was charged.");
+      return verificationPage(env, url, sv ? "Betalningen kunde inte starta. Inget drogs." : "Payment could not start. Nothing was charged.");
     }
     return Response.redirect(session.url, 303);
+  }
+  if (path === "/verify/paypal/return") {
+    const cfg = paypalConfig(env);
+    const subId = paypalSubscriptionId(url.searchParams.get("subscription_id"));
+    if (!cfg) return verificationPage(env, url, sv ? "PayPal är inte tillgängligt." : "PayPal is not available.");
+    if (!subId) return verificationPage(env, url, sv ? "Den här returen saknade en PayPal-prenumeration." : "This return did not include a PayPal subscription.");
+    const token = await paypalToken(cfg);
+    const subscription = token && await paypalJson(cfg, "/v1/billing/subscriptions/" + encodeURIComponent(subId), null, token);
+    const intent = await loadIntent(env, subscription && subscription.custom_id);
+    let id = null;
+    try {
+      id = await issueFromPaypal(env, subscription, intent);
+    } catch (err) {
+      console.log(JSON.stringify({ event: "paypal_return_error", message: String((err && err.message) || err) }));
+      return verificationPage(env, url, sv ? "PayPal-betalningen är inte klar. Inget utfärdades." : "PayPal payment is not complete. Nothing was issued.");
+    }
+    if (!id) return verificationPage(env, url, sv ? "PayPal-betalningen är inte klar. Inget utfärdades." : "PayPal payment is not complete. Nothing was issued.");
+    return Response.redirect(AUTHORITY + "/verify/" + id, 303);
   }
   if (path === "/verify/complete") {
     const sessionId = url.searchParams.get("session_id") || "";
     if (!/^cs_[A-Za-z0-9_]+$/.test(sessionId)) {
-      return verificationPage("This return did not include a payment.");
+      return verificationPage(env, url, sv ? "Den här returen saknade en betalning." : "This return did not include a payment.");
     }
     const session = await stripeRequest(env, "checkout/sessions/" + sessionId, null, "GET");
-    const id = await issueFromSession(env, session);
-    if (!id) return verificationPage("Payment is not complete. Nothing was issued.");
+    let id = null;
+    try {
+      id = await issueFromSession(env, session);
+    } catch (err) {
+      console.log(JSON.stringify({ event: "stripe_return_error", message: String((err && err.message) || err) }));
+      return verificationPage(env, url, sv ? "Betalningen är inte klar. Inget utfärdades." : "Payment is not complete. Nothing was issued.");
+    }
+    if (!id) return verificationPage(env, url, sv ? "Betalningen är inte klar. Inget utfärdades." : "Payment is not complete. Nothing was issued.");
     return Response.redirect(AUTHORITY + "/verify/" + id, 303);
   }
   if (path === "/api/stripe/webhook" && request.method === "POST") {
@@ -724,23 +1344,42 @@ async function handleVerification(request, env, url) {
     } catch {
       return new Response("invalid payload", { status: 400 });
     }
-    const object = event.data && event.data.object;
-    if (event.type === "checkout.session.completed") {
-      if (object && object.metadata && object.metadata.kind === "plugin") {
-        await issuePluginOrder(env, object);
-      } else {
-        await issueFromSession(env, object);
-      }
-    } else if (event.type === "invoice.paid") {
-      await applyInvoicePaid(env, object);
-    } else if (event.type === "invoice.payment_failed") {
-      await applyInvoiceFailed(env, object);
-    } else if (event.type === "customer.subscription.updated") {
-      await applySubscriptionUpdated(env, object);
-    } else if (event.type === "customer.subscription.deleted") {
-      await applySubscriptionDeleted(env, object);
+    const eventId = storedEventId(event.id);
+    return withEventClaim(env, "stripe", eventId, event.type, () => dispatchStripeEvent(env, event));
+  }
+  if (path === "/api/paypal/webhook" && request.method === "POST") {
+    const cfg = paypalConfig(env);
+    if (!cfg) return new Response("PayPal is not available.", { status: 404 });
+    const payload = await request.text();
+    let event;
+    try {
+      event = JSON.parse(payload);
+    } catch {
+      return new Response("invalid payload", { status: 400 });
     }
-    return new Response("ok", { status: 200 });
+    const transmissionId = request.headers.get("paypal-transmission-id") || "";
+    const transmissionTime = request.headers.get("paypal-transmission-time") || "";
+    const transmissionSig = request.headers.get("paypal-transmission-sig") || "";
+    const certUrl = request.headers.get("paypal-cert-url") || "";
+    const authAlgo = request.headers.get("paypal-auth-algo") || "";
+    if (!transmissionId || !transmissionTime || !transmissionSig || !certUrl || !authAlgo) {
+      return new Response("invalid signature", { status: 400 });
+    }
+    const token = await paypalToken(cfg);
+    const verified = token && await paypalJson(cfg, "/v1/notifications/verify-webhook-signature", {
+      auth_algo: authAlgo,
+      cert_url: certUrl,
+      transmission_id: transmissionId,
+      transmission_sig: transmissionSig,
+      transmission_time: transmissionTime,
+      webhook_id: cfg.webhookId,
+      webhook_event: event,
+    }, token);
+    if (!verified || verified.verification_status !== "SUCCESS") {
+      return new Response("invalid signature", { status: 400 });
+    }
+    const eventId = storedEventId(event.id);
+    return withEventClaim(env, "paypal", eventId, event.event_type, () => dispatchPaypalEvent(env, event));
   }
 
   const verifyMatch = path.match(/^\/(?:api\/)?verify\/(AH-[0-9a-f]{16})$/);
@@ -1154,7 +1793,7 @@ function isSwedishPath(pathname) {
 // Stripe posts the webhook here, and the shop.linespotting.com Worker calls /api/shop/*
 // on agentictradestandard.org with a bearer token (a redirect would drop the body and the token).
 function isServerToServer(request, url) {
-  if (request.method === "POST" && url.pathname === "/api/stripe/webhook") return true;
+  if (request.method === "POST" && (url.pathname === "/api/stripe/webhook" || url.pathname === "/api/paypal/webhook")) return true;
   return url.pathname.startsWith("/api/shop/");
 }
 
@@ -1174,7 +1813,8 @@ export default {
         return redirectTo(url, CANONICAL_HOST);
       }
       if (url.hostname === "www." + SWEDISH_HOST && readOnly) {
-        return redirectTo(url, isSwedishPath(url.pathname) ? SWEDISH_HOST : CANONICAL_HOST);
+        const swedishVerification = url.pathname === "/verification" || url.pathname.startsWith("/verification/");
+        return redirectTo(url, swedishVerification || isSwedishPath(url.pathname) ? SWEDISH_HOST : CANONICAL_HOST);
       }
       // The Swedish edition lives on the .se host: /sv/* on the canonical host 301s there, path kept.
       if (url.hostname === CANONICAL_HOST && isSwedishPath(url.pathname) && readOnly) {
