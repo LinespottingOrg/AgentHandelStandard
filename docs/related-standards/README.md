@@ -80,7 +80,7 @@ The longer protocol notes are at [/related-standards/protocols/](/related-standa
 
 ## Plugins
 
-The ten shop plugins are closed software. Each one costs 5 USD and is sold only on this site. They are not in this public repository. They return a checkout URL. They do not create an order and they do not charge a card. See [Plugins](/plugins/).
+The ten shop plugins are closed software. Each one costs 10 USD per domain per year and is sold only on this site. They are not in this public repository. They return a checkout URL. They do not create an order and they do not charge a card. See [Plugins](/plugins/).
 
 ## Questions
 
@@ -118,7 +118,7 @@ The merchant remains the merchant of record. This draft does not make the agent,
 
 ### Are the plugins a public download?
 
-No. The plugins are closed software. Each one costs 5 USD and the download is issued only after payment on this site. This site does not publish the source.
+No. The plugins are closed software. Each one costs 10 USD per domain per year and the download is issued only after payment on this site. This site does not publish the source.
 
 ### Which discovery names does this draft use?
 

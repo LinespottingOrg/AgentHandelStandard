@@ -13,7 +13,7 @@
  *   node tools/paypal_plan.mjs
  * Then set the printed value as PAYPAL_SANDBOX_PLAN_ID.
  *
- * Live (only after David turns checkout on):
+ * Live:
  *   PAYPAL_MODE=live \
  *   PAYPAL_CLIENT_SECRET=... \
  *   node tools/paypal_plan.mjs
@@ -22,8 +22,15 @@
  * The client id is read from PAYPAL_SANDBOX_CLIENT_ID or PAYPAL_CLIENT_ID.
  * Re-running the script returns the existing plan id.
  */
+import {
+  PAYPAL_INTERVAL_UNIT,
+  PRICE_AMOUNT,
+  PRICE_CURRENCY,
+  PRICE_EN,
+  PRICE_VALUE,
+} from "../pricing.mjs";
+
 const PRODUCT_ID = "SACP-VERIFICATION-MARK";
-const PRICE = "10.00";
 
 function required(name) {
   const value = String(process.env[name] || "").trim();
@@ -71,8 +78,8 @@ function yearlyTen(plan) {
   return cycles.some((cycle) => {
     const freq = cycle && cycle.frequency;
     const price = cycle && cycle.pricing_scheme && cycle.pricing_scheme.fixed_price;
-    return freq && freq.interval_unit === "YEAR" && Number(freq.interval_count) === 1
-      && price && price.currency_code === "USD" && Number(price.value) === 10;
+    return freq && freq.interval_unit === PAYPAL_INTERVAL_UNIT && Number(freq.interval_count) === 1
+      && price && price.currency_code === PRICE_CURRENCY && Number(price.value) === PRICE_AMOUNT;
   });
 }
 
@@ -113,15 +120,15 @@ if (!plan) {
   const created = await paypal("/v1/billing/plans", token, {
     product_id: PRODUCT_ID,
     name: "SACP Verification Mark yearly",
-    description: "10 USD per domain per year",
+    description: PRICE_EN,
     status: "ACTIVE",
     billing_cycles: [
       {
-        frequency: { interval_unit: "YEAR", interval_count: 1 },
+        frequency: { interval_unit: PAYPAL_INTERVAL_UNIT, interval_count: 1 },
         tenure_type: "REGULAR",
         sequence: 1,
         total_cycles: 0,
-        pricing_scheme: { fixed_price: { value: PRICE, currency_code: "USD" } },
+        pricing_scheme: { fixed_price: { value: PRICE_VALUE, currency_code: PRICE_CURRENCY } },
       },
     ],
     payment_preferences: {
