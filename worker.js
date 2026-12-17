@@ -7,7 +7,9 @@
  * POST /api/stripe/webhook and POST /api/paypal/webhook are not redirected
  * on any host, so a webhook configured on sacp.linespotting.com or
  * agentictradestandard.org still arrives.
- * Swedish /sv/ paths on the canonical host 301 to agenthandelstandard.se.
+ * Swedish /sv/ paths on the canonical host 301 to agenthandelstandard.se
+ * when that page exists. /sv/verification 301s to /verification/ on that host.
+ * There is no /sv/verification/ page.
  *
  * Static page views are served from Assets (free and unlimited) with
  * headers from zite_deployment/_headers. The Worker runs first for
@@ -2749,6 +2751,69 @@ function isSwedishPath(pathname) {
   return pathname === "/sv" || pathname.startsWith("/sv/");
 }
 
+// Static Swedish pages under /sv/. Both the slashed and slashless forms map here.
+const SWEDISH_PAGE = new Set([
+  "/sv/",
+  "/sv/api/",
+  "/sv/architecture/",
+  "/sv/authority/",
+  "/sv/changelog/",
+  "/sv/discovery/",
+  "/sv/faq/",
+  "/sv/intent-binding/",
+  "/sv/nwip/",
+  "/sv/om/",
+  "/sv/phases/",
+  "/sv/spec/",
+  "/sv/tos/",
+  "/sv/versioner/",
+]);
+
+// English slugs whose Swedish page is not /sv/<same slug>/.
+// Checked before the "drop /sv" rule, because /about/ and /versions/ exist in English.
+const SWEDISH_ALIAS = {
+  "/sv/verification": "/verification/",
+  "/sv/verification/": "/verification/",
+  "/sv/about": "/sv/om/",
+  "/sv/about/": "/sv/om/",
+  "/sv/versions": "/sv/versioner/",
+  "/sv/versions/": "/sv/versioner/",
+};
+
+// English pages the Swedish edition links to, with no /sv/ copy.
+// /sv/<path> must land on the page that exists, not on a missing /sv/<path>.
+const SHARED_PAGE = new Set([
+  "/aeo/",
+  "/article/",
+  "/plugins/",
+  "/related-standards/",
+  "/related-standards/aeo/",
+  "/related-standards/protocols/",
+  "/related-standards/seo/",
+  "/test-shops/",
+  "/versions/1.0.0-draft/",
+  "/versions/1.1.0-draft/",
+  "/versions/1.2.0-draft/",
+  "/versions/1.3.0-draft/",
+]);
+
+// Worker routes that are real pages and have no static /sv/ file.
+const WORKER_PAGE = new Set(["/verification/", "/verify/"]);
+
+// Path on agenthandelstandard.se for a /sv request, or null when that
+// request must not be redirected onto a missing /sv/ path.
+function swedishEditionPath(pathname) {
+  if (pathname === "/sv") return "/sv/";
+  if (Object.prototype.hasOwnProperty.call(SWEDISH_ALIAS, pathname)) return SWEDISH_ALIAS[pathname];
+  const slashed = pathname.endsWith("/") ? pathname : pathname + "/";
+  if (SWEDISH_PAGE.has(slashed)) return slashed;
+  if (pathname.startsWith("/sv/")) {
+    const stripped = slashed.slice(3);
+    if (SHARED_PAGE.has(stripped) || WORKER_PAGE.has(stripped)) return stripped;
+  }
+  return null;
+}
+
 // Server-to-server calls are never 301'd, on the canonical host or on any alias:
 // Stripe posts the webhook here, and the shop.linespotting.com Worker calls /api/shop/*
 // on agentictradestandard.org with a bearer token (a redirect would drop the body and the token).
@@ -2773,14 +2838,23 @@ export default {
       if (ALIAS_HOSTS.has(url.hostname)) {
         return redirectTo(url, CANONICAL_HOST);
       }
+      // /sv/* 301s to the Swedish host only when the target page exists.
+      // /sv/verification goes to /verification/ (200). A missing /sv/ path is not forwarded.
+      const swedishHost = url.hostname === SWEDISH_HOST || url.hostname === "www." + SWEDISH_HOST;
+      if (readOnly && isSwedishPath(url.pathname) && (url.hostname === CANONICAL_HOST || swedishHost)) {
+        const target = swedishEditionPath(url.pathname);
+        if (target) {
+          if (!(url.hostname === SWEDISH_HOST && url.pathname === target)) {
+            url.pathname = target;
+            return redirectTo(url, SWEDISH_HOST);
+          }
+        } else if (url.hostname === "www." + SWEDISH_HOST) {
+          return redirectTo(url, CANONICAL_HOST);
+        }
+      }
       if (url.hostname === "www." + SWEDISH_HOST && readOnly) {
         const swedishVerification = url.pathname === "/verification" || url.pathname.startsWith("/verification/");
-        return redirectTo(url, swedishVerification || isSwedishPath(url.pathname) ? SWEDISH_HOST : CANONICAL_HOST);
-      }
-      // The Swedish edition lives on the .se host: /sv/* on the canonical host 301s there, path kept.
-      if (url.hostname === CANONICAL_HOST && isSwedishPath(url.pathname) && readOnly) {
-        if (url.pathname === "/sv") url.pathname = "/sv/";
-        return redirectTo(url, SWEDISH_HOST);
+        return redirectTo(url, swedishVerification ? SWEDISH_HOST : CANONICAL_HOST);
       }
     }
     if (url.pathname === "/.well-known/sacp-test-agent-jwks.json") {
