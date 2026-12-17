@@ -7,12 +7,17 @@
  * the Worker checkout, webhook and return handlers into a real SQLite database
  * loaded from the D1 schema. No card is charged and no PayPal account is called.
  *
+ * Node 22 uses node:sqlite. Node 20, which CI runs, does not have that module,
+ * so the same schema is applied with the sqlite3 binary. PROOF_SQLITE=cli
+ * forces that path.
+ *
  * Run: node tools/test_payment_registration_proof.mjs
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { DatabaseSync } from "node:sqlite";
-import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import worker from "../worker.js";
 
 const CANON = "https://standardagentcommerceprotocol.org";
@@ -25,16 +30,85 @@ const SCHEMA = [
   "2026-12-17-paid-registration-roundtrip.sql",
 ];
 
-function openDb() {
-  const db = new DatabaseSync(":memory:");
-  for (const name of SCHEMA) {
-    db.exec(readFileSync(new URL("../d1/" + name, import.meta.url), "utf8"));
+let DatabaseSync = null;
+try {
+  ({ DatabaseSync } = await import("node:sqlite"));
+} catch (err) {
+  if (!err || (err.code !== "ERR_UNKNOWN_BUILTIN_MODULE" && err.code !== "ERR_MODULE_NOT_FOUND")) throw err;
+}
+if (process.env.PROOF_SQLITE === "cli") DatabaseSync = null;
+
+function schemaSql() {
+  return SCHEMA.map((name) => readFileSync(new URL("../d1/" + name, import.meta.url), "utf8")).join("\n");
+}
+
+function sqlLiteral(value) {
+  if (value === null || value === undefined) return "NULL";
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) throw new Error("bad number");
+    return String(value);
   }
+  if (typeof value === "bigint") return value.toString();
+  return "'" + String(value).replaceAll("'", "''") + "'";
+}
+
+function bindSql(sql, args) {
+  let index = 0;
+  const bound = sql.replace(/\?/g, () => {
+    if (index >= args.length) throw new Error("missing SQL bind");
+    return sqlLiteral(args[index++]);
+  });
+  if (index !== args.length) throw new Error("unused SQL bind");
+  return bound;
+}
+
+function sqliteCli(dbPath, sql) {
+  const result = spawnSync("sqlite3", ["-json", dbPath, sql], { encoding: "utf8" });
+  if (result.error) throw result.error;
+  if (result.status !== 0) throw new Error((result.stderr || result.stdout || "sqlite3 failed").trim());
+  const text = result.stdout.trim();
+  return text ? JSON.parse(text) : [];
+}
+
+function openCliDb() {
+  const dir = mkdtempSync(join(tmpdir(), "sacp-proof-"));
+  const dbPath = join(dir, "proof.sqlite");
+  const loaded = spawnSync("sqlite3", [dbPath], { input: schemaSql(), encoding: "utf8" });
+  if (loaded.status !== 0) throw new Error((loaded.stderr || loaded.stdout || "schema load failed").trim());
+  const db = {
+    prepare(sql) {
+      const bound = (...args) => ({
+        async first() {
+          const rows = sqliteCli(dbPath, bindSql(sql, args));
+          return rows[0] || null;
+        },
+        async all() {
+          return { results: sqliteCli(dbPath, bindSql(sql, args)) };
+        },
+        async run() {
+          const rows = sqliteCli(dbPath, bindSql(sql, args) + "; SELECT changes() AS changes;");
+          const changes = rows.length ? Number(rows[rows.length - 1].changes) : 0;
+          return { success: true, meta: { changes } };
+        },
+      });
+      const statement = bound();
+      statement.bind = bound;
+      return statement;
+    },
+    rows(sql) {
+      return sqliteCli(dbPath, sql);
+    },
+    close() {
+      rmSync(dir, { recursive: true, force: true });
+    },
+  };
   return db;
 }
 
-function d1(sqlite) {
-  return {
+function openBuiltinDb() {
+  const sqlite = new DatabaseSync(":memory:");
+  sqlite.exec(schemaSql());
+  const db = {
     prepare(sql) {
       const bound = (...args) => ({
         async first() {
@@ -53,7 +127,18 @@ function d1(sqlite) {
       statement.bind = bound;
       return statement;
     },
+    rows(sql) {
+      return sqlite.prepare(sql).all();
+    },
+    close() {
+      sqlite.close();
+    },
   };
+  return db;
+}
+
+function openDb() {
+  return DatabaseSync ? openBuiltinDb() : openCliDb();
 }
 
 function installFetch(fn) {
@@ -155,9 +240,9 @@ function shopFetch(state) {
 }
 
 function dump(sqlite, provider) {
-  const registrations = sqlite.prepare("SELECT id, certificate_id, status, payment_provider, payment_ref, agent_id, kid, shop_url FROM registrations").all();
-  const certificates = sqlite.prepare("SELECT id, provider, test, shop_url, stripe_session_id, spec_version, status FROM certificates").all();
-  const registered_agents = sqlite.prepare("SELECT agent_id, kid, jwks_url, shop_url, registration_id, status FROM registered_agents WHERE registration_id IS NOT NULL").all();
+  const registrations = sqlite.rows("SELECT id, certificate_id, status, payment_provider, payment_ref, agent_id, kid, shop_url FROM registrations");
+  const certificates = sqlite.rows("SELECT id, provider, test, shop_url, stripe_session_id, spec_version, status FROM certificates");
+  const registered_agents = sqlite.rows("SELECT agent_id, kid, jwks_url, shop_url, registration_id, status FROM registered_agents WHERE registration_id IS NOT NULL");
   const proof = { event: "payment_registration_proof", provider, registrations, certificates, registered_agents };
   console.log(JSON.stringify(proof, null, 2));
   return proof;
@@ -222,7 +307,7 @@ async function proveStripe() {
   const customer = await agentKey("stripe-proof-kid");
   const shop = "https://stripe-proof.example.test";
   const env = {
-    CERTIFICATES: d1(sqlite),
+    CERTIFICATES: sqlite,
     STRIPE_SECRET_KEY: "sk_test_proof",
     STRIPE_WEBHOOK_SECRET: SECRET,
     SACP_TEST_AGENT_PRIVATE_JWK: JSON.stringify(await agentKey("verifier-stripe")),
@@ -292,6 +377,7 @@ async function proveStripe() {
   }
   await finishRegistration(env, paid, customer, "agent:proof-stripe", shop);
   const proof = dump(sqlite, "stripe");
+  sqlite.close();
   assertPopulated(proof, "stripe", "agent:proof-stripe", "stripe-proof-kid");
   assert.equal(proof.registrations[0].payment_ref, session.id);
 }
@@ -303,7 +389,7 @@ async function provePaypal() {
   const planId = "P-SANDBOXPROOF";
   const subId = "I-PROOFSANDBOX1";
   const env = {
-    CERTIFICATES: d1(sqlite),
+    CERTIFICATES: sqlite,
     STRIPE_SECRET_KEY: "sk_test_proof",
     STRIPE_WEBHOOK_SECRET: SECRET,
     PAYPAL_MODE: "sandbox",
@@ -391,6 +477,7 @@ async function provePaypal() {
   const found = await looked.json();
   assert.equal(looked.status, 200);
   assert.match(found.url, /token=/);
+  sqlite.close();
 }
 
 await proveStripe();
