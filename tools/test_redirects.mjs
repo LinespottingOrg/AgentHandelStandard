@@ -3,6 +3,9 @@
  * Run: node tools/test_redirects.mjs
  */
 import assert from "node:assert/strict";
+import { existsSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import worker from "../worker.js";
 
 const CANON = "standardagentcommerceprotocol.org";
@@ -142,5 +145,142 @@ for (const host of ALIASES) {
     }
   });
 }
+
+const SITE = fileURLToPath(new URL("../zite_deployment/", import.meta.url));
+const SV_HOST = "https://agenthandelstandard.se";
+
+// Keep these in sync with SWEDISH_ALIAS and WORKER_PAGE in worker.js.
+const SV_ALIAS = {
+  "/sv/verification": "/verification/",
+  "/sv/verification/": "/verification/",
+  "/sv/about": "/sv/om/",
+  "/sv/about/": "/sv/om/",
+  "/sv/versions": "/sv/versioner/",
+  "/sv/versions/": "/sv/versioner/",
+};
+const WORKER_PAGES = new Set(["/verification/", "/verify/"]);
+
+function walkHtml(dir, prefix) {
+  const pages = new Set();
+  for (const name of readdirSync(dir)) {
+    const abs = join(dir, name);
+    if (statSync(abs).isDirectory()) {
+      for (const page of walkHtml(abs, prefix + name + "/")) pages.add(page);
+    } else if (name === "index.html") {
+      pages.add(prefix);
+    } else if (name.endsWith(".html") && prefix === "/") {
+      pages.add("/" + name);
+    }
+  }
+  return pages;
+}
+
+function publishedPages() {
+  const pages = walkHtml(SITE, "/");
+  pages.delete("/404.html");
+  pages.delete("/privacypolicy/");
+  return pages;
+}
+
+function expectedSwedishPath(pathname, pages) {
+  if (pathname === "/sv") return "/sv/";
+  if (Object.prototype.hasOwnProperty.call(SV_ALIAS, pathname)) return SV_ALIAS[pathname];
+  const slashed = pathname.endsWith("/") ? pathname : pathname + "/";
+  if (pages.has(slashed) && (slashed === "/sv/" || slashed.startsWith("/sv/"))) return slashed;
+  if (pathname.startsWith("/sv/")) {
+    const stripped = slashed.slice(3);
+    if (pages.has(stripped) || WORKER_PAGES.has(stripped)) return stripped;
+  }
+  return null;
+}
+
+function pageFileExists(pathname) {
+  if (WORKER_PAGES.has(pathname)) return true;
+  const rel = pathname.endsWith("/") ? pathname.slice(1) + "index.html" : pathname.slice(1);
+  return existsSync(join(SITE, rel));
+}
+
+const pages = publishedPages();
+const requests = new Set(["/sv", "/sv/"]);
+for (const page of pages) {
+  if (page === "/sv/" || page.startsWith("/sv/")) {
+    requests.add(page);
+    if (page !== "/") requests.add(page.replace(/\/$/, ""));
+  } else if (page !== "/" && page.endsWith("/")) {
+    const prefixed = "/sv" + page;
+    requests.add(prefixed);
+    requests.add(prefixed.replace(/\/$/, ""));
+  }
+}
+for (const path of Object.keys(SV_ALIAS)) requests.add(path);
+for (const path of ["/sv/verify", "/sv/verify/", "/sv/privacy", "/sv/privacy/", "/sv/privacypolicy", "/sv/privacypolicy/", "/sv/does-not-exist/"]) {
+  requests.add(path);
+}
+
+const verifiedTargets = new Map();
+
+await check("every /sv/ redirect lands on a page that exists", async () => {
+  for (const path of [...requests].sort()) {
+    const target = expectedSwedishPath(path, pages);
+    for (const host of [CANON, "www.agenthandelstandard.se", "agenthandelstandard.se"]) {
+      const response = await worker.fetch(new Request(`https://${host}${path}?x=1`), env);
+      const where = location(response);
+      if (target) {
+        const expected = `${SV_HOST}${target}?x=1`;
+        const already = host === "agenthandelstandard.se" && path === target;
+        if (already) {
+          assert.equal(where, null, `${host}${path} should be served, not redirected`);
+          assert.equal(response.status, 200, host + path);
+        } else {
+          assert.equal(response.status, 301, `${host}${path} -> ${where}`);
+          assert.equal(where, expected, `${host}${path}`);
+        }
+        assert.equal(pageFileExists(target), true, "missing page " + target);
+        assert.ok(!target.startsWith("/sv/") || pages.has(target), "missing Swedish page " + target);
+        verifiedTargets.set(path, `${SV_HOST}${target}`);
+      } else if (host === "www.agenthandelstandard.se") {
+        assert.equal(response.status, 301, host + path);
+        assert.equal(where, `https://${CANON}${path}?x=1`, `${host}${path} must not 301 to a missing Swedish path`);
+        assert.ok(!String(where).includes(`${SV_HOST}/sv/`), host + path);
+      } else {
+        assert.equal(where, null, `${host}${path} must not redirect to a missing /sv path`);
+        assert.notEqual(response.status, 301, host + path);
+      }
+    }
+  }
+});
+
+await check("HEAD /sv/verification/ 301s to the Swedish verification page", async () => {
+  const response = await worker.fetch(new Request(`https://${CANON}/sv/verification/`, { method: "HEAD" }), env);
+  assert.equal(response.status, 301);
+  assert.equal(location(response), `${SV_HOST}/verification/`);
+});
+
+await check("Swedish /verification/ is the real Swedish page", async () => {
+  const response = await worker.fetch(new Request(`${SV_HOST}/verification/`), env);
+  assert.equal(response.status, 200);
+  assert.equal(location(response), null);
+  const html = await response.text();
+  assert.match(html, /<html lang="sv">/);
+  assert.match(html, /<h1>Verifieringsmärke<\/h1>/);
+  assert.match(html, /rel="canonical" href="https:\/\/agenthandelstandard\.se\/verification\/"/);
+  assert.doesNotMatch(html, /\/sv\/verification/);
+});
+
+await check("/sv/verification does not redirect to a /sv/verification 404", async () => {
+  for (const path of ["/sv/verification", "/sv/verification/"]) {
+    for (const host of [CANON, "www.agenthandelstandard.se", "agenthandelstandard.se"]) {
+      const response = await worker.fetch(new Request(`https://${host}${path}`), env);
+      const where = location(response);
+      assert.equal(response.status, 301);
+      assert.equal(where, `${SV_HOST}/verification/`);
+      assert.ok(!where.includes("/sv/verification"));
+    }
+  }
+});
+
+const listed = [...verifiedTargets.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+console.log("\nSwedish /sv redirect targets:");
+for (const [from, to] of listed) console.log(`  ${from} -> ${to}`);
 
 console.log(`\n${passed} redirect checks passed`);

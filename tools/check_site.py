@@ -279,6 +279,81 @@ if r.returncode != 0:
 else:
     ok('versions: ' + [ln for ln in r.stdout.splitlines() if 'passed' in ln][-1])
 
+# ---- /sv/ redirects must point at a page that exists. The worker test checks the 301s.
+# Keep SV_ALIAS and WORKER_PAGES in sync with worker.js and tools/test_redirects.mjs.
+SV_ALIAS = {
+    '/sv/verification': '/verification/',
+    '/sv/verification/': '/verification/',
+    '/sv/about': '/sv/om/',
+    '/sv/about/': '/sv/om/',
+    '/sv/versions': '/sv/versioner/',
+    '/sv/versions/': '/sv/versioner/',
+}
+WORKER_PAGES = {'/verification/', '/verify/'}
+
+
+def published_pages():
+    found = set()
+    for f in all_html():
+        rel = os.path.relpath(f, Z).replace(os.sep, '/')
+        if rel in ('404.html', 'privacypolicy/index.html'):
+            continue
+        if rel.endswith('index.html'):
+            found.add('/' + rel[:-len('index.html')])
+        elif rel.endswith('.html'):
+            found.add('/' + rel)
+    return found
+
+
+def expected_swedish_path(pathname, pages):
+    if pathname == '/sv':
+        return '/sv/'
+    if pathname in SV_ALIAS:
+        return SV_ALIAS[pathname]
+    slashed = pathname if pathname.endswith('/') else pathname + '/'
+    if slashed in pages and (slashed == '/sv/' or slashed.startswith('/sv/')):
+        return slashed
+    if pathname.startswith('/sv/'):
+        stripped = slashed[3:]
+        if stripped in pages or stripped in WORKER_PAGES:
+            return stripped
+    return None
+
+
+sv_pages = published_pages()
+if '/sv/verification/' in sv_pages:
+    fail('/sv/verification/ is a static file; the Swedish verification page is /verification/')
+sv_targets = []
+sv_missing = 0
+seen = set()
+extra_paths = list(SV_ALIAS) + ['/sv/verify', '/sv/verify/']
+for page in sorted(sv_pages) + extra_paths:
+    candidates = []
+    if page == '/sv/' or page.startswith('/sv/'):
+        candidates = [page.rstrip('/') or '/sv', page]
+    elif page != '/' and page.endswith('/'):
+        prefixed = '/sv' + page
+        candidates = [prefixed.rstrip('/'), prefixed]
+    for path in candidates:
+        target = expected_swedish_path(path, sv_pages)
+        if not target or target in seen:
+            continue
+        seen.add(target)
+        sv_targets.append((path, target))
+        if target in WORKER_PAGES:
+            continue
+        target_file = Z + (target + 'index.html' if target.endswith('/') else target)
+        if not os.path.isfile(target_file):
+            fail('Swedish redirect target has no page: %s -> %s' % (path, target))
+            sv_missing += 1
+        if target.startswith('/sv/') and target not in sv_pages:
+            fail('Swedish redirect target is a missing /sv path: %s' % target)
+            sv_missing += 1
+if not sv_missing and sv_targets:
+    ok('%d /sv redirect targets exist' % len(seen))
+    for _path, target in sorted(sv_targets, key=lambda item: item[1]):
+        print('    https://agenthandelstandard.se' + target)
+
 r = subprocess.run(['node', ROOT + '/tools/test_redirects.mjs'], capture_output=True, text=True)
 if r.returncode != 0:
     fail('host redirects: ' + (r.stdout + r.stderr).strip().replace('\n', ' | ')[-500:])
