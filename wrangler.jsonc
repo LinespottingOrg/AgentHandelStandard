@@ -2,6 +2,9 @@
   "name": "2026-12-02-sacp-linespotting",
   "main": "worker.js",
   "compatibility_date": "2026-12-02",
+  // redirect: "error" is off until 2026-12-22. Shop fetches use redirect: "manual"
+  // and reject every 3xx, so they do not follow redirects even if this flag is ignored.
+  "compatibility_flags": ["fetch_redirect_error"],
   "assets": {
     "directory": "./zite_deployment",
     "binding": "ASSETS",

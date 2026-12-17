@@ -417,12 +417,30 @@ function stepRecord(step, status, extra) {
   };
 }
 
-async function shopFetch(fetchImpl, url, init) {
+// Workers before compatibility date 2026-12-22 throw on redirect: "error" unless
+// fetch_redirect_error is enabled. "manual" returns the 3xx response on every
+// runtime. Reject the whole 3xx range here so a redirect is never followed.
+async function fetchNoRedirect(fetchImpl, url, init) {
   const response = await fetchImpl(url, {
     ...init,
-    redirect: "error",
+    redirect: "manual",
     signal: AbortSignal.timeout(8000),
   });
+  if (response.status >= 300 && response.status < 400) {
+    if (response.body && typeof response.body.cancel === "function") {
+      try {
+        await response.body.cancel();
+      } catch {
+        // Dropping the redirect body must not replace the rejection.
+      }
+    }
+    throw new TypeError("unexpected redirect");
+  }
+  return response;
+}
+
+async function shopFetch(fetchImpl, url, init) {
+  const response = await fetchNoRedirect(fetchImpl, url, init);
   const parsed = await readBody(response);
   return { response, ...parsed };
 }
@@ -933,11 +951,9 @@ async function pinCustomerJwk(jwksUrl, kid, allowPrivate, fetchImpl) {
   if (!checked.ok) return { error: checked.error };
   let response;
   try {
-    response = await fetchImpl(checked.href, {
+    response = await fetchNoRedirect(fetchImpl, checked.href, {
       method: "GET",
       headers: { accept: "application/json", "user-agent": USER_AGENT },
-      redirect: "error",
-      signal: AbortSignal.timeout(8000),
     });
   } catch {
     return { error: "The JWKS URL could not be reached." };
