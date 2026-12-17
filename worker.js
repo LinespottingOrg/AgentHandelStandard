@@ -34,6 +34,14 @@ import {
   UPGRADE_CENTS,
   UPGRADE_VALUE,
 } from "./pricing.mjs";
+import {
+  handleAgentRegistry,
+  handlePaidRegistration,
+  handleTestAgentJwks,
+  openPaidRegistration,
+  registrationPathForCertificate,
+  statusUrlForCertificate,
+} from "./sacp_registration.mjs";
 
 const MARK_PNG = "/assets/mark/sacp-verification-mark-256.png";
 
@@ -406,8 +414,19 @@ async function verificationPage(env, url, error, certificateId) {
       <button type="submit">${stripeButton}</button>
     </form>
     <p>Kvitto-e-posten skrivs inte ut på certifikatet.</p>
+    <h2 id="betald-registrering">Betald registrering</h2>
+    <p>Betalningen är det första steget. ${paypalOn ? "PayPal kommer först, sedan Stripe, " : "Stripe är betalningsknappen, "}${esc(price)}. Efter betalningen öppnar den här webbplatsen en statussida för samma butik. SACP är ett öppet utkast, ${esc(SPEC_DISCOVERY.version)}. Det är inte en ISO-standard.</p>
+    <ol>
+      <li><strong>Betald.</strong> Betalningen skapar en registrering och en länk till statussidan.</li>
+      <li><strong>Uppgifter.</strong> Ange butikens https-adress, upptäcktsadressen och testartikelns id. Upptäcktsadressen är som standard butiksadressen plus <code>/.well-known/sacp.json</code>. Artikel-id är som standard <code>SACP-TEST-USD-1</code>. Om ni har en egen agent, ange agent-id, JWKS-adress och kid. JWKS måste vara https och innehålla en Ed25519-nyckel.</li>
+      <li><strong>Testköp.</strong> SACP:s testagent signerar ett RFC 9421-anrop och köper en enhet av artikeln för 1.00 USD.</li>
+      <li><strong>Återbetalning.</strong> Samma agent anropar butikens SACP-retur, <code>POST /sacp/v1/returns</code>. Återbetalningen på 1.00 USD ska slutföras.</li>
+      <li><strong>Registrerad.</strong> När både köpet och återbetalningen lyckas lagras butiken och agentnyckeln, certifikatet är aktivt och ett bekräftelsemejl skickas. Kontakt: <a href="mailto:info@linespotting.com">info@linespotting.com</a>. Integritet: <a href="https://linespotting.com/privacy-policy/">linespotting.com/privacy-policy/</a>.</li>
+    </ol>
+    <h2 id="testartikel">Testartikeln på 1.00 USD</h2>
+    <p>Skapa en artikel med id <code>SACP-TEST-USD-1</code>, pris 1.00 USD och ingen leverans. En signerad SACP-agent ska kunna köpa den och få 1.00 USD tillbaka via butikens SACP-retur. SACP-insticksprogrammen för WooCommerce, Magento, Shopify och de andra butikarna kan skapa artikeln automatiskt. Publicera upptäckt på <code>/.well-known/sacp.json</code> med katalog, kassa och retur. Lita på testagentens nyckel på <code>https://standardagentcommerceprotocol.org/.well-known/sacp-test-agent-jwks.json</code>. Agent-id är <code>agent:sacp-verifier</code>.</p>
     <h2>Så förblir ett certifikat giltigt</h2>
-    <p>Efter betalningen ger den här webbplatsen butiken ett certifikat-id. Den offentliga kontrollen är <code>${AUTHORITY}/verify/</code> plus det id:t. Märkesbilden hämtas från den här webbplatsen bara för ett giltigt id. Betalningen granskar inte butikens API och det är inte en ISO-certifiering.</p>
+    <p>Efter betalningen ger den här webbplatsen butiken ett certifikat-id och en statussida. Den offentliga kontrollen är <code>${AUTHORITY}/verify/</code> plus det id:t. Märkesbilden hämtas från den här webbplatsen bara för ett giltigt id. Registreringen är klar när testköpet och återbetalningen båda lyckas. Det är inte en ISO-certifiering.</p>
     <h2>Uppgradering av det betalda märket</h2>
     <p>Märket på ett certifikat är den spec-version som är betald. En årsförnyelse behåller den versionen och ändrar inte förnyelsedatumet. Att flytta märket till det aktuella utkastet kostar ${esc(upgradePrice)} per domän, en gång. Det öppna utkastet är fritt att läsa. Det är inte en ISO-certifiering.</p>
     <h2>Uppgradering av det annonserade utkastet</h2>
@@ -429,8 +448,19 @@ async function verificationPage(env, url, error, certificateId) {
       <button type="submit">${stripeButton}</button>
     </form>
     <p>The receipt email goes to the card page. It is not printed on the certificate.</p>
+    <h2 id="paid-registration">Paid registration</h2>
+    <p>Payment is the first step. ${paypalOn ? "PayPal comes first, then Stripe, " : "Stripe is the payment button, "}${esc(price)}. After the payment this site opens a status page for the same shop. SACP is an open draft, ${esc(SPEC_DISCOVERY.version)}. It is not an ISO standard.</p>
+    <ol>
+      <li><strong>Paid.</strong> The payment creates a registration and a link to the status page.</li>
+      <li><strong>Details.</strong> Enter the shop https URL, the discovery URL and the test article id. The discovery URL defaults to the shop URL plus <code>/.well-known/sacp.json</code>. The article id defaults to <code>SACP-TEST-USD-1</code>. If you run your own agent, enter its agent id, JWKS URL and kid. The JWKS must be https and must contain an Ed25519 key.</li>
+      <li><strong>Test buy.</strong> The SACP test agent signs an RFC 9421 request and buys one unit of that article for 1.00 USD.</li>
+      <li><strong>Refund.</strong> The same agent calls the shop's SACP returns endpoint, <code>POST /sacp/v1/returns</code>. The 1.00 USD refund must complete.</li>
+      <li><strong>Registered.</strong> When the purchase and the refund both succeed, the shop and the agent key are stored, the certificate is active, and a confirmation email is sent. Contact <a href="mailto:info@linespotting.com">info@linespotting.com</a>. Privacy: <a href="https://linespotting.com/privacy-policy/">linespotting.com/privacy-policy/</a>.</li>
+    </ol>
+    <h2 id="test-article">The 1.00 USD test article</h2>
+    <p>Create an article with id <code>SACP-TEST-USD-1</code>, price 1.00 USD, and no delivery. A signed SACP agent must be able to buy it and receive the 1.00 USD back through the shop's SACP returns call. The SACP plugins for WooCommerce, Magento, Shopify and the other shops can create this article automatically. Publish discovery at <code>/.well-known/sacp.json</code> with the catalog, checkout and returns endpoints. Trust the test agent key at <code>https://standardagentcommerceprotocol.org/.well-known/sacp-test-agent-jwks.json</code>. The agent id is <code>agent:sacp-verifier</code>.</p>
     <h2>How a certificate stays valid</h2>
-    <p>After payment, this site gives the shop a certificate id. The public check is <code>${AUTHORITY}/verify/</code> plus that id. The badge image is served from this site for a valid id only. Paying does not audit the shop API and it is not an ISO certification.</p>
+    <p>After payment, this site gives the shop a certificate id and a status page. The public check is <code>${AUTHORITY}/verify/</code> plus that id. The badge image is served from this site for a valid id only. Registration is complete when the test purchase and the refund both succeed. It is not an ISO certification.</p>
     <h2>Upgrading the paid seal</h2>
     <p>The seal on a certificate is the spec version that was paid for. A yearly renewal keeps that version and does not change the renewal date. Moving the seal to the current draft costs ${esc(upgradePrice)} per domain, once. The open draft stays free to read. This is not an ISO certification.</p>
     <h2>Upgrading the advertised draft</h2>
@@ -681,7 +711,16 @@ async function issueFromSession(env, session) {
   const existing = await db.prepare(
     "SELECT id FROM certificates WHERE stripe_session_id = ?"
   ).bind(session.id).first();
-  if (existing && existing.id) return existing.id;
+  if (existing && existing.id) {
+    await openPaidRegistration(env, {
+      certificateId: existing.id,
+      shopUrl: site,
+      email: sessionEmail(session),
+      provider: "stripe",
+      paymentRef: session.id,
+    });
+    return existing.id;
+  }
 
   let subscriptionId = null;
   let customerId = null;
@@ -726,11 +765,28 @@ async function issueFromSession(env, session) {
     testFlag,
     vatAmount: sessionVatAmount(env, session),
   });
-  if (inserted === "duplicate") return readCertificateId(db, session.id);
+  if (inserted === "duplicate") {
+    const again = await readCertificateId(db, session.id);
+    await openPaidRegistration(env, {
+      certificateId: again,
+      shopUrl: site,
+      email: sessionEmail(session),
+      provider: "stripe",
+      paymentRef: session.id,
+    });
+    return again;
+  }
   if (testFlag) {
     console.log(JSON.stringify({ event: "verification_test_certificate", id, provider: "stripe", session: session.id }));
   }
   await maybeEmailCertificate(env, { email: sessionEmail(session), id, paidUntil, shopName: name });
+  await openPaidRegistration(env, {
+    certificateId: id,
+    shopUrl: site,
+    email: sessionEmail(session),
+    provider: "stripe",
+    paymentRef: session.id,
+  });
   return id;
 }
 
@@ -1378,7 +1434,16 @@ async function issueFromPaypal(env, subscription, intent, mode) {
   if (!name || !site) return null;
   const sessionId = "paypal:" + subId;
   const existing = await readCertificateId(env.CERTIFICATES, sessionId);
-  if (existing) return existing;
+  if (existing) {
+    await openPaidRegistration(env, {
+      certificateId: existing,
+      shopUrl: site,
+      email: sessionEmail({ customer_email: (intent && intent.email) || (subscription.subscriber && subscription.subscriber.email_address) || "" }),
+      provider: "paypal",
+      paymentRef: sessionId,
+    });
+    return existing;
+  }
   const paidUntil = paypalPaidUntil(subscription);
   if (!paidUntil) return null;
   const money = paypalMoney(subscription.billing_info && subscription.billing_info.last_payment && subscription.billing_info.last_payment.amount);
@@ -1405,12 +1470,29 @@ async function issueFromPaypal(env, subscription, intent, mode) {
     testFlag,
     vatAmount: null,
   });
-  if (inserted === "duplicate") return readCertificateId(env.CERTIFICATES, sessionId);
+  if (inserted === "duplicate") {
+    const again = await readCertificateId(env.CERTIFICATES, sessionId);
+    await openPaidRegistration(env, {
+      certificateId: again,
+      shopUrl: site,
+      email: sessionEmail({ customer_email: (intent && intent.email) || "" }),
+      provider: "paypal",
+      paymentRef: sessionId,
+    });
+    return again;
+  }
   if (testFlag) {
     console.log(JSON.stringify({ event: "verification_test_certificate", id, provider: "paypal", session: sessionId }));
   }
   const email = (intent && intent.email) || (subscription.subscriber && subscription.subscriber.email_address) || "";
   await maybeEmailCertificate(env, { email: sessionEmail({ customer_email: email }), id, paidUntil, shopName: name });
+  await openPaidRegistration(env, {
+    certificateId: id,
+    shopUrl: site,
+    email: sessionEmail({ customer_email: email }),
+    provider: "paypal",
+    paymentRef: sessionId,
+  });
   return id;
 }
 
@@ -1864,6 +1946,21 @@ async function handleVerification(request, env, url) {
   const path = url.pathname;
   const lang = pageLang(url);
   const sv = lang === "sv";
+  const registration = await handlePaidRegistration(request, env, url, {
+    lang,
+    readCertificate,
+    price: pricePhrase(env, lang),
+    page: (title, description, main, canonical) => page(
+      title,
+      description,
+      main,
+      canonical,
+      sv ? "Verifieringsmärke" : "Verification mark",
+      "",
+      { lang, price: pricePhrase(env, lang) }
+    ),
+  });
+  if (registration) return registration;
   if (path === "/verification" || path === "/verification/") {
     return verificationPage(env, url, "");
   }
@@ -2017,7 +2114,8 @@ async function handleVerification(request, env, url) {
       return verificationPage(env, url, sv ? "PayPal-betalningen är inte klar. Inget utfärdades." : "PayPal payment is not complete. Nothing was issued.");
     }
     if (!id) return verificationPage(env, url, sv ? "PayPal-betalningen är inte klar. Inget utfärdades." : "PayPal payment is not complete. Nothing was issued.");
-    return Response.redirect(AUTHORITY + "/verify/" + id, 303);
+    const paypalStatus = await statusUrlForCertificate(env, id);
+    return Response.redirect(paypalStatus || (AUTHORITY + "/verify/" + id), 303);
   }
   if (path === "/verify/complete") {
     const sessionId = url.searchParams.get("session_id") || "";
@@ -2033,7 +2131,8 @@ async function handleVerification(request, env, url) {
       return verificationPage(env, url, sv ? "Betalningen är inte klar. Inget utfärdades." : "Payment is not complete. Nothing was issued.");
     }
     if (!id) return verificationPage(env, url, sv ? "Betalningen är inte klar. Inget utfärdades." : "Payment is not complete. Nothing was issued.");
-    return Response.redirect(AUTHORITY + "/verify/" + id, 303);
+    const stripeStatus = await statusUrlForCertificate(env, id);
+    return Response.redirect(stripeStatus || (AUTHORITY + "/verify/" + id), 303);
   }
   if (path === "/api/stripe/webhook" && request.method === "POST") {
     const payload = await request.text();
@@ -2238,6 +2337,10 @@ async function handleVerification(request, env, url) {
         headers: { ...JSON_HEADERS, "cache-control": "no-store" },
       });
     }
+    const regPath = await registrationPathForCertificate(env, priced.id);
+    const regNote = regPath
+      ? `<p><a href="${regPath}">${sv ? "Registreringsstatus" : "Registration status"}</a></p>`
+      : "";
     const version = paidSpecVersion(priced);
     const alt = markAlt(version);
     const until = isSubscriptionRecord(priced) && priced.paid_until
@@ -2255,6 +2358,7 @@ async function handleVerification(request, env, url) {
       ${paidSealHtml(version, 240)}
       <p><img src="/mark/${esc(priced.id)}.svg" width="240" height="320" alt="${esc(alt)}"></p>
       ${upgrade}
+      ${regNote}
       <ul class="clean">
         <li>Id: <code>${esc(priced.id)}</code></li>
         <li>Butik: <a href="${esc(priced.shop_url)}">${esc(priced.shop_url)}</a></li>
@@ -2273,6 +2377,7 @@ async function handleVerification(request, env, url) {
       ${paidSealHtml(version, 240)}
       <p><img src="/mark/${esc(priced.id)}.svg" width="240" height="320" alt="${esc(alt)}"></p>
       ${upgrade}
+      ${regNote}
       <ul class="clean">
         <li>Id: <code>${esc(priced.id)}</code></li>
         <li>Shop: <a href="${esc(priced.shop_url)}">${esc(priced.shop_url)}</a></li>
@@ -2677,6 +2782,12 @@ export default {
         if (url.pathname === "/sv") url.pathname = "/sv/";
         return redirectTo(url, SWEDISH_HOST);
       }
+    }
+    if (url.pathname === "/.well-known/sacp-test-agent-jwks.json") {
+      return handleTestAgentJwks(request, env);
+    }
+    if (url.pathname === "/api/registry/agents") {
+      return handleAgentRegistry(request, env);
     }
     if (WELL_KNOWN.has(url.pathname)) {
       if (request.method === "OPTIONS") {

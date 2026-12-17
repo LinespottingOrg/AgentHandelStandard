@@ -76,10 +76,14 @@ FAQ = [
  ('feedback', 'How do I give feedback?',
   'Open an issue or a pull request at <a href="https://github.com/LinespottingOrg/AgentHandelStandard">LinespottingOrg/AgentHandelStandard</a>, or write to info@linespotting.com. Every released draft is listed on <a href="/versions/">Versions</a>.'),
  ('verification-seo', VISIBILITY_Q_EN, VISIBILITY_EN),
+ ('paid-registration', 'How does paid SACP registration work?',
+  'PayPal is first, then Stripe. The verification payment is 10 USD per domain per year. The status page then asks for the shop URL, the discovery URL and the test article <code>SACP-TEST-USD-1</code> at 1.00 USD. The SACP test agent buys that article and the shop refunds the 1.00 USD through <code>POST /sacp/v1/returns</code>. When both succeed, the shop is registered and the certificate stays active. The SACP plugins, including WooCommerce, Magento and Shopify, can create the test article. SACP is an open draft. It is not an ISO standard. See <a href="/verification/#paid-registration">paid registration</a>.'),
 ]
 
 FAQ_SV = [
  ('verifiering-seo', VISIBILITY_Q_SV, VISIBILITY_SV),
+ ('betald-registrering', 'Hur fungerar betald registrering?',
+  'PayPal kommer först, sedan Stripe. Verifieringen kostar 10 USD per domän och år. Statussidan frågar efter butiksadress, upptäcktsadress och testartikeln <code>SACP-TEST-USD-1</code> för 1.00 USD. SACP:s testagent köper artikeln och butiken återbetalar 1.00 USD via <code>POST /sacp/v1/returns</code>. När båda lyckas är butiken registrerad och certifikatet aktivt. SACP-insticksprogrammen, bland andra WooCommerce, Magento och Shopify, kan skapa testartikeln. SACP är ett öppet utkast. Det är inte en ISO-standard. Se <a href="/verification/#betald-registrering">betald registrering</a>.'),
 ]
 
 

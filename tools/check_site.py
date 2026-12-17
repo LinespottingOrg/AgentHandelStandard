@@ -273,6 +273,12 @@ if r.returncode != 0:
 else:
     ok('subscription: ' + [ln for ln in r.stdout.splitlines() if 'passed' in ln][-1])
 
+r = subprocess.run(['node', ROOT + '/tools/test_registration.mjs'], capture_output=True, text=True)
+if r.returncode != 0:
+    fail('registration: ' + (r.stdout + r.stderr).strip().replace('\n', ' | ')[-800:])
+else:
+    ok('registration: ' + [ln for ln in r.stdout.splitlines() if 'passed' in ln][-1])
+
 r = subprocess.run(['node', ROOT + '/tools/test_versions.mjs'], capture_output=True, text=True)
 if r.returncode != 0:
     fail('versions: ' + (r.stdout + r.stderr).strip().replace('\n', ' | ')[-800:])
