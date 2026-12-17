@@ -576,6 +576,16 @@ await check("a signed request verifies and the round trip can fail and then regi
     const returnsAt = state.sequence.indexOf("/sacp/v1/returns");
     assert.ok(confirmAt >= 0 && captureAt > confirmAt && returnsAt > captureAt);
     assert.equal(db.certificates[0].status, "valid");
+    assert.equal(registered.certificate_id, db.certificates[0].id);
+    assert.equal(registered.payment_provider, "stripe");
+    assert.equal(registered.agent_id, "agent:customer-shop");
+    assert.equal(registered.kid, "customer-kid");
+    assert.equal(db.registrations[0].certificate_id, db.certificates[0].id);
+    assert.equal(db.registrations[0].payment_provider, "stripe");
+    assert.equal(db.registrations[0].agent_id, "agent:customer-shop");
+    assert.equal(db.registrations[0].kid, "customer-kid");
+    assert.equal(db.agents[0].agent_id, "agent:customer-shop");
+    assert.equal(db.agents[0].kid, "customer-kid");
     const pub = await crypto.subtle.importKey("jwk", publicJwk(secret), { name: "Ed25519" }, false, ["verify"]);
     await verifyShopSignature(state.prepare, pub);
     await verifyShopSignature(state.confirm, pub);
@@ -713,9 +723,30 @@ await check("a human handoff without an order id fails the test buy", async () =
     assert.equal(body.status, "failed");
     assert.equal(body.failing_step, "test_buy");
     assert.match(body.error_message, /No confirm call|no order id/);
-    const lookup = await worker.fetch(new Request(CANON + "/verification/status?session_id=cs_reg_roundtrip"), env);
+    const lookup = await worker.fetch(new Request(CANON + "/verification/status", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ registration_id: paid.id, payment_ref: "cs_reg_roundtrip" }),
+    }), env);
     assert.equal(lookup.status, 303);
     assert.match(lookup.headers.get("location"), /token=/);
+    const wrong = await worker.fetch(new Request(CANON + "/verification/status", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ registration_id: paid.id, payment_ref: "cs_wrong" }),
+    }), env);
+    const missing = await worker.fetch(new Request(CANON + "/verification/status", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ registration_id: "RG-0000000000000000", payment_ref: "cs_reg_roundtrip" }),
+    }), env);
+    assert.equal(wrong.status, missing.status);
+    const wrongHtml = await wrong.text();
+    const missingHtml = await missing.text();
+    assert.equal(wrongHtml.includes("access_token") || wrongHtml.includes("token="), false);
+    assert.equal(missingHtml.includes(paid.id), false);
+    assert.match(wrongHtml, /do not match a registration/);
+    assert.match(missingHtml, /do not match a registration/);
   } finally {
     shop.restore();
   }
@@ -728,6 +759,13 @@ await check("verification pages explain the five steps in English and Swedish", 
   assert.match(enHtml, /id="paid-registration"/);
   assert.match(enHtml, /id="test-article"/);
   assert.match(enHtml, /SACP-TEST-USD-1/);
+  assert.match(enHtml, /Five steps/);
+  assert.match(enHtml, /no VAT/);
+  assert.match(enHtml, /test_settlement/);
+  assert.match(enHtml, /Live refundable 1\.00 USD/);
+  assert.match(enHtml, /shown on this screen immediately after payment/);
+  assert.match(enHtml, /\/verification\/guide\//);
+  assert.doesNotMatch(enHtml, /Bättre synlighet/);
   assert.match(enHtml, /1\.00 USD/);
   assert.match(enHtml, /POST \/sacp\/v1\/returns/);
   assert.match(enHtml, /sacp-test-agent-jwks\.json/);
@@ -743,9 +781,47 @@ await check("verification pages explain the five steps in English and Swedish", 
   const svHtml = await sv.text();
   assert.match(svHtml, /id="betald-registrering"/);
   assert.match(svHtml, /SACP-TEST-USD-1/);
+  assert.match(svHtml, /Fem steg/);
+  assert.match(svHtml, /ingen moms/);
+  assert.match(svHtml, /test_settlement/);
+  assert.match(svHtml, /visas på den här skärmen direkt efter betalningen/);
+  assert.doesNotMatch(svHtml, /Better visibility in AI answers and search/);
   assert.match(svHtml, /1\.00 USD/);
   assert.match(svHtml, /Det är inte en ISO-standard/);
   assert.match(svHtml, /10 USD per domän och år/);
+  const enGuide = await worker.fetch(new Request(CANON + "/verification/guide/"), env);
+  const enGuideHtml = await enGuide.text();
+  assert.equal(enGuide.status, 200);
+  assert.match(enGuideHtml, /For shop partners/);
+  assert.match(enGuideHtml, /For agent partners/);
+  assert.match(enGuideHtml, /tag="sacp-1"/);
+  assert.match(enGuideHtml, /open draft 1\.4/);
+  assert.match(enGuideHtml, /info@linespotting\.com/);
+  assert.match(enGuideHtml, /no VAT/);
+  assert.match(enGuideHtml, /It is not an ISO standard/);
+  assert.doesNotMatch(enGuideHtml, /För butikspartner/);
+  assert.doesNotMatch(enGuideHtml, /\+\d{6,}/);
+  const svGuide = await worker.fetch(new Request("https://agenthandelstandard.se/verification/guide/"), env);
+  const svGuideHtml = await svGuide.text();
+  assert.equal(svGuide.status, 200);
+  assert.match(svGuideHtml, /lang="sv"/);
+  assert.match(svGuideHtml, /För butikspartner/);
+  assert.match(svGuideHtml, /För agentpartner/);
+  assert.match(svGuideHtml, /ingen moms/);
+  assert.match(svGuideHtml, /Det är inte en ISO-standard/);
+  assert.doesNotMatch(svGuideHtml, /For shop partners/);
+  const statusEnv = { ASSETS: { fetch: assetsFetch }, CERTIFICATES: memoryDb() };
+  const enStatus = await worker.fetch(new Request(CANON + "/verification/status/"), statusEnv);
+  const enStatusHtml = await enStatus.text();
+  assert.match(enStatusHtml, /name="registration_id"/);
+  assert.match(enStatusHtml, /name="payment_ref"/);
+  assert.match(enStatusHtml, /Registration ID/);
+  const svStatus = await worker.fetch(new Request("https://agenthandelstandard.se/verification/status"), statusEnv);
+  const svStatusHtml = await svStatus.text();
+  assert.match(svStatusHtml, /lang="sv"/);
+  assert.match(svStatusHtml, /Registrerings-id/);
+  assert.match(svStatusHtml, /Betalningsreferens/);
+  assert.doesNotMatch(svStatusHtml, /Registration ID/);
 });
 
 await check("the signer covers the SACP components", async () => {
@@ -786,6 +862,20 @@ await check("the simulation script prints a passing mock log", () => {
   assert.equal(summary.order_id, "ord_simulation");
   assert.equal(summary.refund_id, "re_simulation");
   assert.equal(summary.mock, true);
+});
+
+await check("payment registration proof covers Stripe test mode and PayPal sandbox", () => {
+  const result = spawnSync(process.execPath, ["tools/test_payment_registration_proof.mjs"], {
+    cwd: fileURLToPath(new URL("..", import.meta.url)),
+    encoding: "utf8",
+  });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  assert.match(result.stdout, /"payment_provider": "stripe"/);
+  assert.match(result.stdout, /"payment_provider": "paypal"/);
+  assert.match(result.stdout, /"agent_id": "agent:proof-stripe"/);
+  assert.match(result.stdout, /"agent_id": "agent:proof-paypal"/);
+  assert.match(result.stdout, /"kid": "stripe-proof-kid"/);
+  assert.match(result.stdout, /"kid": "paypal-proof-kid"/);
 });
 
 console.log(passed + " passed");

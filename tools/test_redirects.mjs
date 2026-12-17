@@ -103,6 +103,12 @@ await check("www Swedish /verification/ stays on the Swedish host", async () => 
   assert.equal(location(response), "https://agenthandelstandard.se/verification/");
 });
 
+await check("www Swedish partner guide stays on the Swedish host", async () => {
+  const response = await worker.fetch(new Request("https://www.agenthandelstandard.se/verification/guide/"), env);
+  assert.equal(response.status, 301);
+  assert.equal(location(response), "https://agenthandelstandard.se/verification/guide/");
+});
+
 await check("POST /api/upgrade/checkout is not redirected", async () => {
   const response = await worker.fetch(new Request("https://sacp.linespotting.com/api/upgrade/checkout", {
     method: "POST",

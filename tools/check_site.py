@@ -122,7 +122,7 @@ for f in all_html():
     path = '/' + (rel[:-len('index.html')] if rel.endswith('index.html') else rel)
     p = P(); p.feed(rd(f)); pages[path] = p
 # Routes the Worker serves (not static files)
-DYNAMIC = re.compile(r'^/(\.well-known/|verify|api/|mark/|download/|plugins/(complete|order)|verification/?$|privacy|downloads/)')
+DYNAMIC = re.compile(r'^/(\.well-known/|verify|api/|mark/|download/|plugins/(complete|order)|verification(?:/guide/?|/status(?:/[^/]*)?/?)?/?$|privacy|downloads/)')
 SKIP = ('http://', 'https://', 'mailto:', 'tel:', '#')
 bad = 0
 for path, p in pages.items():
@@ -174,10 +174,10 @@ for phrase, where in (
     (VISIBILITY_Q_SV, Z + '/sv/faq/index.html'),
     (MODAL_LINE_EN, Z + '/index.html'),
     (VISIBILITY_HEADING_EN, Z + '/index.html'),
-    ('The Verification Mark costs %s.' % PRICE_EN, Z + '/index.html'),
+    ('The Verification Mark costs %s, no VAT.' % PRICE_EN, Z + '/index.html'),
     (MODAL_LINE_SV, Z + '/sv/index.html'),
     (VISIBILITY_HEADING_SV, Z + '/sv/index.html'),
-    ('Verifieringsmärket kostar %s.' % PRICE_SV, Z + '/sv/index.html'),
+    ('Verifieringsmärket kostar %s, ingen moms.' % PRICE_SV, Z + '/sv/index.html'),
 ):
     if phrase not in rd(where):
         fail('missing visibility copy in %s' % os.path.relpath(where, ROOT))
@@ -242,7 +242,8 @@ for f in all_html() + [Z + '/llms.txt', ROOT + '/README.md'] + glob.glob(ROOT + 
         fail('stale 5 USD price in %s' % os.path.relpath(f, ROOT))
         vat_bad += 1
 plugins_html = rd(Z + '/plugins/index.html')
-if ('Pay ' + PRICE_EN) not in plugins_html or plugins_html.count('Pay ' + PRICE_EN) != 10:
+plugin_button = '>Pay ' + PRICE_EN + '<'
+if plugins_html.count(plugin_button) != 10:
     fail('plugins page buttons are missing the shared yearly price')
     vat_bad += 1
 if '5 USD' in plugins_html:

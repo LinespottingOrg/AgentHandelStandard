@@ -107,6 +107,18 @@
     <lastmod>2026-12-05</lastmod></url>
   <url><loc>https://standardagentcommerceprotocol.org/verification/</loc>
     <lastmod>2026-12-02</lastmod></url>
+  <url><loc>https://standardagentcommerceprotocol.org/verification/guide/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://standardagentcommerceprotocol.org/verification/guide/"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/verification/guide/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://standardagentcommerceprotocol.org/verification/guide/"/>
+  </url>
+  <url><loc>https://agenthandelstandard.se/verification/guide/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://standardagentcommerceprotocol.org/verification/guide/"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/verification/guide/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://standardagentcommerceprotocol.org/verification/guide/"/>
+  </url>
   <url><loc>https://standardagentcommerceprotocol.org/related-standards/</loc>
     <lastmod>2026-12-05</lastmod></url>
   <url><loc>https://standardagentcommerceprotocol.org/related-standards/aeo/</loc>

@@ -462,7 +462,8 @@ await check("subscription row shows 10.00 USD per year and is valid", async () =
   assert.equal(page.status, 200);
   const html = await page.text();
   assert.match(html, /Price paid: 10\.00 USD per year/);
-  assert.doesNotMatch(html, /VAT/);
+  assert.doesNotMatch(html, /plus VAT/);
+  assert.match(html, /no VAT/);
   assert.match(html, /Valid until: 2099-01-01/);
   const api = await worker.fetch(new Request(CANON + "/api/verify/" + subId), env);
   const body = await api.json();
@@ -709,44 +710,55 @@ await check("shop plugin checkout uses the same 10 USD price", async () => {
 await check("public verification copy has no VAT while the flag is off", async () => {
   const response = await worker.fetch(new Request(CANON + "/verification/"), envFor(memoryDb([])));
   const html = await response.text();
-  assert.match(html, /Pay with Stripe \(card\) — 10 USD per domain per year/);
+  assert.match(html, /Pay with Stripe \(card\) — 10 USD per domain per year, no VAT/);
   assert.match(html, /Press Pay with Stripe \(card\)\./);
-  assert.match(html, /The SACP Verification Mark costs 10 USD per domain per year\./);
+  assert.match(html, /The SACP Verification Mark costs 10 USD per domain per year, no VAT\./);
+  assert.match(html, /Five steps\./);
+  assert.doesNotMatch(html, /Four steps/);
   assert.doesNotMatch(html, /plus VAT/);
   assert.doesNotMatch(html, /Pay with PayPal/);
+  assert.doesNotMatch(html, /PayPal/);
   assert.match(html, new RegExp("Each plugin costs " + PRICE_EN + " on the plugins page"));
   assert.match(html, /It is not an ISO certification/);
-  assert.match(html, /The Verification Mark costs 10 USD per domain per year\. SACP is an open draft\. It is not an ISO standard\./);
+  assert.match(html, /The Verification Mark costs 10 USD per domain per year, no VAT\. SACP is an open draft\. It is not an ISO standard\./);
   assert.match(html, /id="visibility"/);
   assert.match(html, /Better visibility in AI answers and search/);
-  assert.match(html, /id="synlighet"/);
-  assert.match(html, /Bättre synlighet i AI-svar och sök/);
+  assert.doesNotMatch(html, /id="synlighet"/);
+  assert.doesNotMatch(html, /Bättre synlighet i AI-svar och sök/);
   assert.match(html, /Does verification improve SEO\/AEO\?/);
-  assert.match(html, /Förbättrar verifiering SEO\/AEO\?/);
+  assert.doesNotMatch(html, /Förbättrar verifiering SEO\/AEO\?/);
   assert.match(html, /Verification is designed to improve visibility in AI answers and search\./);
   assert.match(html, /That helps answer-engine optimization \(AEO\) and SEO\./);
   assert.match(html, /It does not promise a ranking, traffic, or any other result\./);
-  assert.match(html, /Verifiering är utformad för att förbättra synligheten i AI-svar och sök\./);
-  assert.match(html, /Det hjälper svarsmotoroptimering \(AEO\) och SEO\./);
-  assert.match(html, /Det lovar ingen placering, ingen trafik och inget annat resultat\./);
+  assert.doesNotMatch(html, /Verifiering är utformad för att förbättra synligheten i AI-svar och sök\./);
+  assert.match(html, /shown on this screen immediately after payment/);
+  assert.match(html, /sent by email/);
+  assert.match(html, /test_settlement/);
+  assert.match(html, /Live refundable 1\.00 USD mode/);
   assert.match(html, /Verification helps AI assistants and search engines check that a certificate belongs to your domain\./);
   assert.doesNotMatch(html, /guaranteed|higher ranking|will rank|more traffic/i);
   const ld = html.match(/<script type="application\/ld\+json">(\{"@context":"https:\/\/schema\.org","@type":"FAQPage".*?\})<\/script>/);
   assert.ok(ld, "verification page FAQ JSON-LD");
   const data = JSON.parse(ld[1]);
-  assert.equal(data.mainEntity.length, 2);
+  assert.equal(data.mainEntity.length, 1);
   assert.equal(data.mainEntity[0].name, "Does verification improve SEO/AEO?");
-  assert.equal(data.mainEntity[1].name, "Förbättrar verifiering SEO/AEO?");
   assert.match(data.mainEntity[0].acceptedAnswer.text, /does not promise a ranking/);
-  assert.match(data.mainEntity[1].acceptedAnswer.text, /lovar ingen placering/);
   assert.equal(
     (html.match(/Verification is designed to improve visibility in AI answers and search\./g) || []).length,
     3
   );
   assert.equal(
     (html.match(/Verifiering är utformad för att förbättra synligheten i AI-svar och sök\./g) || []).length,
-    3
+    0
   );
+  const swedish = await worker.fetch(new Request("https://agenthandelstandard.se/verification/"), envFor(memoryDb([])));
+  const swedishHtml = await swedish.text();
+  assert.match(swedishHtml, /lang="sv"/);
+  assert.match(swedishHtml, /ingen moms/);
+  assert.match(swedishHtml, /Fem steg\./);
+  assert.doesNotMatch(swedishHtml, /PayPal/);
+  assert.doesNotMatch(swedishHtml, /Better visibility in AI answers and search/);
+  assert.match(swedishHtml, /id="synlighet"/);
 });
 
 await check("a subscription session issues one certificate and a repeat is idempotent", async () => {
@@ -800,7 +812,8 @@ await check("a subscription session issues one certificate and a repeat is idemp
     const page = await worker.fetch(new Request(CANON + "/verify/" + row.id), env);
     const text = await page.text();
     assert.match(text, /Price paid: 10\.00 USD per year/);
-    assert.doesNotMatch(text, /VAT/);
+    assert.doesNotMatch(text, /plus VAT/);
+    assert.match(text, /no VAT/);
   } finally {
     stripe.restore();
   }
@@ -1646,19 +1659,28 @@ await check("Swedish verification page matches the price and puts PayPal first",
   const html = await page.text();
   assert.match(html, /lang="sv"/);
   assert.match(html, /Betala med PayPal/);
-  assert.match(html, /Betala med Stripe \(kort\) — 10 USD per domän och år/);
+  assert.match(html, /Betala med Stripe \(kort\) — 10 USD per domän och år, ingen moms/);
   assert.match(html, /Knappen under den betalar med Stripe \(kort\)/);
+  assert.match(html, /Fem steg\./);
   assert.doesNotMatch(html, /plus moms/);
   assert.match(html, /Det är inte en ISO-certifiering/);
   assert.match(html, /Varje insticksprogram kostar 10 USD per domän och år/);
   assert.doesNotMatch(html, /5 USD/);
   assert.match(html, /Bättre synlighet i AI-svar och sök/);
+  assert.match(html, /id="synlighet"/);
+  assert.doesNotMatch(html, /Better visibility in AI answers and search/);
+  assert.doesNotMatch(html, /id="visibility"/);
+  assert.match(html, /visas på den här skärmen direkt efter betalningen/);
+  assert.match(html, /test_settlement/);
   assert.ok(html.indexOf("Betala med PayPal") < html.indexOf("Betala med Stripe (kort)"));
   const english = await worker.fetch(new Request(CANON + "/verification/"), env);
   const en = await english.text();
-  assert.match(en, /Pay with Stripe \(card\) — 10 USD per domain per year/);
+  assert.match(en, /Pay with Stripe \(card\) — 10 USD per domain per year, no VAT/);
   assert.match(en, /The button under it pays with Stripe \(card\)/);
+  assert.doesNotMatch(en, /id="synlighet"/);
+  assert.doesNotMatch(en, /Bättre synlighet i AI-svar och sök/);
   assert.ok(en.indexOf("Pay with PayPal") < en.indexOf("Pay with Stripe (card)"));
+  assert.ok(en.indexOf("Pay with PayPal —") < en.indexOf("Pay with Stripe (card) —"));
 });
 
 const PAYPAL_FORM_ACTION = "form-action 'self' https://checkout.stripe.com https://www.sandbox.paypal.com https://www.paypal.com";

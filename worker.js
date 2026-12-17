@@ -215,9 +215,10 @@ function page(title, description, main, path = "/verification/", label = "Verifi
   const origin = sv ? "https://agenthandelstandard.se" : AUTHORITY;
   const home = sv ? "/sv/" : "/";
   const brand = sv ? "Agenthandelstandard" : "SACP";
+  const noted = priceWithVatNote(price, lang);
   const dialogPrice = sv
-    ? `Verifieringsmärket kostar ${esc(price)}. SACP är ett öppet utkast. Det är inte en ISO-standard.`
-    : `The Verification Mark costs ${esc(price)}. SACP is an open draft. It is not an ISO standard.`;
+    ? `Verifieringsmärket kostar ${esc(noted)}. SACP är ett öppet utkast. Det är inte en ISO-standard.`
+    : `The Verification Mark costs ${esc(noted)}. SACP is an open draft. It is not an ISO standard.`;
   const modalLine = sv
     ? "Verifiering hjälper AI-assistenter och sökmotorer att kontrollera att ett certifikat hör till din domän."
     : "Verification helps AI assistants and search engines check that a certificate belongs to your domain.";
@@ -225,24 +226,29 @@ function page(title, description, main, path = "/verification/", label = "Verifi
   const visibilityLabel = sv ? "Bättre synlighet i AI-svar och sök" : "Better visibility in AI answers and search";
   const paypalOn = options.paypalOn === true;
   const lead = sv
-    ? "Fyra steg. Du fyller i formuläret på den här webbplatsen och godkänner sedan betalningen."
-    : "Four steps. You fill in the form on this site, then you approve the payment.";
+    ? "Fem steg. Du betalar på den här webbplatsen. Sedan kör webbplatsen det signerade testköpet och återbetalningen."
+    : "Five steps. Pay on this site, then this site runs the signed test buy and the refund.";
+  const payStep = sv
+    ? (paypalOn
+      ? `Betala ${noted}. PayPal kommer först, Stripe (kort) som andra. Tryck på Betala med PayPal. Det är den första knappen. Du godkänner betalningen på nästa sida. Ingenting dras förrän du godkänner den. Knappen under den betalar med Stripe (kort).`
+      : `Betala ${noted}. Tryck på Betala med Stripe (kort). Du godkänner betalningen på nästa sida. Ingenting dras förrän du godkänner den.`)
+    : (paypalOn
+      ? `Pay ${noted}. PayPal is first, Stripe (card) is second. Press Pay with PayPal. That is the first button. You approve the payment on the next page. Nothing is charged until you approve it. The button under it pays with Stripe (card).`
+      : `Pay ${noted}. Press Pay with Stripe (card). You approve the payment on the next page. Nothing is charged until you approve it.`);
   const steps = sv
     ? [
-        ["Öppna formuläret.", "Tryck på Gå till formuläret. Formuläret finns på den här webbplatsen."],
-        ["Namnge butiken.", "Skriv butikens namn och butikens adress. Adressen måste börja med https://. E-post för kvitto är valfri och skrivs inte ut på certifikatet."],
-        ["Betala.", paypalOn
-          ? "Tryck på Betala med PayPal. Det är den första knappen. Du godkänner betalningen på nästa sida. Ingenting dras förrän du godkänner den. Knappen under den betalar med Stripe (kort)."
-          : "Tryck på Betala med Stripe (kort). Du godkänner betalningen på nästa sida. Ingenting dras förrän du godkänner den."],
-        ["Spara id:t.", "Webbplatsen visar ett certifikat-id. Kontrollen är den här webbplatsen, sedan /verify/, sedan det id:t. Märket gäller bara så länge den här webbplatsen listar det id:t. En kopierad bild är inte ett certifikat."],
+        ["Betala.", payStep],
+        ["Ange uppgifterna.", "Ange butikens adress, SACP-upptäcktsadressen och testartikelns id SACP-TEST-USD-1. Agent-id, JWKS-adress och kid är valfria."],
+        ["Testköp.", "Webbplatsen kör ett automatiskt signerat testköp på 1 USD: prepare, sedan confirm, sedan capture."],
+        ["Återbetalning.", "Webbplatsen kör en automatisk återbetalning på 1 USD med POST /sacp/v1/returns."],
+        ["Registrerad.", "Butiken och agentnyckeln är aktiva i registret, och certifikatet är utfärdat."],
       ]
     : [
-        ["Open the form.", "Press Continue to the form. The form is on this site."],
-        ["Name the shop.", "Type the shop name and the shop address. The address must start with https://. A receipt email is optional and is not printed on the certificate."],
-        ["Pay.", paypalOn
-          ? "Press Pay with PayPal. That is the first button. You approve the payment on the next page. Nothing is charged until you approve it. The button under it pays with Stripe (card)."
-          : "Press Pay with Stripe (card). You approve the payment on the next page. Nothing is charged until you approve it."],
-        ["Save the id.", "This site shows a certificate id. The check is this site, then /verify/, then that id. The mark is valid only while this site lists that id. A copied image is not a certificate."],
+        ["Pay.", payStep],
+        ["Enter the shop details.", "Enter the shop URL, the SACP discovery URL, and the test article id SACP-TEST-USD-1. Agent id, JWKS URL and kid are optional."],
+        ["Test buy.", "This site runs an automated signed 1 USD test buy: prepare, then confirm, then capture."],
+        ["Refund.", "This site runs an automated 1 USD refund with POST /sacp/v1/returns."],
+        ["Registered.", "The shop and the agent key are active in the registry, and the certificate is issued."],
       ];
   const stepHtml = steps.map(([title, detail]) => `<li><strong>${esc(title)}</strong> ${esc(detail)}</li>`).join("");
   const html = `<!DOCTYPE html>
@@ -376,28 +382,100 @@ function pricePhrase(env, lang) {
   return base + (lang === "sv" ? ", plus moms" : ", plus VAT");
 }
 
+function priceWithVatNote(price, lang) {
+  const text = String(price || "");
+  if (/plus (VAT|moms)|no VAT|ingen moms/.test(text)) return text;
+  return text + (lang === "sv" ? ", ingen moms" : ", no VAT");
+}
+
+async function partnerGuide(env, url) {
+  const lang = pageLang(url);
+  const sv = lang === "sv";
+  const noted = priceWithVatNote(pricePhrase(env, lang), lang);
+  const paypalOn = (await paypalConfig(env)) !== null;
+  const shop = sv
+    ? `<h2>För butikspartner</h2>
+    <ol>
+      <li>Installera SACP-insticksprogrammet, eller implementera SACP-ändpunkterna själv: upptäckt på <code>/.well-known/sacp.json</code>, katalog, <code>prepare</code>, <code>confirm</code>, <code>capture</code> och <code>POST /sacp/v1/returns</code>.</li>
+      <li>Skapa artikeln <code>SACP-TEST-USD-1</code> för 1.00 USD (100 minorenheter), återbetalningsbar, utan leverans.</li>
+      <li>Lita på testagentens nyckel på <code>https://standardagentcommerceprotocol.org/.well-known/sacp-test-agent-jwks.json</code> och på registret <code>/api/registry/agents</code>. Agent-id är <code>agent:sacp-verifier</code>.</li>
+      <li>Betala ${esc(noted)} per år. PayPal är den första knappen. Stripe (kort) är den andra, ingen moms.</li>
+      <li>Skicka butikens https-adress och testartikelns id. Upptäcktsadressen är som standard butiksadressen plus <code>/.well-known/sacp.json</code>.</li>
+      <li>Den här webbplatsen kör det signerade köpet och återbetalningen. Butiken är sedan live i registret.</li>
+    </ol>
+    <p>Testavslut (<code>settlement: "test"</code>) används av <code>agent:sacp-verifier</code> på referens- och sandboxbutiker, inklusive shop.linespotting.com för <code>SACP-TEST-USD-1</code>, när butiken stöder tillägget <code>test_settlement</code>. Flödet <code>prepare</code>, <code>confirm</code>, <code>capture</code> och <code>POST /sacp/v1/returns</code> körs för 100 minor USD och inga riktiga pengar flyttas. Ett återbetalningsbart köp på 1.00 USD används på en produktionsbutik utan <code>test_settlement</code>: en riktig order tas och återbetalas genast via <code>POST /sacp/v1/returns</code>.</p>`
+    : `<h2>For shop partners</h2>
+    <ol>
+      <li>Install the SACP plugin, or implement the SACP endpoints yourself: discovery at <code>/.well-known/sacp.json</code>, catalog, <code>prepare</code>, <code>confirm</code>, <code>capture</code> and <code>POST /sacp/v1/returns</code>.</li>
+      <li>Create the article <code>SACP-TEST-USD-1</code> at 1.00 USD (100 minor units), refundable, with no delivery.</li>
+      <li>Trust the test agent key at <code>https://standardagentcommerceprotocol.org/.well-known/sacp-test-agent-jwks.json</code> and the registry at <code>/api/registry/agents</code>. The agent id is <code>agent:sacp-verifier</code>.</li>
+      <li>Pay ${esc(noted)} per year. PayPal is the first button. Stripe (card) is the second, no VAT.</li>
+      <li>Submit the shop https URL and the test article id. The discovery URL defaults to the shop URL plus <code>/.well-known/sacp.json</code>.</li>
+      <li>This site runs the signed buy and the refund. The shop is then live in the registry.</li>
+    </ol>
+    <p>Test settlement (<code>settlement: "test"</code>) is used by <code>agent:sacp-verifier</code> on reference and sandbox shops, including shop.linespotting.com for <code>SACP-TEST-USD-1</code>, when the shop supports the <code>test_settlement</code> extension. The <code>prepare</code>, <code>confirm</code>, <code>capture</code> and <code>POST /sacp/v1/returns</code> flow runs for 100 minor USD and no real money moves. A live refundable 1.00 USD order is used on a production shop without <code>test_settlement</code>: a real order is captured and refunded immediately through <code>POST /sacp/v1/returns</code>.</p>`;
+  const agent = sv
+    ? `<h2>För agentpartner</h2>
+    <ol>
+      <li>Skapa ett Ed25519-nyckelpar.</li>
+      <li>Publicera den publika JWKS-nyckeln över HTTPS. Den privata delen stannar hos er.</li>
+      <li>Registrera <code>agent_id</code>, <code>jwks_url</code> och <code>kid</code> på statussidan efter betalningen.</li>
+      <li>Signera SACP-anrop med <code>tag="sacp-1"</code> och huvudena <code>SACP-Agent-Id</code>, <code>Signature-Agent</code>, <code>Content-Digest</code> och <code>Idempotency-Key</code>.</li>
+      <li>Prova mot <a href="https://shop.linespotting.com">shop.linespotting.com</a> och artikeln <code>SACP-TEST-USD-1</code>.</li>
+    </ol>`
+    : `<h2>For agent partners</h2>
+    <ol>
+      <li>Generate an Ed25519 key pair.</li>
+      <li>Publish the public JWKS over HTTPS. Keep the private key.</li>
+      <li>Register <code>agent_id</code>, <code>jwks_url</code> and <code>kid</code> on the status page after payment.</li>
+      <li>Sign SACP requests with <code>tag="sacp-1"</code> and the headers <code>SACP-Agent-Id</code>, <code>Signature-Agent</code>, <code>Content-Digest</code> and <code>Idempotency-Key</code>.</li>
+      <li>Verify against <a href="https://shop.linespotting.com">shop.linespotting.com</a> and the article <code>SACP-TEST-USD-1</code>.</li>
+    </ol>`;
+  const close = sv
+    ? `<p>SACP är ett öppet utkast, ${esc(SPEC_DISCOVERY.version)}. Det är inte en ISO-standard. Frågor: <a href="mailto:info@linespotting.com">info@linespotting.com</a>. Integritet: <a href="https://linespotting.com/privacy-policy/">linespotting.com/privacy-policy/</a>. <a href="/verification/">Tillbaka till verifieringsmärket</a>.</p>`
+    : `<p>SACP is an open draft, ${esc(SPEC_DISCOVERY.version)}. It is not an ISO standard. Questions: <a href="mailto:info@linespotting.com">info@linespotting.com</a>. Privacy: <a href="https://linespotting.com/privacy-policy/">linespotting.com/privacy-policy/</a>. <a href="/verification/">Back to the verification mark</a>.</p>`;
+  const main = sv
+    ? `<p class="kicker">Partner</p><h1>Partnerguide</h1><p class="lede">Kort väg för en butik och för en agent som vill bli registrerade. Priset är ${esc(noted)}.</p>${shop}${agent}${close}`
+    : `<p class="kicker">Partners</p><h1>Partner guide</h1><p class="lede">A short path for a shop and for an agent that want to be registered. The price is ${esc(noted)}.</p>${shop}${agent}${close}`;
+  return page(
+    sv ? "Partnerguide — Agenthandelstandard" : "Partner guide — SACP",
+    sv
+      ? "Så registrerar en butik eller en agent sig för SACP. 10 USD per domän och år, ingen moms. SACP är ett öppet utkast. Det är inte en ISO-standard."
+      : "How a shop or an agent registers for SACP. 10 USD per domain per year, no VAT. SACP is an open draft. It is not an ISO standard.",
+    main,
+    "/verification/guide/",
+    sv ? "Verifieringsmärke" : "Verification mark",
+    "",
+    { lang, price: noted, paypalOn }
+  );
+}
+
 async function verificationPage(env, url, error, certificateId) {
   const lang = pageLang(url);
   const sv = lang === "sv";
   const price = pricePhrase(env, lang);
+  const noted = priceWithVatNote(price, lang);
   const paypalOn = (await paypalConfig(env)) !== null;
   const notice = error ? `<p class="note">${esc(error)}</p>` : "";
   const existing = /^AH-[0-9a-f]{16}$/.test(certificateId || "")
     ? `<p><a href="${AUTHORITY}/verify/${certificateId}">${sv ? "Certifikat" : "Certificate"} ${esc(certificateId)}</a></p>`
     : "";
   const paypalButton = paypalOn
-    ? `<button type="submit" formaction="/api/verification/paypal/checkout">${sv ? "Betala med PayPal" : "Pay with PayPal"}</button>`
+    ? `<button type="submit" formaction="/api/verification/paypal/checkout">${sv ? "Betala med PayPal" : "Pay with PayPal"} — ${esc(noted)}</button>`
     : "";
   const stripeButton = sv
-    ? `Betala med Stripe (kort) — ${esc(price)}`
-    : `Pay with Stripe (card) — ${esc(price)}`;
+    ? `Betala med Stripe (kort) — ${esc(noted)}`
+    : `Pay with Stripe (card) — ${esc(noted)}`;
   const upgradePrice = UPGRADE_VALUE + " " + PRICE_CURRENCY;
   const lede = sv
-    ? `SACP-verifieringsmärket kostar ${esc(price)}. LineSpotting AB utfärdar det bara på den här webbplatsen. Ett certifikat gäller bara så länge webbplatsen listar det id:t. En kopierad bild är inte ett certifikat.`
-    : `The SACP Verification Mark costs ${esc(price)}. LineSpotting AB issues it only on this site. A certificate is valid only while this site lists that certificate id. A copied image is not a certificate.`;
+    ? `SACP-verifieringsmärket kostar ${esc(noted)}. LineSpotting AB utfärdar det bara på den här webbplatsen. Ett certifikat gäller bara så länge webbplatsen listar det id:t. En kopierad bild är inte ett certifikat.`
+    : `The SACP Verification Mark costs ${esc(noted)}. LineSpotting AB issues it only on this site. A certificate is valid only while this site lists that certificate id. A copied image is not a certificate.`;
   const description = sv
-    ? `SACP-verifieringsmärket kostar ${price}. Det utfärdas bara på den här webbplatsen. Ett certifikat gäller bara så länge webbplatsen listar dess id.`
-    : `The SACP Verification Mark costs ${price}. It is issued only on this site. A certificate is valid only while this site lists its id.`;
+    ? `SACP-verifieringsmärket kostar ${noted}. Det utfärdas bara på den här webbplatsen. Ett certifikat gäller bara så länge webbplatsen listar dess id.`
+    : `The SACP Verification Mark costs ${noted}. It is issued only on this site. A certificate is valid only while this site lists its id.`;
+  const statusHow = sv
+    ? `Statuslänken visas på den här skärmen direkt efter betalningen, och samma länk skickas med e-post.${paypalOn ? " Betalningsreferensen är PayPal-prenumerationens eller orderns id, eller Stripe-sessionens eller betalningens id." : ""} Öppna <a href="/verification/status/">statussidan</a> igen med registrerings-id (RG-...) och betalningsreferensen.`
+    : `The status link is shown on this screen immediately after payment, and the same link is sent by email.${paypalOn ? " The payment reference is the PayPal subscription or order id, or the Stripe session or payment id." : ""} Open the <a href="/verification/status/">status page</a> again with the registration id (RG-...) and the payment reference.`;
   const main = sv
     ? `<p class="kicker">Certifikat</p>
     <h1>Verifieringsmärke</h1>
@@ -415,7 +493,8 @@ async function verificationPage(env, url, error, certificateId) {
     </form>
     <p>Kvitto-e-posten skrivs inte ut på certifikatet.</p>
     <h2 id="betald-registrering">Betald registrering</h2>
-    <p>Betalningen är det första steget. ${paypalOn ? "PayPal kommer först, sedan Stripe, " : "Stripe är betalningsknappen, "}${esc(price)}. Efter betalningen öppnar den här webbplatsen en statussida för samma butik. SACP är ett öppet utkast, ${esc(SPEC_DISCOVERY.version)}. Det är inte en ISO-standard.</p>
+    <p><a href="/verification/guide/">Partnerguide</a> för butiker och agenter.</p>
+    <p>Betalningen är det första steget. ${paypalOn ? "PayPal kommer först, sedan Stripe, " : "Stripe är betalningsknappen, "}${esc(noted)}. ${statusHow} SACP är ett öppet utkast, ${esc(SPEC_DISCOVERY.version)}. Det är inte en ISO-standard.</p>
     <ol>
       <li><strong>Betald.</strong> Betalningen skapar en registrering och en länk till statussidan.</li>
       <li><strong>Uppgifter.</strong> Ange butikens https-adress, upptäcktsadressen och testartikelns id. Upptäcktsadressen är som standard butiksadressen plus <code>/.well-known/sacp.json</code>. Artikel-id är som standard <code>SACP-TEST-USD-1</code>. Om ni har en egen agent, ange agent-id, JWKS-adress och kid. JWKS måste vara https och innehålla en Ed25519-nyckel.</li>
@@ -424,15 +503,18 @@ async function verificationPage(env, url, error, certificateId) {
       <li><strong>Registrerad.</strong> När både köpet och återbetalningen lyckas lagras butiken och agentnyckeln, certifikatet är aktivt och ett bekräftelsemejl skickas. Kontakt: <a href="mailto:info@linespotting.com">info@linespotting.com</a>. Integritet: <a href="https://linespotting.com/privacy-policy/">linespotting.com/privacy-policy/</a>.</li>
     </ol>
     <h2 id="testartikel">Testartikeln på 1.00 USD</h2>
-    <p>Skapa en artikel med id <code>SACP-TEST-USD-1</code>, pris 1.00 USD och ingen leverans. En signerad SACP-agent ska kunna köpa den och få 1.00 USD tillbaka via butikens SACP-retur. SACP-insticksprogrammen för WooCommerce, Magento, Shopify och de andra butikarna kan skapa artikeln automatiskt. Publicera upptäckt på <code>/.well-known/sacp.json</code> med katalog, kassa och retur. Lita på testagentens nyckel på <code>https://standardagentcommerceprotocol.org/.well-known/sacp-test-agent-jwks.json</code>. Agent-id är <code>agent:sacp-verifier</code>.</p>
+    <p>Skapa en artikel med id <code>SACP-TEST-USD-1</code>, pris 1.00 USD (100 minorenheter) och ingen leverans. SACP-insticksprogrammen för WooCommerce, Magento, Shopify och de andra butikarna kan skapa artikeln automatiskt. Publicera upptäckt på <code>/.well-known/sacp.json</code> med katalog, kassa och retur. Lita på testagentens nyckel på <code>https://standardagentcommerceprotocol.org/.well-known/sacp-test-agent-jwks.json</code> och på <code>/api/registry/agents</code>. Agent-id är <code>agent:sacp-verifier</code>. Två avslut gäller. Använd det butiken stöder.</p>
+    <h3 id="testavslut">Testavslut</h3>
+    <p><code>settlement: "test"</code> är SACP-tillägget <code>test_settlement</code>. <code>agent:sacp-verifier</code> använder det på referens- och sandboxbutiker, inklusive shop.linespotting.com för <code>SACP-TEST-USD-1</code>. Det signerade flödet är <code>prepare</code>, sedan <code>confirm</code>, sedan <code>capture</code>, sedan <code>POST /sacp/v1/returns</code>. Beloppet är 100 minor USD (1.00 USD). Inga riktiga pengar flyttas. Den automatiska kontrollen på den här webbplatsen skickar <code>settlement: "test"</code>.</p>
+    <h3 id="aterbetalning-live">Återbetalningsbart köp på 1.00 USD</h3>
+    <p>En produktionsbutik utan <code>test_settlement</code> använder det här läget. Samma signerade <code>prepare</code>, <code>confirm</code> och <code>capture</code> tar en riktig återbetalningsbar order på 1.00 USD. <code>POST /sacp/v1/returns</code> återbetalar ordern genast.</p>
     <h2>Så förblir ett certifikat giltigt</h2>
     <p>Efter betalningen ger den här webbplatsen butiken ett certifikat-id och en statussida. Den offentliga kontrollen är <code>${AUTHORITY}/verify/</code> plus det id:t. Märkesbilden hämtas från den här webbplatsen bara för ett giltigt id. Registreringen är klar när testköpet och återbetalningen båda lyckas. Det är inte en ISO-certifiering.</p>
     <h2>Uppgradering av det betalda märket</h2>
     <p>Märket på ett certifikat är den spec-version som är betald. En årsförnyelse behåller den versionen och ändrar inte förnyelsedatumet. Att flytta märket till det aktuella utkastet kostar ${esc(upgradePrice)} per domän, en gång. Det öppna utkastet är fritt att läsa. Det är inte en ISO-certifiering.</p>
     <h2>Uppgradering av det annonserade utkastet</h2>
     <p>En butik behåller det utkast den redan annonserar tills den uppgraderar. Att annonsera det aktuella utkastet kräver det betalda märket för det utkastet och ett godkänt test av butiksflödet. Varje senare utkast kräver båda igen. En betalning eller ett godkänt test för ett äldre utkast täcker inte nästa utkast. Testet läser upptäcktsdata, söker i katalogen och kontrollerar att en osignerad varuretur nekas. Det lägger ingen order och signerar ingen kassa.</p>
-    ${visibilityBlock(VISIBILITY_SV, "sv")}
-    ${visibilityBlock(VISIBILITY_EN, "en")}`
+    ${visibilityBlock(VISIBILITY_SV, "sv")}`
     : `<p class="kicker">Certificate</p>
     <h1>Verification mark</h1>
     <p class="lede">${lede}</p>
@@ -449,7 +531,8 @@ async function verificationPage(env, url, error, certificateId) {
     </form>
     <p>The receipt email goes to the card page. It is not printed on the certificate.</p>
     <h2 id="paid-registration">Paid registration</h2>
-    <p>Payment is the first step. ${paypalOn ? "PayPal comes first, then Stripe, " : "Stripe is the payment button, "}${esc(price)}. After the payment this site opens a status page for the same shop. SACP is an open draft, ${esc(SPEC_DISCOVERY.version)}. It is not an ISO standard.</p>
+    <p><a href="/verification/guide/">Partner guide</a> for shops and agents.</p>
+    <p>Payment is the first step. ${paypalOn ? "PayPal comes first, then Stripe, " : "Stripe is the payment button, "}${esc(noted)}. ${statusHow} SACP is an open draft, ${esc(SPEC_DISCOVERY.version)}. It is not an ISO standard.</p>
     <ol>
       <li><strong>Paid.</strong> The payment creates a registration and a link to the status page.</li>
       <li><strong>Details.</strong> Enter the shop https URL, the discovery URL and the test article id. The discovery URL defaults to the shop URL plus <code>/.well-known/sacp.json</code>. The article id defaults to <code>SACP-TEST-USD-1</code>. If you run your own agent, enter its agent id, JWKS URL and kid. The JWKS must be https and must contain an Ed25519 key.</li>
@@ -458,23 +541,26 @@ async function verificationPage(env, url, error, certificateId) {
       <li><strong>Registered.</strong> When the purchase and the refund both succeed, the shop and the agent key are stored, the certificate is active, and a confirmation email is sent. Contact <a href="mailto:info@linespotting.com">info@linespotting.com</a>. Privacy: <a href="https://linespotting.com/privacy-policy/">linespotting.com/privacy-policy/</a>.</li>
     </ol>
     <h2 id="test-article">The 1.00 USD test article</h2>
-    <p>Create an article with id <code>SACP-TEST-USD-1</code>, price 1.00 USD, and no delivery. A signed SACP agent must be able to buy it and receive the 1.00 USD back through the shop's SACP returns call. The SACP plugins for WooCommerce, Magento, Shopify and the other shops can create this article automatically. Publish discovery at <code>/.well-known/sacp.json</code> with the catalog, checkout and returns endpoints. Trust the test agent key at <code>https://standardagentcommerceprotocol.org/.well-known/sacp-test-agent-jwks.json</code>. The agent id is <code>agent:sacp-verifier</code>.</p>
+    <p>Create an article with id <code>SACP-TEST-USD-1</code>, price 1.00 USD (100 minor units), and no delivery. The SACP plugins for WooCommerce, Magento, Shopify and the other shops can create this article automatically. Publish discovery at <code>/.well-known/sacp.json</code> with the catalog, checkout and returns endpoints. Trust the test agent key at <code>https://standardagentcommerceprotocol.org/.well-known/sacp-test-agent-jwks.json</code> and the registry at <code>/api/registry/agents</code>. The agent id is <code>agent:sacp-verifier</code>. Two settlement modes apply. Use the one the shop supports.</p>
+    <h3 id="test-settlement">Test settlement mode</h3>
+    <p><code>settlement: "test"</code> is the SACP <code>test_settlement</code> extension. <code>agent:sacp-verifier</code> uses it on reference and sandbox shops, including shop.linespotting.com for <code>SACP-TEST-USD-1</code>. The signed flow is <code>prepare</code>, then <code>confirm</code>, then <code>capture</code>, then <code>POST /sacp/v1/returns</code>. The amount is 100 minor USD (1.00 USD). No real money moves. The automated check on this site sends <code>settlement: "test"</code>.</p>
+    <h3 id="live-refund">Live refundable 1.00 USD mode</h3>
+    <p>A production merchant shop that does not offer <code>test_settlement</code> uses this mode. The same signed <code>prepare</code>, <code>confirm</code> and <code>capture</code> calls capture a real refundable 1.00 USD order. <code>POST /sacp/v1/returns</code> refunds that order immediately.</p>
     <h2>How a certificate stays valid</h2>
     <p>After payment, this site gives the shop a certificate id and a status page. The public check is <code>${AUTHORITY}/verify/</code> plus that id. The badge image is served from this site for a valid id only. Registration is complete when the test purchase and the refund both succeed. It is not an ISO certification.</p>
     <h2>Upgrading the paid seal</h2>
     <p>The seal on a certificate is the spec version that was paid for. A yearly renewal keeps that version and does not change the renewal date. Moving the seal to the current draft costs ${esc(upgradePrice)} per domain, once. The open draft stays free to read. This is not an ISO certification.</p>
     <h2>Upgrading the advertised draft</h2>
     <p>A shop keeps the draft it already advertises until it upgrades. Advertising the current draft requires the paid seal for that draft and a passed test of the shop flow. Each later draft requires both again. A payment or a passed test for an older draft does not cover the next draft. The test reads discovery, searches the catalog, and checks that an unsigned goods-return is refused. It does not place an order and does not sign a checkout.</p>
-    ${visibilityBlock(VISIBILITY_EN)}
-    ${visibilityBlock(VISIBILITY_SV, "sv")}`;
+    ${visibilityBlock(VISIBILITY_EN)}`;
   return page(
-    (sv ? "Verifieringsmärke — " : "Verification mark — ") + price,
+    (sv ? "Verifieringsmärke — " : "Verification mark — ") + noted,
     description,
     main,
     "/verification/",
     sv ? "Verifieringsmärke" : "Verification mark",
-    visibilityFaqLd([VISIBILITY_EN, VISIBILITY_SV]),
-    { lang, price, paypalOn }
+    visibilityFaqLd([sv ? VISIBILITY_SV : VISIBILITY_EN]),
+    { lang, price: noted, paypalOn }
   );
 }
 
@@ -779,13 +865,19 @@ async function issueFromSession(env, session) {
   if (testFlag) {
     console.log(JSON.stringify({ event: "verification_test_certificate", id, provider: "stripe", session: session.id }));
   }
-  await maybeEmailCertificate(env, { email: sessionEmail(session), id, paidUntil, shopName: name });
-  await openPaidRegistration(env, {
+  const opened = await openPaidRegistration(env, {
     certificateId: id,
     shopUrl: site,
     email: sessionEmail(session),
     provider: "stripe",
     paymentRef: session.id,
+  });
+  await maybeEmailCertificate(env, {
+    email: sessionEmail(session),
+    id,
+    paidUntil,
+    shopName: name,
+    statusUrl: registrationStatusUrl(opened),
   });
   return id;
 }
@@ -1097,12 +1189,18 @@ async function insertCertificate(db, row) {
   }
 }
 
+function registrationStatusUrl(opened) {
+  if (!opened || !opened.id || !opened.token) return "";
+  return AUTHORITY + "/verification/status/" + opened.id + "?token=" + encodeURIComponent(opened.token);
+}
+
 async function maybeEmailCertificate(env, note) {
   const key = env && env.EMAIL_API_KEY;
   const url = env && env.EMAIL_API_URL;
   if (!key || !url || !note || !note.email || !note.id) return;
   const until = note.paidUntil ? " Valid until " + note.paidUntil + "." : "";
-  const text = "SACP Verification Mark " + note.id + " for " + note.shopName + "." + until + " " + AUTHORITY + "/verify/" + note.id;
+  const status = note.statusUrl ? " Status: " + note.statusUrl : "";
+  const text = "SACP Verification Mark " + note.id + " for " + note.shopName + "." + until + " " + AUTHORITY + "/verify/" + note.id + "." + status;
   try {
     await fetch(url, {
       method: "POST",
@@ -1485,13 +1583,19 @@ async function issueFromPaypal(env, subscription, intent, mode) {
     console.log(JSON.stringify({ event: "verification_test_certificate", id, provider: "paypal", session: sessionId }));
   }
   const email = (intent && intent.email) || (subscription.subscriber && subscription.subscriber.email_address) || "";
-  await maybeEmailCertificate(env, { email: sessionEmail({ customer_email: email }), id, paidUntil, shopName: name });
-  await openPaidRegistration(env, {
+  const opened = await openPaidRegistration(env, {
     certificateId: id,
     shopUrl: site,
     email: sessionEmail({ customer_email: email }),
     provider: "paypal",
     paymentRef: sessionId,
+  });
+  await maybeEmailCertificate(env, {
+    email: sessionEmail({ customer_email: email }),
+    id,
+    paidUntil,
+    shopName: name,
+    statusUrl: registrationStatusUrl(opened),
   });
   return id;
 }
@@ -1946,10 +2050,12 @@ async function handleVerification(request, env, url) {
   const path = url.pathname;
   const lang = pageLang(url);
   const sv = lang === "sv";
+  const paypalOn = (await paypalConfig(env)) !== null;
+  const noted = priceWithVatNote(pricePhrase(env, lang), lang);
   const registration = await handlePaidRegistration(request, env, url, {
     lang,
     readCertificate,
-    price: pricePhrase(env, lang),
+    price: noted,
     page: (title, description, main, canonical) => page(
       title,
       description,
@@ -1957,10 +2063,13 @@ async function handleVerification(request, env, url) {
       canonical,
       sv ? "Verifieringsmärke" : "Verification mark",
       "",
-      { lang, price: pricePhrase(env, lang) }
+      { lang, price: noted, paypalOn }
     ),
   });
   if (registration) return registration;
+  if (path === "/verification/guide" || path === "/verification/guide/") {
+    return partnerGuide(env, url);
+  }
   if (path === "/verification" || path === "/verification/") {
     return verificationPage(env, url, "");
   }
