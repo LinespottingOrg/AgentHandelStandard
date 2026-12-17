@@ -77,13 +77,13 @@ FAQ = [
   'Open an issue or a pull request at <a href="https://github.com/LinespottingOrg/AgentHandelStandard">LinespottingOrg/AgentHandelStandard</a>, or write to info@linespotting.com. Every released draft is listed on <a href="/versions/">Versions</a>.'),
  ('verification-seo', VISIBILITY_Q_EN, VISIBILITY_EN),
  ('paid-registration', 'How does paid SACP registration work?',
-  'PayPal is first, then Stripe. The verification payment is 10 USD per domain per year. The status page then asks for the shop URL, the discovery URL and the test article <code>SACP-TEST-USD-1</code> at 1.00 USD. The SACP test agent buys that article and the shop refunds the 1.00 USD through <code>POST /sacp/v1/returns</code>. When both succeed, the shop is registered and the certificate stays active. The SACP plugins, including WooCommerce, Magento and Shopify, can create the test article. SACP is an open draft. It is not an ISO standard. See <a href="/verification/#paid-registration">paid registration</a>.'),
+  'PayPal is first, then Stripe. The verification payment is 10 USD per domain per year, no VAT. The status link is shown on screen immediately after payment and sent by email. The status page then asks for the shop URL, the discovery URL and the test article <code>SACP-TEST-USD-1</code> at 1.00 USD (100 minor units). Test settlement (<code>settlement: "test"</code>, the <code>test_settlement</code> extension) is what <code>agent:sacp-verifier</code> uses on reference and sandbox shops, including shop.linespotting.com: the signed prepare, confirm, capture and <code>POST /sacp/v1/returns</code> flow moves no real money. A production shop without <code>test_settlement</code> uses a live refundable 1.00 USD capture, refunded at once through the same returns call. When the check succeeds, the shop and the agent key are registered and the certificate stays active. See the <a href="/verification/guide/">partner guide</a>. SACP is an open draft. It is not an ISO standard.'),
 ]
 
 FAQ_SV = [
  ('verifiering-seo', VISIBILITY_Q_SV, VISIBILITY_SV),
  ('betald-registrering', 'Hur fungerar betald registrering?',
-  'PayPal kommer först, sedan Stripe. Verifieringen kostar 10 USD per domän och år. Statussidan frågar efter butiksadress, upptäcktsadress och testartikeln <code>SACP-TEST-USD-1</code> för 1.00 USD. SACP:s testagent köper artikeln och butiken återbetalar 1.00 USD via <code>POST /sacp/v1/returns</code>. När båda lyckas är butiken registrerad och certifikatet aktivt. SACP-insticksprogrammen, bland andra WooCommerce, Magento och Shopify, kan skapa testartikeln. SACP är ett öppet utkast. Det är inte en ISO-standard. Se <a href="/verification/#betald-registrering">betald registrering</a>.'),
+  'PayPal kommer först, sedan Stripe. Verifieringen kostar 10 USD per domän och år, ingen moms. Statuslänken visas på skärmen direkt efter betalningen och skickas med e-post. Statussidan frågar efter butiksadress, upptäcktsadress och testartikeln <code>SACP-TEST-USD-1</code> för 1.00 USD (100 minorenheter). Testavslut (<code>settlement: "test"</code>, tillägget <code>test_settlement</code>) är det <code>agent:sacp-verifier</code> använder på referens- och sandboxbutiker, inklusive shop.linespotting.com: det signerade flödet prepare, confirm, capture och <code>POST /sacp/v1/returns</code> flyttar inga riktiga pengar. En produktionsbutik utan <code>test_settlement</code> använder ett återbetalningsbart köp på 1.00 USD som återbetalas genast via samma returanrop. När kontrollen lyckas är butiken och agentnyckeln registrerade och certifikatet aktivt. Se <a href="/verification/guide/">partnerguiden</a>. SACP är ett öppet utkast. Det är inte en ISO-standard.'),
 ]
 
 
@@ -166,7 +166,9 @@ def build_index():
     pairs = [(EN_HOST + '/versions/', EN_HOST + '/versions/', SV_HOST + '/sv/versioner/'),
              (SV_HOST + '/sv/versioner/', EN_HOST + '/versions/', SV_HOST + '/sv/versioner/'),
              (EN_HOST + '/faq/', None, None),
-             (SV_HOST + '/sv/faq/', EN_HOST + '/faq/', SV_HOST + '/sv/faq/')]
+             (SV_HOST + '/sv/faq/', EN_HOST + '/faq/', SV_HOST + '/sv/faq/'),
+             (EN_HOST + '/verification/guide/', EN_HOST + '/verification/guide/', SV_HOST + '/verification/guide/'),
+             (SV_HOST + '/verification/guide/', EN_HOST + '/verification/guide/', SV_HOST + '/verification/guide/')]
     pairs += [(EN_HOST + '/versions/%s/' % v, None, None) for v in versions]
     for loc, en, sv in pairs:
         if '<loc>%s</loc>' % loc not in sm:

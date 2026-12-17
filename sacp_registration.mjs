@@ -765,6 +765,18 @@ export async function registrationPathForCertificate(env, certificateId) {
   }
 }
 
+async function ensureSigningAgent(env, row) {
+  if (row.agent_id || row.kid || row.jwk_json) return;
+  const secret = readPrivateJwk(env && env.SACP_TEST_AGENT_PRIVATE_JWK);
+  if (!secret) return;
+  const pub = await publishedTestJwk(secret);
+  if (!pub || !pub.kid) return;
+  row.agent_id = TEST_AGENT_ID;
+  row.kid = pub.kid;
+  row.jwk_json = JSON.stringify(pub);
+  row.jwks_url = TEST_AGENT_JWKS;
+}
+
 async function upsertAgent(env, row) {
   if (!row.agent_id || !row.kid || !row.jwk_json) return;
   const now = row.updated_at || new Date().toISOString();
@@ -985,6 +997,72 @@ function agentIdOk(value) {
   return /^[A-Za-z0-9:._-]{1,128}$/.test(id) ? id : null;
 }
 
+const lookupHits = new Map();
+
+function lookupAllowed(request) {
+  const ip = String(request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for") || "local").slice(0, 80);
+  const now = Date.now();
+  const windowMs = 10 * 60 * 1000;
+  const hits = (lookupHits.get(ip) || []).filter((at) => now - at < windowMs);
+  if (hits.length >= 12) {
+    lookupHits.set(ip, hits);
+    return false;
+  }
+  hits.push(now);
+  lookupHits.set(ip, hits);
+  if (lookupHits.size > 4000) lookupHits.delete(lookupHits.keys().next().value);
+  return true;
+}
+
+async function sha256Hex(value) {
+  const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(value))));
+  let hex = "";
+  for (const byte of bytes) hex += byte.toString(16).padStart(2, "0");
+  return hex;
+}
+
+function hexEqual(left, right) {
+  let diff = left.length === right.length ? 0 : 1;
+  const n = Math.max(left.length, right.length);
+  for (let i = 0; i < n; i++) diff |= (left.charCodeAt(i) || 0) ^ (right.charCodeAt(i) || 0);
+  return diff === 0;
+}
+
+async function paymentRefsMatch(stored, given) {
+  const left = String(stored || "");
+  const right = String(given || "").trim();
+  const pairs = [
+    [left, right],
+    [left.replace(/^paypal:/, ""), right.replace(/^paypal:/, "")],
+    [left.startsWith("paypal:") ? left : "paypal:" + left, right.startsWith("paypal:") ? right : "paypal:" + right],
+  ];
+  let matched = 0;
+  for (const [a, b] of pairs) {
+    const digests = await Promise.all([sha256Hex(a), sha256Hex(b)]);
+    if (hexEqual(digests[0], digests[1])) matched = 1;
+  }
+  return matched === 1 && left.length > 0 && right.length > 0;
+}
+
+function registrationIdOf(value) {
+  const match = /^RG-([0-9a-fA-F]{16})$/.exec(String(value || "").trim());
+  return match ? "RG-" + match[1].toLowerCase() : "";
+}
+
+function lookupForm(sv, error) {
+  const note = error ? '<p class="note">' + esc(error) + "</p>" : "";
+  const title = sv ? "Hitta registreringen" : "Find your registration";
+  const lede = sv
+    ? "Ange registrerings-id (RG-...) och betalningsreferensen. Referensen är PayPal-prenumerationens eller orderns id, eller Stripe-sessionens eller betalningens id. Samma fel visas om paret inte stämmer."
+    : "Enter the registration id (RG-...) and the payment reference. The reference is the PayPal subscription or order id, or the Stripe session or payment id. A mismatch shows the same message either way.";
+  return "<p class=\"kicker\">" + (sv ? "Registrering" : "Registration") + "</p><h1>" + title + "</h1><p class=\"lede\">" + lede + "</p>" + note
+    + "<form class=\"buy\" method=\"post\" action=\"/verification/status\">"
+    + "<label>" + (sv ? "Registrerings-id" : "Registration ID") + " <input name=\"registration_id\" required maxlength=\"19\" pattern=\"RG-[0-9a-fA-F]{16}\" placeholder=\"RG-\" autocomplete=\"off\"></label>"
+    + "<label>" + (sv ? "Betalningsreferens" : "Payment reference") + " <input name=\"payment_ref\" required maxlength=\"180\" autocomplete=\"off\"></label>"
+    + "<button type=\"submit\">" + (sv ? "Visa status" : "Show status") + "</button></form>"
+    + "<p>" + (sv ? "Statuslänken visas på skärmen direkt efter betalningen och skickas med e-post." : "The status link is shown on screen immediately after payment and is sent by email.") + "</p>";
+}
+
 export async function handlePaidRegistration(request, env, url, deps) {
   const path = url.pathname;
   const sv = deps.lang === "sv";
@@ -993,25 +1071,48 @@ export async function handlePaidRegistration(request, env, url, deps) {
   const detailsMatch = path.match(/^\/api\/verification\/registrations\/(RG-[0-9a-f]{16}|AH-[0-9a-f]{16})\/details\/?$/);
   const runMatch = path.match(/^\/api\/verification\/registrations\/(RG-[0-9a-f]{16}|AH-[0-9a-f]{16})\/run-test\/?$/);
   const lookup = path === "/verification/status" || path === "/verification/status/";
-  if (!statusMatch && !detailsMatch && !runMatch && !lookup) return null;
+  const apiLookup = path === "/api/verification/registrations/lookup";
+  if (!statusMatch && !detailsMatch && !runMatch && !lookup && !apiLookup) return null;
   if (!env || !env.CERTIFICATES) {
     return render(sv ? "Registrering" : "Registration", sv ? "Registrering är inte tillgänglig." : "Registration is not available.", "<h1>" + (sv ? "Registrering" : "Registration") + "</h1><p>" + (sv ? "Registrering är inte tillgänglig." : "Registration is not available.") + "</p>", "/verification/");
   }
 
-  if (lookup) {
-    if (request.method !== "GET" && request.method !== "HEAD") return methodNotAllowed("GET, HEAD");
-    const subscription = url.searchParams.get("subscription_id") || "";
-    const paymentRef = url.searchParams.get("payment_ref")
-      || url.searchParams.get("session_id")
-      || (subscription ? "paypal:" + subscription : "");
-    if (!paymentRef) {
-      return render(sv ? "Registrering" : "Registration", sv ? "Ange en betalningsreferens." : "Provide a payment reference.", "<h1>" + (sv ? "Registrering" : "Registration") + "</h1><p>" + (sv ? "Ange en betalningsreferens." : "Provide a payment reference.") + "</p>", "/verification/status");
+  if (lookup || apiLookup) {
+    if (request.method === "GET" || request.method === "HEAD") {
+      if (apiLookup) return methodNotAllowed("POST");
+      const main = lookupForm(sv, "");
+      return render(
+        sv ? "Hitta registreringen" : "Find your registration",
+        sv ? "Ange registrerings-id och betalningsreferens." : "Enter the registration id and the payment reference.",
+        main,
+        "/verification/status/"
+      );
     }
-    const row = await registrationByPayment(env, paymentRef);
-    if (!row) {
-      return new Response(await render(sv ? "Registrering" : "Registration", sv ? "Ingen registrering matchar den betalningen." : "No registration matches that payment.", "<h1>" + (sv ? "Registrering" : "Registration") + "</h1><p>" + (sv ? "Ingen registrering matchar den betalningen." : "No registration matches that payment.") + "</p>", "/verification/status").text(), { status: 404, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
-    }
-    return Response.redirect(statusLocation(url, row), 303);
+    if (request.method !== "POST") return methodNotAllowed(apiLookup ? "POST" : "GET, HEAD, POST");
+    const input = await readInput(request);
+    const wantsJson = apiLookup || (input.json === true);
+    const denied = sv ? "De uppgifterna matchar ingen registrering." : "Those details do not match a registration.";
+    const limited = sv ? "Försök igen senare." : "Try again later.";
+    const missing = sv ? "Ange registrerings-id och betalningsreferensen." : "Enter the registration id and the payment reference.";
+    const fail = async (status, message, code) => {
+      if (wantsJson) return jsonResponse({ error: code }, status, "no-store");
+      const page = render(sv ? "Hitta registreringen" : "Find your registration", message, lookupForm(sv, message), "/verification/status/");
+      const headers = new Headers(page.headers);
+      return new Response(await page.text(), { status, headers });
+    };
+    if (!lookupAllowed(request)) return fail(429, limited, "rate_limited");
+    if (input.error) return fail(400, missing, "invalid");
+    const givenId = String((input.data && input.data.registration_id) || "").trim();
+    const givenRef = String((input.data && (input.data.payment_ref || input.data.payment_reference)) || "").trim().slice(0, 180);
+    if (!givenId || !givenRef) return fail(400, missing, "invalid");
+    const id = registrationIdOf(givenId) || "RG-0000000000000000";
+    const row = await registrationById(env, id);
+    const stored = row && row.payment_ref ? String(row.payment_ref) : "paypal:0000000000000000";
+    const matched = await paymentRefsMatch(stored, givenRef);
+    if (!row || row.id !== id || !matched) return fail(401, denied, "no_match");
+    const location = statusLocation(url, row);
+    if (wantsJson) return jsonResponse({ url: location }, 200, "no-store");
+    return Response.redirect(location, 303);
   }
 
   const id = (statusMatch || detailsMatch || runMatch)[1];
@@ -1130,6 +1231,7 @@ export async function handlePaidRegistration(request, env, url, deps) {
   const steps = parseSteps(row.steps_json);
   steps.push(stepRecord("register", "ok", { order_id: result.order_id, refund_id: result.refund_id }));
   row.steps_json = JSON.stringify(steps);
+  await ensureSigningAgent(env, row);
   await upsertAgent(env, row);
   await activateCertificate(env, row.certificate_id);
   await saveRegistration(env, row);

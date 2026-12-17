@@ -44,6 +44,17 @@ Discovery `version` is the draft the shop advertises. Moving it from an older dr
 
 Writing a newer version into discovery without both is not an upgrade. The open draft stays free to read. The payment is not an ISO audit.
 
+## The 1.00 USD registration article
+
+`SACP-TEST-USD-1` costs 1.00 USD (100 minor units) and has no delivery. The yearly verification payment is separate: 10 USD per domain per year, no VAT. PayPal is the first checkout button. Stripe (card) is the second.
+
+Two settlement modes apply, and only the one the shop supports is used:
+
+- **Test settlement** (`settlement: "test"`). This is the SACP `test_settlement` extension. `agent:sacp-verifier` uses it on reference and sandbox shops, including shop.linespotting.com for `SACP-TEST-USD-1`. The signed flow is `prepare`, then `confirm`, then `capture`, then `POST /sacp/v1/returns`. No real money moves. The automated check on this site sends `settlement: "test"`.
+- **Live refundable 1.00 USD**. A production merchant shop that does not offer `test_settlement` uses this mode. The same signed calls capture a real refundable 1.00 USD order. `POST /sacp/v1/returns` refunds that order immediately.
+
+The status link is shown on screen immediately after payment and sent by email. A customer can open it again at `/verification/status/` with the registration id (`RG-...`) and the payment reference. SACP is an open draft. It is not an ISO standard.
+
 ## Where the mark sits
 
 PayPal, Visa, Trustpilot, and Norton put the mark in the page chrome. It stays visible. The click opens the issuer's own page. A window the visitor can drag is a chat widget. Trust marks do not do that.

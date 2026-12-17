@@ -21,6 +21,11 @@ The machine-readable list is [examples/test-shops.json](../examples/test-shops.j
 | Sacred Valley Art | https://www.sacredvalley.art | EUR |
 | LineSpotting shop | https://shop.linespotting.com | USD |
 
+`SACP-TEST-USD-1` is the 1.00 USD registration article (100 minor units, no delivery). Two settlement modes apply:
+
+- **Test settlement** (`settlement: "test"`, the SACP `test_settlement` extension). `agent:sacp-verifier` uses this on reference and sandbox shops, including shop.linespotting.com for `SACP-TEST-USD-1`. The signed `prepare`, `confirm`, `capture` and `POST /sacp/v1/returns` flow runs for 100 minor USD and no real money moves. The automated check on this site sends `settlement: "test"`.
+- **Live refundable 1.00 USD**. A production merchant shop that does not offer `test_settlement` uses this mode. The same signed calls capture a real refundable 1.00 USD order, and `POST /sacp/v1/returns` refunds it immediately.
+
 Galleri Haga can return an empty catalog. The other shops return products.
 
 This list is not part of the normative draft. It is not an ISO standard.
