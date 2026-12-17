@@ -197,6 +197,7 @@ function installFetch(fn) {
       method: (init && init.method) || "GET",
       body: init && init.body,
       headers: new Headers(init && init.headers),
+      redirect: init && init.redirect,
     };
     calls.push(hit);
     return fn(hit);
@@ -274,15 +275,24 @@ async function pay(env) {
   }
 }
 
+function redirectResponse(status) {
+  return new Response(null, {
+    status,
+    headers: { location: "https://redirect.example.test/elsewhere" },
+  });
+}
+
 function shopRouter(state) {
   return (hit) => {
     const url = new URL(hit.url);
     const json = (body, status = 200) => Response.json(body, { status });
     if (url.pathname === "/jwks.json") {
+      if (state.jwksRedirect) return redirectResponse(state.jwksRedirect);
       if (state.jwksStatus) return json({ title: "missing" }, state.jwksStatus);
       return json({ keys: [state.customerPublic] });
     }
     if (url.pathname.endsWith("/.well-known/sacp.json")) {
+      if (state.discoveryRedirect) return redirectResponse(state.discoveryRedirect);
       return json({
         protocol: "sacp",
         version: "1.4.0-draft",
@@ -609,6 +619,71 @@ await check("a signed request verifies and the round trip can fail and then regi
     assert.equal(html.includes("ai-agent-" + "approved"), false);
     assert.equal(html.includes("Suggested verification " + "logo"), false);
     assert.equal(html.includes("seal" + ".svg"), false);
+  } finally {
+    shop.restore();
+  }
+});
+
+await check("a 3xx from discovery or JWKS is rejected and fetch never uses redirect error", async () => {
+  const secret = await testAgentKey();
+  const customer = await customerKey();
+  const db = memoryDb();
+  const env = envFor(db, secret);
+  const paid = await pay(env);
+  const state = {
+    customerPublic: publicJwk(customer),
+    jwksRedirect: 302,
+    discoveryRedirect: 0,
+    badPrice: false,
+    sequence: [],
+  };
+  const shop = installFetch(shopRouter(state));
+  const detailsRequest = () => new Request(CANON + "/api/verification/registrations/" + paid.id + "/details", {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify({
+      shop_url: SHOP + "/",
+      test_article_id: "SACP-TEST-USD-1",
+      agent_id: "agent:customer-shop",
+      jwks_url: JWKS,
+      kid: "customer-kid",
+      token: paid.token,
+    }),
+  });
+  try {
+    const redirectedJwks = await worker.fetch(detailsRequest(), env);
+    assert.equal(redirectedJwks.status, 400);
+    assert.match((await redirectedJwks.json()).error, /could not be reached/);
+    assert.equal(db.registrations[0].status, "paid");
+    const jwksCalls = shop.calls.filter((hit) => hit.url === JWKS);
+    assert.equal(jwksCalls.length, 1);
+    assert.equal(jwksCalls[0].redirect, "manual");
+    assert.equal(shop.calls.some((hit) => hit.url.includes("redirect.example.test")), false);
+
+    state.jwksRedirect = 0;
+    const details = await worker.fetch(detailsRequest(), env);
+    assert.equal(details.status, 200);
+
+    state.discoveryRedirect = 301;
+    const run = await worker.fetch(new Request(CANON + "/api/verification/registrations/" + paid.id + "/run-test", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ token: paid.token }),
+    }), env);
+    assert.equal(run.status, 400);
+    const failure = await run.json();
+    assert.equal(failure.status, "failed");
+    assert.equal(failure.failing_step, "discover");
+    assert.match(failure.error_message, /could not be reached/);
+    assert.match(failure.error_message, /unexpected redirect/);
+    assert.equal(db.registrations[0].status, "failed");
+    const discoveryCalls = shop.calls.filter((hit) => hit.url.endsWith("/.well-known/sacp.json"));
+    assert.equal(discoveryCalls.length, 1);
+    assert.equal(discoveryCalls[0].redirect, "manual");
+    assert.ok(shop.calls.length > 0);
+    assert.ok(shop.calls.every((hit) => hit.redirect === "manual"));
+    assert.equal(shop.calls.some((hit) => hit.redirect === "error"), false);
+    assert.equal(shop.calls.some((hit) => hit.url.includes("redirect.example.test")), false);
   } finally {
     shop.restore();
   }
