@@ -291,6 +291,8 @@ function shopRouter(state) {
           catalog_search: "/sacp/v1/catalog/search",
           checkout_prepare: "/sacp/v1/checkout/prepare",
           checkout_status: "/sacp/v1/checkout/{checkout_id}",
+          checkout_confirm: "/sacp/v1/checkout/{checkout_id}/confirm",
+          checkout_capture: "/sacp/v1/checkout/{checkout_id}/capture",
           returns_create: "/sacp/v1/returns",
         },
       });
@@ -300,25 +302,60 @@ function shopRouter(state) {
       const amount = state.badPrice ? "2.00" : "1.00";
       return json({ id: "SACP-TEST-USD-1", name: "SACP test", price: { amount, currency: "USD" } });
     }
+    if (url.pathname.startsWith("/sacp/")) state.sequence.push(url.pathname);
     if (url.pathname === "/sacp/v1/checkout/prepare") {
       state.prepare = hit;
+      const sent = JSON.parse(hit.body || "{}");
+      assert.equal(sent.settlement, "test");
       if (state.humanHandoff) {
         return json({ checkout_id: "co_wait", status: "awaiting_human", total: { amount: "1.00", currency: "USD" } }, 201);
       }
       return json({
         checkout_id: "co_ok",
-        status: "confirmed",
-        order_id: "ord_ok",
-        order: { order_id: "ord_ok", status: "paid" },
+        status: "ready_to_confirm",
         total: { amount: "1.00", currency: "USD" },
+        settlement: { mode: "sandbox", provider: "test" },
       }, 201);
     }
     if (url.pathname === "/sacp/v1/checkout/co_wait/confirm") {
       state.confirm = hit;
       return json({ title: "Not offered", status: 404, detail: "No confirm call." }, 404);
     }
+    if (url.pathname === "/sacp/v1/checkout/co_ok/confirm") {
+      state.confirm = hit;
+      return json({
+        checkout_id: "co_ok",
+        status: "confirmed",
+        order_id: "ord_ok",
+        order: { order_id: "ord_ok", status: "authorized" },
+        payment: { provider: "test", status: "authorized" },
+        total: { amount: "1.00", currency: "USD" },
+      });
+    }
+    if (url.pathname === "/sacp/v1/checkout/co_ok/capture") {
+      state.capture = hit;
+      state.captured = true;
+      assert.equal(hit.body, "{}");
+      return json({
+        checkout_id: "co_ok",
+        status: "confirmed",
+        order_id: "ord_ok",
+        order: { order_id: "ord_ok", status: "paid" },
+        payment: { provider: "test", status: "captured" },
+        total: { amount: "1.00", currency: "USD" },
+      });
+    }
     if (url.pathname === "/sacp/v1/returns") {
       state.returns = hit;
+      if (!state.captured) {
+        return json({
+          type: "https://standardagentcommerceprotocol.org/api/#err-checkout_state_conflict",
+          title: "Checkout state conflict",
+          status: 409,
+          code: "checkout_state_conflict",
+          detail: "Capture the payment before refunding this test purchase. This refusal is not a refund.",
+        }, 409);
+      }
       if (state.refundPending) {
         return json({ return_id: "ret_wait", status: "awaiting_human", checkout_id: "co_ok", order_id: "ord_ok" });
       }
@@ -430,7 +467,7 @@ await check("a signed request verifies and the round trip can fail and then regi
   env.EMAIL_API_URL = "https://mail.example.test/send";
   env.EMAIL_API_KEY = "test-email-key";
   const paid = await pay(env);
-  const state = { customerPublic, badPrice: true, jwksStatus: 0, humanHandoff: false, refundPending: false };
+  const state = { customerPublic, badPrice: true, jwksStatus: 0, humanHandoff: false, refundPending: false, captured: false, sequence: [] };
   const shop = installFetch(shopRouter(state));
   try {
     const byCertificate = await worker.fetch(new Request(CANON + "/verification/status/" + db.certificates[0].id), env);
@@ -515,15 +552,24 @@ await check("a signed request verifies and the round trip can fail and then regi
     assert.equal(registered.status, "registered");
     assert.equal(registered.failing_step, null);
     const names = registered.steps.map((step) => step.step);
-    assert.deepEqual(names, ["discover", "catalog_lookup", "test_buy", "refund", "register"]);
+    assert.deepEqual(names, ["discover", "catalog_lookup", "test_buy", "capture", "refund", "register"]);
     const buy = registered.steps.find((step) => step.step === "test_buy");
+    const capture = registered.steps.find((step) => step.step === "capture");
     const refund = registered.steps.find((step) => step.step === "refund");
     assert.equal(buy.order_id, "ord_ok");
-    assert.equal(buy.http_status, 201);
+    assert.equal(buy.http_status, 200);
+    assert.equal(capture.order_id, "ord_ok");
+    assert.equal(capture.status, "ok");
     assert.equal(refund.refund_id, "re_ok");
+    const confirmAt = state.sequence.indexOf("/sacp/v1/checkout/co_ok/confirm");
+    const captureAt = state.sequence.indexOf("/sacp/v1/checkout/co_ok/capture");
+    const returnsAt = state.sequence.indexOf("/sacp/v1/returns");
+    assert.ok(confirmAt >= 0 && captureAt > confirmAt && returnsAt > captureAt);
     assert.equal(db.certificates[0].status, "valid");
     const pub = await crypto.subtle.importKey("jwk", publicJwk(secret), { name: "Ed25519" }, false, ["verify"]);
     await verifyShopSignature(state.prepare, pub);
+    await verifyShopSignature(state.confirm, pub);
+    await verifyShopSignature(state.capture, pub);
     await verifyShopSignature(state.returns, pub);
     assert.equal(state.email.to, "buyer@example.test");
     assert.match(state.email.text, /info@linespotting\.com/);
@@ -558,6 +604,7 @@ await check("a signed request verifies and the round trip can fail and then regi
     assert.match(html, /sacp-verification-mark-128\.png/);
     assert.match(html, new RegExp("/verify/" + registered.certificate_id));
     assert.match(html, /ord_ok/);
+    assert.match(html, /capture/);
     assert.match(html, /re_ok/);
     assert.equal(html.includes("ai-agent-" + "approved"), false);
     assert.equal(html.includes("Suggested verification " + "logo"), false);
@@ -573,7 +620,7 @@ await check("a human handoff without an order id fails the test buy", async () =
   const env = envFor(db, secret);
   const paid = await pay(env);
   db.registrations[0].payment_ref = "cs_reg_roundtrip";
-  const state = { customerPublic: publicJwk(secret), badPrice: false, humanHandoff: true, refundPending: false };
+  const state = { customerPublic: publicJwk(secret), badPrice: false, humanHandoff: true, refundPending: false, captured: false, sequence: [] };
   const shop = installFetch(shopRouter(state));
   try {
     const details = await worker.fetch(new Request(CANON + "/api/verification/registrations/" + paid.id + "/details", {
@@ -657,7 +704,7 @@ await check("the simulation script prints a passing mock log", () => {
   assert.equal(result.status, 0, result.stderr || result.stdout);
   const lines = result.stdout.trim().split("\n").map((line) => JSON.parse(line));
   const steps = lines.filter((line) => line.step).map((line) => line.step);
-  assert.deepEqual(steps, ["discover", "catalog_lookup", "test_buy", "refund"]);
+  assert.deepEqual(steps, ["discover", "catalog_lookup", "test_buy", "capture", "refund"]);
   const summary = lines[lines.length - 1];
   assert.equal(summary.event, "simulation_done");
   assert.equal(summary.ok, true);

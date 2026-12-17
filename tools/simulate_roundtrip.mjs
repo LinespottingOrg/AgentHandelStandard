@@ -36,6 +36,7 @@ async function privateJwk() {
 
 function mockFetch() {
   const origin = new URL(shopUrl).origin;
+  let captured = false;
   return async (url, init) => {
     const path = new URL(url).pathname;
     const method = (init && init.method) || "GET";
@@ -50,7 +51,8 @@ function mockFetch() {
         endpoints: {
           catalog_product: "/sacp/v1/catalog/product/{id}",
           checkout_prepare: "/sacp/v1/checkout/prepare",
-          checkout_status: "/sacp/v1/checkout/{checkout_id}",
+          checkout_confirm: "/sacp/v1/checkout/{checkout_id}/confirm",
+          checkout_capture: "/sacp/v1/checkout/{checkout_id}/capture",
           returns_create: "/sacp/v1/returns",
         },
       });
@@ -61,13 +63,40 @@ function mockFetch() {
     if (path === "/sacp/v1/checkout/prepare" && method === "POST") {
       return json({
         checkout_id: "co_simulation",
-        status: "confirmed",
-        order_id: "ord_simulation",
-        order: { order_id: "ord_simulation", status: "paid" },
+        status: "ready_to_confirm",
         total: { amount: "1.00", currency: "USD" },
       }, 201);
     }
+    if (path === "/sacp/v1/checkout/co_simulation/confirm" && method === "POST") {
+      return json({
+        checkout_id: "co_simulation",
+        status: "confirmed",
+        order_id: "ord_simulation",
+        order: { order_id: "ord_simulation", status: "authorized" },
+        payment: { provider: "test", status: "authorized" },
+        total: { amount: "1.00", currency: "USD" },
+      });
+    }
+    if (path === "/sacp/v1/checkout/co_simulation/capture" && method === "POST") {
+      captured = true;
+      return json({
+        checkout_id: "co_simulation",
+        status: "confirmed",
+        order_id: "ord_simulation",
+        order: { order_id: "ord_simulation", status: "paid" },
+        payment: { provider: "test", status: "captured" },
+        total: { amount: "1.00", currency: "USD" },
+      });
+    }
     if (path === "/sacp/v1/returns" && method === "POST") {
+      if (!captured) {
+        return json({
+          title: "Checkout state conflict",
+          status: 409,
+          code: "checkout_state_conflict",
+          detail: "Capture the payment before refunding this test purchase. This refusal is not a refund.",
+        }, 409);
+      }
       return json({
         return_id: "ret_simulation",
         refund_id: "re_simulation",

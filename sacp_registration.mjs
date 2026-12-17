@@ -373,14 +373,12 @@ function orderIdOf(body) {
   return "";
 }
 
-function purchaseDone(body) {
-  const orderId = orderIdOf(body);
-  if (!orderId) return "";
-  const states = [body.status, body.order && body.order.status].map((value) => String(value || "").toLowerCase());
-  if (states.some((value) => value === "confirmed" || value === "paid" || value === "captured" || value === "completed" || value === "succeeded")) {
-    return orderId;
-  }
-  return "";
+function fundsCaptured(body) {
+  if (!body || typeof body !== "object") return false;
+  const payment = String(body.payment && body.payment.status || "").toLowerCase();
+  const order = String(body.order && body.order.status || "").toLowerCase();
+  // confirmed + authorized still needs POST /capture. A paid order or a captured payment does not.
+  return payment === "captured" || order === "paid";
 }
 
 function totalsAreOneUsd(body) {
@@ -535,20 +533,25 @@ export async function runRoundTrip(options) {
   const prepareBody = JSON.stringify({
     agent: { id: agentId, name: "SACP Test Agent", agent_phase: "checkout", checkout_mode: "autonomous" },
     items: [{ id: article, qty: 1 }],
+    settlement: "test",
     payment_handoff: "card",
   });
-  let prepared;
-  try {
+  const signedPost = async (url, payload) => {
+    const body = JSON.stringify(payload);
     const signed = await signSacpRequest({
       privateJwk,
       method: "POST",
-      url: prepareUrl,
-      body: prepareBody,
+      url,
+      body,
       idempotencyKey: crypto.randomUUID(),
       agentId,
       signatureAgent,
     });
-    prepared = await shopFetch(fetchImpl, prepareUrl, { method: "POST", headers: signed.headers, body: prepareBody });
+    return shopFetch(fetchImpl, url, { method: "POST", headers: signed.headers, body });
+  };
+  let prepared;
+  try {
+    prepared = await signedPost(prepareUrl, JSON.parse(prepareBody));
   } catch (err) {
     return fail("test_buy", "Checkout prepare could not be reached. " + String((err && err.message) || err).slice(0, 180), { http_status: null });
   }
@@ -559,9 +562,11 @@ export async function runRoundTrip(options) {
     return fail("test_buy", "Checkout prepare did not total 1.00 USD.", { http_status: prepared.response.status });
   }
   let bought = prepared.json;
-  let orderId = purchaseDone(bought);
-  if (!orderId) {
-    const checkoutId = typeof bought.checkout_id === "string" ? bought.checkout_id : "";
+  let orderId = orderIdOf(bought);
+  let buyStatus = prepared.response.status;
+  const checkoutIdOf = (body) => (body && typeof body.checkout_id === "string" ? body.checkout_id : "");
+  let checkoutId = checkoutIdOf(bought);
+  if (!fundsCaptured(bought) && String(bought.status || "").toLowerCase() !== "confirmed") {
     const confirmPath = endpoints.checkout_confirm
       || (endpoints.checkout_status ? String(endpoints.checkout_status).replace(/\/?$/, "/confirm") : "/sacp/v1/checkout/{checkout_id}/confirm");
     const confirmUrl = resolveAgainst(discoveryUrl.href, fillTemplate(confirmPath, { checkout_id: checkoutId, id: checkoutId }));
@@ -570,36 +575,54 @@ export async function runRoundTrip(options) {
     }
     const confirmPayload = { agent: { id: agentId, name: "SACP Test Agent", agent_phase: "checkout", checkout_mode: "autonomous" } };
     if (typeof bought.terms_hash === "string" && bought.terms_hash) confirmPayload.terms_hash = bought.terms_hash;
-    const confirmBody = JSON.stringify(confirmPayload);
     let confirmed;
     try {
-      const signed = await signSacpRequest({
-        privateJwk,
-        method: "POST",
-        url: confirmUrl,
-        body: confirmBody,
-        idempotencyKey: crypto.randomUUID(),
-        agentId,
-        signatureAgent,
-      });
-      confirmed = await shopFetch(fetchImpl, confirmUrl, { method: "POST", headers: signed.headers, body: confirmBody });
+      confirmed = await signedPost(confirmUrl, confirmPayload);
     } catch (err) {
       return fail("test_buy", "Checkout confirm could not be reached. " + String((err && err.message) || err).slice(0, 180), { http_status: prepared.response.status });
     }
-    if (!confirmed.response.ok || !confirmed.json || !purchaseDone(confirmed.json) || !totalsAreOneUsd(confirmed.json)) {
+    if (!confirmed.response.ok || !confirmed.json || !totalsAreOneUsd(confirmed.json)) {
       const status = confirmed.json && confirmed.json.status ? String(confirmed.json.status) : "unknown";
       return fail("test_buy", problemText(confirmed.json, "The shop did not complete the 1.00 USD purchase. Status is " + status + " and no order id was issued."), { http_status: confirmed.response.status });
     }
     bought = confirmed.json;
-    orderId = purchaseDone(bought);
+    orderId = orderIdOf(bought) || orderId;
+    checkoutId = checkoutIdOf(bought) || checkoutId;
+    buyStatus = confirmed.response.status;
+    if (!fundsCaptured(bought) && String(bought.status || "").toLowerCase() !== "confirmed") {
+      return fail("test_buy", "The shop did not complete the 1.00 USD purchase. Status is " + String(bought.status || "unknown") + " and no order id was issued.", { http_status: confirmed.response.status });
+    }
   }
-  await note(stepRecord("test_buy", "ok", { http_status: prepared.response.status, order_id: orderId }));
+  await note(stepRecord("test_buy", "ok", { http_status: buyStatus, order_id: orderId }));
+
+  if (!fundsCaptured(bought)) {
+    const capturePath = endpoints.checkout_capture || "/sacp/v1/checkout/{checkout_id}/capture";
+    const captureUrl = resolveAgainst(discoveryUrl.href, fillTemplate(capturePath, { checkout_id: checkoutId, id: checkoutId }));
+    if (!checkoutId || !allowedOrigins.includes(new URL(captureUrl).origin)) {
+      return fail("capture", "The shop confirmed the order but did not give a capture endpoint.", { http_status: null, order_id: orderId });
+    }
+    let captured;
+    try {
+      captured = await signedPost(captureUrl, {});
+    } catch (err) {
+      return fail("capture", "Checkout capture could not be reached. " + String((err && err.message) || err).slice(0, 180), { http_status: null, order_id: orderId });
+    }
+    if (!captured.response.ok || !captured.json || !fundsCaptured(captured.json) || !totalsAreOneUsd(captured.json)) {
+      const paymentStatus = captured.json && captured.json.payment && captured.json.payment.status;
+      const orderStatus = captured.json && captured.json.order && captured.json.order.status;
+      return fail("capture", problemText(captured.json, "Checkout capture did not capture the 1.00 USD payment. Payment status is " + String(paymentStatus || orderStatus || "unknown") + "."), { http_status: captured.response.status, order_id: orderId });
+    }
+    bought = captured.json;
+    orderId = orderIdOf(bought) || orderId;
+    checkoutId = checkoutIdOf(bought) || checkoutId;
+    await note(stepRecord("capture", "ok", { http_status: captured.response.status, order_id: orderId }));
+  }
 
   const returnsUrl = resolveAgainst(discoveryUrl.href, returnsPath);
   if (!allowedOrigins.includes(new URL(returnsUrl).origin)) {
     return fail("refund", "The returns endpoint is on a different host than the shop.", { http_status: null, order_id: orderId });
   }
-  const checkoutId = typeof bought.checkout_id === "string" ? bought.checkout_id : (typeof prepared.json.checkout_id === "string" ? prepared.json.checkout_id : "");
+  checkoutId = checkoutIdOf(bought) || checkoutId || (typeof prepared.json.checkout_id === "string" ? prepared.json.checkout_id : "");
   const returnBody = JSON.stringify({
     agent: { id: agentId, name: "SACP Test Agent", agent_phase: "checkout", checkout_mode: "autonomous" },
     checkout_id: checkoutId,
