@@ -18,6 +18,10 @@
  * Certificates live in D1 binding CERTIFICATES. A mark is valid only
  * while that database lists the id. A legacy one-time row has no
  * paid_until and stays valid. A subscription row is valid through paid_until.
+ * GET /api/plugins/license lets a shop plugin ask whether its domain has an
+ * active paid certificate or is on the demo whitelist. The stored whitelist
+ * is the D1 plugin_settings row plugin_domain_whitelist, or KV key
+ * plugin_domain_whitelist when PLUGIN_WHITELIST is bound.
  * spec_version is the major.minor the customer paid for. A renewal keeps it.
  * An upgrade payment sets it to the current version and leaves paid_until.
  *
@@ -654,6 +658,51 @@ function shopDomain(value) {
   let host = url.hostname.toLowerCase();
   if (host.startsWith("www.")) host = host.slice(4);
   return host || null;
+}
+
+// Plugin license checks keep the www. label on the normalized host, then
+// compare both that host and the www.-stripped host.
+function stripWwwHost(host) {
+  const value = String(host || "");
+  return value.startsWith("www.") ? value.slice(4) : value;
+}
+
+function pluginHostsMatch(left, right) {
+  if (!left || !right) return false;
+  if (left === right) return true;
+  return stripWwwHost(left) === stripWwwHost(right);
+}
+
+function normalizePluginDomain(value) {
+  let raw = String(value == null ? "" : value).trim();
+  if (!raw) return null;
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(raw)) {
+    let url;
+    try {
+      url = new URL(raw);
+    } catch {
+      return null;
+    }
+    raw = url.hostname;
+  } else {
+    raw = raw.split("/")[0].split("?")[0].split("#")[0];
+    const at = raw.lastIndexOf("@");
+    if (at !== -1) raw = raw.slice(at + 1);
+    if (raw.startsWith("[")) return null;
+    const colon = raw.lastIndexOf(":");
+    if (colon !== -1) {
+      const port = raw.slice(colon + 1);
+      if (!/^\d{1,5}$/.test(port)) return null;
+      raw = raw.slice(0, colon);
+    }
+  }
+  raw = raw.toLowerCase();
+  while (raw.endsWith(".")) raw = raw.slice(0, -1);
+  if (!raw || raw.length > 253) return null;
+  if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(raw)) {
+    return null;
+  }
+  return raw;
 }
 
 function todayUtc() {
@@ -2615,6 +2664,248 @@ function pluginMessage(title, text) {
   );
 }
 
+const PLUGIN_WHITELIST_KEY = "plugin_domain_whitelist";
+const BUILTIN_PLUGIN_WHITELIST = ["shop.linespotting.com"];
+const LICENSE_PURCHASE_URL = "https://standardagentcommerceprotocol.org/verification/";
+const LICENSE_PRICE = "10 USD per domain per year";
+
+const PLUGIN_LICENSE_HEADERS = {
+  "content-type": "application/json; charset=utf-8",
+  "access-control-allow-origin": "*",
+  "access-control-allow-methods": "GET, HEAD, OPTIONS",
+  "access-control-allow-headers": "Content-Type",
+  "cache-control": "public, max-age=300",
+  "x-content-type-options": "nosniff",
+};
+
+function pluginLicenseJson(body, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: PLUGIN_LICENSE_HEADERS });
+}
+
+function pluginKv(env) {
+  const kv = env && env.PLUGIN_WHITELIST;
+  if (kv && typeof kv.get === "function" && typeof kv.put === "function") return kv;
+  return null;
+}
+
+function parsePluginDomainList(raw) {
+  if (raw == null || raw === "") return [];
+  let values = raw;
+  if (typeof raw === "string") {
+    const text = raw.trim();
+    if (!text) return [];
+    if (text.startsWith("[")) {
+      try {
+        values = JSON.parse(text);
+      } catch {
+        values = text.split(",");
+      }
+    } else {
+      values = text.split(",");
+    }
+  }
+  if (!Array.isArray(values)) return [];
+  const out = [];
+  for (const item of values) {
+    const host = normalizePluginDomain(item);
+    if (!host || out.some((existing) => existing === host)) continue;
+    out.push(host);
+  }
+  out.sort();
+  return out;
+}
+
+function envPluginWhitelist(env) {
+  return parsePluginDomainList(String((env && env.PLUGIN_DOMAIN_WHITELIST) || ""));
+}
+
+function domainOnPluginList(domain, list) {
+  return list.some((item) => pluginHostsMatch(domain, item));
+}
+
+function isoValidUntil(paidUntil) {
+  if (paidUntil == null || paidUntil === "") return null;
+  const value = String(paidUntil);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value + "T23:59:59.000Z";
+  return value;
+}
+
+async function findLicensedCertificate(env, domain) {
+  if (!env || !env.CERTIFICATES || !domain) return null;
+  const today = todayUtc();
+  let result;
+  try {
+    result = await env.CERTIFICATES.prepare(
+      "SELECT id, shop_url, domain, paid_until, status FROM certificates WHERE status = 'valid'"
+    ).all();
+  } catch {
+    return null;
+  }
+  const rows = result && Array.isArray(result.results) ? result.results : [];
+  let best = null;
+  for (const row of rows) {
+    if (!certificateIsCurrent(row, today)) continue;
+    const certHost = normalizePluginDomain(row.domain) || shopDomain(row.shop_url);
+    const shopHost = shopDomain(row.shop_url);
+    if (!pluginHostsMatch(domain, certHost) && !pluginHostsMatch(domain, shopHost)) continue;
+    if (!best) {
+      best = row;
+      continue;
+    }
+    const bestUntil = best.paid_until == null || best.paid_until === "" ? "9999-12-31" : String(best.paid_until);
+    const rowUntil = row.paid_until == null || row.paid_until === "" ? "9999-12-31" : String(row.paid_until);
+    if (rowUntil > bestUntil) best = row;
+  }
+  return best;
+}
+
+async function readStoredPluginWhitelist(env) {
+  const kv = pluginKv(env);
+  if (kv) {
+    try {
+      return parsePluginDomainList(await kv.get(PLUGIN_WHITELIST_KEY));
+    } catch {
+      return [];
+    }
+  }
+  if (!env || !env.CERTIFICATES) return [];
+  try {
+    const row = await env.CERTIFICATES.prepare(
+      "SELECT value FROM plugin_settings WHERE key = ?"
+    ).bind(PLUGIN_WHITELIST_KEY).first();
+    return parsePluginDomainList(row && row.value);
+  } catch {
+    return [];
+  }
+}
+
+async function writeStoredPluginWhitelist(env, domains) {
+  const value = JSON.stringify(domains);
+  const kv = pluginKv(env);
+  if (kv) {
+    await kv.put(PLUGIN_WHITELIST_KEY, value);
+    return true;
+  }
+  if (!env || !env.CERTIFICATES) return false;
+  await env.CERTIFICATES.prepare(
+    "INSERT INTO plugin_settings (key, value, updated) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated = excluded.updated"
+  ).bind(PLUGIN_WHITELIST_KEY, value, new Date().toISOString()).run();
+  return true;
+}
+
+function pluginWhitelistSnapshot(env, stored) {
+  const builtin = parsePluginDomainList(BUILTIN_PLUGIN_WHITELIST);
+  const fromEnv = envPluginWhitelist(env);
+  return {
+    builtin,
+    env: fromEnv,
+    stored,
+    domains: parsePluginDomainList(builtin.concat(fromEnv, stored)),
+  };
+}
+
+async function handlePluginLicense(request, env, url) {
+  if (url.pathname !== "/api/plugins/license") return null;
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: PLUGIN_LICENSE_HEADERS });
+  }
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return pluginLicenseJson({ error: "method_not_allowed" }, 405);
+  }
+  const raw = url.searchParams.get("domain");
+  const domain = normalizePluginDomain(raw);
+  if (!domain) {
+    const response = pluginLicenseJson({ error: raw ? "invalid_domain" : "missing_domain" }, 400);
+    if (request.method === "HEAD") return new Response(null, { status: 400, headers: PLUGIN_LICENSE_HEADERS });
+    return response;
+  }
+  const certificate = await findLicensedCertificate(env, domain);
+  let body;
+  if (certificate) {
+    body = {
+      allowed: true,
+      domain,
+      reason: "verified",
+      certificate_id: certificate.id,
+      valid_until: isoValidUntil(certificate.paid_until),
+    };
+  } else {
+    const stored = await readStoredPluginWhitelist(env);
+    const allowed =
+      domainOnPluginList(domain, BUILTIN_PLUGIN_WHITELIST) ||
+      domainOnPluginList(domain, envPluginWhitelist(env)) ||
+      domainOnPluginList(domain, stored);
+    body = allowed
+      ? { allowed: true, domain, reason: "whitelisted" }
+      : {
+          allowed: false,
+          domain,
+          reason: "unlicensed",
+          purchase_url: LICENSE_PURCHASE_URL,
+          price: LICENSE_PRICE,
+        };
+  }
+  if (request.method === "HEAD") return new Response(null, { status: 200, headers: PLUGIN_LICENSE_HEADERS });
+  return pluginLicenseJson(body);
+}
+
+async function handlePluginWhitelistAdmin(request, env, url) {
+  if (url.pathname !== "/api/admin/plugins/whitelist") return null;
+  if (!adminAuthorised(request, env)) return adminJson({ error: "unauthorised" }, 401);
+  if (request.method === "GET" || request.method === "HEAD") {
+    const stored = await readStoredPluginWhitelist(env);
+    if (request.method === "HEAD") {
+      return new Response(null, {
+        status: 200,
+        headers: {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": "no-store",
+          "x-content-type-options": "nosniff",
+        },
+      });
+    }
+    return adminJson(pluginWhitelistSnapshot(env, stored));
+  }
+  if (request.method !== "POST") return adminJson({ error: "method_not_allowed" }, 405);
+  let payload;
+  try {
+    payload = await request.json();
+  } catch {
+    return adminJson({ error: "invalid_json" }, 400);
+  }
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return adminJson({ error: "invalid_json" }, 400);
+  }
+  const add = payload.add == null ? [] : payload.add;
+  const remove = payload.remove == null ? [] : payload.remove;
+  if (!Array.isArray(add) || !Array.isArray(remove)) return adminJson({ error: "invalid_json" }, 400);
+  const addNorm = [];
+  for (const item of add) {
+    const host = normalizePluginDomain(item);
+    if (!host) return adminJson({ error: "invalid_domain" }, 400);
+    addNorm.push(host);
+  }
+  const removeNorm = [];
+  for (const item of remove) {
+    const host = normalizePluginDomain(item);
+    if (!host) return adminJson({ error: "invalid_domain" }, 400);
+    removeNorm.push(host);
+  }
+  let stored = await readStoredPluginWhitelist(env);
+  stored = stored.filter((host) => !removeNorm.some((item) => pluginHostsMatch(host, item)));
+  for (const host of addNorm) {
+    if (!stored.some((item) => pluginHostsMatch(item, host))) stored.push(host);
+  }
+  stored = parsePluginDomainList(stored);
+  try {
+    const written = await writeStoredPluginWhitelist(env, stored);
+    if (!written) return adminJson({ error: "storage_unavailable" }, 500);
+  } catch {
+    return adminJson({ error: "storage_unavailable" }, 500);
+  }
+  return adminJson(pluginWhitelistSnapshot(env, stored));
+}
+
 async function handlePlugins(request, env, url) {
   const path = url.pathname;
   if (path === "/api/plugins/checkout" && request.method === "POST") {
@@ -2929,6 +3220,9 @@ function swedishEditionPath(pathname) {
 function isServerToServer(request, url) {
   if (request.method === "POST" && (url.pathname === "/api/stripe/webhook" || url.pathname === "/api/paypal/webhook" || url.pathname === "/api/admin/paypal/ensure-plan" || url.pathname === "/api/upgrade/checkout")) return true;
   if (request.method === "OPTIONS" && url.pathname === "/api/upgrade/checkout") return true;
+  // Shop plugins call the license check from their own origin. Admin whitelist
+  // writes must keep the Authorization header, so neither path is 301'd.
+  if (url.pathname === "/api/plugins/license" || url.pathname === "/api/admin/plugins/whitelist") return true;
   return url.pathname.startsWith("/api/shop/");
 }
 
@@ -2985,6 +3279,12 @@ export default {
       const body = request.method === "HEAD" ? null : JSON.stringify(SPEC_DISCOVERY);
       return new Response(body, { status: 200, headers: JSON_HEADERS });
     }
+
+    const pluginLicense = await handlePluginLicense(request, env, url);
+    if (pluginLicense) return pluginLicense;
+
+    const pluginWhitelist = await handlePluginWhitelistAdmin(request, env, url);
+    if (pluginWhitelist) return pluginWhitelist;
 
     const verification = await handleVerification(request, env, url);
     if (verification) return verification;

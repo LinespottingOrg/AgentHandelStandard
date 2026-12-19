@@ -26,6 +26,7 @@ const ARTICLE = "SACP-TEST-USD-1";
 const SCHEMA = [
   "certificates.sql",
   "plugin-orders.sql",
+  "plugin-domain-whitelist.sql",
   "2026-12-16-paypal-plans.sql",
   "2026-12-17-paid-registration-roundtrip.sql",
 ];
