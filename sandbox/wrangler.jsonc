@@ -1,0 +1,17 @@
+{
+  "name": "sacp-sandbox",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-12-22",
+  "observability": {
+    "enabled": true,
+    "traces": { "enabled": true }
+  },
+  "routes": [
+    { "pattern": "sandbox.standardagentcommerceprotocol.org", "custom_domain": true }
+  ]
+  // Secrets, never committed:
+  //   wrangler secret put SACP_SANDBOX_ADMIN_KEY
+  //   wrangler secret put SACP_SANDBOX_LICENSE_SECRET
+  //   wrangler secret put SANDBOX_SIGNING_JWK
+  // Optional bindings: KV namespace SANDBOX_KEYS, D1 database SANDBOX_DB.
+}

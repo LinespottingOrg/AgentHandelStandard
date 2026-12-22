@@ -40,9 +40,9 @@
 <a class="skip" href="#main">Hoppa till innehållet</a>
 <header class="top">
   <a class="brand" href="/sv/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Agenthandelstandard</a>
-  <a class="verify-badge" href="/verification/"><picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-128.webp"><img src="/assets/mark/sacp-verification-mark-128.png" width="64" height="64" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.4"></picture></a>
+  <a class="verify-badge" href="/verification/"><picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-128.webp"><img src="/assets/mark/sacp-verification-mark-128.png" width="64" height="64" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.5"></picture></a>
   <div class="top-meta">
-    <span class="draft">SACP · 1.4.0-draft</span>
+    <span class="draft">SACP · 1.5.0-draft</span>
     <span class="spec-author">Författare: David Radszuweit, LineSpotting AB / 2026-12-15</span>
     <nav class="langs" aria-label="Språk">
       <a href="https://standardagentcommerceprotocol.org/changelog/" lang="en" hreflang="en">English</a>
@@ -78,19 +78,19 @@
     <h1>Ändringslogg</h1>
     <p class="lede">Vad som ändrats i varje version.</p>
     <h2 id="site-2026-12-16">Sajtnotering · 2026-12-16</h2>
-    <p>Inget nytt versionsnummer. Det levande utkastet är fortfarande 1.4.0-draft. Frysta ögonblicksbilder skrivs inte om.</p>
+    <p>Inget nytt versionsnummer. Det levande utkastet är fortfarande 1.5.0-draft. Frysta ögonblicksbilder skrivs inte om.</p>
     <ul class="clean">
       <li>En uppgradering av det annonserade utkastet kräver verifieringsbetalningen för det utkastet och ett godkänt test av butiksflödet. Varje senare utkast kräver båda igen. En betalning eller ett godkänt test för ett äldre utkast täcker inte nästa. Testet läser upptäckten, söker i katalogen och kontrollerar att en osignerad varuretur avslås. Det lägger ingen order och signerar ingen kassa. Se <a href="/sv/api/#versioning">versionshantering</a>.</li>
       <li>De öppna svaren som namnger det aktuella utkastet säger nu 1.4.0. Testbutikerna säger detsamma. Frysta ögonblicksbilder behåller sitt eget utkast.</li>
     </ul>
     <h2 id="site-2026-12-15">Sajtnotering · 2026-12-15</h2>
-    <p>Inget nytt versionsnummer. Det levande utkastet är fortfarande 1.4.0-draft. Frysta ögonblicksbilder skrivs inte om.</p>
+    <p>Inget nytt versionsnummer. Det levande utkastet är fortfarande 1.5.0-draft. Frysta ögonblicksbilder skrivs inte om.</p>
     <ul class="clean">
       <li>Specifikationens huvud namnger författaren: David Radszuweit, LineSpotting AB / 2026-12-15. LineSpotting AB förblir utgivare. Det är ett öppet utkast. Det är inte en ISO-standard.</li>
       <li><a href="https://standardagentcommerceprotocol.org/architecture/#governed-change">Styrd ändring</a> namnger en experimentell extern adapter. Den kan skicka en villkorshash för korrelation i granskning och läsa tillbaka det förslagets bevis. Den gör ingen kassa, utfärdar ingen behörighet, utför ingen skrivning och verifierar ingen återläsning hos butiken. En granskningspost för den hashen är inte en order, en betalning eller ett butiksverifieringsmärke. Adaptern är inte ett överensstämmelsepåstående och ingår inte i detta utkast.</li>
       <li>En produkt får sätta <a href="/sv/api/#offer-kinds"><code>offer_kind</code></a> till <code>item</code>, <code>service</code> eller <code>hotel</code>. Saknas det betyder det <code>item</code>, så en befintlig katalog förblir giltig. En tjänst och ett hotell är inte paket. När korgen saknar vara utelämnar agenten fraktofferten. Ett hotell får bära en valfri <code>stay</code>. En vistelse är inte en reservation. Kassan förblir en överlämning till en person.</li>
     </ul>
-    <h2 id="v1-4-0">1.4.0-draft · 2026-12-10</h2>
+    <h2 id="v1-4-0">1.5.0-draft · 2026-12-10</h2>
     <p>Mindre version. Bara tillägg. En butik som inte annonserar de nya förmågorna fungerar som i 1.3.0. Inget är borttaget. Öppet utkast. Inte en ISO-standard. LineSpotting AB förblir författare. Den engelska texten på <a href="https://standardagentcommerceprotocol.org/changelog/">changelog</a> gäller.</p>
     <ul class="clean">
       <li>Skexemplet har nu <code>settlement_currency</code>. Signaturtestvektorn <code>example-signed-request.json</code> är kvar som 1.3.0-kroppen.</li>
@@ -167,7 +167,7 @@
   </main>
 </div>
 <footer>
-  <a class="verify-badge verify-badge-footer" href="/verification/"><picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-256.webp"><img src="/assets/mark/sacp-verification-mark-256.png" width="96" height="96" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.4"></picture></a>
+  <a class="verify-badge verify-badge-footer" href="/verification/"><picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-256.webp"><img src="/assets/mark/sacp-verification-mark-256.png" width="96" height="96" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.5"></picture></a>
   <span>LineSpotting AB · 2026-12-15</span>
   <nav aria-label="Juridik">
     <a href="/sv/versioner/">Versioner</a>
@@ -180,7 +180,7 @@
 <div id="get-verified" class="verify-modal" role="dialog" aria-modal="true" aria-labelledby="get-verified-title" hidden>
   <div class="verify-modal-panel">
     <button type="button" class="verify-close" data-close aria-label="Stäng">×</button>
-    <picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-512.webp"><img class="verify-seal" src="/assets/mark/sacp-verification-mark-512.png" width="200" height="200" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.4"></picture>
+    <picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-512.webp"><img class="verify-seal" src="/assets/mark/sacp-verification-mark-512.png" width="200" height="200" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.5"></picture>
     <h2 id="get-verified-title">Bli verifierad</h2>
     <p>Verifieringsmärket kostar 10 USD per domän och år, ingen moms. SACP är ett öppet utkast. Det är inte en ISO-standard.</p>
     <p class="verify-lead">Fem steg. Du betalar på den här webbplatsen. Sedan kör webbplatsen det signerade testköpet och återbetalningen.</p>

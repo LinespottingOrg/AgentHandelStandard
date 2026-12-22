@@ -20,7 +20,7 @@ def chrome(html):
     return html.split('id="get-verified"', 1)[0]
 
 
-ALT = 'SACP Verification Mark – Agentic Shopping Verification, open draft 1.4'
+ALT = 'SACP Verification Mark – Agentic Shopping Verification, open draft 1.5'
 HEADER_SRC = '/assets/mark/sacp-verification-mark-128.png'
 FOOTER_SRC = '/assets/mark/sacp-verification-mark-256.png'
 HEADER_WEBP = '/assets/mark/sacp-verification-mark-128.webp'
@@ -37,13 +37,13 @@ def require_badge(path, html, lang):
     elif 'href="/verification/"' not in header.group(0) or ('src="%s"' % HEADER_SRC) not in header.group(0):
         fail(path + ': header seal does not link to /verification/')
     elif HEADER_WEBP not in header.group(0) or ALT not in header.group(0):
-        fail(path + ': header seal is not the 1.4 mark')
+        fail(path + ': header seal is not the 1.5 mark')
     if not footer or 'verify-badge-footer' not in footer.group(0):
         fail(path + ': footer has no visible seal')
     elif 'href="/verification/"' not in footer.group(0) or ('src="%s"' % FOOTER_SRC) not in footer.group(0):
         fail(path + ': footer seal does not link to /verification/')
     elif FOOTER_WEBP not in footer.group(0) or ALT not in footer.group(0):
-        fail(path + ': footer seal is not the 1.4 mark')
+        fail(path + ': footer seal is not the 1.5 mark')
 
 
 home_en = rd(Z + '/index.html')
@@ -75,7 +75,7 @@ if worker.count('class="verify-badge"') < 1 or 'verify-badge-footer' not in work
     fail('worker.js verification pages are missing the header or footer seal')
 elif ('markImg(64, 128)' not in worker or 'markImg(96, 256)' not in worker
       or 'markImg(200, 512, "verify-seal")' not in worker or 'markImg(240, 512)' not in worker):
-    fail('worker.js verification pages are missing the 1.4 seal')
+    fail('worker.js verification pages are missing the 1.5 seal')
 elif 'function originalMark' in worker:
     fail('worker.js still defines the old mark helper')
 

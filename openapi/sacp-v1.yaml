@@ -2,10 +2,10 @@ openapi: 3.1.0
 jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
 info:
   title: Standard Agent Commerce Protocol (SACP) API
-  version: 1.4.0-draft
+  version: 1.5.0-draft
   summary: REST profile of the Standard Agent Commerce Protocol.
-  description: 'Standard Agent Commerce Protocol (SACP). The REST profile of 1.4.0-draft: catalog search, shipping quotes, negotiation, item collection, a purchase handoff and, where the shop offers it, autonomous confirmation. Human readable rules: https://standardagentcommerceprotocol.org/api/ . Handoff names are Swish, IBAN, card and crypto. A shop may name another service. BankID is identity, not a payment. The call does not carry a card number or a private key. Errors are RFC 9457 problem+json with the codes of https://standardagentcommerceprotocol.org/api/#error-registry . POST calls that change state need an Idempotency-Key. Checkout calls are signed with RFC 9421 or sent over mutual TLS. Money is a decimal string with an ISO 4217 currency. Timestamps are RFC 3339 in UTC. Every checkout, order and webhook carries agent_reference (agent key id, mandate id, checkout id), which the shop keeps through settlement and reconciliation. 1.1.0-draft added optional terms binding and an authority layer. 1.2.0-draft
-    added the declared agent lane. An optional POST /returns records a goods-return request and hands a person a merchant URL. It does not refund money and it does not decide a statutory right of withdrawal. Draft 1.4.0 adds a settlement currency, an abandoned handoff, split payments and a dispute resource. Not an ISO standard.'
+  description: 'Standard Agent Commerce Protocol (SACP). The REST profile of 1.5.0-draft: catalog search, shipping quotes, negotiation, item collection, a purchase handoff and, where the shop offers it, autonomous confirmation. Human readable rules: https://standardagentcommerceprotocol.org/api/ . Handoff names are Swish, IBAN, card and crypto. A shop may name another service. BankID is identity, not a payment. The call does not carry a card number or a private key. Errors are RFC 9457 problem+json with the codes of https://standardagentcommerceprotocol.org/api/#error-registry . POST calls that change state need an Idempotency-Key. Checkout calls are signed with RFC 9421 or sent over mutual TLS. Money is a decimal string with an ISO 4217 currency. Timestamps are RFC 3339 in UTC. Every checkout, order and webhook carries agent_reference (agent key id, mandate id, checkout id), which the shop keeps through settlement and reconciliation. 1.1.0-draft added optional terms binding and an authority layer. 1.2.0-draft
+    added the declared agent lane. An optional POST /returns records a goods-return request and hands a person a merchant URL. It does not refund money and it does not decide a statutory right of withdrawal. Draft 1.4.0 adds a settlement currency, an abandoned handoff, split payments and a dispute resource. Draft 1.5.0 adds sandbox isolation, a returns lifecycle with a duplicate-return guard, landed cost, fulfillment tracking, an ODR evidence bundle, and an MCP binding profile. Not an ISO standard.'
   termsOfService: https://standardagentcommerceprotocol.org/tos/
   contact:
     name: David Radszuweit, LineSpotting AB
@@ -40,7 +40,7 @@ security:
 - sacpSignature: []
 - sacpMtls: []
 paths:
-  /.well-known/sacp:
+  /.well-known/sacp.json:
     servers:
     - url: https://{host}
       variables:
@@ -51,7 +51,7 @@ paths:
       tags:
       - Discovery
       summary: Discovery document
-      description: Capability document. A shop that follows the REST profile advertises extensions.rest. On this documentation host the same JSON is also served at /.well-known/sacp.json and /.well-known/agent-commerce.
+      description: Primary capability document since 1.5.0-draft. A shop that follows the REST profile advertises extensions.rest. environment is production or sandbox. /.well-known/agent-commerce and /.well-known/sacp are deprecated 1.x aliases that SHOULD serve the same JSON.
       security:
       - {}
       - sacpSignature: []
@@ -79,7 +79,7 @@ paths:
                 $ref: '#/components/schemas/DiscoveryDocument'
               example:
                 protocol: sacp
-                version: 1.4.0-draft
+                version: 1.5.0-draft
                 name: Standard Agent Commerce Protocol
                 capabilities:
                 - catalog.search
@@ -96,6 +96,10 @@ paths:
                 - returns.create
                 - checkout.split_payments
                 - payments.disputes
+                - returns.read
+                - orders.fulfillment
+                - disputes.evidence
+                environment: production
                 endpoints:
                   catalog_search: /wp-json/agent-commerce/v1/catalog/search
                   catalog_product: /wp-json/agent-commerce/v1/catalog/product/{id}
@@ -108,6 +112,9 @@ paths:
                   returns_create: /wp-json/agent-commerce/v1/returns
                   disputes: /wp-json/agent-commerce/v1/payments/disputes
                   dispute: /wp-json/agent-commerce/v1/payments/disputes/{dispute_id}
+                  returns_read: /wp-json/agent-commerce/v1/returns/{return_id}
+                  order_fulfillment: /wp-json/agent-commerce/v1/orders/{order_id}/fulfillment
+                  dispute_evidence: /wp-json/agent-commerce/v1/payments/disputes/{dispute_id}/evidence
                   jwks: /.well-known/jwks.json
                 payment_handoff:
                 - swish
@@ -217,6 +224,51 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
         '500':
           $ref: '#/components/responses/ServerError'
+
+  /.well-known/sacp:
+    servers:
+    - url: https://{host}
+      variables:
+        host:
+          default: shop.example.se
+    get:
+      operationId: getDiscoveryAliasSacp
+      tags:
+      - Discovery
+      summary: Deprecated discovery alias
+      deprecated: true
+      description: Deprecated 1.x alias of /.well-known/sacp.json. Same JSON. New agents MUST read /.well-known/sacp.json.
+      security:
+      - {}
+      responses:
+        '200':
+          description: Capability document.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiscoveryDocument'
+  /.well-known/agent-commerce:
+    servers:
+    - url: https://{host}
+      variables:
+        host:
+          default: shop.example.se
+    get:
+      operationId: getDiscoveryAliasAgentCommerce
+      tags:
+      - Discovery
+      summary: Deprecated discovery alias
+      deprecated: true
+      description: Deprecated 1.x alias of /.well-known/sacp.json. Same JSON. New agents MUST read /.well-known/sacp.json.
+      security:
+      - {}
+      responses:
+        '200':
+          description: Capability document.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiscoveryDocument'
   /catalog/search:
     post:
       operationId: searchCatalog
@@ -1091,7 +1143,7 @@ paths:
       tags:
       - Checkout
       summary: Ask for goods to come back
-      description: Optional. Offered only when discovery lists returns.create. Creates one goods-return request against checkout_id. The shop assigns return_id. The status is awaiting_human and handoff.url is where a person completes the request with the merchant. The body is checkout_id and lines of id, qty and reason. No amount, currency, tax, card, refund method, label or address. The client does not send a return id. The call does not refund money, does not change the checkout, and does not decide a statutory right of withdrawal. agent_phase must be checkout. The call must be signed (RFC 9421) or sent over mutual TLS. A shop that has no such checkout for this agent answers 404 not_found. A shop may answer 409 checkout_state_conflict when the checkout is not a completed purchase. That refusal is not a refund.
+      description: Optional. Offered only when discovery lists returns.create. Creates one goods-return request against checkout_id. The shop assigns return_id. The status is awaiting_human and handoff.url is where a person completes the request with the merchant. The body is checkout_id and lines of id, qty and reason. No amount, currency, tax, card, refund method, label or address. The client does not send a return id. The call does not refund money, does not change the checkout, and does not decide a statutory right of withdrawal. agent_phase must be checkout. The call must be signed (RFC 9421) or sent over mutual TLS. A shop that has no such checkout for this agent answers 404 not_found. A shop may answer 409 checkout_state_conflict when the checkout is not a completed purchase. That refusal is not a refund. Since 1.5.0-draft a second return that would exceed the purchased quantity of a line answers 409 return_quantity_exceeded.
       security:
       - sacpSignature: []
       - sacpMtls: []
@@ -1173,6 +1225,96 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
         '500':
           $ref: '#/components/responses/ServerError'
+
+  /returns/{return_id}:
+    get:
+      operationId: getReturn
+      tags:
+      - Checkout
+      summary: Read a goods-return request
+      description: Optional. Offered when discovery lists returns.read. Returns the return resource and its status. Status moves requested, approved, in_transit, received, refunded, rejected. A 1.4 shop may still answer awaiting_human. This call does not refund money.
+      security:
+      - sacpSignature: []
+      - sacpMtls: []
+      parameters:
+      - name: return_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/SacpAgentId'
+      - $ref: '#/components/parameters/SacpAgentPhase'
+      - $ref: '#/components/parameters/SacpVersion'
+      responses:
+        '200':
+          description: The goods-return resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoodsReturn'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /orders/{order_id}/fulfillment:
+    get:
+      operationId: getOrderFulfillment
+      tags:
+      - Checkout
+      summary: Read fulfillment and shipment tracking
+      description: Optional read-only fulfillment resource. Offered when discovery lists orders.fulfillment. Status changes may also be sent as the webhook fulfillment.updated.
+      security:
+      - sacpSignature: []
+      - sacpMtls: []
+      parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/SacpAgentId'
+      - $ref: '#/components/parameters/SacpAgentPhase'
+      - $ref: '#/components/parameters/SacpVersion'
+      responses:
+        '200':
+          description: Fulfillment and tracking.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fulfillment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /payments/disputes/{dispute_id}/evidence:
+    get:
+      operationId: getDisputeEvidence
+      tags:
+      - Checkout
+      summary: Read an ODR evidence bundle
+      description: Optional portable dispute evidence bundle linking terms_hash, mandate_id, approval_id, the RFC 9421 signature digest, and return or fulfillment records. Aligns with ISO 32122 records. SACP is not an ISO standard.
+      security:
+      - sacpSignature: []
+      - sacpMtls: []
+      parameters:
+      - name: dispute_id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/SacpAgentId'
+      - $ref: '#/components/parameters/SacpVersion'
+      responses:
+        '200':
+          description: Evidence bundle.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OdrEvidence'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
 webhooks:
   checkoutEvent:
     post:
@@ -1683,3 +1825,7 @@ components:
       $ref: https://standardagentcommerceprotocol.org/schemas/rest.schema.json#/$defs/Jwks
     DiscoveryDocument:
       $ref: https://standardagentcommerceprotocol.org/schemas/discovery.schema.json
+    Fulfillment:
+      $ref: https://standardagentcommerceprotocol.org/schemas/rest.schema.json#/$defs/Fulfillment
+    OdrEvidence:
+      $ref: https://standardagentcommerceprotocol.org/schemas/odr-evidence.schema.json

@@ -61,7 +61,7 @@ The ten shop plugins are closed software. Each one costs 10 USD per domain per y
 
 ### What is the Standard Agent Commerce Protocol (SACP)?
 
-The Standard Agent Commerce Protocol (SACP) is an online API trade standard so an AI agent can buy on its own. The agent calls the shop API and receives a checkout handoff. Draft 1.4.0, December 2026. Not an ISO standard. The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card.
+The Standard Agent Commerce Protocol (SACP) is an online API trade standard so an AI agent can buy on its own. The agent calls the shop API and receives a checkout handoff. Draft 1.5.0, December 2026. Not an ISO standard. The merchant stays merchant of record. The reference plugins return a checkout URL. They do not create an order and they do not charge a card.
 
 ### What does AEO mean here?
 
@@ -69,7 +69,7 @@ AEO here means Answer Engine Optimization: a machine-readable /llms.txt, a page 
 
 ### Is the Standard Agent Commerce Protocol an ISO standard?
 
-No. Standard Agent Commerce Protocol is draft 1.4.0, December 2026. It is not an ISO standard.
+No. Standard Agent Commerce Protocol is draft 1.5.0, December 2026. It is not an ISO standard.
 
 ### Does this extension change the canonical discovery example?
 

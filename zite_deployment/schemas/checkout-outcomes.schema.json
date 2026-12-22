@@ -447,7 +447,7 @@
       }
     },
     "RateChanged": {
-      "description": "HTTP 409. The live FX or crypto rate moved outside slippage_tolerance_bps. No handoff is issued and nothing is confirmed. Added in 1.4.0-draft.",
+      "description": "HTTP 409. The live FX or crypto rate moved outside slippage_tolerance_bps. No handoff is issued and nothing is confirmed. Added in 1.5.0-draft.",
       "type": "object",
       "required": [
         "code",

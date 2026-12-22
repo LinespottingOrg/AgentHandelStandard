@@ -2,6 +2,18 @@
 
 What changed in each version of the Standard Agent Commerce Protocol (SACP).
 
+## 1.5.0-draft · 2026-12-22
+
+Minor version. Additive. A shop that does not advertise the new capabilities behaves as in 1.4.0. Nothing is removed. LineSpotting AB remains the author. SACP has been proposed as a New Work Item to ISO/TC 321 via SIS. This is an open Apache License 2.0 draft. It is not an ISO standard.
+
+- Formal sandbox mode. Discovery MAY carry `environment` (`production` or `sandbox`). Sandbox JWKS keys are separate. A production merchant MUST reject them. Sandbox endpoints MAY honour `X-SACP-Sandbox-Scenario`. The hosted sandbox at `sandbox.standardagentcommerceprotocol.org` keeps discovery public and requires a paid Sandbox Access API Key for merchant, agent, webhook and conformance calls. A missing or invalid key is 402 `sandbox_access_required`.
+- Returns lifecycle. `GET /returns/{return_id}` and statuses `requested`, `approved`, `in_transit`, `received`, `refunded`, `rejected`. A second return of the same order item is 409 `return_quantity_exceeded`. This closes the duplicate-return defect recorded with the independent returns check.
+- Discovery paths unified. Primary path `/.well-known/sacp.json`. `/.well-known/agent-commerce` and `/.well-known/sacp` are deprecated 1.x aliases. The canonical discovery example includes `catalog_product`.
+- Optional landed-cost fields `duties_minor`, `import_tax_minor`, `incoterm`, `hs_code`, `country_of_origin`. Restricted destinations answer 422 `destination_restricted`.
+- Optional read-only `GET /orders/{order_id}/fulfillment` and webhook `fulfillment.updated`.
+- Optional ODR evidence bundle linking `terms_hash`, `mandate_id`, `approval_id`, the RFC 9421 signature digest, and return or fulfillment records (ISO 32122 alignment).
+- MCP binding profile and a zero-dependency reference adapter.
+
 ## Site note · 2026-12-16
 
 Not a new version number. The living draft stays 1.4.0-draft. Frozen snapshots are not rewritten.
@@ -17,7 +29,7 @@ Not a new version number. The living draft stays 1.4.0-draft. Frozen snapshots a
 - The [governed change](https://standardagentcommerceprotocol.org/architecture/#governed-change) note names an experimental external adapter, `https://github.com/vermanthegreat/commercegov-sacp`. It can submit a terms hash for review correlation and read that proposal's evidence back. It does not check out, issue authority, execute a write, or verify a merchant read-back. A review record for that hash is not an order, a payment, or a shop verification badge. The adapter is not a conformance claim and is not part of this draft.
 - A product may set [`offer_kind`](https://standardagentcommerceprotocol.org/api/#offer-kinds) to `item`, `service`, or `hotel`. Absent means `item`, so a current catalog stays valid. A service and a hotel are not parcels. When the basket has no item, the agent omits the shipping quote. A hotel may carry an optional `stay`. A stay is not a reservation. Checkout remains a handoff to a person.
 
-## 1.4.0-draft · 2026-12-10
+## 1.5.0-draft · 2026-12-10
 
 Minor version. Additive. A shop that does not advertise the new capabilities behaves as in 1.3.0. Nothing is removed. LineSpotting AB remains the author. This is an open draft. It is not an ISO standard.
 

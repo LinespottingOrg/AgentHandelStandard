@@ -1,0 +1,22 @@
+{
+  "checkout_id": "co_7f3a91",
+  "status": "awaiting_human",
+  "created_at": "2026-12-04T09:01:12Z",
+  "expires_at": "2026-12-04T09:15:00Z",
+  "terms_hash": "sha256:27f22913e47635f4d25879700d1b110bcce54564ca7b63074031dcc7a4c1f441",
+  "handoff": {
+    "type": "swish",
+    "url": "https://shop.example.se/pay/co_7f3a91",
+    "expires_at": "2026-12-04T09:15:00Z",
+    "status_url": "https://shop.example.se/wp-json/agent-commerce/v1/checkout/co_7f3a91"
+  },
+  "terms_check": {
+    "status": "match",
+    "terms_hash": "sha256:27f22913e47635f4d25879700d1b110bcce54564ca7b63074031dcc7a4c1f441"
+  },
+  "agent_reference": {
+    "key_id": "dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ",
+    "checkout_id": "co_7f3a91",
+    "ref": "dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ/-/co_7f3a91"
+  }
+}

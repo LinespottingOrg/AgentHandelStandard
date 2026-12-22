@@ -1,0 +1,109 @@
+{
+  "protocol": "sacp",
+  "specification": "1.4.0-draft",
+  "checked": "2026-12-16",
+  "note": "These are live shops. They advertise draft 1.4.0. They do not advertise the optional 1.4 capabilities for split payments or disputes. An upgrade from an older advertised draft requires the verification payment for that draft and a passed test of the shop flow. Each later draft requires both again. A shop response is not a certificate. The merchant stays the merchant of record. Reading this list does not place an order.",
+  "shops": [
+    {
+      "name": "3D Prints",
+      "origin": "https://3dprints.se",
+      "discovery": "https://3dprints.se/.well-known/sacp.json",
+      "prefix": "/sacp/v1",
+      "version": "1.4.0-draft",
+      "level": "rest-checkout",
+      "currency": "EUR",
+      "returns_create": "/sacp/v1/returns"
+    },
+    {
+      "name": "AI Adwords",
+      "origin": "https://aiadwords.com",
+      "discovery": "https://aiadwords.com/.well-known/sacp.json",
+      "prefix": "/sacp/v1",
+      "version": "1.4.0-draft",
+      "level": "rest-checkout",
+      "currency": "SEK",
+      "returns_create": "/sacp/v1/returns"
+    },
+    {
+      "name": "ciscomeraki.systems",
+      "origin": "https://ciscomeraki.systems",
+      "discovery": "https://ciscomeraki.systems/.well-known/sacp.json",
+      "prefix": "/sacp/v1",
+      "version": "1.4.0-draft",
+      "level": "rest-checkout",
+      "currency": "USD",
+      "returns_create": "/sacp/v1/returns"
+    },
+    {
+      "name": "Click Training",
+      "origin": "https://clicktraining.org",
+      "discovery": "https://clicktraining.org/.well-known/sacp.json",
+      "prefix": "/sacp/v1",
+      "version": "1.4.0-draft",
+      "level": "rest-checkout",
+      "currency": "EUR",
+      "returns_create": "/sacp/v1/returns"
+    },
+    {
+      "name": "CURE",
+      "origin": "https://cure.mt",
+      "discovery": "https://cure.mt/.well-known/sacp.json",
+      "prefix": "/sacp/v1",
+      "version": "1.4.0-draft",
+      "level": "rest-checkout",
+      "currency": "SEK",
+      "returns_create": "/sacp/v1/returns"
+    },
+    {
+      "name": "Galleri Haga",
+      "origin": "https://gallerihaga.se",
+      "discovery": "https://gallerihaga.se/.well-known/sacp.json",
+      "prefix": "/sacp/v1",
+      "version": "1.4.0-draft",
+      "level": "rest-checkout",
+      "currency": "SEK",
+      "returns_create": "/sacp/v1/returns",
+      "note": "The catalog can be empty."
+    },
+    {
+      "name": "knivslip.org",
+      "origin": "https://www.knivslip.org",
+      "discovery": "https://www.knivslip.org/.well-known/sacp.json",
+      "prefix": "/sacp/v1",
+      "version": "1.4.0-draft",
+      "level": "rest-checkout",
+      "currency": "SEK",
+      "returns_create": "/sacp/v1/returns"
+    },
+    {
+      "name": "PostBoxPing",
+      "origin": "https://postboxping.com",
+      "discovery": "https://postboxping.com/.well-known/sacp.json",
+      "prefix": "/sacp/v1",
+      "version": "1.4.0-draft",
+      "level": "rest-checkout",
+      "currency": "USD",
+      "returns_create": "/sacp/v1/returns"
+    },
+    {
+      "name": "Sacred Valley Art",
+      "origin": "https://www.sacredvalley.art",
+      "discovery": "https://www.sacredvalley.art/.well-known/sacp.json",
+      "prefix": "/sacp/v1",
+      "version": "1.4.0-draft",
+      "level": "rest-checkout",
+      "currency": "EUR",
+      "returns_create": "/sacp/v1/returns"
+    },
+    {
+      "name": "LineSpotting shop",
+      "origin": "https://shop.linespotting.com",
+      "discovery": "https://shop.linespotting.com/.well-known/sacp.json",
+      "prefix": "/sacp/v1",
+      "version": "1.4.0-draft",
+      "level": "rest-checkout",
+      "currency": "USD",
+      "returns_create": "/sacp/v1/returns"
+    }
+  ]
+}

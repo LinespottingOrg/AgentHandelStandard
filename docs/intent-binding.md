@@ -20,7 +20,7 @@ The snapshot is one JSON object. It holds every term the customer approves. Amou
 | `merchant` | `id`, `name` and `origin` of the merchant of record. |
 | `items[]` | `id`, `name`, `qty`, `unit_price`, `line_total`, `availability` (`in_stock`, `backorder`, `made_to_order`) and optional `available_from`. |
 | `currency` | ISO 4217 code of the quote. One quote currency for the whole snapshot. A change of this code is never tolerated. |
-| `settlement_currency` | Required since 1.4.0-draft, including when it equals `currency`. An ISO 4217 code, or a registered crypto asset code. |
+| `settlement_currency` | Required since 1.5.0-draft, including when it equals `currency`. An ISO 4217 code, or a registered crypto asset code. |
 | `fx` | Required when `settlement_currency` differs from `currency`, including a crypto conversion. `base`, `quote`, `rate` (a decimal string), `source`, `quoted_at`, `slippage_tolerance_bps` (default 0) and optional `rate_valid_until`. |
 | `subtotal`, `total` | Items before shipping, and the amount the customer pays. |
 | `taxes[]` | `type`, `rate`, `amount` and `included`. |

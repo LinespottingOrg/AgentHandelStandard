@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """The seal version must match the spec version's major.minor.
 
-VERSION is the spec (for example 1.4.0-draft). assets/mark/mark.json names the
+VERSION is the spec (for example 1.5.0-draft). assets/mark/mark.json names the
 canonical PNG and the major.minor printed on that seal. This fails when they differ,
 or when the PNG bytes are not the file mark.json names.
 

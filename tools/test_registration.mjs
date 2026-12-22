@@ -295,7 +295,7 @@ function shopRouter(state) {
       if (state.discoveryRedirect) return redirectResponse(state.discoveryRedirect);
       return json({
         protocol: "sacp",
-        version: "1.4.0-draft",
+        version: "1.5.0-draft",
         endpoints: {
           catalog_product: "/sacp/v1/catalog/product/{id}",
           catalog_search: "/sacp/v1/catalog/search",
@@ -594,7 +594,7 @@ await check("a signed request verifies and the round trip can fail and then regi
     assert.equal(state.email.to, "buyer@example.test");
     assert.match(state.email.text, /info@linespotting\.com/);
     assert.match(state.email.text, /https:\/\/linespotting\.com\/privacy-policy\//);
-    assert.match(state.email.text, /1\.4\.0-draft/);
+    assert.match(state.email.text, /1\.5\.0-draft/);
     assert.doesNotMatch(state.email.text, /\+\d{6,}|street|phone/i);
     assert.equal(state.email.text.includes(secret.d), false);
 
@@ -811,7 +811,7 @@ await check("verification pages explain the five steps in English and Swedish", 
   assert.match(enGuideHtml, /For shop partners/);
   assert.match(enGuideHtml, /For agent partners/);
   assert.match(enGuideHtml, /tag="sacp-1"/);
-  assert.match(enGuideHtml, /open draft 1\.4/);
+  assert.match(enGuideHtml, /open draft 1\.5/);
   assert.match(enGuideHtml, /info@linespotting\.com/);
   assert.match(enGuideHtml, /no VAT/);
   assert.match(enGuideHtml, /It is not an ISO standard/);

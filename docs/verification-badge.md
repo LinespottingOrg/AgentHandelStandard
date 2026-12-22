@@ -65,7 +65,7 @@ Frozen copies under `/versions/` keep the text they were published with.
 
 ## Integration
 
-The mark on the marketing pages and the shop is the current open draft. It is not an ISO standard. Alt text for that current seal is `SACP Verification Mark – Agentic Shopping Verification, open draft 1.4`.
+The mark on the marketing pages and the shop is the current open draft. It is not an ISO standard. Alt text for that current seal is `SACP Verification Mark – Agentic Shopping Verification, open draft 1.5`.
 
 The file in this repository is `assets/mark/sacp-verification-mark.png`. The site serves it at `/assets/mark/sacp-verification-mark.png`, with PNG and WebP copies at 512, 256, 128 and 64. Each paid version also has its own file under `assets/mark/versions/`, for example `versions/1.3.png` and `versions/1.4.png`.
 
@@ -82,7 +82,7 @@ The verify JSON adds `spec_version`, `current_version`, and `upgrade_available`.
 ```html
 <a href="https://standardagentcommerceprotocol.org/verify/AH-0123456789abcdef">
   <img src="https://standardagentcommerceprotocol.org/mark/AH-0123456789abcdef.svg"
-       alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.4"
+       alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.5"
        width="240" height="320">
 </a>
 ```

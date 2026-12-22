@@ -41,9 +41,9 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>SACP</a>
-  <a class="verify-badge" href="/verification/"><picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-128.webp"><img src="/assets/mark/sacp-verification-mark-128.png" width="64" height="64" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.4"></picture></a>
+  <a class="verify-badge" href="/verification/"><picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-128.webp"><img src="/assets/mark/sacp-verification-mark-128.png" width="64" height="64" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.5"></picture></a>
   <div class="top-meta">
-    <span class="draft">SACP · 1.4.0-draft</span>
+    <span class="draft">SACP · 1.5.0-draft</span>
     <span class="spec-author">Author: David Radszuweit, LineSpotting AB / 2026-12-15</span>
     <nav class="langs" aria-label="Language">
       <a href="/authority/" lang="en" hreflang="en" aria-current="page">English</a>
@@ -85,7 +85,7 @@
     <p>A shop must never treat a valid API key, OAuth token or session as authority. Added in <code>1.1.0-draft</code>. The fields are optional and a shop advertises support in discovery as <code>authority.mandate</code>.</p>
     <p>Spending limits stay in <code>limits</code> and in the standing-policy fields. This page does not define a second mandate.</p>
     <h2 id="merchant-checklist">Merchant verification checklist</h2>
-    <p>A shop that advertises <code>authority.mandate</code> checks these points at prepare and again at commit. Added as a reading aid in <code>1.4.0-draft</code>. The checks themselves are the 1.1.0 layer.</p>
+    <p>A shop that advertises <code>authority.mandate</code> checks these points at prepare and again at commit. Added as a reading aid in <code>1.5.0-draft</code>. The checks themselves are the 1.1.0 layer.</p>
     <ol>
       <li>A key that can call the API is capability. It is not authority.</li>
       <li>Verify the mandate JWS, reject <code>none</code> and HMAC, and resolve <code>kid</code> in a trusted issuer's JWKS.</li>
@@ -442,7 +442,7 @@
   </main>
 </div>
 <footer>
-  <a class="verify-badge verify-badge-footer" href="/verification/"><picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-256.webp"><img src="/assets/mark/sacp-verification-mark-256.png" width="96" height="96" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.4"></picture></a>
+  <a class="verify-badge verify-badge-footer" href="/verification/"><picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-256.webp"><img src="/assets/mark/sacp-verification-mark-256.png" width="96" height="96" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.5"></picture></a>
   <span>LineSpotting AB · 2026-12-15</span>
   <nav aria-label="Legal">
     <a href="/versions/">Versions</a>
@@ -455,7 +455,7 @@
 <div id="get-verified" class="verify-modal" role="dialog" aria-modal="true" aria-labelledby="get-verified-title" hidden>
   <div class="verify-modal-panel">
     <button type="button" class="verify-close" data-close aria-label="Close">×</button>
-    <picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-512.webp"><img class="verify-seal" src="/assets/mark/sacp-verification-mark-512.png" width="200" height="200" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.4"></picture>
+    <picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-512.webp"><img class="verify-seal" src="/assets/mark/sacp-verification-mark-512.png" width="200" height="200" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.5"></picture>
     <h2 id="get-verified-title">Get Verified</h2>
     <p>The Verification Mark costs 10 USD per domain per year, no VAT. SACP is an open draft. It is not an ISO standard.</p>
     <p class="verify-lead">Five steps. Pay on this site, then this site runs the signed test buy and the refund.</p>
