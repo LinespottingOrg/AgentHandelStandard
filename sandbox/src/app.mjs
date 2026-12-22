@@ -1,5 +1,6 @@
 import { authorize, isPublic, paymentRequired } from "./auth.mjs";
 import { contentDigest, generateEd25519, signRequest, verifyRequest } from "./crypto.mjs";
+import { createState, hydrateState, serializeState } from "./persist.mjs";
 
 const VERSION = "1.5.0-draft";
 const AGENT_ID = "agent:sacp-sandbox";
@@ -62,22 +63,32 @@ function agentRef(checkoutId) {
   return { key_id: "sandbox", mandate_id: "mnd_sandbox", checkout_id: checkoutId, ref: "sandbox/mnd_sandbox/" + checkoutId };
 }
 
-export function createState() {
-  return {
-    keys: null,
-    agents: new Map(),
-    nonces: new Map(),
-    idem: new Map(),
-    checkouts: new Map(),
-    returns: new Map(),
-    returnedQty: new Map(),
-    orders: new Map(),
-    disputes: new Map(),
-    fulfillment: new Map(),
-    webhooks: new Map(),
-    transient: new Map(),
-    rate: new Map(),
-  };
+export { createState, hydrateState, serializeState };
+
+const SANDBOX_HOST = "sandbox.standardagentcommerceprotocol.org";
+
+export function isSelfSandboxTarget(target, request) {
+  try {
+    const dest = new URL(target);
+    const self = new URL(request.url);
+    if (dest.origin === self.origin) return true;
+    if (dest.hostname === SANDBOX_HOST) return true;
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+async function sandboxFetch(target, path, init, request, env, state) {
+  const base = String(target || "").replace(/\/$/, "");
+  const url = base + path;
+  if (isSelfSandboxTarget(base, request)) {
+    const headers = new Headers((init && init.headers) || {});
+    const method = (init && init.method) || "GET";
+    const body = init && init.body != null ? init.body : undefined;
+    return handleRequest(new Request(url, { method, headers, body }), env, state);
+  }
+  return fetch(url, init);
 }
 
 async function ensureKeys(state, env) {
@@ -197,7 +208,7 @@ async function requireSig(request, body, state) {
   return null;
 }
 
-async function deliverWebhook(state, origin, event, target) {
+async function deliverWebhook(state, env, origin, event, target) {
   if (!target) return;
   const keys = state.keys;
   const body = JSON.stringify(event);
@@ -211,17 +222,25 @@ async function deliverWebhook(state, origin, event, target) {
     tag: "sacp-webhook-1",
   });
   headers["SACP-Webhook-Id"] = event.id;
+  const session = /\/webhooks\/receive\/([^/?#]+)/.exec(target)?.[1];
+  const before = session ? (state.webhooks.get(session) || []).length : 0;
   try {
-    await fetch(url, { method: "POST", headers, body });
+    const hookRequest = new Request(url, { method: "POST", headers, body });
+    if (isSelfSandboxTarget(url, new Request(origin + "/"))) {
+      await handleRequest(hookRequest, env, state);
+    } else {
+      await fetch(url, { method: "POST", headers, body });
+    }
   } catch {
     /* inspector may be local */
   }
-  const session = /\/webhooks\/receive\/([^/?#]+)/.exec(target)?.[1];
   if (session) {
-    const verified = await verifyRequest(new Request(target, { method: "POST", headers, body }), body, keys.publicJwk, "sacp-webhook-1");
     const list = state.webhooks.get(session) || [];
-    list.push({ verified: verified.ok, code: verified.code || null, event });
-    state.webhooks.set(session, list);
+    if (list.length === before) {
+      const verified = await verifyRequest(new Request(target, { method: "POST", headers, body }), body, keys.publicJwk, "sacp-webhook-1");
+      list.push({ verified: verified.ok, code: verified.code || null, event });
+      state.webhooks.set(session, list);
+    }
   }
 }
 
@@ -410,7 +429,7 @@ export async function handleRequest(request, env = {}, state = createState()) {
         agent_reference: checkout.agent_reference,
         data: scenario === "fulfillment" ? { fulfillment: state.fulfillment.get(checkout.order.order_id) } : { checkout },
       };
-      await deliverWebhook(state, url.origin, event, body.webhook.url);
+      await deliverWebhook(state, env, url.origin, event, body.webhook.url);
     }
     return json(checkout, 200, { ETag: etag });
   }
@@ -500,18 +519,18 @@ async function runConformance(target, request, env, state) {
     }
   }
   await probe("discovery", async () => {
-    const r = await fetch(target + "/.well-known/sacp.json");
+    const r = await sandboxFetch(target, "/.well-known/sacp.json", {}, request, env, state);
     const d = await r.json();
     return r.ok && d.protocol === "sacp" && d.endpoints?.catalog_product;
   });
-  await probe("jwks", async () => (await fetch(target + "/.well-known/jwks.json")).ok);
+  await probe("jwks", async () => (await sandboxFetch(target, "/.well-known/jwks.json", {}, request, env, state)).ok);
   await probe("catalog.search", async () => {
-    const r = await fetch(target + "/sacp/v1/catalog/search", { method: "POST", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify({ query: "sandbox" }) });
+    const r = await sandboxFetch(target, "/sacp/v1/catalog/search", { method: "POST", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify({ query: "sandbox" }) }, request, env, state);
     return r.ok;
   });
-  await probe("catalog.product", async () => (await fetch(target + "/sacp/v1/catalog/product/SACP-SBX-OK-100", { headers })).ok);
+  await probe("catalog.product", async () => (await sandboxFetch(target, "/sacp/v1/catalog/product/SACP-SBX-OK-100", { headers }, request, env, state)).ok);
   await probe("shipping.quote", async () => {
-    const r = await fetch(target + "/sacp/v1/shipping/quote", { method: "POST", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify({ items: [{ id: "SACP-SBX-OK-100", qty: 1 }], destination: { country: "SE" } }) });
+    const r = await sandboxFetch(target, "/sacp/v1/shipping/quote", { method: "POST", headers: { ...headers, "content-type": "application/json" }, body: JSON.stringify({ items: [{ id: "SACP-SBX-OK-100", qty: 1 }], destination: { country: "SE" } }) }, request, env, state);
     return r.ok;
   });
   await probe("returns.duplicate_guard", async () => {
@@ -522,14 +541,14 @@ async function runConformance(target, request, env, state) {
     const prepBody = JSON.stringify({ items: [{ id: "SACP-SBX-RET-ONCE", qty: 1 }], agent: { id: AGENT_ID, agent_phase: "checkout", checkout_mode: "human_handoff" } });
     const prepUrl = target + "/sacp/v1/checkout/prepare";
     const prepHeaders = await signRequest({ method: "POST", url: prepUrl, body: prepBody, agentId: AGENT_ID, idempotencyKey: '"qa-ret-prep-' + Date.now() + '"', privateJwk: priv });
-    const prep = await fetch(prepUrl, { method: "POST", headers: { ...headers, ...prepHeaders, "X-SACP-Sandbox-Scenario": "ret_once" }, body: prepBody });
+    const prep = await sandboxFetch(target, "/sacp/v1/checkout/prepare", { method: "POST", headers: { ...headers, ...prepHeaders, "X-SACP-Sandbox-Scenario": "ret_once" }, body: prepBody }, request, env, state);
     const checkout = await prep.json();
     if (!prep.ok) return false;
     async function ret(n) {
       const b = JSON.stringify({ checkout_id: checkout.checkout_id, items: [{ id: "SACP-SBX-RET-ONCE", qty: 1, reason: "size" }] });
       const u = target + "/sacp/v1/returns";
       const h = await signRequest({ method: "POST", url: u, body: b, agentId: AGENT_ID, idempotencyKey: '"qa-ret-' + n + "-" + Date.now() + '"', privateJwk: priv });
-      return fetch(u, { method: "POST", headers: { ...headers, ...h }, body: b });
+      return sandboxFetch(target, "/sacp/v1/returns", { method: "POST", headers: { ...headers, ...h }, body: b }, request, env, state);
     }
     const first = await ret(1);
     const second = await ret(2);

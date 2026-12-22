@@ -25,7 +25,7 @@ Paid key required (`Authorization: Bearer <key>` or `X-SACP-Sandbox-Key: <key>`)
 
 A missing, invalid or expired key answers HTTP 402 `application/problem+json` with code `sandbox_access_required` and `checkout_url` `https://standardagentcommerceprotocol.org/#verify`.
 
-Keys are issued after payment at https://standardagentcommerceprotocol.org, bundled with the 10 USD/year Verification Mark or a paid sandbox license. The worker accepts:
+Keys are issued after payment at https://standardagentcommerceprotocol.org, bundled with the 10 USD/year Verification Mark. After Stripe or PayPal checkout completes, the status page and its JSON show a 1-year `sacp_sbx.<payload>.<sig>` token. The worker accepts:
 
 - `SACP_SANDBOX_ADMIN_KEY` (test/admin path for QA)
 - HMAC license tokens `sacp_sbx.<payload>.<sig>` signed with `SACP_SANDBOX_LICENSE_SECRET`
@@ -49,7 +49,17 @@ npx wrangler secret put SANDBOX_SIGNING_JWK
 npx wrangler deploy
 ```
 
+The first deploy creates the SQLite Durable Object class `SandboxDurableObject` from the `v1-sandbox-state` migration. Agent keys, checkouts, returns, disputes, webhooks and nonces persist in that object so signed flows stay consistent across edge isolates.
+
+Set the same `SACP_SANDBOX_LICENSE_SECRET` on the docs Worker `2026-12-02-sacp-linespotting`:
+
+```
+npx wrangler secret put SACP_SANDBOX_LICENSE_SECRET
+```
+
 Point DNS `sandbox.standardagentcommerceprotocol.org` at the Worker. Production merchants MUST reject the sandbox JWKS keys.
+
+`POST /conformance/run` against this host, or against the Worker's own origin, runs in-process. External targets such as `https://shop.linespotting.com` still use `fetch()`.
 
 ## Scenarios
 

@@ -30,6 +30,8 @@
   // PayPal client ids and webhook ids are public vars. PAYPAL_MODE is "live".
   // Secrets are not in this file:
   // PAYPAL_CLIENT_SECRET (live) and PAYPAL_SANDBOX_CLIENT_SECRET (sandbox).
+  // SACP_SANDBOX_LICENSE_SECRET signs 1-year sacp_sbx sandbox keys after paid
+  // #verify checkout. Set the same value on this Worker and on sacp-sandbox.
   // Plan ids are not hardcoded. PAYPAL_PLAN_ID overrides the D1 paypal_plans
   // row for mode "live"; PAYPAL_SANDBOX_PLAN_ID does the same for sandbox.
   "vars": {

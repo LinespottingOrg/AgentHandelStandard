@@ -77,6 +77,13 @@
     <p class="kicker">Document 11</p>
     <h1>Changelog</h1>
     <p class="lede">What changed in each version.</p>
+    <h2 id="site-2026-12-22">Site note · 2026-12-22</h2>
+    <p>Not a new version number. The living draft stays 1.5.0-draft. Frozen snapshots are not rewritten.</p>
+    <ul class="clean">
+      <li>The hosted sandbox persists agent keys, checkouts, returns, disputes, webhooks and nonces in a SQLite Durable Object so signed multi-request flows stay consistent across Cloudflare isolates.</li>
+      <li><code>POST /conformance/run</code> against <code>https://sandbox.standardagentcommerceprotocol.org</code> or the Worker's own origin runs in-process. External merchant targets still use <code>fetch()</code>.</li>
+      <li>Paid verification checkout (10 USD/domain/year) mints a 1-year <code>sacp_sbx</code> Sandbox Access API Key on the registration status page. The signing secret is not shown.</li>
+    </ul>
     <h2 id="v1-5-0">1.5.0-draft · 2026-12-22</h2>
     <p>Minor version. Additive. Open Apache License 2.0 draft prepared by LineSpotting AB and proposed to ISO/TC 321 via SIS. Not an ISO standard.</p>
     <ul class="clean">

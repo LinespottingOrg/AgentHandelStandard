@@ -2,6 +2,14 @@
 
 What changed in each version of the Standard Agent Commerce Protocol (SACP).
 
+## Site note · 2026-12-22
+
+Not a new version number. The living draft stays 1.5.0-draft. Frozen snapshots are not rewritten.
+
+- The hosted sandbox persists agent keys, checkouts, returns, disputes, webhooks and nonces in a SQLite Durable Object so signed multi-request flows stay consistent across Cloudflare isolates.
+- `POST /conformance/run` against `https://sandbox.standardagentcommerceprotocol.org` or the Worker's own origin runs in-process. External merchant targets still use `fetch()`.
+- Paid `#verify` checkout (10 USD/domain/year) mints a 1-year `sacp_sbx.<payload>.<sig>` Sandbox Access API Key on the registration status page. The signing secret is not shown.
+
 ## 1.5.0-draft · 2026-12-22
 
 Minor version. Additive. A shop that does not advertise the new capabilities behaves as in 1.4.0. Nothing is removed. LineSpotting AB remains the author. SACP has been proposed as a New Work Item to ISO/TC 321 via SIS. This is an open Apache License 2.0 draft. It is not an ISO standard.

@@ -48,6 +48,7 @@ import {
   registrationPathForCertificate,
   statusUrlForCertificate,
 } from "./sacp_registration.mjs";
+import { mintSandboxLicense, sandboxLicenseExpiry } from "./sandbox/src/license.mjs";
 
 const MARK_PNG = "/assets/mark/sacp-verification-mark-256.png";
 
@@ -481,8 +482,8 @@ async function verificationPage(env, url, error, certificateId) {
     ? `SACP-verifieringsmärket kostar ${noted}. Det utfärdas bara på den här webbplatsen. Ett certifikat gäller bara så länge webbplatsen listar dess id.`
     : `The SACP Verification Mark costs ${noted}. It is issued only on this site. A certificate is valid only while this site lists its id.`;
   const statusHow = sv
-    ? `Statuslänken visas på den här skärmen direkt efter betalningen, och samma länk skickas med e-post.${paypalOn ? " Betalningsreferensen är PayPal-prenumerationens eller orderns id, eller Stripe-sessionens eller betalningens id." : ""} Öppna <a href="/verification/status/">statussidan</a> igen med registrerings-id (RG-...) och betalningsreferensen.`
-    : `The status link is shown on this screen immediately after payment, and the same link is sent by email.${paypalOn ? " The payment reference is the PayPal subscription or order id, or the Stripe session or payment id." : ""} Open the <a href="/verification/status/">status page</a> again with the registration id (RG-...) and the payment reference.`;
+    ? `Statuslänken visas på den här skärmen direkt efter betalningen, och samma länk skickas med e-post.${paypalOn ? " Betalningsreferensen är PayPal-prenumerationens eller orderns id, eller Stripe-sessionens eller betalningens id." : ""} Öppna <a href="/verification/status/">statussidan</a> igen med registrerings-id (RG-...) och betalningsreferensen. Statussidan visar också den ettåriga Sandbox Access API-nyckeln för <a href="https://sandbox.standardagentcommerceprotocol.org/">sandbox.standardagentcommerceprotocol.org</a>.`
+    : `The status link is shown on this screen immediately after payment, and the same link is sent by email.${paypalOn ? " The payment reference is the PayPal subscription or order id, or the Stripe session or payment id." : ""} Open the <a href="/verification/status/">status page</a> again with the registration id (RG-...) and the payment reference. The status page also shows the 1-year Sandbox Access API Key for <a href="https://sandbox.standardagentcommerceprotocol.org/">sandbox.standardagentcommerceprotocol.org</a>.`;
   const main = sv
     ? `<p class="kicker">Certifikat</p>
     <h1>Verifieringsmärke</h1>
@@ -503,7 +504,7 @@ async function verificationPage(env, url, error, certificateId) {
     <p><a href="/verification/guide/">Partnerguide</a> för butiker och agenter.</p>
     <p>Betalningen är det första steget. ${paypalOn ? "PayPal kommer först, sedan Stripe, " : "Stripe är betalningsknappen, "}${esc(noted)}. ${statusHow} SACP är ett öppet utkast, ${esc(SPEC_DISCOVERY.version)}. Det är inte en ISO-standard.</p>
     <ol>
-      <li><strong>Betald.</strong> Betalningen skapar en registrering och en länk till statussidan.</li>
+      <li><strong>Betald.</strong> Betalningen skapar en registrering och en länk till statussidan. Statussidan visar den ettåriga Sandbox Access API-nyckeln.</li>
       <li><strong>Uppgifter.</strong> Ange butikens https-adress, upptäcktsadressen och testartikelns id. Upptäcktsadressen är som standard butiksadressen plus <code>/.well-known/sacp.json</code>. Artikel-id är som standard <code>SACP-TEST-USD-1</code>. Om ni har en egen agent, ange agent-id, JWKS-adress och kid. JWKS måste vara https och innehålla en Ed25519-nyckel.</li>
       <li><strong>Testköp.</strong> SACP:s testagent signerar ett RFC 9421-anrop och köper en enhet av artikeln för 1.00 USD.</li>
       <li><strong>Återbetalning.</strong> Samma agent anropar butikens SACP-retur, <code>POST /sacp/v1/returns</code>. Återbetalningen på 1.00 USD ska slutföras.</li>
@@ -546,7 +547,7 @@ async function verificationPage(env, url, error, certificateId) {
     <p><a href="/verification/guide/">Partner guide</a> for shops and agents.</p>
     <p>Payment is the first step. ${paypalOn ? "PayPal comes first, then Stripe, " : "Stripe is the payment button, "}${esc(noted)}. ${statusHow} SACP is an open draft, ${esc(SPEC_DISCOVERY.version)}. It is not an ISO standard.</p>
     <ol>
-      <li><strong>Paid.</strong> The payment creates a registration and a link to the status page.</li>
+      <li><strong>Paid.</strong> The payment creates a registration and a link to the status page. The status page shows the 1-year Sandbox Access API Key.</li>
       <li><strong>Details.</strong> Enter the shop https URL, the discovery URL and the test article id. The discovery URL defaults to the shop URL plus <code>/.well-known/sacp.json</code>. The article id defaults to <code>SACP-TEST-USD-1</code>. If you run your own agent, enter its agent id, JWKS URL and kid. The JWKS must be https and must contain an Ed25519 key.</li>
       <li><strong>Test buy.</strong> The SACP test agent signs an RFC 9421 request and buys one unit of that article for 1.00 USD.</li>
       <li><strong>Refund.</strong> The same agent calls the shop's SACP returns endpoint, <code>POST /sacp/v1/returns</code>. The 1.00 USD refund must complete.</li>
@@ -1262,7 +1263,18 @@ async function maybeEmailCertificate(env, note) {
   if (!key || !url || !note || !note.email || !note.id) return;
   const until = note.paidUntil ? " Valid until " + note.paidUntil + "." : "";
   const status = note.statusUrl ? " Status: " + note.statusUrl : "";
-  const text = "SACP Verification Mark " + note.id + " for " + note.shopName + "." + until + " " + AUTHORITY + "/verify/" + note.id + "." + status;
+  let sandboxLicense = note.sandboxLicense || "";
+  if (!sandboxLicense && env.SACP_SANDBOX_LICENSE_SECRET) {
+    sandboxLicense = await mintSandboxLicense(env.SACP_SANDBOX_LICENSE_SECRET, {
+      plan: "verification",
+      certificate_id: note.id,
+      exp: sandboxLicenseExpiry(note.paidUntil),
+    });
+  }
+  const sandbox = sandboxLicense
+    ? " Sandbox key: " + sandboxLicense + " Host: https://sandbox.standardagentcommerceprotocol.org"
+    : " The status page shows the 1-year Sandbox Access API Key.";
+  const text = "SACP Verification Mark " + note.id + " for " + note.shopName + "." + until + " " + AUTHORITY + "/verify/" + note.id + "." + status + sandbox;
   try {
     await fetch(url, {
       method: "POST",
