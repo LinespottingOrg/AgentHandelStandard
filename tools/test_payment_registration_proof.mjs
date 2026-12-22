@@ -189,7 +189,7 @@ function shopFetch(state) {
     if (url.pathname.endsWith("/.well-known/sacp.json")) {
       return json({
         protocol: "sacp",
-        version: "1.4.0-draft",
+        version: "1.5.0-draft",
         endpoints: {
           catalog_product: "/sacp/v1/catalog/product/{id}",
           checkout_prepare: "/sacp/v1/checkout/prepare",

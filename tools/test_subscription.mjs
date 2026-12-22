@@ -1029,7 +1029,7 @@ await check("a 100 percent promotion still issues one test certificate", async (
     assert.equal(db.rows[0].paid_until, "2099-06-01");
     assert.equal(db.rows[0].amount_paid, 0);
     assert.equal(db.rows[0].provider, "stripe");
-    assert.equal(db.rows[0].spec_version, "1.4");
+    assert.equal(db.rows[0].spec_version, "1.5");
     const again = await postWebhook(env, {
       id: "evt_free_1",
       type: "checkout.session.completed",
@@ -1728,7 +1728,7 @@ await check("PayPal sandbox creates, returns, renews, cancels and refunds", asyn
     assert.equal(row.amount_paid, 1000);
     assert.equal(row.test, 1);
     assert.equal(row.status, "valid");
-    assert.equal(row.spec_version, "1.4");
+    assert.equal(row.spec_version, "1.5");
     assert.equal(returned.headers.get("location"), CANON + "/verify/" + row.id);
     const page = await worker.fetch(new Request(CANON + "/verify/" + row.id), env);
     const certificate = await page.text();
@@ -1763,7 +1763,7 @@ await check("PayPal sandbox creates, returns, renews, cancels and refunds", asyn
     });
     assert.equal(response.status, 200);
     assert.equal(db.rows[0].paid_until, "2100-12-16");
-    assert.equal(db.rows[0].spec_version, "1.4");
+    assert.equal(db.rows[0].spec_version, "1.5");
     response = await postPaypalWebhook(env, {
       id: "WH-SALE-2",
       event_type: "PAYMENT.SALE.COMPLETED",

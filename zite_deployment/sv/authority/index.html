@@ -41,9 +41,9 @@
 <a class="skip" href="#main">Hoppa till innehållet</a>
 <header class="top">
   <a class="brand" href="/sv/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Agenthandelstandard</a>
-  <a class="verify-badge" href="/verification/"><picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-128.webp"><img src="/assets/mark/sacp-verification-mark-128.png" width="64" height="64" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.4"></picture></a>
+  <a class="verify-badge" href="/verification/"><picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-128.webp"><img src="/assets/mark/sacp-verification-mark-128.png" width="64" height="64" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.5"></picture></a>
   <div class="top-meta">
-    <span class="draft">SACP · 1.4.0-draft</span>
+    <span class="draft">SACP · 1.5.0-draft</span>
     <span class="spec-author">Författare: David Radszuweit, LineSpotting AB / 2026-12-15</span>
     <nav class="langs" aria-label="Språk">
       <a href="https://standardagentcommerceprotocol.org/authority/" lang="en" hreflang="en">English</a>
@@ -85,7 +85,7 @@
     <p>En butik får aldrig behandla en giltig API-nyckel, OAuth-token eller session som behörighet. Tillagt i <code>1.1.0-draft</code>. Fälten är valfria och en butik annonserar stöd i upptäcktsdokumentet som <code>authority.mandate</code>.</p>
     <p>Utgiftstak ligger kvar i <code>limits</code> och i fälten för stående policy. Den här sidan definierar inte ett andra mandat.</p>
     <h2 id="merchant-checklist">Handlarens kontrollista</h2>
-    <p>En butik som annonserar <code>authority.mandate</code> kontrollerar dessa punkter vid prepare och igen vid genomförande. Tillagd som läshjälp i <code>1.4.0-draft</code>. Kontrollerna själva är lagret från 1.1.0.</p>
+    <p>En butik som annonserar <code>authority.mandate</code> kontrollerar dessa punkter vid prepare och igen vid genomförande. Tillagd som läshjälp i <code>1.5.0-draft</code>. Kontrollerna själva är lagret från 1.1.0.</p>
     <ol>
       <li>En nyckel som kan anropa API:et är förmåga. Den är inte behörighet.</li>
       <li>Verifiera mandatets JWS, avvisa <code>none</code> och HMAC, och slå upp <code>kid</code> i en betrodd utfärdares JWKS.</li>
@@ -442,7 +442,7 @@
   </main>
 </div>
 <footer>
-  <a class="verify-badge verify-badge-footer" href="/verification/"><picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-256.webp"><img src="/assets/mark/sacp-verification-mark-256.png" width="96" height="96" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.4"></picture></a>
+  <a class="verify-badge verify-badge-footer" href="/verification/"><picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-256.webp"><img src="/assets/mark/sacp-verification-mark-256.png" width="96" height="96" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.5"></picture></a>
   <span>LineSpotting AB · 2026-12-15</span>
   <nav aria-label="Juridik">
     <a href="/sv/versioner/">Versioner</a>
@@ -455,7 +455,7 @@
 <div id="get-verified" class="verify-modal" role="dialog" aria-modal="true" aria-labelledby="get-verified-title" hidden>
   <div class="verify-modal-panel">
     <button type="button" class="verify-close" data-close aria-label="Stäng">×</button>
-    <picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-512.webp"><img class="verify-seal" src="/assets/mark/sacp-verification-mark-512.png" width="200" height="200" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.4"></picture>
+    <picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-512.webp"><img class="verify-seal" src="/assets/mark/sacp-verification-mark-512.png" width="200" height="200" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.5"></picture>
     <h2 id="get-verified-title">Bli verifierad</h2>
     <p>Verifieringsmärket kostar 10 USD per domän och år, ingen moms. SACP är ett öppet utkast. Det är inte en ISO-standard.</p>
     <p class="verify-lead">Fem steg. Du betalar på den här webbplatsen. Sedan kör webbplatsen det signerade testköpet och återbetalningen.</p>

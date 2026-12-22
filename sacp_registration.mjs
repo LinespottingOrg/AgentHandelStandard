@@ -812,8 +812,8 @@ export async function sendRegistrationEmail(env, note) {
   const subject = sv ? "SACP-registreringen är klar" : "SACP registration is complete";
   const certificate = AUTHORITY + "/verify/" + note.certificateId;
   const text = sv
-    ? "Butiken är registrerad för SACP-verifieringsmärket.\n\nButik: " + note.shopUrl + "\nCertifikat: " + certificate + "\nStatus: " + note.statusUrl + "\n\nTestköpet på 1.00 USD är återbetalt. SACP är ett öppet utkast (1.4.0-draft). Det är inte en ISO-standard.\n\nFrågor: info@linespotting.com\nIntegritet: https://linespotting.com/privacy-policy/\n"
-    : "Your shop is registered for the SACP Verification Mark.\n\nShop: " + note.shopUrl + "\nCertificate: " + certificate + "\nStatus: " + note.statusUrl + "\n\nThe 1.00 USD test purchase was refunded. SACP is an open draft (1.4.0-draft). It is not an ISO standard.\n\nQuestions: info@linespotting.com\nPrivacy: https://linespotting.com/privacy-policy/\n";
+    ? "Butiken är registrerad för SACP-verifieringsmärket.\n\nButik: " + note.shopUrl + "\nCertifikat: " + certificate + "\nStatus: " + note.statusUrl + "\n\nTestköpet på 1.00 USD är återbetalt. SACP är ett öppet utkast (1.5.0-draft). Det är inte en ISO-standard.\n\nFrågor: info@linespotting.com\nIntegritet: https://linespotting.com/privacy-policy/\n"
+    : "Your shop is registered for the SACP Verification Mark.\n\nShop: " + note.shopUrl + "\nCertificate: " + certificate + "\nStatus: " + note.statusUrl + "\n\nThe 1.00 USD test purchase was refunded. SACP is an open draft (1.5.0-draft). It is not an ISO standard.\n\nQuestions: info@linespotting.com\nPrivacy: https://linespotting.com/privacy-policy/\n";
   try {
     const response = await fetch(url, {
       method: "POST",

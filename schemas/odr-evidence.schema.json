@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://standardagentcommerceprotocol.org/schemas/odr-evidence.schema.json",
+  "title": "SACP online dispute resolution evidence bundle",
+  "description": "Optional portable dispute evidence bundle. Aligns with ISO 32122 online dispute resolution records. SACP itself is an open draft and is not an ISO standard. Added in 1.5.0-draft.",
+  "type": "object",
+  "required": [
+    "bundle_id",
+    "order_id",
+    "terms_hash",
+    "created_at"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "bundle_id": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "order_id": {
+      "type": "string"
+    },
+    "checkout_id": {
+      "type": "string"
+    },
+    "dispute_id": {
+      "type": "string"
+    },
+    "terms_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "mandate_id": {
+      "type": "string"
+    },
+    "approval_id": {
+      "type": "string"
+    },
+    "signature_digest": {
+      "type": "string",
+      "description": "RFC 9421 signature digest or Content-Digest of the signed checkout call."
+    },
+    "returns": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "fulfillment": {
+      "$ref": "https://standardagentcommerceprotocol.org/schemas/rest.schema.json#/$defs/Fulfillment"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

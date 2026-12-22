@@ -13,8 +13,10 @@ const CANON = "https://standardagentcommerceprotocol.org";
 const SECRET = "whsec_test_placeholder";
 const PNG_13 = readFileSync(new URL("../zite_deployment/assets/mark/versions/1.3-256.png", import.meta.url));
 const PNG_14 = readFileSync(new URL("../zite_deployment/assets/mark/versions/1.4-256.png", import.meta.url));
+const PNG_15 = readFileSync(new URL("../zite_deployment/assets/mark/versions/1.5-256.png", import.meta.url));
 const B64_13 = Buffer.from(PNG_13).toString("base64");
 const B64_14 = Buffer.from(PNG_14).toString("base64");
+const B64_15 = Buffer.from(PNG_15).toString("base64");
 
 function assetsFetch(request) {
   const url = String((request && request.url) || "");
@@ -23,6 +25,9 @@ function assetsFetch(request) {
   }
   if (url.includes("/assets/mark/versions/1.4-256.png")) {
     return new Response(PNG_14, { status: 200, headers: { "content-type": "image/png" } });
+  }
+  if (url.includes("/assets/mark/versions/1.5-256.png")) {
+    return new Response(PNG_15, { status: 200, headers: { "content-type": "image/png" } });
   }
   return new Response("page", { status: 200 });
 }
@@ -230,19 +235,19 @@ await check("a 1.3 certificate shows the 1.3 seal and the upgrade notice", async
   const html = await page.text();
   const seal = paidSeal(html);
   assert.match(seal, /\/assets\/mark\/versions\/1\.3-256\.png/);
-  assert.doesNotMatch(seal, /versions\/1\.4-/);
-  assert.match(html, /Upgrade available to 1\.4/);
-  assert.match(html, /Uppgradering tillgänglig till 1\.4/);
+  assert.doesNotMatch(seal, /versions\/1\.5-/);
+  assert.match(html, /Upgrade available to 1\.5/);
+  assert.match(html, /Uppgradering tillgänglig till 1\.5/);
   assert.match(html, /Paid version: 1\.3/);
   assert.match(html, /open draft 1\.3/);
   const paypalAt = html.indexOf('name="provider" value="paypal"');
   const stripeAt = html.indexOf('name="provider" value="stripe"');
   assert.ok(paypalAt >= 0 && stripeAt > paypalAt);
-  assert.match(html.slice(paypalAt, paypalAt + 180), /Upgrade to 1\.4/);
+  assert.match(html.slice(paypalAt, paypalAt + 180), /Upgrade to 1\.5/);
   const api = await worker.fetch(new Request(CANON + "/api/verify/" + oldId), env);
   const body = await api.json();
   assert.equal(body.spec_version, "1.3");
-  assert.equal(body.current_version, "1.4");
+  assert.equal(body.current_version, "1.5");
   assert.equal(body.upgrade_available, true);
   assert.equal(body.valid_until, "2099-06-01");
   const mark = await worker.fetch(new Request(CANON + "/mark/" + oldId + ".svg"), env);
@@ -252,9 +257,9 @@ await check("a 1.3 certificate shows the 1.3 seal and the upgrade notice", async
   assert.equal(svg.includes(B64_14), false);
   const swedish = await worker.fetch(new Request("https://agenthandelstandard.se/verify/" + oldId), env);
   const sv = await swedish.text();
-  assert.match(sv, /Uppgradera till 1\.4/);
+  assert.match(sv, /Uppgradera till 1\.5/);
   assert.match(sv, /Betald version: 1\.3/);
-  assert.match(sv, /Upgrade available to 1\.4/);
+  assert.match(sv, /Upgrade available to 1\.5/);
 });
 
 await check("upgrade checkout is a one-time payment and offers PayPal first", async () => {
@@ -275,7 +280,7 @@ await check("upgrade checkout is a one-time payment and offers PayPal first", as
     assert.equal(params.get("payment_method_collection"), null);
     assert.equal(params.get("metadata[kind]"), "upgrade");
     assert.equal(params.get("metadata[certificate_id]"), oldId);
-    assert.equal(params.get("metadata[spec_version]"), "1.4");
+    assert.equal(params.get("metadata[spec_version]"), "1.5");
     assert.match(String(hit.body), /success_url=https:\/\/standardagentcommerceprotocol\.org\/verify\/upgrade\/complete\?session_id=%7BCHECKOUT_SESSION_ID%7D/);
     return jsonResponse({ id: "cs_upgrade_start", url: "https://checkout.stripe.com/c/pay/cs_upgrade_start" });
   });
@@ -347,7 +352,7 @@ function upgradeEvent(id, sessionId, paymentIntent = null) {
         metadata: {
           kind: "upgrade",
           certificate_id: oldId,
-          spec_version: "1.4",
+          spec_version: "1.5",
           promotion_code: "SACTEST100",
         },
       },
@@ -368,12 +373,12 @@ function captureErrors(fn) {
     });
 }
 
-await check("the upgrade webhook moves a 1.3 certificate to 1.4 and leaves paid_until", async () => {
+await check("the upgrade webhook moves a 1.3 certificate to 1.5 and leaves paid_until", async () => {
   const db = memoryDb([cert({})]);
   const env = envFor(db);
   const response = await postWebhook(env, upgradeEvent("evt_upgrade_1", "cs_upgrade_promo"));
   assert.equal(response.status, 200);
-  assert.equal(db.rows[0].spec_version, "1.4");
+  assert.equal(db.rows[0].spec_version, "1.5");
   assert.equal(db.rows[0].paid_until, "2099-06-01");
   assert.equal(db.rows[0].amount_paid, 1000);
   assert.equal(db.rows[0].subscription_status, "active");
@@ -381,17 +386,17 @@ await check("the upgrade webhook moves a 1.3 certificate to 1.4 and leaves paid_
   assert.equal(db.payments[0].payment_id, "stripe:cs_upgrade_promo");
   const api = await worker.fetch(new Request(CANON + "/api/verify/" + oldId), env);
   const body = await api.json();
-  assert.equal(body.spec_version, "1.4");
-  assert.equal(body.current_version, "1.4");
+  assert.equal(body.spec_version, "1.5");
+  assert.equal(body.current_version, "1.5");
   assert.equal(body.upgrade_available, false);
   assert.equal(body.valid_until, "2099-06-01");
   const page = await worker.fetch(new Request(CANON + "/verify/" + oldId), env);
   const html = await page.text();
   assert.doesNotMatch(html, /Upgrade available to/);
-  assert.match(paidSeal(html), /\/assets\/mark\/versions\/1\.4-256\.png/);
+  assert.match(paidSeal(html), /\/assets\/mark\/versions\/1\.5-256\.png/);
   const svg = await (await worker.fetch(new Request(CANON + "/mark/" + oldId + ".svg"), env)).text();
-  assert.match(svg, /data-spec-version="1\.4"/);
-  assert.ok(svg.includes(B64_14));
+  assert.match(svg, /data-spec-version="1\.5"/);
+  assert.ok(svg.includes(B64_15));
   assert.equal(svg.includes(B64_13), false);
 });
 
@@ -408,7 +413,7 @@ await check("a duplicate upgrade webhook is a no-op", async () => {
   assert.equal((await postWebhook(env, again)).status, 200);
   assert.deepEqual(db.rows[0], before);
   assert.equal(db.payments.length, 1);
-  assert.equal(db.rows[0].spec_version, "1.4");
+  assert.equal(db.rows[0].spec_version, "1.5");
   assert.equal(db.rows[0].paid_until, "2099-06-01");
 });
 
@@ -447,7 +452,7 @@ await check("a renewal keeps the paid version", async () => {
   assert.equal(body.valid_until, "2100-03-01");
   const html = await (await worker.fetch(new Request(CANON + "/verify/" + renewId), env)).text();
   assert.match(paidSeal(html), /\/assets\/mark\/versions\/1\.3-256\.png/);
-  assert.match(html, /Upgrade available to 1\.4/);
+  assert.match(html, /Upgrade available to 1\.5/);
   const svg = await (await worker.fetch(new Request(CANON + "/mark/" + renewId + ".svg"), env)).text();
   assert.ok(svg.includes(B64_13));
   assert.equal(svg.includes(B64_14), false);
@@ -496,7 +501,7 @@ await check("a PayPal capture upgrades once and a repeat capture does not move t
       body: JSON.stringify(event),
     }), env);
     assert.equal(first.status, 200);
-    assert.equal(db.rows[0].spec_version, "1.4");
+    assert.equal(db.rows[0].spec_version, "1.5");
     assert.equal(db.rows[0].paid_until, "2099-08-01");
     const second = await worker.fetch(new Request(CANON + "/api/paypal/webhook?env=sandbox", {
       method: "POST",
@@ -504,7 +509,7 @@ await check("a PayPal capture upgrades once and a repeat capture does not move t
       body: JSON.stringify(event),
     }), env);
     assert.equal(second.status, 200);
-    assert.equal(db.rows[0].spec_version, "1.4");
+    assert.equal(db.rows[0].spec_version, "1.5");
     assert.equal(db.rows[0].paid_until, "2099-08-01");
     assert.equal(db.payments.length, 1);
     assert.equal(db.payments[0].payment_id, "paypal:CAP123");
@@ -521,7 +526,7 @@ await check("a paid upgrade webhook keys idempotency on the payment intent", asy
   event.data.object.amount_total = 1000;
   assert.equal((await postWebhook(env, event)).status, 200);
   assert.equal(db.payments[0].payment_id, "stripe:pi_upgrade_paid");
-  assert.equal(db.rows[0].spec_version, "1.4");
+  assert.equal(db.rows[0].spec_version, "1.5");
   assert.equal(db.rows[0].paid_until, "2099-06-01");
   assert.equal((await postWebhook(env, upgradeEvent("evt_upgrade_pi_2", "cs_upgrade_paid", "pi_upgrade_paid"))).status, 200);
   assert.equal(db.payments.length, 1);
@@ -542,7 +547,7 @@ await check("a fully discounted upgrade return falls back to the session id", as
     metadata: {
       kind: "upgrade",
       certificate_id: oldId,
-      spec_version: "1.4",
+      spec_version: "1.5",
       promotion_code: "SACTEST100",
     },
   };
@@ -555,7 +560,7 @@ await check("a fully discounted upgrade return falls back to the session id", as
     const first = await worker.fetch(new Request(CANON + "/verify/upgrade/complete?session_id=" + sessionId), env);
     assert.equal(first.status, 303);
     assert.equal(first.headers.get("location"), CANON + "/verify/" + oldId);
-    assert.equal(db.rows[0].spec_version, "1.4");
+    assert.equal(db.rows[0].spec_version, "1.5");
     assert.equal(db.rows[0].paid_until, "2099-06-01");
     assert.equal(db.payments.length, 1);
     assert.equal(db.payments[0].payment_id, "stripe:" + sessionId);
@@ -571,7 +576,7 @@ await check("a fully discounted upgrade return falls back to the session id", as
   assert.equal(db.payments.length, 1);
   assert.equal(db.payments[0].payment_id, "stripe:" + sessionId);
   assert.equal(db.rows[0].paid_until, "2099-06-01");
-  assert.equal(db.rows[0].spec_version, "1.4");
+  assert.equal(db.rows[0].spec_version, "1.5");
 });
 
 await check("upgrade checkout returns a stripe error code and does not log secrets", async () => {

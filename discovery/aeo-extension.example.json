@@ -1,6 +1,6 @@
 {
   "protocol": "sacp",
-  "version": "1.4.0-draft",
+  "version": "1.5.0-draft",
   "name": "Standard Agent Commerce Protocol",
   "capabilities": [
     "catalog.search",

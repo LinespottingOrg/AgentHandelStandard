@@ -8,7 +8,7 @@ The profile is new in 1.3.0-draft. It is additive. A shop advertises it with the
 
 The machine-readable form is an OpenAPI 3.1 document: [`/openapi.yaml`](https://standardagentcommerceprotocol.org/openapi.yaml) and [`/openapi.json`](https://standardagentcommerceprotocol.org/openapi.json). The request and response bodies are JSON Schemas under [`/schemas/`](https://standardagentcommerceprotocol.org/schemas/rest.schema.json). This page is the human-readable rules. If the page and the OpenAPI document disagree, report it. The page is normative for behaviour, the schemas for the shape of bodies.
 
-- Scope: the seven calls of 1.0.0 (discovery, catalog search, product, shipping quote, negotiation, item collection, checkout prepare) plus three checkout calls: `GET /checkout/{checkout_id}`, `POST /checkout/{checkout_id}/confirm` and `POST /checkout/{checkout_id}/cancel`, plus the optional goods-return request `POST /returns`, plus the optional reads `GET /payments/disputes` and `GET /payments/disputes/{dispute_id}` when the shop advertises `payments.disputes`.
+- Scope: the seven calls of 1.0.0 (discovery, catalog search, product, shipping quote, negotiation, item collection, checkout prepare) plus three checkout calls: `GET /checkout/{checkout_id}`, `POST /checkout/{checkout_id}/confirm` and `POST /checkout/{checkout_id}/cancel`, plus the optional goods-return request `POST /returns` and, since 1.5.0-draft, `GET /returns/{return_id}`, plus the optional reads `GET /payments/disputes` and `GET /payments/disputes/{dispute_id}` when the shop advertises `payments.disputes`, plus optional `GET /orders/{order_id}/fulfillment` and the optional ODR evidence read.
 - Confirm is optional. It exists only for autonomous checkout ([1.2.0](https://standardagentcommerceprotocol.org/phases/)), level `rest-enterprise`, and only when the shop advertises `checkout.autonomous`. In `human_handoff` a person confirms with the merchant, and the agent reads the result with GET or a webhook.
 - The profile does not change who pays and who is merchant of record. The call carries no card number and no private key.
 
@@ -105,6 +105,10 @@ The registry is machine-readable at [`/files/sacp-error-registry.json`](https://
 | <code id="err-rate_limited">rate_limited` | 429 | Rate limited | yes | The limit for the agent phase was exceeded. Wait Retry-After seconds. | 1.2.0 |
 | <code id="err-internal_error">internal_error` | 500 | Internal error | yes | The shop failed. Retry with the same Idempotency-Key. | 1.3.0 |
 | <code id="err-service_unavailable">service_unavailable` | 503 | Service unavailable | yes | The shop is down or in maintenance. Retry after Retry-After. | 1.3.0 |
+| <code id="err-return_quantity_exceeded">return_quantity_exceeded` | 409 | Return quantity exceeded | no | A return would take the returned quantity of an order item above the purchased quantity. A single order item cannot be returned twice. | 1.5.0 |
+| <code id="err-out_of_stock">out_of_stock` | 409 | Out of stock | no | The requested quantity is not available. No handoff is issued. | 1.5.0 |
+| <code id="err-destination_restricted">destination_restricted` | 422 | Destination restricted | no | The shop cannot ship or sell to the destination country. | 1.5.0 |
+| <code id="err-sandbox_access_required">sandbox_access_required` | 402 | Sandbox access required | no | The sandbox host requires a paid Sandbox Access API Key. Discovery, JWKS and the landing page stay public. | 1.5.0 |
 
 ## Pagination
 
@@ -153,9 +157,10 @@ Between `prepare` and `confirm` the world can change: a price, a stock level, a 
 - The body requires `checkout_id` and `items`. Each item requires `id` (the line id from the checkout), `qty` and `reason`. `order_id` is optional and only when the shop already has one. The prior purchase in this draft is `checkout_id`, because a reference plugin does not create an order.
 - The client MUST NOT send a return id, an amount, a currency, a tax, a card, a refund method, a label or an address.
 - The shop assigns `return_id`. It MUST be unguessable (at least 128 bits of randomness) and bound to the agent that created it. That value is the return authorization number. Another agent gets 404 `not_found`.
-- The answer status is `awaiting_human`. `handoff` is an object with `type` and `url`. The URL is where a person completes the request with the merchant.
+- The answer status is `requested` (or `awaiting_human` on a 1.4 shop). `handoff` is an object with `type` and `url` when a person must complete the request with the merchant.
 - The call does not refund money, does not change the checkout, and does not decide a statutory right of withdrawal. A reason on the line is not a requirement of that right, and the call does not say the right was exercised.
-- One request per call. The same `Idempotency-Key` and the same body return the stored answer. A later, different request about the same line is the shop's own decision. It is not a second refund.
+- One request per call. The same `Idempotency-Key` and the same body return the stored answer. Since 1.5.0-draft a later request that would take the returned quantity of a line above the purchased quantity MUST answer 409 `return_quantity_exceeded`. A single order item cannot be returned twice.
+- `GET /returns/{return_id}` reads the return. Status moves `requested` → `approved` → `in_transit` → `received` → `refunded`, or to `rejected`. A shop advertises the read with `returns.read`.
 - The call is a checkout-phase call. It MUST be signed (RFC 9421 or mutual TLS) and MUST carry `Idempotency-Key`. `agent_phase` MUST be `checkout`. A shop that has no such checkout for this agent answers 404 `not_found`. A shop MAY answer 409 `checkout_state_conflict` when the checkout is not a completed purchase. That refusal is not a refund.
 - The answer carries `agent_reference`, set once. Keeping that reference is not a refund operation. A money refund is the dispute resource. One refund per capture and a refund share of one capture remain outside this profile.
 ## Split payments
@@ -236,7 +241,7 @@ The agent reference is a critical data element. It answers one audit question: w
 
 ## Webhooks
 
-Webhooks are optional (`webhooks: true` in discovery). The agent gives a `webhook` object in `POST /checkout/prepare`: an HTTPS `url` and the `events` it wants: `checkout.confirmed`, `checkout.abandoned`, `checkout.expired`, `checkout.cancelled`, `checkout.failed`, and, when the shop advertises `payments.disputes`, `dispute.opened`, `dispute.updated` and `refund.created`. The body is the event envelope `WebhookEvent` of [`rest.schema.json`](https://standardagentcommerceprotocol.org/schemas/rest.schema.json) with the checkout resource.
+Webhooks are optional (`webhooks: true` in discovery). The agent gives a `webhook` object in `POST /checkout/prepare`: an HTTPS `url` and the `events` it wants: `checkout.confirmed`, `checkout.abandoned`, `checkout.expired`, `checkout.cancelled`, `checkout.failed`, and, when the shop advertises `payments.disputes`, `dispute.opened`, `dispute.updated` and `refund.created`, and, when the shop advertises `orders.fulfillment`, `fulfillment.updated`. The body is the event envelope `WebhookEvent` of [`rest.schema.json`](https://standardagentcommerceprotocol.org/schemas/rest.schema.json) with the checkout resource.
 
 - The shop MUST sign each delivery with RFC 9421 using a key from its `jwks_uri`: covered `@method`, `@target-uri`, `content-type`, `content-digest`, `sacp-webhook-id`; `tag="sacp-webhook-1"`; the same 300 second window. The receiver MUST verify the signature and the digest before it reads the body.
 - Delivery is at least once. `SACP-Webhook-Id` equals the event `id`. The receiver MUST deduplicate on it and MUST answer 2xx within 10 seconds. Order is not guaranteed: compare `created` or read the checkout with GET.
@@ -778,7 +783,7 @@ Signature: sacpwh=:KJGBvPCfASnL2ZgnBUNSzkqZnaSEX0QQD5HulDouZg9RboorQ9FNM3BtZxJYP
   },
   "extensions": {
     "rest": {
-      "profile": "1.4",
+      "profile": "1.5",
       "level": "rest-checkout",
       "versions": [
         "1"
@@ -810,6 +815,34 @@ Signature: sacpwh=:KJGBvPCfASnL2ZgnBUNSzkqZnaSEX0QQD5HulDouZg9RboorQ9FNM3BtZxJYP
   }
 }
 ```
+
+## Sandbox mode and environment isolation
+
+Added in 1.5.0-draft. A discovery document MAY carry `environment`: `production` or `sandbox`. Absent means `production`.
+
+- A sandbox host publishes its own JWKS. Those keys are sandbox keys. A production merchant MUST reject a signature made with a sandbox key, and a production agent MUST NOT treat a sandbox checkout as a live purchase.
+- Sandbox endpoints MAY honour `X-SACP-Sandbox-Scenario`. The header names a deterministic test scenario. A production host MUST ignore it.
+- The public SACP sandbox at `https://sandbox.standardagentcommerceprotocol.org` keeps discovery, JWKS and the landing page public. Mock merchant calls, the hosted mock agent, the webhook inspector and `POST /conformance/run` require a paid Sandbox Access API Key (`Authorization: Bearer` or `X-SACP-Sandbox-Key`). A missing, invalid or expired key answers 402 `sandbox_access_required` with `checkout_url` `https://standardagentcommerceprotocol.org/#verify`. Access is bundled with the Verification Mark payment or a paid sandbox license issued after payment at https://standardagentcommerceprotocol.org. SACP remains an open draft. It is not an ISO standard.
+
+## Discovery paths
+
+The primary discovery path is `/.well-known/sacp.json`. `/.well-known/agent-commerce` and `/.well-known/sacp` are deprecated 1.x aliases. A shop SHOULD serve the same JSON on an alias. A new agent MUST read `/.well-known/sacp.json` first. The canonical discovery example includes `catalog_product`.
+
+## Cross-border customs, duties and landed cost
+
+Optional since 1.5.0-draft. A shipping option, a prepare shipping object, or a terms snapshot MAY carry `duties_minor`, `import_tax_minor`, `incoterm`, `hs_code` and `country_of_origin`. Amounts in `*_minor` are integer minor units of the quote currency. When the shop cannot sell or ship to the destination it answers 422 `destination_restricted`.
+
+## Order fulfillment and shipment tracking
+
+Optional. A shop that advertises `orders.fulfillment` exposes read-only `GET /orders/{order_id}/fulfillment`. The body names `status`, optional `carrier`, `tracking_number` and `tracking_url`, and `agent_reference`. A change MAY be sent as webhook `fulfillment.updated`. Schema: [`fulfillment.schema.json`](https://standardagentcommerceprotocol.org/schemas/fulfillment.schema.json).
+
+## Online dispute resolution evidence bundle
+
+Optional. A shop that advertises `disputes.evidence` exposes `GET /payments/disputes/{dispute_id}/evidence`. The portable bundle links `terms_hash`, `mandate_id`, `approval_id`, the RFC 9421 signature digest, and return or fulfillment records. The shape aligns with ISO 32122 online dispute resolution records. SACP itself is an open draft proposed to ISO/TC 321 via SIS. It is not an ISO standard. Schema: [`odr-evidence.schema.json`](https://standardagentcommerceprotocol.org/schemas/odr-evidence.schema.json).
+
+## MCP binding profile
+
+How a SACP store maps to Model Context Protocol tools is documented in [`docs/mcp-binding.md`](mcp-binding.md). The reference adapter is `packages/sacp-mcp-adapter/`. MCP is an external adapter. It is not a second commerce protocol.
 
 ## Machine-readable files
 

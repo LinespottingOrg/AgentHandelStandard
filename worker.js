@@ -60,11 +60,11 @@ function markImg(width, srcPx, css) {
 
 const SPEC_DISCOVERY = {
   protocol: "sacp",
-  version: "1.4.0-draft",
+  version: "1.5.0-draft",
   name: "Standard Agent Commerce Protocol",
   role: "specification",
   description:
-    "Online API trade standard so an AI agent can buy on its own. Draft 1.4.0, not an ISO standard. This host publishes the specification, not a merchant catalog. Checkout is a handoff URL. It does not create an order and it does not charge a card.",
+    "Online API trade standard so an AI agent can buy on its own. Draft 1.5.0, not an ISO standard. This host publishes the specification, not a merchant catalog. Checkout is a handoff URL. It does not create an order and it does not charge a card.",
   specification: {
     html: "https://standardagentcommerceprotocol.org/",
     html_sv: "https://agenthandelstandard.se/sv/",
@@ -101,7 +101,7 @@ const SPEC_VERSION = (/^(\d+\.\d+)/.exec(SPEC_DISCOVERY.version) || ["", ""])[1]
 const MARK_ALT = "SACP Verification Mark – Agentic Shopping Verification, open draft " + SPEC_VERSION;
 // issued is a UTC date. The same cut is documented in d1/2026-12-16-certificate-spec-version.sql.
 const SPEC_VERSION_CUTOVER = "2026-12-10";
-const MARK_VERSIONS = new Set(["1.3", "1.4"]);
+const MARK_VERSIONS = new Set(["1.3", "1.4", "1.5"]);
 
 function markAlt(version) {
   return "SACP Verification Mark – Agentic Shopping Verification, open draft " + version;
@@ -127,6 +127,7 @@ function paidSpecVersion(record) {
   if (versionParts(stored)) return stored;
   const issued = record && String(record.issued || "");
   if (/^\d{4}-\d{2}-\d{2}$/.test(issued) && issued < SPEC_VERSION_CUTOVER) return "1.3";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(issued) && issued < "2026-12-22") return "1.4";
   return SPEC_VERSION;
 }
 
@@ -3205,6 +3206,7 @@ const SHARED_PAGE = new Set([
   "/versions/1.1.0-draft/",
   "/versions/1.2.0-draft/",
   "/versions/1.3.0-draft/",
+  "/versions/1.4.0-draft/",
 ]);
 
 // Worker routes that are real pages and have no static /sv/ file.

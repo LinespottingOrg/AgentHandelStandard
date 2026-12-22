@@ -4,8 +4,21 @@
   "license": "Apache-2.0",
   "iso_standard": false,
   "note": "Open draft. Not an ISO standard.",
-  "current": "1.4.0-draft",
+  "current": "1.5.0-draft",
   "versions": [
+    {
+      "version": "1.4.0-draft",
+      "status": "superseded",
+      "date": "2026-12-10",
+      "tag": "v1.4.0-draft",
+      "tag_url": "https://github.com/LinespottingOrg/AgentHandelStandard/releases/tag/v1.4.0-draft",
+      "commit": "5f17be570f58a0add86d562a19b1c418938a95ae",
+      "snapshot_url": "https://standardagentcommerceprotocol.org/versions/1.4.0-draft/",
+      "bundle_url": "https://standardagentcommerceprotocol.org/versions/1.4.0-draft/sacp-1.4.0-draft.tar.gz",
+      "bundle_sha256": "cceffac0283c3692e92eb09b9b7ae8e045ad3c21520911eb9fec44bc7a2c9fd1",
+      "checksums_url": "https://standardagentcommerceprotocol.org/versions/1.4.0-draft/SHA256SUMS",
+      "changelog": "Settlement currency and FX on a bound quote, checkout state abandoned, split payments, and a dispute resource. Goods return stays a request, not a refund."
+    },
     {
       "version": "1.3.0-draft",
       "status": "superseded",

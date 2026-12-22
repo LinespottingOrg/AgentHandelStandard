@@ -62,6 +62,9 @@ EXAMPLES = [  # (example file, schema file, $defs fragment)
     ('example-webhook-dispute', 'rest.schema.json', 'WebhookEvent'),
     ('example-jwks', 'rest.schema.json', 'Jwks'),
     ('example-well-known-sacp', 'discovery.schema.json', None),
+    ('example-fulfillment', 'rest.schema.json', 'Fulfillment'),
+    ('example-odr-evidence', 'odr-evidence.schema.json', None),
+    ('example-webhook-fulfillment', 'rest.schema.json', 'WebhookEvent'),
 ]
 for name, sch, frag in EXAMPLES:
     p = '%s/examples/%s.json' % (ROOT, name)

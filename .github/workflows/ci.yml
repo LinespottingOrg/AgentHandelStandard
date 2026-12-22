@@ -32,3 +32,5 @@ jobs:
         run: python tools/check_mark.py
       - name: Validate schemas, examples, OpenAPI, frozen versions, HTML and links
         run: python tools/check_site.py
+      - name: SACP 1.5 sandbox QA simulation
+        run: node tools/test_sacp_150_qa.mjs

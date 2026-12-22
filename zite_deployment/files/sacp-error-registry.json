@@ -1,6 +1,6 @@
 {
-  "$comment": "SACP error code registry. Machine-readable copy of the table at https://standardagentcommerceprotocol.org/api/#error-registry. Version 1.4.0-draft.",
-  "version": "1.4.0-draft",
+  "$comment": "SACP error code registry. Machine-readable copy of the table at https://standardagentcommerceprotocol.org/api/#error-registry. Version 1.5.0-draft.",
+  "version": "1.5.0-draft",
   "media_type": "application/problem+json",
   "codes": [
     {
@@ -254,6 +254,42 @@
       "retryable": true,
       "description": "The shop is down or in maintenance. Retry after Retry-After.",
       "since": "1.3.0"
+    },
+    {
+      "code": "return_quantity_exceeded",
+      "status": 409,
+      "title": "Return quantity exceeded",
+      "type": "https://standardagentcommerceprotocol.org/api/#err-return_quantity_exceeded",
+      "retryable": false,
+      "description": "A return would take the returned quantity of an order item above the purchased quantity. A single order item cannot be returned twice.",
+      "since": "1.5.0"
+    },
+    {
+      "code": "out_of_stock",
+      "status": 409,
+      "title": "Out of stock",
+      "type": "https://standardagentcommerceprotocol.org/api/#err-out_of_stock",
+      "retryable": false,
+      "description": "The requested quantity is not available. No handoff is issued.",
+      "since": "1.5.0"
+    },
+    {
+      "code": "destination_restricted",
+      "status": 422,
+      "title": "Destination restricted",
+      "type": "https://standardagentcommerceprotocol.org/api/#err-destination_restricted",
+      "retryable": false,
+      "description": "The shop cannot ship or sell to the destination country. Cross-border restriction.",
+      "since": "1.5.0"
+    },
+    {
+      "code": "sandbox_access_required",
+      "status": 402,
+      "title": "Sandbox access required",
+      "type": "https://standardagentcommerceprotocol.org/api/#err-sandbox_access_required",
+      "retryable": false,
+      "description": "The sandbox host requires a paid Sandbox Access API Key. Discovery, JWKS and the landing page stay public. checkout_url names where to buy access.",
+      "since": "1.5.0"
     }
   ]
 }

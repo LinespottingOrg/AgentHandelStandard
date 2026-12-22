@@ -1,6 +1,6 @@
 {
   "protocol": "sacp",
-  "version": "1.4.0-draft",
+  "version": "1.5.0-draft",
   "name": "Standard Agent Commerce Protocol",
   "capabilities": [
     "catalog.search",
@@ -16,7 +16,10 @@
     "rest.profile",
     "returns.create",
     "checkout.split_payments",
-    "payments.disputes"
+    "payments.disputes",
+    "returns.read",
+    "orders.fulfillment",
+    "disputes.evidence"
   ],
   "endpoints": {
     "catalog_search": "/wp-json/agent-commerce/v1/catalog/search",
@@ -30,7 +33,10 @@
     "returns_create": "/wp-json/agent-commerce/v1/returns",
     "disputes": "/wp-json/agent-commerce/v1/payments/disputes",
     "dispute": "/wp-json/agent-commerce/v1/payments/disputes/{dispute_id}",
-    "jwks": "/.well-known/jwks.json"
+    "jwks": "/.well-known/jwks.json",
+    "returns_read": "/wp-json/agent-commerce/v1/returns/{return_id}",
+    "order_fulfillment": "/wp-json/agent-commerce/v1/orders/{order_id}/fulfillment",
+    "dispute_evidence": "/wp-json/agent-commerce/v1/payments/disputes/{dispute_id}/evidence"
   },
   "payment_handoff": [
     "swish",
@@ -86,7 +92,7 @@
       }
     },
     "rest": {
-      "profile": "1.4",
+      "profile": "1.5",
       "level": "rest-checkout",
       "versions": [
         "1"
@@ -115,5 +121,6 @@
       "max_body_bytes": 1048576,
       "webhooks": true
     }
-  }
+  },
+  "environment": "production"
 }

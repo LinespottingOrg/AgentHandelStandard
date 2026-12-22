@@ -1,0 +1,8 @@
+{
+  "name": "@sacp/mcp-adapter",
+  "version": "1.5.0-draft",
+  "private": true,
+  "type": "module",
+  "description": "Zero-dependency SACP to MCP adapter. Open draft. Not an ISO standard.",
+  "license": "Apache-2.0"
+}

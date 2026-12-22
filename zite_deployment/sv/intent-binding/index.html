@@ -41,9 +41,9 @@
 <a class="skip" href="#main">Hoppa till innehållet</a>
 <header class="top">
   <a class="brand" href="/sv/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Agenthandelstandard</a>
-  <a class="verify-badge" href="/verification/"><picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-128.webp"><img src="/assets/mark/sacp-verification-mark-128.png" width="64" height="64" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.4"></picture></a>
+  <a class="verify-badge" href="/verification/"><picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-128.webp"><img src="/assets/mark/sacp-verification-mark-128.png" width="64" height="64" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.5"></picture></a>
   <div class="top-meta">
-    <span class="draft">SACP · 1.4.0-draft</span>
+    <span class="draft">SACP · 1.5.0-draft</span>
     <span class="spec-author">Författare: David Radszuweit, LineSpotting AB / 2026-12-15</span>
     <nav class="langs" aria-label="Språk">
       <a href="https://standardagentcommerceprotocol.org/intent-binding/" lang="en" hreflang="en">English</a>
@@ -91,7 +91,7 @@
         <tr><td><code>merchant</code></td><td><code>id</code>, <code>name</code> och <code>origin</code> för den ansvariga säljaren.</td></tr>
         <tr><td><code>items[]</code></td><td><code>id</code>, <code>name</code>, <code>qty</code>, <code>unit_price</code>, <code>line_total</code>, <code>availability</code> (<code>in_stock</code>, <code>backorder</code>, <code>made_to_order</code>) och valfritt <code>available_from</code>.</td></tr>
         <tr><td><code>currency</code></td><td>ISO 4217-kod för offerten. En offertvaluta för hela ögonblicksbilden. Ett byte av den koden tolereras aldrig.</td></tr>
-        <tr><td><code>settlement_currency</code></td><td>Obligatorisk sedan 1.4.0-draft, även när den är lika med <code>currency</code>. En ISO 4217-kod, eller en registrerad kod för en kryptoasset.</td></tr>
+        <tr><td><code>settlement_currency</code></td><td>Obligatorisk sedan 1.5.0-draft, även när den är lika med <code>currency</code>. En ISO 4217-kod, eller en registrerad kod för en kryptoasset.</td></tr>
         <tr><td><code>fx</code></td><td>Obligatorisk när <code>settlement_currency</code> skiljer sig från <code>currency</code>, även vid en kryptokonvertering. <code>base</code>, <code>quote</code>, <code>rate</code> (en decimalsträng), <code>source</code>, <code>quoted_at</code>, <code>slippage_tolerance_bps</code> (standard 0) och valfri <code>rate_valid_until</code>.</td></tr>
         <tr><td><code>subtotal</code>, <code>total</code></td><td>Varor före frakt, och beloppet kunden betalar.</td></tr>
         <tr><td><code>taxes[]</code></td><td><code>type</code>, <code>rate</code>, <code>amount</code> och <code>included</code>.</td></tr>
@@ -291,7 +291,7 @@
   </main>
 </div>
 <footer>
-  <a class="verify-badge verify-badge-footer" href="/verification/"><picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-256.webp"><img src="/assets/mark/sacp-verification-mark-256.png" width="96" height="96" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.4"></picture></a>
+  <a class="verify-badge verify-badge-footer" href="/verification/"><picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-256.webp"><img src="/assets/mark/sacp-verification-mark-256.png" width="96" height="96" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.5"></picture></a>
   <span>LineSpotting AB · 2026-12-15</span>
   <nav aria-label="Juridik">
     <a href="/sv/versioner/">Versioner</a>
@@ -304,7 +304,7 @@
 <div id="get-verified" class="verify-modal" role="dialog" aria-modal="true" aria-labelledby="get-verified-title" hidden>
   <div class="verify-modal-panel">
     <button type="button" class="verify-close" data-close aria-label="Stäng">×</button>
-    <picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-512.webp"><img class="verify-seal" src="/assets/mark/sacp-verification-mark-512.png" width="200" height="200" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.4"></picture>
+    <picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-512.webp"><img class="verify-seal" src="/assets/mark/sacp-verification-mark-512.png" width="200" height="200" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.5"></picture>
     <h2 id="get-verified-title">Bli verifierad</h2>
     <p>Verifieringsmärket kostar 10 USD per domän och år, ingen moms. SACP är ett öppet utkast. Det är inte en ISO-standard.</p>
     <p class="verify-lead">Fem steg. Du betalar på den här webbplatsen. Sedan kör webbplatsen det signerade testköpet och återbetalningen.</p>

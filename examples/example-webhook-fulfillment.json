@@ -1,0 +1,29 @@
+{
+  "id": "evt_fulfill_01",
+  "type": "fulfillment.updated",
+  "created": "2026-12-22T12:00:00Z",
+  "checkout_id": "co_7f3a91",
+  "agent_reference": {
+    "key_id": "dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ",
+    "mandate_id": "mnd_2026_12_0042",
+    "checkout_id": "co_7f3a91",
+    "ref": "dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ/mnd_2026_12_0042/co_7f3a91"
+  },
+  "data": {
+    "fulfillment": {
+      "order_id": "ord_5521",
+      "checkout_id": "co_7f3a91",
+      "status": "in_transit",
+      "carrier": "Example Carrier",
+      "tracking_number": "EX123456789SE",
+      "tracking_url": "https://track.example/EX123456789SE",
+      "updated_at": "2026-12-22T12:00:00Z",
+      "agent_reference": {
+        "key_id": "dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ",
+        "mandate_id": "mnd_2026_12_0042",
+        "checkout_id": "co_7f3a91",
+        "ref": "dRkgvMoKa5Kry4nJd8QjnqBSOxvTzyWiXd9NVAFLYRQ/mnd_2026_12_0042/co_7f3a91"
+      }
+    }
+  }
+}

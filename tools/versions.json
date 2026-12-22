@@ -1,7 +1,16 @@
 {
   "repository": "https://github.com/LinespottingOrg/AgentHandelStandard",
-  "current": "1.4.0-draft",
+  "current": "1.5.0-draft",
   "versions": [
+    {
+      "version": "1.4.0-draft",
+      "date": "2026-12-10",
+      "commit": "5f17be570f58a0add86d562a19b1c418938a95ae",
+      "summary_en": "Settlement currency and FX on a bound quote, checkout state abandoned, split payments, and a dispute resource. Goods return stays a request, not a refund.",
+      "summary_sv": "Avräkningsvaluta och FX på en bunden offert, kassatillståndet abandoned, delade betalningar och en tvistresurs. Varureturen förblir en begäran, inte en återbetalning.",
+      "note_en": "The snapshot is the repository at the last commit before 1.5.0-draft, including later site notes that did not change the version number.",
+      "note_sv": "Ögonblicksbilden är kodlagret vid sista incheckningen före 1.5.0-draft, inklusive senare sajtnoter som inte ändrade versionsnumret."
+    },
     {
       "version": "1.3.0-draft",
       "date": "2026-12-05",

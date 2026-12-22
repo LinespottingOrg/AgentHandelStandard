@@ -39,7 +39,7 @@ PRICE_SV = PRICE['sv']
 PRICE_LABEL = PRICE['label']
 
 # The seal on the mark is this open draft. Alt text is the same on both hosts.
-MARK_ALT = 'SACP Verification Mark – Agentic Shopping Verification, open draft 1.4'
+MARK_ALT = 'SACP Verification Mark – Agentic Shopping Verification, open draft 1.5'
 MARK_PATH = '/assets/mark/sacp-verification-mark.png'
 
 
@@ -233,7 +233,7 @@ def use_verification_mark(s):
 
 
 def use_current_mark(s):
-    """Header and footer seals are the current 1.4 mark, whether the page still has an old image."""
+    """Header and footer seals are the current 1.5 mark, whether the page still has an old image."""
     header = mark_img('64', 128)
     footer = mark_img('96', 256)
     s = re.sub(

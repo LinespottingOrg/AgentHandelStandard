@@ -40,9 +40,9 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <a class="brand" href="/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>SACP</a>
-  <a class="verify-badge" href="/verification/"><picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-128.webp"><img src="/assets/mark/sacp-verification-mark-128.png" width="64" height="64" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.4"></picture></a>
+  <a class="verify-badge" href="/verification/"><picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-128.webp"><img src="/assets/mark/sacp-verification-mark-128.png" width="64" height="64" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.5"></picture></a>
   <div class="top-meta">
-    <span class="draft">SACP · 1.4.0-draft</span>
+    <span class="draft">SACP · 1.5.0-draft</span>
     <span class="spec-author">Author: David Radszuweit, LineSpotting AB / 2026-12-15</span>
     <nav class="langs" aria-label="Language">
       <a href="/changelog/" lang="en" hreflang="en" aria-current="page">English</a>
@@ -77,6 +77,16 @@
     <p class="kicker">Document 11</p>
     <h1>Changelog</h1>
     <p class="lede">What changed in each version.</p>
+    <h2 id="v1-5-0">1.5.0-draft · 2026-12-22</h2>
+    <p>Minor version. Additive. Open Apache License 2.0 draft prepared by LineSpotting AB and proposed to ISO/TC 321 via SIS. Not an ISO standard.</p>
+    <ul class="clean">
+      <li>Sandbox mode with <code>environment</code>, separate sandbox JWKS keys, and <code>X-SACP-Sandbox-Scenario</code>. The hosted sandbox requires a paid Sandbox Access API Key. A missing key is 402 <code>sandbox_access_required</code>.</li>
+      <li><code>GET /returns/{return_id}</code>, a return status lifecycle, and 409 <code>return_quantity_exceeded</code>.</li>
+      <li>Primary discovery path <code>/.well-known/sacp.json</code>. The canonical example includes <code>catalog_product</code>.</li>
+      <li>Optional landed-cost fields and 422 <code>destination_restricted</code>.</li>
+      <li>Optional fulfillment tracking and webhook <code>fulfillment.updated</code>.</li>
+      <li>Optional ODR evidence bundle and an MCP binding profile.</li>
+    </ul>
     <h2 id="site-2026-12-16">Site note · 2026-12-16</h2>
     <p>Not a new version number. The living draft stays 1.4.0-draft. Frozen snapshots are not rewritten.</p>
     <ul class="clean">
@@ -90,7 +100,7 @@
       <li>The <a href="/architecture/#governed-change">governed change</a> note names an experimental external adapter. It can submit a terms hash for review correlation and read that proposal's evidence back. It does not check out, issue authority, execute a write, or verify a merchant read-back. A review record for that hash is not an order, a payment, or a shop verification badge. The adapter is not a conformance claim and is not part of this draft.</li>
       <li>A product may set <a href="/api/#offer-kinds"><code>offer_kind</code></a> to <code>item</code>, <code>service</code>, or <code>hotel</code>. Absent means <code>item</code>, so a current catalog stays valid. A service and a hotel are not parcels. When the basket has no item, the agent omits the shipping quote. A hotel may carry an optional <code>stay</code>. A stay is not a reservation. Checkout remains a handoff to a person.</li>
     </ul>
-    <h2 id="v1-4-0">1.4.0-draft · 2026-12-10</h2>
+    <h2 id="v1-4-0">1.5.0-draft · 2026-12-10</h2>
     <p>Minor version. Additive. A shop that does not advertise the new capabilities behaves as in 1.3.0. Nothing is removed. Open draft. Not an ISO standard. LineSpotting AB remains the author.</p>
     <ul class="clean">
       <li>The worked shoe snapshot now includes <code>settlement_currency</code>, so its canonical hash changed. The signature test vector <code>example-signed-request.json</code> stays the 1.3.0-draft body.</li>
@@ -168,7 +178,7 @@
   </main>
 </div>
 <footer>
-  <a class="verify-badge verify-badge-footer" href="/verification/"><picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-256.webp"><img src="/assets/mark/sacp-verification-mark-256.png" width="96" height="96" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.4"></picture></a>
+  <a class="verify-badge verify-badge-footer" href="/verification/"><picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-256.webp"><img src="/assets/mark/sacp-verification-mark-256.png" width="96" height="96" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.5"></picture></a>
   <span>LineSpotting AB · 2026-12-15</span>
   <nav aria-label="Legal">
     <a href="/versions/">Versions</a>
@@ -181,7 +191,7 @@
 <div id="get-verified" class="verify-modal" role="dialog" aria-modal="true" aria-labelledby="get-verified-title" hidden>
   <div class="verify-modal-panel">
     <button type="button" class="verify-close" data-close aria-label="Close">×</button>
-    <picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-512.webp"><img class="verify-seal" src="/assets/mark/sacp-verification-mark-512.png" width="200" height="200" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.4"></picture>
+    <picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-512.webp"><img class="verify-seal" src="/assets/mark/sacp-verification-mark-512.png" width="200" height="200" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.5"></picture>
     <h2 id="get-verified-title">Get Verified</h2>
     <p>The Verification Mark costs 10 USD per domain per year, no VAT. SACP is an open draft. It is not an ISO standard.</p>
     <p class="verify-lead">Five steps. Pay on this site, then this site runs the signed test buy and the refund.</p>

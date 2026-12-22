@@ -14,7 +14,7 @@ Spending limits stay in `limits` and in the standing-policy fields. This page do
 
 ## Merchant verification checklist
 
-A shop that advertises `authority.mandate` checks these points at prepare and again at commit. Added as a reading aid in `1.4.0-draft`. The checks themselves are the 1.1.0 layer.
+A shop that advertises `authority.mandate` checks these points at prepare and again at commit. Added as a reading aid in `1.5.0-draft`. The checks themselves are the 1.1.0 layer.
 
 1. A key that can call the API is capability. It is not authority.
 2. Verify the mandate JWS, reject `none` and HMAC, and resolve `kid` in a trusted issuer's JWKS.
@@ -65,7 +65,7 @@ Each link in `delegation_chain` may only narrow what it received. A delegate can
 
 ## Scope and limits
 
-The shop checks the category of every item, the merchant, the shipping country and the currency against `scope`. Since `1.4.0-draft`, the currency checked against `scope.currencies` is `settlement_currency` when the terms snapshot states one. The total of the terms is checked against `per_transaction` and against the period limits. A period limit that spans several merchants needs one party to hold the counter. The mandate names it in `limits.counter_uri`. The verifier reserves the amount there before the commit and confirms or releases it afterwards. Without a `counter_uri` the verifier counts only its own spend, and the mandate is then limited per merchant.
+The shop checks the category of every item, the merchant, the shipping country and the currency against `scope`. Since `1.5.0-draft`, the currency checked against `scope.currencies` is `settlement_currency` when the terms snapshot states one. The total of the terms is checked against `per_transaction` and against the period limits. A period limit that spans several merchants needs one party to hold the counter. The mandate names it in `limits.counter_uri`. The verifier reserves the amount there before the commit and confirms or releases it afterwards. Without a `counter_uri` the verifier counts only its own spend, and the mandate is then limited per merchant.
 
 ## Approval matrix and approval evidence
 

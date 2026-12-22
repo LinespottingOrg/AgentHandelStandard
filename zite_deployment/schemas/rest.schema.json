@@ -271,6 +271,42 @@
         "eta_date": {
           "type": "string",
           "format": "date"
+        },
+        "duties_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Optional import duties in minor units of the quote currency. Added in 1.5.0-draft."
+        },
+        "import_tax_minor": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Optional import tax in minor units of the quote currency. Added in 1.5.0-draft."
+        },
+        "incoterm": {
+          "enum": [
+            "EXW",
+            "FCA",
+            "CPT",
+            "CIP",
+            "DAP",
+            "DPU",
+            "DDP",
+            "FAS",
+            "FOB",
+            "CFR",
+            "CIF"
+          ],
+          "description": "Optional Incoterm. Added in 1.5.0-draft."
+        },
+        "hs_code": {
+          "type": "string",
+          "pattern": "^[0-9]{6,10}$",
+          "description": "Optional Harmonized System code. Added in 1.5.0-draft."
+        },
+        "country_of_origin": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$",
+          "description": "Optional ISO 3166-1 alpha-2 country of origin. Added in 1.5.0-draft."
         }
       }
     },
@@ -480,7 +516,8 @@
               "checkout.abandoned",
               "dispute.opened",
               "dispute.updated",
-              "refund.created"
+              "refund.created",
+              "fulfillment.updated"
             ]
           },
           "uniqueItems": true
@@ -521,6 +558,42 @@
             },
             "destination": {
               "$ref": "#/$defs/Destination"
+            },
+            "duties_minor": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Optional import duties in minor units of the quote currency. Added in 1.5.0-draft."
+            },
+            "import_tax_minor": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Optional import tax in minor units of the quote currency. Added in 1.5.0-draft."
+            },
+            "incoterm": {
+              "enum": [
+                "EXW",
+                "FCA",
+                "CPT",
+                "CIP",
+                "DAP",
+                "DPU",
+                "DDP",
+                "FAS",
+                "FOB",
+                "CFR",
+                "CIF"
+              ],
+              "description": "Optional Incoterm. Added in 1.5.0-draft."
+            },
+            "hs_code": {
+              "type": "string",
+              "pattern": "^[0-9]{6,10}$",
+              "description": "Optional Harmonized System code. Added in 1.5.0-draft."
+            },
+            "country_of_origin": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$",
+              "description": "Optional ISO 3166-1 alpha-2 country of origin. Added in 1.5.0-draft."
             }
           },
           "description": "Omit when the basket has no item. A service and a hotel are not parcels."
@@ -709,7 +782,6 @@
       "required": [
         "return_id",
         "status",
-        "handoff",
         "checkout_id",
         "items",
         "created_at",
@@ -724,7 +796,16 @@
           "description": "Assigned by the shop. Unguessable, at least 128 bits, and bound to the agent that created it. This value is the return authorization number. The client does not send it."
         },
         "status": {
-          "const": "awaiting_human"
+          "enum": [
+            "requested",
+            "approved",
+            "in_transit",
+            "received",
+            "refunded",
+            "rejected",
+            "awaiting_human"
+          ],
+          "description": "Return lifecycle since 1.5.0-draft. awaiting_human remains valid for a 1.4 shop. requested is the 1.5 initial state when the shop records the request without a separate human wait label."
         },
         "handoff": {
           "type": "object",
@@ -768,6 +849,9 @@
         },
         "agent_reference": {
           "$ref": "checkout-outcomes.schema.json#/$defs/AgentReference"
+        },
+        "updated_at": {
+          "$ref": "#/$defs/Timestamp"
         }
       }
     },
@@ -798,7 +882,8 @@
             "checkout.abandoned",
             "dispute.opened",
             "dispute.updated",
-            "refund.created"
+            "refund.created",
+            "fulfillment.updated"
           ]
         },
         "created": {
@@ -820,6 +905,9 @@
             },
             "dispute": {
               "$ref": "payment-dispute.schema.json#/$defs/Dispute"
+            },
+            "fulfillment": {
+              "$ref": "#/$defs/Fulfillment"
             }
           },
           "oneOf": [
@@ -831,6 +919,11 @@
             {
               "required": [
                 "dispute"
+              ]
+            },
+            {
+              "required": [
+                "fulfillment"
               ]
             }
           ]
@@ -891,6 +984,55 @@
           "items": {
             "$ref": "#/$defs/Jwk"
           }
+        }
+      }
+    },
+    "Fulfillment": {
+      "type": "object",
+      "required": [
+        "order_id",
+        "status",
+        "updated_at",
+        "agent_reference"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "checkout_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "packed",
+            "shipped",
+            "in_transit",
+            "delivered",
+            "exception",
+            "returned"
+          ]
+        },
+        "carrier": {
+          "type": "string"
+        },
+        "tracking_number": {
+          "type": "string"
+        },
+        "tracking_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "updated_at": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "agent_reference": {
+          "$ref": "checkout-outcomes.schema.json#/$defs/AgentReference"
         }
       }
     }
