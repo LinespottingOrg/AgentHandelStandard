@@ -77,6 +77,13 @@
     <p class="kicker">Dokument 11</p>
     <h1>Ändringslogg</h1>
     <p class="lede">Vad som ändrats i varje version.</p>
+    <h2 id="site-2026-12-22">Sajtnotering · 2026-12-22</h2>
+    <p>Inget nytt versionsnummer. Det levande utkastet är fortfarande 1.5.0-draft. Frysta ögonblicksbilder skrivs inte om.</p>
+    <ul class="clean">
+      <li>Den hostade sandboxen sparar agentnycklar, kassor, returer, tvister, webhooks och nonces i ett SQLite Durable Object så signerade flöden med flera anrop förblir konsekventa över Cloudflare-isolat.</li>
+      <li><code>POST /conformance/run</code> mot <code>https://sandbox.standardagentcommerceprotocol.org</code> eller Workerns egen origin körs i processen. Externa butiksmål använder fortfarande <code>fetch()</code>.</li>
+      <li>Betald verifieringskassa (10 USD per domän och år) utfärdar en ettårig <code>sacp_sbx</code>-nyckel på registreringens statussida. Signerhemligheten visas inte.</li>
+    </ul>
     <h2 id="site-2026-12-16">Sajtnotering · 2026-12-16</h2>
     <p>Inget nytt versionsnummer. Det levande utkastet är fortfarande 1.5.0-draft. Frysta ögonblicksbilder skrivs inte om.</p>
     <ul class="clean">

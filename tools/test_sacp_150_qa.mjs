@@ -1,11 +1,15 @@
 #!/usr/bin/env node
 /** Automated QA for SACP 1.5.0-draft sandbox MVP. */
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
-import { createState, handleRequest } from "../sandbox/src/app.mjs";
-import { signRequest } from "../sandbox/src/crypto.mjs";
+import { spawn, spawnSync } from "node:child_process";
+import { createState, handleRequest, hydrateState, serializeState } from "../sandbox/src/app.mjs";
+import { hmacSign, signRequest } from "../sandbox/src/crypto.mjs";
+import { mintSandboxLicense } from "../sandbox/src/license.mjs";
 import { callTool, listTools } from "../packages/sacp-mcp-adapter/index.mjs";
-import { hmacSign } from "../sandbox/src/crypto.mjs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import worker from "../worker.js";
 
 const ADMIN = "qa-admin-key-not-a-production-secret";
 const PORT = 8791;
@@ -45,6 +49,164 @@ async function check(name, fn) {
 
 function auth(extra = {}) {
   return { "X-SACP-Sandbox-Key": ADMIN, Authorization: "Bearer " + ADMIN, ...extra };
+}
+
+const LICENSE_SECRET = "qa-license-secret";
+const CANON = "https://standardagentcommerceprotocol.org";
+const SCHEMA = [
+  "certificates.sql",
+  "plugin-orders.sql",
+  "plugin-domain-whitelist.sql",
+  "2026-12-16-paypal-plans.sql",
+  "2026-12-17-paid-registration-roundtrip.sql",
+];
+
+function schemaSql() {
+  return SCHEMA.map((name) => readFileSync(new URL("../d1/" + name, import.meta.url), "utf8")).join("\n");
+}
+
+function openProofDb() {
+  const dir = mkdtempSync(join(tmpdir(), "sacp-qa-"));
+  const dbPath = join(dir, "proof.sqlite");
+  const loaded = spawnSync("sqlite3", [dbPath], { input: schemaSql(), encoding: "utf8" });
+  if (loaded.status !== 0) throw new Error((loaded.stderr || loaded.stdout || "schema load failed").trim());
+  const sqlLiteral = (value) => {
+    if (value === null || value === undefined) return "NULL";
+    if (typeof value === "number") return String(value);
+    return "'" + String(value).replaceAll("'", "''") + "'";
+  };
+  const bindSql = (sql, args) => {
+    let index = 0;
+    return sql.replace(/\?/g, () => sqlLiteral(args[index++]));
+  };
+  const query = (sql) => {
+    const result = spawnSync("sqlite3", ["-json", dbPath, sql], { encoding: "utf8" });
+    if (result.status !== 0) throw new Error((result.stderr || result.stdout || "sqlite3 failed").trim());
+    const text = result.stdout.trim();
+    return text ? JSON.parse(text) : [];
+  };
+  return {
+    prepare(sql) {
+      const bound = (...args) => ({
+        async first() { return query(bindSql(sql, args))[0] || null; },
+        async all() { return { results: query(bindSql(sql, args)) }; },
+        async run() {
+          query(bindSql(sql, args));
+          return { success: true, meta: { changes: 1 } };
+        },
+      });
+      const statement = bound();
+      statement.bind = bound;
+      return statement;
+    },
+    close() { rmSync(dir, { recursive: true, force: true }); },
+  };
+}
+
+async function loadSqlite() {
+  try {
+    return await import("node:sqlite");
+  } catch {
+    return null;
+  }
+}
+
+async function provePaidSandboxKey() {
+  const sqliteMod = await loadSqlite();
+  const sqlite = sqliteMod && sqliteMod.DatabaseSync
+    ? (() => {
+      const db = new sqliteMod.DatabaseSync(":memory:");
+      db.exec(schemaSql());
+      return {
+        prepare(sql) {
+          const bound = (...args) => ({
+            async first() {
+              const row = db.prepare(sql).get(...args);
+              return row === undefined ? null : row;
+            },
+            async all() { return { results: db.prepare(sql).all(...args) }; },
+            async run() {
+              const info = db.prepare(sql).run(...args);
+              return { success: true, meta: { changes: info.changes } };
+            },
+          });
+          const statement = bound();
+          statement.bind = bound;
+          return statement;
+        },
+        close() { db.close(); },
+      };
+    })()
+    : openProofDb();
+  const shop = "https://sandbox-license.example.test";
+  const env = {
+    CERTIFICATES: sqlite,
+    STRIPE_SECRET_KEY: "sk_test_qa",
+    STRIPE_WEBHOOK_SECRET: "whsec_qa_placeholder",
+    SACP_SANDBOX_LICENSE_SECRET: LICENSE_SECRET,
+    ASSETS: { fetch: async () => new Response("page", { status: 200 }) },
+  };
+  const session = {
+    id: "cs_test_sandboxlicense",
+    object: "checkout.session",
+    livemode: false,
+    mode: "subscription",
+    status: "complete",
+    payment_status: "paid",
+    amount_total: 1000,
+    currency: "usd",
+    customer_email: "buyer@example.test",
+    subscription: "sub_test_sandboxlicense",
+    metadata: { shop_name: "Sandbox License Shop", shop_url: shop, kind: "verification", email: "buyer@example.test" },
+  };
+  const previous = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    const href = String(url);
+    if (href.startsWith(BASE)) return previous(url, init);
+    if (href === "https://api.stripe.com/v1/checkout/sessions" && ((init && init.method) || "GET") === "POST") {
+      return Response.json({ id: session.id, url: "https://checkout.stripe.com/c/pay/" + session.id });
+    }
+    if (href.startsWith("https://api.stripe.com/v1/checkout/sessions/" + session.id)) return Response.json(session);
+    if (href.includes("/subscriptions/sub_test_sandboxlicense")) {
+      return Response.json({
+        id: "sub_test_sandboxlicense",
+        status: "active",
+        customer: "cus_test_sandboxlicense",
+        current_period_end: Math.floor(Date.parse("2099-06-01T00:00:00Z") / 1000),
+        latest_invoice: { amount_paid: 1000, currency: "usd" },
+      });
+    }
+    throw new Error("unexpected url " + href);
+  };
+  try {
+    const started = await worker.fetch(new Request(CANON + "/api/verification/checkout", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ shop_name: "Sandbox License Shop", shop_url: shop, email: "buyer@example.test" }),
+    }), env);
+    assert.equal(started.status, 303);
+    const complete = await worker.fetch(new Request(CANON + "/verify/complete?session_id=" + session.id), env);
+    assert.equal(complete.status, 303);
+    const location = new URL(complete.headers.get("location"));
+    const status = await worker.fetch(new Request(location.href, { headers: { accept: "application/json" } }), env);
+    assert.equal(status.status, 200);
+    const body = await status.json();
+    assert.match(body.sandbox_license, /^sacp_sbx\./);
+    assert.equal(body.sandbox_url, "https://sandbox.standardagentcommerceprotocol.org");
+    const html = await worker.fetch(new Request(location.href), env);
+    const page = await html.text();
+    assert.match(page, /sacp_sbx\./);
+    assert.doesNotMatch(page, new RegExp(LICENSE_SECRET));
+    const catalog = await fetch(BASE + "/sacp/v1/catalog/search", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + body.sandbox_license, "content-type": "application/json" },
+      body: JSON.stringify({ query: "x" }),
+    });
+    assert.equal(catalog.status, 200);
+  } finally {
+    globalThis.fetch = previous;
+    sqlite.close();
+  }
 }
 
 try {
@@ -254,6 +416,51 @@ try {
     assert.ok(report.checks.every((c) => c.pass));
   });
 
+  await check("self-conformance routes sandbox host in-process", async () => {
+    const r = await fetch(BASE + "/conformance/run", {
+      method: "POST",
+      headers: auth({ "content-type": "application/json" }),
+      body: JSON.stringify({ target: "https://sandbox.standardagentcommerceprotocol.org" }),
+    });
+    const report = await r.json();
+    assert.equal(r.status, 200);
+    assert.equal(report.target, "https://sandbox.standardagentcommerceprotocol.org");
+    assert.equal(report.pass, true, JSON.stringify(report));
+    assert.ok(report.checks.every((c) => c.pass));
+  });
+
+  await check("persisted state survives a simulated isolate hop", async () => {
+    const first = createState();
+    const env = { SACP_SANDBOX_ADMIN_KEY: ADMIN, SACP_SANDBOX_LICENSE_SECRET: "qa-license-secret" };
+    const registered = await handleRequest(new Request("https://sandbox.example/sandbox/agents", {
+      method: "POST",
+      headers: { "content-type": "application/json", "X-SACP-Sandbox-Key": ADMIN },
+      body: JSON.stringify({ jwk: agent.publicJwk, kid: agent.kid }),
+    }), env, first);
+    assert.equal(registered.status, 200);
+    const restored = hydrateState(serializeState(first));
+    const body = { items: [{ id: "SACP-SBX-RET-ONCE", qty: 1 }] };
+    const raw = JSON.stringify(body);
+    const prepUrl = "https://sandbox.example/sacp/v1/checkout/prepare";
+    const prepHeaders = await signRequest({ method: "POST", url: prepUrl, body: raw, agentId: "agent:sacp-sandbox", idempotencyKey: '"persist-prep-0001"', privateJwk: agent.privateJwk });
+    const prep = await handleRequest(new Request(prepUrl, { method: "POST", headers: { ...prepHeaders, "X-SACP-Sandbox-Key": ADMIN }, body: raw }), env, restored);
+    assert.equal(prep.status, 200);
+    const checkout = await prep.json();
+    const hop = hydrateState(serializeState(restored));
+    async function ret(state, n) {
+      const payload = JSON.stringify({ checkout_id: checkout.checkout_id, items: [{ id: "SACP-SBX-RET-ONCE", qty: 1, reason: "size" }] });
+      const url = "https://sandbox.example/sacp/v1/returns";
+      const headers = await signRequest({ method: "POST", url, body: payload, agentId: "agent:sacp-sandbox", idempotencyKey: '"persist-ret-' + n + '"', privateJwk: agent.privateJwk });
+      return handleRequest(new Request(url, { method: "POST", headers: { ...headers, "X-SACP-Sandbox-Key": ADMIN }, body: payload }), env, state);
+    }
+    const firstRet = await ret(hop, 1);
+    assert.equal(firstRet.status, 200);
+    const secondHop = hydrateState(serializeState(hop));
+    const secondRet = await ret(secondHop, 2);
+    assert.equal(secondRet.status, 409);
+    assert.equal((await secondRet.json()).code, "return_quantity_exceeded");
+  });
+
   await check("MCP adapter lists and searches", async () => {
     const tools = await listTools(BASE, auth());
     assert.ok(tools.some((t) => t.name === "sacp_search"));
@@ -266,6 +473,21 @@ try {
     const state = createState();
     const res = await handleRequest(new Request("https://sandbox.example/sacp/v1/catalog/search", { method: "POST", body: "{}" }), { SACP_SANDBOX_ADMIN_KEY: ADMIN }, state);
     assert.equal(res.status, 402);
+  });
+
+  await check("minted #verify sandbox token is accepted by sacp-sandbox", async () => {
+    const token = await mintSandboxLicense("qa-license-secret", { plan: "verification", exp: Math.floor(Date.now() / 1000) + 3600 });
+    assert.match(token, /^sacp_sbx\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/);
+    const r = await fetch(BASE + "/sacp/v1/catalog/search", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token, "content-type": "application/json" },
+      body: JSON.stringify({ query: "x" }),
+    });
+    assert.equal(r.status, 200);
+  });
+
+  await check("#verify paid checkout mints a sandbox token the sandbox accepts", async () => {
+    await provePaidSandboxKey();
   });
 } finally {
   child.kill("SIGTERM");

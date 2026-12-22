@@ -5,6 +5,7 @@
  */
 
 import { PRICE_EN, PRICE_SV } from "./pricing.mjs";
+import { mintSandboxLicense, sandboxLicenseExpiry } from "./sandbox/src/license.mjs";
 
 const AUTHORITY = "https://standardagentcommerceprotocol.org";
 export const TEST_ARTICLE_ID = "SACP-TEST-USD-1";
@@ -851,7 +852,48 @@ function stageState(row, stage) {
   return "pending";
 }
 
-function statusHtml(row, sv, token, banner, price) {
+async function mintRegistrationLicense(env, row) {
+  const secret = env && env.SACP_SANDBOX_LICENSE_SECRET;
+  if (!secret || !row) return "";
+  let paidUntil = null;
+  let domain = "";
+  try {
+    if (row.certificate_id && env.CERTIFICATES) {
+      const cert = await env.CERTIFICATES.prepare(
+        "SELECT paid_until, domain, shop_url FROM certificates WHERE id = ?"
+      ).bind(row.certificate_id).first();
+      if (cert) {
+        paidUntil = cert.paid_until || null;
+        domain = cert.domain || "";
+        if (!domain && cert.shop_url) {
+          try { domain = new URL(cert.shop_url).hostname; } catch { domain = ""; }
+        }
+      }
+    }
+  } catch {
+    // Certificate columns may be missing on an older database. Mint from the registration row.
+  }
+  if (!domain && row.shop_url) {
+    try { domain = new URL(row.shop_url).hostname; } catch { domain = ""; }
+  }
+  return mintSandboxLicense(secret, {
+    plan: "verification",
+    domain,
+    certificate_id: row.certificate_id || "",
+    exp: sandboxLicenseExpiry(paidUntil),
+  });
+}
+
+function sandboxLicenseHtml(license, sv) {
+  if (!license) return "";
+  return "<h2>" + (sv ? "Sandbox-nyckel" : "Sandbox key") + "</h2>"
+    + "<p>" + (sv
+      ? "Den betalda verifieringen ger en ettårig Sandbox Access API-nyckel för <a href=\"https://sandbox.standardagentcommerceprotocol.org/\">sandbox.standardagentcommerceprotocol.org</a>. Skicka den som <code>Authorization: Bearer</code> eller <code>X-SACP-Sandbox-Key</code>. Nyckeln är inte hemligheten som signerar den."
+      : "Paid verification issues a 1-year Sandbox Access API Key for <a href=\"https://sandbox.standardagentcommerceprotocol.org/\">sandbox.standardagentcommerceprotocol.org</a>. Send it as <code>Authorization: Bearer</code> or <code>X-SACP-Sandbox-Key</code>. The key is not the secret that signs it.")
+    + "</p><p><code>" + esc(license) + "</code></p>";
+}
+
+function statusHtml(row, sv, token, banner, price, sandboxLicense) {
   const stages = [
     ["paid", sv ? "Betald" : "Paid"],
     ["details", sv ? "Uppgifter" : "Details"],
@@ -915,7 +957,7 @@ function statusHtml(row, sv, token, banner, price) {
       ? "Fem steg. Betalningen är " + esc(yearly) + ". Testköpet är 1.00 USD och ska återbetalas. SACP är ett öppet utkast. Det är inte en ISO-standard."
       : "Five steps. The payment is " + esc(yearly) + ". The test purchase is 1.00 USD and is refunded. SACP is an open draft. It is not an ISO standard.")
     + "</p><ol class=\"verify-steps\">" + tracker + "</ol>"
-    + errorHtml + certificate + form + run + log;
+    + errorHtml + certificate + sandboxLicenseHtml(sandboxLicense, sv) + form + run + log;
 }
 
 function statusLocation(url, row, token) {
@@ -1125,10 +1167,11 @@ export async function handlePaidRegistration(request, env, url, deps) {
     }
     const row = auth.row;
     const token = tokenEqual(url.searchParams.get("token") || "", row.access_token) ? url.searchParams.get("token") : "";
+    const sandboxLicense = await mintRegistrationLicense(env, row);
     if ((request.headers.get("accept") || "") === "application/json") {
-      return jsonResponse(publicRegistration(row), 200, "no-store");
+      return jsonResponse(publicRegistration(row, sandboxLicense), 200, "no-store");
     }
-    const main = statusHtml(row, sv, token, "", deps.price);
+    const main = statusHtml(row, sv, token, "", deps.price, sandboxLicense);
     return render(
       (sv ? "Registrering " : "Registration ") + row.id,
       sv ? "Status för den betalda SACP-registreringen." : "Status for this paid SACP registration.",
@@ -1246,7 +1289,7 @@ export async function handlePaidRegistration(request, env, url, deps) {
   return finish(request, url, env, deps, row, token, "", true);
 }
 
-function publicRegistration(row) {
+function publicRegistration(row, sandboxLicense) {
   let jwk = null;
   try {
     jwk = row.jwk_json ? publicJwk(JSON.parse(row.jwk_json)) : null;
@@ -1269,19 +1312,22 @@ function publicRegistration(row) {
     error_message: row.error_message,
     steps: parseSteps(row.steps_json),
     registered_at: row.registered_at,
+    sandbox_license: sandboxLicense || null,
+    sandbox_url: "https://sandbox.standardagentcommerceprotocol.org",
   };
 }
 
 async function finish(request, url, env, deps, row, token, error, ok) {
   const wantsJson = String(request.headers.get("content-type") || "").includes("application/json") || request.headers.get("accept") === "application/json";
+  const sandboxLicense = await mintRegistrationLicense(env, row);
   if (wantsJson) {
-    const body = publicRegistration(row);
+    const body = publicRegistration(row, sandboxLicense);
     if (error) body.error = error;
     return jsonResponse(body, ok ? 200 : 400, "no-store");
   }
   if (ok) return Response.redirect(statusLocation(url, row, token || row.access_token), 303);
   const sv = deps.lang === "sv";
-  const main = statusHtml(row, sv, token || "", error, deps.price);
+  const main = statusHtml(row, sv, token || "", error, deps.price, sandboxLicense);
   return deps.page(
     (sv ? "Registrering " : "Registration ") + row.id,
     sv ? "Status för den betalda SACP-registreringen." : "Status for this paid SACP registration.",

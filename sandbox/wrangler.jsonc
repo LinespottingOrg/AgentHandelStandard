@@ -6,6 +6,16 @@
     "enabled": true,
     "traces": { "enabled": true }
   },
+  "durable_objects": {
+    "bindings": [
+      { "name": "SANDBOX_STATE", "class_name": "SandboxDurableObject" }
+    ]
+  },
+  // SQLite-backed Durable Objects work on Workers Free and Paid.
+  // new_sqlite_classes is required for a new namespace.
+  "migrations": [
+    { "tag": "v1-sandbox-state", "new_sqlite_classes": ["SandboxDurableObject"] }
+  ],
   "routes": [
     { "pattern": "sandbox.standardagentcommerceprotocol.org", "custom_domain": true }
   ]
@@ -13,5 +23,7 @@
   //   wrangler secret put SACP_SANDBOX_ADMIN_KEY
   //   wrangler secret put SACP_SANDBOX_LICENSE_SECRET
   //   wrangler secret put SANDBOX_SIGNING_JWK
+  // The same SACP_SANDBOX_LICENSE_SECRET must also be set on the docs Worker
+  // 2026-12-02-sacp-linespotting so paid #verify checkout can mint sacp_sbx tokens.
   // Optional bindings: KV namespace SANDBOX_KEYS, D1 database SANDBOX_DB.
 }

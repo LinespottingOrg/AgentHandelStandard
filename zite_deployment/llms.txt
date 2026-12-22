@@ -20,7 +20,7 @@ Answer-engine support is a draft extension: /llms.txt, quotable answers, FAQPage
 - [Versioner (Svenska)](https://agenthandelstandard.se/sv/versioner/): Alla utgivna utkast med status, datum, ändringslogg, git-tagg och SHA-256-kontrollsummor.
 - [FAQ](https://standardagentcommerceprotocol.org/faq/): What SACP (Agentic Trade Standard) is, how it differs from the Agentic Commerce Protocol by Stripe and OpenAI, that it is not an ISO standard, license and feedback.
 - [Test shops](https://standardagentcommerceprotocol.org/test-shops/): Live shops that advertise draft 1.4.0. The current draft is 1.5.0. Machine-readable: https://standardagentcommerceprotocol.org/files/test-shops.json. A shop response is not a certificate.
-- [Sandbox](https://sandbox.standardagentcommerceprotocol.org/): Paid SACP sandbox. Discovery and JWKS are public. Merchant, agent, webhook and conformance calls require a paid Sandbox Access API Key. A missing key is 402 sandbox_access_required.
+- [Sandbox](https://sandbox.standardagentcommerceprotocol.org/): Paid SACP sandbox. Discovery and JWKS are public. Merchant, agent, webhook and conformance calls require a paid Sandbox Access API Key. A missing key is 402 sandbox_access_required. Paid verification checkout issues a 1-year sacp_sbx key on the registration status page.
 - [Overview](https://standardagentcommerceprotocol.org/)
 - [The automated future](https://standardagentcommerceprotocol.org/article/): The article. A shop an agent can buy from. Draft, not an ISO standard.
 - [Overview (Svenska)](https://agenthandelstandard.se/sv/)
