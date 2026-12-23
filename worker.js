@@ -3,6 +3,7 @@
  *
  * Canonical origin: https://standardagentcommerceprotocol.org
  *
+ * Plain HTTP on the canonical host 301s to HTTPS with the same path and query.
  * Alias hosts 301 to the same path and query on the canonical origin.
  * POST /api/stripe/webhook and POST /api/paypal/webhook are not redirected
  * on any host, so a webhook configured on sacp.linespotting.com or
@@ -267,6 +268,20 @@ function page(title, description, main, path = "/verification/", label = "Verifi
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${origin}${path}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:image" content="https://standardagentcommerceprotocol.org/og.png?v=1.5.0-white">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Standard Agent Commerce Protocol (SACP). An open draft so an AI agent can buy on its own. No prices.">
+<meta property="og:url" content="${origin}${path}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${sv ? "Agenthandelstandard" : "Standard Agent Commerce Protocol"}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(description)}">
+<meta name="twitter:image" content="https://standardagentcommerceprotocol.org/og.png?v=1.5.0-white">
+<meta name="twitter:image:alt" content="Standard Agent Commerce Protocol (SACP). An open draft so an AI agent can buy on its own. No prices.">
 <link rel="stylesheet" href="/css/site.css">
 ${headExtra}</head>
 <body>
@@ -3260,6 +3275,13 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const readOnly = request.method === "GET" || request.method === "HEAD";
+
+    // Plain HTTP on the canonical host must 301 to HTTPS even when zone
+    // Always Use HTTPS is off. One hop, same path and query.
+    if (url.protocol === "http:" && url.hostname === CANONICAL_HOST) {
+      url.protocol = "https:";
+      return Response.redirect(url.toString(), 301);
+    }
 
     if (!isServerToServer(request, url)) {
       if (ALIAS_HOSTS.has(url.hostname)) {

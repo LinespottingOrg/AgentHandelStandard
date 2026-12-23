@@ -65,6 +65,24 @@ await check(`200 on ${CANON}`, async () => {
   assert.equal(await response.text(), "page");
 });
 
+await check(`HTTP ${CANON} 301s to HTTPS and keeps path and query`, async () => {
+  const response = await worker.fetch(new Request(`http://${CANON}/spec/?lang=en&x=1`), env);
+  assert.equal(response.status, 301);
+  assert.equal(location(response), `https://${CANON}/spec/?lang=en&x=1`);
+});
+
+await check(`HTTP ${CANON} root 301s to HTTPS`, async () => {
+  const response = await worker.fetch(new Request(`http://${CANON}/`), env);
+  assert.equal(response.status, 301);
+  assert.equal(location(response), `https://${CANON}/`);
+});
+
+await check(`HTTP HEAD ${CANON} 301s to HTTPS`, async () => {
+  const response = await worker.fetch(new Request(`http://${CANON}/api/`, { method: "HEAD" }), env);
+  assert.equal(response.status, 301);
+  assert.equal(location(response), `https://${CANON}/api/`);
+});
+
 await check(`200 on ${CANON} root`, async () => {
   const response = await worker.fetch(new Request(`https://${CANON}/`), env);
   assert.equal(response.status, 200);
@@ -271,6 +289,16 @@ await check("HEAD /sv/verification/ 301s to the Swedish verification page", asyn
   const response = await worker.fetch(new Request(`https://${CANON}/sv/verification/`, { method: "HEAD" }), env);
   assert.equal(response.status, 301);
   assert.equal(location(response), `${SV_HOST}/verification/`);
+});
+
+await check("English /verification/ has homepage Open Graph and Twitter tags", async () => {
+  const response = await worker.fetch(new Request(`https://${CANON}/verification/`), env);
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /property="og:image" content="https:\/\/standardagentcommerceprotocol\.org\/og\.png\?v=1\.5\.0-white"/);
+  assert.match(html, /name="twitter:card" content="summary_large_image"/);
+  assert.match(html, /name="twitter:image" content="https:\/\/standardagentcommerceprotocol\.org\/og\.png\?v=1\.5\.0-white"/);
+  assert.match(html, /no VAT/);
 });
 
 await check("Swedish /verification/ is the real Swedish page", async () => {

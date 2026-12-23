@@ -1,0 +1,59 @@
+# Standard Agent Commerce Protocol (SACP)
+
+> SACP is an open Apache License 2.0 draft, version 1.5.0-draft. LineSpotting AB prepared the draft and proposed it as a New Work Item to ISO/TC 321 via SIS. It is not an ISO standard.
+
+Canonical URL: https://standardagentcommerceprotocol.org/
+Swedish edition: https://agenthandelstandard.se/sv/
+Short index: https://standardagentcommerceprotocol.org/llms.txt
+License: Apache License 2.0
+Contact: info@linespotting.com
+
+## What the draft does
+
+An AI agent calls a shop API to search a catalog, get a shipping quote, negotiate, collect items, and start a purchase. Purchase is a checkout handoff. The API returns a checkout URL. It does not create an order by itself and it does not charge a card. The merchant stays merchant of record. The API does not carry a card number or a private key. BankID is identity, not a payment.
+
+## Discovery and endpoints
+
+Primary discovery path: GET /.well-known/sacp.json
+Deprecated 1.x aliases: GET /.well-known/sacp and GET /.well-known/agent-commerce
+JWKS: GET /.well-known/jwks.json
+OpenAPI 3.1: https://standardagentcommerceprotocol.org/openapi.yaml and https://standardagentcommerceprotocol.org/openapi.json
+REST profile: https://standardagentcommerceprotocol.org/api/
+
+Open API names on a merchant shop:
+- POST /catalog/search
+- GET /catalog/product/{id}
+- POST /shipping/quote
+- POST /negotiation/offer
+- POST /collection/items
+- POST /checkout/prepare
+- GET /checkout/{checkout_id}
+- POST /checkout/{checkout_id}/cancel
+- optional POST /checkout/{checkout_id}/confirm for autonomous checkout
+- optional POST /returns for a goods-return request
+- optional GET /returns/{return_id}
+
+A shop publishes its own discovery document. The documents on the canonical host describe the specification, not a merchant catalog.
+
+## Payment handoff
+
+Handoff names are swish, iban, card, and crypto. A shop may name another service. Checkout is a handoff to a person unless the shop advertises autonomous checkout under a signed mandate. POST /returns asks for goods to come back. It does not refund money.
+
+## Optional standing mandates
+
+Standing mandates are optional. A person entitled to bind the buyer can approve a policy once, with limits per order, per day, per supplier, and per category. Checkouts inside that policy may run autonomous. Anything outside the policy escalates to human_handoff. Consumer auto-shopping does not add extra checkout friction: a shop can implement shopping alone, and a standing mandate is not required for a normal consumer handoff checkout.
+
+## Verification and paid sandbox
+
+Verification Mark: https://standardagentcommerceprotocol.org/verification/
+The mark costs 10 USD per domain per year. A certificate is valid only while https://standardagentcommerceprotocol.org/verify/{id} lists that id. It is not an ISO certification.
+
+Paid sandbox: https://sandbox.standardagentcommerceprotocol.org/
+Discovery and JWKS on the sandbox stay public. Merchant, agent, webhook, and conformance calls require a paid Sandbox Access API Key. A missing key is HTTP 402 sandbox_access_required. Paid verification checkout issues a 1-year sacp_sbx key on the registration status page. Sandbox access is paid. There is no free sandbox access.
+
+## Versions
+
+Current draft: 1.5.0-draft
+Version list: https://standardagentcommerceprotocol.org/versions/
+Changelog: https://standardagentcommerceprotocol.org/changelog/
+Source: https://github.com/LinespottingOrg/AgentHandelStandard

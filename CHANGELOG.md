@@ -24,20 +24,20 @@ Minor version. Additive. A shop that does not advertise the new capabilities beh
 
 ## Site note · 2026-12-16
 
-Not a new version number. The living draft stays 1.4.0-draft. Frozen snapshots are not rewritten.
+Not a new version number. The living draft stays 1.5.0-draft. Frozen snapshots are not rewritten.
 
 - An upgrade of the advertised draft requires the verification payment for that draft and a passed test of the shop flow. Each later draft requires both again. A payment or a passed test for an older draft does not cover the next draft. The test reads discovery, searches the catalog, and checks that an unsigned goods-return is refused. It does not place an order and does not sign a checkout. Writing a newer version into discovery without both is not an upgrade. See [versioning](https://standardagentcommerceprotocol.org/api/#versioning).
-- The public answers that name the current draft now say 1.4.0. The test-shop line says the same. Frozen snapshots stay on their own draft.
+- The public answers that name the current draft now say 1.5.0. The test-shop line says the same. Frozen snapshots stay on their own draft.
 
 ## Site note · 2026-12-15
 
-Not a new version number. The living draft stays 1.4.0-draft. Frozen snapshots are not rewritten.
+Not a new version number. The living draft stays 1.5.0-draft. Frozen snapshots are not rewritten.
 
 - The specification header names the author: David Radszuweit, LineSpotting AB / 2026-12-15. LineSpotting AB remains the publisher. This is an open draft. It is not an ISO standard.
 - The [governed change](https://standardagentcommerceprotocol.org/architecture/#governed-change) note names an experimental external adapter, `https://github.com/vermanthegreat/commercegov-sacp`. It can submit a terms hash for review correlation and read that proposal's evidence back. It does not check out, issue authority, execute a write, or verify a merchant read-back. A review record for that hash is not an order, a payment, or a shop verification badge. The adapter is not a conformance claim and is not part of this draft.
 - A product may set [`offer_kind`](https://standardagentcommerceprotocol.org/api/#offer-kinds) to `item`, `service`, or `hotel`. Absent means `item`, so a current catalog stays valid. A service and a hotel are not parcels. When the basket has no item, the agent omits the shipping quote. A hotel may carry an optional `stay`. A stay is not a reservation. Checkout remains a handoff to a person.
 
-## 1.5.0-draft · 2026-12-10
+## 1.4.0-draft · 2026-12-10
 
 Minor version. Additive. A shop that does not advertise the new capabilities behaves as in 1.3.0. Nothing is removed. LineSpotting AB remains the author. This is an open draft. It is not an ISO standard.
 

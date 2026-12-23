@@ -159,9 +159,34 @@ for path, p in pages.items():
 if not bad:
     ok('%d pages: basics, JSON-LD, internal links and anchors' % len(pages))
 
+# ---- every sitemap URL must resolve to a published page or Worker route
+SITEMAP_WORKER = {
+    '/verification/',
+    '/verification/guide/',
+}
+sm_bad = 0
+sitemap = rd(Z + '/sitemap.xml')
+if 'https://standardagentcommerceprotocol.org/versions/1.5.0-draft/' in sitemap:
+    fail('sitemap.xml lists /versions/1.5.0-draft/, which is the living draft and has no frozen snapshot page')
+    sm_bad += 1
+for loc in re.findall(r'<loc>(.*?)</loc>', sitemap):
+    host = re.match(r'https://([^/]+)(/.*)?$', loc)
+    if not host:
+        fail('sitemap loc is not an https URL: %s' % loc); sm_bad += 1; continue
+    path = host.group(2) or '/'
+    if path in SITEMAP_WORKER:
+        continue
+    target = Z + (path + 'index.html' if path.endswith('/') else path)
+    if path == '/':
+        target = Z + '/index.html'
+    if not os.path.isfile(target):
+        fail('sitemap URL has no published file: %s' % loc); sm_bad += 1
+if not sm_bad:
+    ok('sitemap URLs resolve to published pages')
+
 # ---- the draft must never claim to be an ISO standard
 claim = re.compile(r'(?<![A-Za-z])(is|är|as|vara|becomes|become) (an? )?(adopted )?ISO[- ]standard', re.I)
-for f in all_html() + [ROOT + '/README.md']:
+for f in all_html() + [ROOT + '/README.md', Z + '/llms.txt', Z + '/llms-full.txt']:
     txt = re.sub(r'<[^>]+>', ' ', rd(f))
     for m in claim.finditer(txt):
         ctx = txt[max(0, m.start() - 40):m.end() + 5]
@@ -209,7 +234,7 @@ if copy_ok:
 
 # VAT is off. Living pages state the yearly price without VAT. Frozen version copies stay as published.
 vat_bad = 0
-for f in all_html() + [Z + '/llms.txt', ROOT + '/docs/aeo.md', ROOT + '/docs/related-standards/seo.md']:
+for f in all_html() + [Z + '/llms.txt', Z + '/llms-full.txt', ROOT + '/docs/aeo.md', ROOT + '/docs/related-standards/seo.md']:
     if is_frozen_snapshot(f):
         continue
     text = rd(f)
@@ -238,7 +263,7 @@ sv_stripe = worker_txt.find('Betala med Stripe (kort)')
 if paypal_at < 0 or stripe_at < 0 or paypal_at > stripe_at or sv_paypal < 0 or sv_stripe < 0 or sv_paypal > sv_stripe:
     fail('PayPal is not the primary checkout button')
     vat_bad += 1
-for f in all_html() + [Z + '/llms.txt', ROOT + '/README.md'] + glob.glob(ROOT + '/docs/**/*.md', recursive=True):
+for f in all_html() + [Z + '/llms.txt', Z + '/llms-full.txt', ROOT + '/README.md'] + glob.glob(ROOT + '/docs/**/*.md', recursive=True):
     if is_frozen_snapshot(f):
         continue
     if '5 USD' in rd(f):
