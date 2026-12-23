@@ -325,6 +325,35 @@ await check("/sv/verification does not redirect to a /sv/verification 404", asyn
   }
 });
 
+const INDEXNOW_PATH = "/e276152fcf53398de9c23d19c2e17b43.txt";
+const INDEXNOW_KEY = "e276152fcf53398de9c23d19c2e17b43";
+const CONTENT_SIGNAL = "search=yes, ai-input=yes";
+
+await check("IndexNow key is HTTP 200 text/plain on canonical, Swedish, and alias hosts", async () => {
+  for (const host of [CANON, "agenthandelstandard.se", "www.agenthandelstandard.se", ...ALIASES]) {
+    const response = await worker.fetch(new Request(`https://${host}${INDEXNOW_PATH}`), env);
+    assert.equal(response.status, 200, host);
+    assert.equal(location(response), null, host);
+    assert.equal(response.headers.get("content-type"), "text/plain; charset=utf-8", host);
+    assert.equal(await response.text(), INDEXNOW_KEY, host);
+    assert.equal(response.headers.get("content-signal"), CONTENT_SIGNAL, host);
+  }
+});
+
+await check("HEAD IndexNow key is HTTP 200 with an empty body", async () => {
+  const response = await worker.fetch(new Request(`https://${CANON}${INDEXNOW_PATH}`, { method: "HEAD" }), env);
+  assert.equal(response.status, 200);
+  assert.equal(location(response), null);
+  assert.equal(response.headers.get("content-type"), "text/plain; charset=utf-8");
+  assert.equal(await response.text(), "");
+});
+
+await check("asset responses carry Content-Signal", async () => {
+  const response = await worker.fetch(new Request(`https://${CANON}/robots.txt`), env);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("content-signal"), CONTENT_SIGNAL);
+});
+
 const listed = [...verifiedTargets.entries()].sort((a, b) => a[0].localeCompare(b[0]));
 console.log("\nSwedish /sv redirect targets:");
 for (const [from, to] of listed) console.log(`  ${from} -> ${to}`);

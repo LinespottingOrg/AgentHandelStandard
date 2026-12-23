@@ -7,6 +7,7 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
   X-Permitted-Cross-Domain-Policies: none
+  Content-Signal: search=yes, ai-input=yes
 
 /*.html
   Content-Type: text/html; charset=utf-8
@@ -69,6 +70,9 @@
   Cache-Control: public, max-age=300, must-revalidate
 
 /robots.txt
+  Content-Type: text/plain; charset=utf-8
+
+/e276152fcf53398de9c23d19c2e17b43.txt
   Content-Type: text/plain; charset=utf-8
 
 /sitemap.xml
