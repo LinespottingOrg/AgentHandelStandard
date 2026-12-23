@@ -98,6 +98,14 @@
   Content-Type: text/html; charset=utf-8
   Cache-Control: public, max-age=300, must-revalidate
 
+/sacp-vs-acp/
+  Content-Type: text/html; charset=utf-8
+  Cache-Control: public, max-age=300, must-revalidate
+
+/swish-iban-agent-checkout/
+  Content-Type: text/html; charset=utf-8
+  Cache-Control: public, max-age=300, must-revalidate
+
 /sv/nwip/
   Content-Type: text/html; charset=utf-8
   Cache-Control: public, max-age=300, must-revalidate

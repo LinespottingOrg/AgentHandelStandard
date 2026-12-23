@@ -1,6 +1,10 @@
 # Standard Agent Commerce Protocol (SACP)
 
-> SACP is an open Apache License 2.0 draft, version 1.5.0-draft. LineSpotting AB prepared the draft and proposed it as a New Work Item to ISO/TC 321 via SIS. It is not an ISO standard.
+> Standard Agent Commerce Protocol (SACP) is an independent open draft (1.5.0-draft, Apache 2.0) prepared by LineSpotting AB, separate from OpenAI and Stripe's Agentic Commerce Protocol (ACP), Google and Shopify's Universal Commerce Protocol (UCP), Google's Agent Payments Protocol (AP2), and Solana/Telaro's unrelated SACP project. LineSpotting AB proposed the draft as a New Work Item to ISO/TC 321 via SIS. It is not an ISO standard.
+
+Comparison: https://standardagentcommerceprotocol.org/sacp-vs-acp/
+Swish and IBAN checkout: https://standardagentcommerceprotocol.org/swish-iban-agent-checkout/
+ISO/TC 321 NWIP proposal: https://standardagentcommerceprotocol.org/nwip/
 
 Canonical URL: https://standardagentcommerceprotocol.org/
 Swedish edition: https://agenthandelstandard.se/sv/

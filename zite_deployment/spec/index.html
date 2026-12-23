@@ -3,28 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OpenAPI — Standard Agent Commerce Protocol</title>
-<meta name="description" content="SACP 1.5.0-draft OpenAPI 3.1 document for agents: discovery, catalog search with cursors, product, shipping quote, negotiation, item collection, checkout prepare, status, confirm and cancel, an optional goods-return request, and signed webhooks. Request and response schemas are defined.">
+<title>Standard Agent Commerce Protocol (SACP): OpenAPI</title>
+<meta name="description" content="Standard Agent Commerce Protocol (SACP). SACP 1.5.0-draft OpenAPI 3.1 document for agents: discovery, catalog search with cursors, product, shipping quote, negotiation, item collection, checkout prepare, status, confirm and cancel, an optional goods-return request, and signed webhooks. Request and response schemas are defined.">
 <meta name="author" content="David Radszuweit, LineSpotting AB">
 <link rel="canonical" href="https://standardagentcommerceprotocol.org/spec/">
 <link rel="alternate" hreflang="en" href="https://standardagentcommerceprotocol.org/spec/">
 <link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/sv/spec/">
 <link rel="alternate" hreflang="x-default" href="https://standardagentcommerceprotocol.org/spec/">
 <link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
-<meta property="og:title" content="OpenAPI — Standard Agent Commerce Protocol">
-<meta property="og:description" content="SACP 1.5.0-draft OpenAPI 3.1 document for agents: discovery, catalog search with cursors, product, shipping quote, negotiation, item collection, checkout prepare, status, confirm and cancel, an optional goods-return request, and signed webhooks. Request and response schemas are defined.">
+<meta property="og:title" content="Standard Agent Commerce Protocol (SACP): OpenAPI">
+<meta property="og:description" content="Standard Agent Commerce Protocol (SACP). SACP 1.5.0-draft OpenAPI 3.1 document for agents: discovery, catalog search with cursors, product, shipping quote, negotiation, item collection, checkout prepare, status, confirm and cancel, an optional goods-return request, and signed webhooks. Request and response schemas are defined.">
 <meta property="og:image" content="https://standardagentcommerceprotocol.org/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Standard Agent Commerce Protocol (SACP). A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
 <meta property="og:url" content="https://standardagentcommerceprotocol.org/spec/">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="Standard Agent Commerce Protocol">
+<meta property="og:site_name" content="Standard Agent Commerce Protocol (SACP)">
 <meta property="og:locale" content="en_GB">
 <meta property="og:locale:alternate" content="sv_SE">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="OpenAPI — Standard Agent Commerce Protocol">
-<meta name="twitter:description" content="SACP 1.5.0-draft OpenAPI 3.1 document for agents: discovery, catalog search with cursors, product, shipping quote, negotiation, item collection, checkout prepare, status, confirm and cancel, an optional goods-return request, and signed webhooks. Request and response schemas are defined.">
+<meta name="twitter:title" content="Standard Agent Commerce Protocol (SACP): OpenAPI">
+<meta name="twitter:description" content="Standard Agent Commerce Protocol (SACP). SACP 1.5.0-draft OpenAPI 3.1 document for agents: discovery, catalog search with cursors, product, shipping quote, negotiation, item collection, checkout prepare, status, confirm and cancel, an optional goods-return request, and signed webhooks. Request and response schemas are defined.">
 <meta name="twitter:image" content="https://standardagentcommerceprotocol.org/og.png">
 <meta name="twitter:image:alt" content="Standard Agent Commerce Protocol (SACP). A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -34,7 +34,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#163A5F">
 <link rel="stylesheet" href="/css/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://standardagentcommerceprotocol.org/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg","https://github.com/LinespottingOrg/AgentHandelStandard","https://www.linkedin.com/company/agenthandelstandard/","https://www.youtube.com/@standardagentcommerceprotocol","https://dev.to/linespotting","https://www.reddit.com/user/LineSpotting","https://substack.com/@linespotting"]},{"@type":"WebSite","@id":"https://standardagentcommerceprotocol.org/#website","name":"Standard Agent Commerce Protocol","alternateName":["SACP","Agenthandelstandard"],"url":"https://standardagentcommerceprotocol.org/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://standardagentcommerceprotocol.org/spec/#article","headline":"OpenAPI","name":"SACP OpenAPI document","description":"SACP 1.5.0-draft OpenAPI 3.1 document for agents: discovery, catalog search with cursors, product, shipping quote, negotiation, item collection, checkout prepare, status, confirm and cancel, an optional goods-return request, and signed webhooks. Request and response schemas are defined.","url":"https://standardagentcommerceprotocol.org/spec/","inLanguage":"en","datePublished":"2026-12-05","dateModified":"2026-12-05","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://standardagentcommerceprotocol.org/assets/mark/sacp-verification-mark.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://standardagentcommerceprotocol.org/#website"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://standardagentcommerceprotocol.org/apple-touch-icon.png","sameAs":["https://standardagentcommerceprotocol.org/","https://github.com/LinespottingOrg","https://github.com/LinespottingOrg/AgentHandelStandard","https://www.linkedin.com/company/agenthandelstandard/","https://www.youtube.com/@standardagentcommerceprotocol","https://dev.to/linespotting","https://www.reddit.com/user/LineSpotting","https://substack.com/@linespotting"],"disambiguatingDescription":"LineSpotting AB publishes the Standard Agent Commerce Protocol (SACP), an independent open draft. It is not OpenAI, Stripe, Google, Shopify, Solana, or Telaro."},{"@type":"WebSite","@id":"https://standardagentcommerceprotocol.org/#website","name":"Standard Agent Commerce Protocol (SACP)","alternateName":["SACP","Agentic Trade Standard","Agenthandelstandard"],"url":"https://standardagentcommerceprotocol.org/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"},"disambiguatingDescription":"Standard Agent Commerce Protocol (SACP) is an independent open draft (1.5.0-draft, Apache 2.0) prepared by LineSpotting AB, separate from OpenAI and Stripe's Agentic Commerce Protocol (ACP), Google and Shopify's Universal Commerce Protocol (UCP), Google's Agent Payments Protocol (AP2), and Solana/Telaro's unrelated SACP project.","sameAs":["https://standardagentcommerceprotocol.org/","https://github.com/LinespottingOrg/AgentHandelStandard","https://www.linkedin.com/company/agenthandelstandard/"]},{"@type":"TechArticle","@id":"https://standardagentcommerceprotocol.org/spec/#article","headline":"Standard Agent Commerce Protocol (SACP): OpenAPI","name":"SACP OpenAPI document","description":"SACP 1.5.0-draft OpenAPI 3.1 document for agents: discovery, catalog search with cursors, product, shipping quote, negotiation, item collection, checkout prepare, status, confirm and cancel, an optional goods-return request, and signed webhooks. Request and response schemas are defined.","url":"https://standardagentcommerceprotocol.org/spec/","inLanguage":"en","datePublished":"2026-12-05","dateModified":"2026-12-05","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://standardagentcommerceprotocol.org/assets/mark/sacp-verification-mark.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://standardagentcommerceprotocol.org/#website"},"alternateName":["SACP","Agentic Trade Standard","Agenthandelstandard"],"about":{"@id":"https://standardagentcommerceprotocol.org/#sacp"},"disambiguatingDescription":"Standard Agent Commerce Protocol (SACP) is an independent open draft (1.5.0-draft, Apache 2.0) prepared by LineSpotting AB, separate from OpenAI and Stripe's Agentic Commerce Protocol (ACP), Google and Shopify's Universal Commerce Protocol (UCP), Google's Agent Payments Protocol (AP2), and Solana/Telaro's unrelated SACP project."},{"@type":"CreativeWork","@id":"https://standardagentcommerceprotocol.org/#sacp","name":"Standard Agent Commerce Protocol (SACP)","alternateName":["SACP","Agentic Trade Standard","Agenthandelstandard"],"disambiguatingDescription":"Standard Agent Commerce Protocol (SACP) is an independent open draft (1.5.0-draft, Apache 2.0) prepared by LineSpotting AB, separate from OpenAI and Stripe's Agentic Commerce Protocol (ACP), Google and Shopify's Universal Commerce Protocol (UCP), Google's Agent Payments Protocol (AP2), and Solana/Telaro's unrelated SACP project.","url":"https://standardagentcommerceprotocol.org/","sameAs":["https://standardagentcommerceprotocol.org/","https://github.com/LinespottingOrg/AgentHandelStandard","https://www.linkedin.com/company/agenthandelstandard/"],"license":"https://www.apache.org/licenses/LICENSE-2.0","version":"1.5.0-draft","inLanguage":"en","publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://standardagentcommerceprotocol.org/#website"}}]}</script>
 <link rel="alternate" type="application/yaml" href="https://standardagentcommerceprotocol.org/openapi.yaml" title="OpenAPI">
 <link rel="alternate" type="application/json" href="https://standardagentcommerceprotocol.org/openapi.json" title="OpenAPI JSON">
 </head>
@@ -59,7 +59,7 @@
     <a href="/about/">About</a>
     <a class="get-verified" href="/verification/" data-get-verified aria-haspopup="dialog" aria-controls="get-verified" aria-expanded="false">Get Verified</a>
     <a href="/architecture/">Architecture</a>
-    <a href="/nwip/">NWIP</a>
+    <a href="/nwip/">ISO proposal</a>
     <a href="/spec/" aria-current="page">OpenAPI</a>
     <a href="/api/">REST profile</a>
     <a href="/discovery/">Discovery</a>
@@ -74,10 +74,12 @@
     <a href="/changelog/">Changelog</a>
     <a href="/versions/">Versions</a>
     <a href="/faq/">FAQ</a>
+    <a href="/sacp-vs-acp/">SACP vs ACP</a>
+    <a href="/swish-iban-agent-checkout/">Swish and IBAN</a>
   </nav>
   <main id="main">
     <p class="kicker">Document 03 · OpenAPI 3.1.0</p>
-    <h1>OpenAPI</h1>
+    <h1>Standard Agent Commerce Protocol (SACP): OpenAPI</h1>
     <p class="lede">Every SACP call with request and response schemas, security schemes, error responses and webhooks. Handoff names are Swish, IBAN, card, and crypto. The rules for people are in the REST profile.</p>
     <p>Server template: <code>https://{host}{basePath}</code>. The defaults are <code>shop.example.se</code> and <code>/wp-json/agent-commerce/v1</code>.</p>
     <p>Machine-readable copies: <a href="/openapi.yaml"><code>/openapi.yaml</code></a> (<code>application/yaml</code>), <a href="/openapi.json"><code>/openapi.json</code></a> (<code>application/json</code>) and the older name <a href="/openapi/sacp-v1.yaml"><code>/openapi/sacp-v1.yaml</code></a> (the same document, also at <a href="/files/sacp-v1.yaml"><code>/files/sacp-v1.yaml</code></a>). The rules for people are in the <a href="/api/">REST profile</a>.</p>

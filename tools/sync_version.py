@@ -9,9 +9,9 @@ worker.js. With --check it only reports drift and exits 1.
 import re, sys
 from sitelib import *
 
-DESC_EN = ('Standard Agent Commerce Protocol (SACP), also called Agentic Trade Standard: open draft %s '
-           'for AI agents that buy from online shops. Handoffs are Swish, IBAN, card, and crypto. '
-           'Not an ISO standard.') % SEMVER
+DESC_EN = ('Standard Agent Commerce Protocol (SACP) is an independent open draft (%s, Apache 2.0) '
+           'for AI agents that buy from online shops. Also called Agentic Trade Standard. '
+           'Handoffs are Swish, IBAN, card, and crypto. Not an ISO standard.') % VERSION
 DESC_SV = ('Standard Agent Commerce Protocol (SACP), även kallad Agentic Trade Standard (Agenthandelstandard '
            'på svenska): öppet utkast %s för AI-agenter som köper från webbutiker. Överlämning sker med Swish, '
            'IBAN, kort och krypto. Inte en ISO-standard.') % SEMVER

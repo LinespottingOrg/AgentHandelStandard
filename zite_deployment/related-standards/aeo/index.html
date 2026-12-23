@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AEO standards — Standard Agent Commerce Protocol</title>
-<meta name="description" content="How merchants and agents should read llms.txt, robots.txt, FAQPage, JSON-LD, and well-known URIs beside the SACP draft. December 2026. Not ISO.">
+<title>Standard Agent Commerce Protocol (SACP): AEO standards</title>
+<meta name="description" content="Standard Agent Commerce Protocol (SACP). How merchants and agents should read llms.txt, robots.txt, FAQPage, JSON-LD, and well-known URIs beside the SACP draft. December 2026. Not ISO.">
 <link rel="canonical" href="https://standardagentcommerceprotocol.org/related-standards/aeo/">
-<meta property="og:title" content="AEO standards — Standard Agent Commerce Protocol">
-<meta property="og:description" content="How merchants and agents should read llms.txt, robots.txt, FAQPage, JSON-LD, and well-known URIs beside the SACP draft. December 2026. Not ISO.">
+<meta property="og:title" content="Standard Agent Commerce Protocol (SACP): AEO standards">
+<meta property="og:description" content="Standard Agent Commerce Protocol (SACP). How merchants and agents should read llms.txt, robots.txt, FAQPage, JSON-LD, and well-known URIs beside the SACP draft. December 2026. Not ISO.">
 <meta property="og:image" content="https://standardagentcommerceprotocol.org/og.png">
 <meta property="og:url" content="https://standardagentcommerceprotocol.org/related-standards/aeo/">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="Standard Agent Commerce Protocol">
+<meta property="og:site_name" content="Standard Agent Commerce Protocol (SACP)">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="AEO standards — Standard Agent Commerce Protocol">
-<meta name="twitter:description" content="How merchants and agents should read llms.txt, robots.txt, FAQPage, JSON-LD, and well-known URIs beside the SACP draft. December 2026. Not ISO.">
+<meta name="twitter:title" content="Standard Agent Commerce Protocol (SACP): AEO standards">
+<meta name="twitter:description" content="Standard Agent Commerce Protocol (SACP). How merchants and agents should read llms.txt, robots.txt, FAQPage, JSON-LD, and well-known URIs beside the SACP draft. December 2026. Not ISO.">
 <meta name="twitter:image" content="https://standardagentcommerceprotocol.org/og.png">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -23,7 +23,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#163A5F">
 <link rel="stylesheet" href="/css/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is AEO?","acceptedAnswer":{"@type":"Answer","text":"Answer engine optimization is the work of publishing a page so an agent can quote it without guessing. The page gives a direct answer, a stable URL, and the same words in any machine-readable copy."}},{"@type":"Question","name":"How does AEO differ from SEO?","acceptedAnswer":{"@type":"Answer","text":"SEO helps a person find a page in a search index. AEO helps an agent lift a short answer from a page it is allowed to read. One page can do both. Longer notes on finding and previewing pages are on the SEO page."}},{"@type":"Question","name":"Is llms.txt required by law?","acceptedAnswer":{"@type":"Answer","text":"No. The llms.txt file is a community proposal, not a statute and not an RFC. This draft does not make the file mandatory."}},{"@type":"Question","name":"Does this draft invent response schemas?","acceptedAnswer":{"@type":"Answer","text":"No. This page does not define an answer-engine response schema. It points at vocabulary and syntax that already exist, such as Schema.org and JSON-LD. Catalog and handoff shapes stay in the API skeleton."}},{"@type":"Question","name":"Where is /llms.txt?","acceptedAnswer":{"@type":"Answer","text":"The proposal uses the filename llms.txt at the origin root, or at a deeper path that covers only the pages under that path. On this documentation host the root URL is https://standardagentcommerceprotocol.org/llms.txt. Publishing the file is optional."}},{"@type":"Question","name":"Where is /aeo/?","acceptedAnswer":{"@type":"Answer","text":"The documents menu points the answer-engines note at https://standardagentcommerceprotocol.org/aeo/. This standards page is https://standardagentcommerceprotocol.org/related-standards/aeo/."}},{"@type":"Question","name":"May answer engines crawl this documentation site?","acceptedAnswer":{"@type":"Answer","text":"Yes. The published robots.txt has one group, User-agent: *, with Allow: /. That group does not ask answer-engine crawlers to stay away. The file is a request, not a lock."}},{"@type":"Question","name":"Is the Standard Agent Commerce Protocol an adopted ISO standard?","acceptedAnswer":{"@type":"Answer","text":"No. This is a December 2026 draft. It is not an adopted ISO standard."}},{"@type":"Question","name":"Does the merchant remain the merchant of record?","acceptedAnswer":{"@type":"Answer","text":"Yes. The merchant stays the merchant of record. An agent that reads the site does not become the seller."}},{"@type":"Question","name":"Do the reference plugins charge a card?","acceptedAnswer":{"@type":"Answer","text":"No. The reference plugins do not charge a card, and they do not create an order. Payment stays a handoff."}},{"@type":"Question","name":"Are the three well-known names one path?","acceptedAnswer":{"@type":"Answer","text":"No. This draft lists /.well-known/sacp.json, /.well-known/agent-commerce, and GET /.well-known/sacp. It does not unify them. An agent must not treat the other two as aliases of the one it found."}},{"@type":"Question","name":"Does FAQPage markup promise a citation?","acceptedAnswer":{"@type":"Answer","text":"No. FAQPage describes questions that are already visible on the page. It does not promise a citation, a rich result, or a ranking."}},{"@type":"Question","name":"Are the named crawler tokens part of RFC 9309?","acceptedAnswer":{"@type":"Answer","text":"No. RFC 9309 defines how a crawler matches a product token. GPTBot, OAI-SearchBot, ChatGPT-User, PerplexityBot, ClaudeBot, Google-Extended, and Applebot-Extended are tokens published by their operators. The RFC does not list them."}},{"@type":"Question","name":"What must an agent not assume?","acceptedAnswer":{"@type":"Answer","text":"An agent must not assume this draft is an ISO standard, must not assume the agent has become the merchant of record, and must not assume a plugin will charge a card."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is AEO?","acceptedAnswer":{"@type":"Answer","text":"Answer engine optimization is the work of publishing a page so an agent can quote it without guessing. The page gives a direct answer, a stable URL, and the same words in any machine-readable copy."}},{"@type":"Question","name":"How does AEO differ from SEO?","acceptedAnswer":{"@type":"Answer","text":"SEO helps a person find a page in a search index. AEO helps an agent lift a short answer from a page it is allowed to read. One page can do both. Longer notes on finding and previewing pages are on the SEO page."}},{"@type":"Question","name":"Is llms.txt required by law?","acceptedAnswer":{"@type":"Answer","text":"No. The llms.txt file is a community proposal, not a statute and not an RFC. This draft does not make the file mandatory."}},{"@type":"Question","name":"Does this draft invent response schemas?","acceptedAnswer":{"@type":"Answer","text":"No. This page does not define an answer-engine response schema. It points at vocabulary and syntax that already exist, such as Schema.org and JSON-LD. Catalog and handoff shapes stay in the API skeleton."}},{"@type":"Question","name":"Where is /llms.txt?","acceptedAnswer":{"@type":"Answer","text":"The proposal uses the filename llms.txt at the origin root, or at a deeper path that covers only the pages under that path. On this documentation host the root URL is https://standardagentcommerceprotocol.org/llms.txt. Publishing the file is optional."}},{"@type":"Question","name":"Where is /aeo/?","acceptedAnswer":{"@type":"Answer","text":"The documents menu points the answer-engines note at https://standardagentcommerceprotocol.org/aeo/. This standards page is https://standardagentcommerceprotocol.org/related-standards/aeo/."}},{"@type":"Question","name":"May answer engines crawl this documentation site?","acceptedAnswer":{"@type":"Answer","text":"Yes. The published robots.txt has one group, User-agent: *, with Allow: /. That group does not ask answer-engine crawlers to stay away. The file is a request, not a lock."}},{"@type":"Question","name":"Is the Standard Agent Commerce Protocol an adopted ISO standard?","acceptedAnswer":{"@type":"Answer","text":"No. This is a December 2026 draft. It is not an adopted ISO standard."}},{"@type":"Question","name":"Does the merchant remain the merchant of record?","acceptedAnswer":{"@type":"Answer","text":"Yes. The merchant stays the merchant of record. An agent that reads the site does not become the seller."}},{"@type":"Question","name":"Do the reference plugins charge a card?","acceptedAnswer":{"@type":"Answer","text":"No. The reference plugins do not charge a card, and they do not create an order. Payment stays a handoff."}},{"@type":"Question","name":"Are the three well-known names one path?","acceptedAnswer":{"@type":"Answer","text":"No. This draft lists /.well-known/sacp.json, /.well-known/agent-commerce, and GET /.well-known/sacp. It does not unify them. An agent must not treat the other two as aliases of the one it found."}},{"@type":"Question","name":"Does FAQPage markup promise a citation?","acceptedAnswer":{"@type":"Answer","text":"No. FAQPage describes questions that are already visible on the page. It does not promise a citation, a rich result, or a ranking."}},{"@type":"Question","name":"Are the named crawler tokens part of RFC 9309?","acceptedAnswer":{"@type":"Answer","text":"No. RFC 9309 defines how a crawler matches a product token. GPTBot, OAI-SearchBot, ChatGPT-User, PerplexityBot, ClaudeBot, Google-Extended, and Applebot-Extended are tokens published by their operators. The RFC does not list them."}},{"@type":"Question","name":"What must an agent not assume?","acceptedAnswer":{"@type":"Answer","text":"An agent must not assume this draft is an ISO standard, must not assume the agent has become the merchant of record, and must not assume a plugin will charge a card."}}],"about":{"@id":"https://standardagentcommerceprotocol.org/#sacp"}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,7 +40,7 @@
     <a href="/about/">About</a>
     <a class="get-verified" href="/verification/" data-get-verified aria-haspopup="dialog" aria-controls="get-verified" aria-expanded="false">Get Verified</a>
     <a href="/architecture/">Architecture</a>
-    <a href="/nwip/">NWIP</a>
+    <a href="/nwip/">ISO proposal</a>
     <a href="/spec/">OpenAPI</a>
     <a href="/api/">REST profile</a>
     <a href="/discovery/">Discovery</a>
@@ -55,6 +55,8 @@
     <a href="/changelog/">Changelog</a>
     <a href="/versions/">Versions</a>
     <a href="/faq/">FAQ</a>
+    <a href="/sacp-vs-acp/">SACP vs ACP</a>
+    <a href="/swish-iban-agent-checkout/">Swish and IBAN</a>
   </nav>
   <main id="main">
     <nav aria-label="Related standards">
@@ -65,7 +67,7 @@
       <a href="/related-standards/protocols/">Protocols</a>
     </nav>
     <p class="kicker">Related Standards</p>
-    <h1>AEO standards</h1>
+    <h1>Standard Agent Commerce Protocol (SACP): AEO standards</h1>
     <p class="lede">Answer engine optimization is the work of publishing a page so an agent can quote it without guessing.</p>
     <p class="note">Note from 1.3.0-draft: this page analyses the 1.0.0 OpenAPI skeleton (no response schemas, bodies as open objects). The OpenAPI document of 1.3.0-draft supersedes it: see <a href="/spec/">OpenAPI</a> and the <a href="/api/">REST profile</a>. Statements below about the skeleton describe 1.0.0.</p>
     <p>This page is a December 2026 draft for a merchant or an agent who needs a sentence they can repeat. It is not an adopted ISO standard. It does not define a new response schema. It names outside specifications, says what a site may publish, and says what those specifications are not.</p>
@@ -143,9 +145,9 @@
     <p>RFC 8615, a standards-track memo from May 2019, obsoletes RFC 5785. A well-known URI is one whose path begins with <code>/.well-known/</code>, on a scheme that allows it, including HTTPS. The name is only well-known at the top of the path. The same shape under some other folder is not a well-known URI. New names are supposed to be registered, and a registered name cannot contain a slash. The memo does not say which discovery file a shop must serve.</p>
     <p>This draft lists three names and does not unify them. Read the discovery note before you pick one.</p>
     <ul class="clean">
-      <li><code>/.well-known/sacp.json</code> — one of the two locations named in the architecture.</li>
-      <li><code>/.well-known/agent-commerce</code> — the other location named in the architecture.</li>
-      <li><code>GET /.well-known/sacp</code> — the path in the OpenAPI skeleton.</li>
+      <li><code>/.well-known/sacp.json</code>: one of the two locations named in the architecture.</li>
+      <li><code>/.well-known/agent-commerce</code>: the other location named in the architecture.</li>
+      <li><code>GET /.well-known/sacp</code>: the path in the OpenAPI skeleton.</li>
     </ul>
     <p>A merchant should serve the discovery document at the path that merchant’s implementation actually uses, and should say which path in human text. An agent should call the path the merchant documented. It should not rewrite one name into another. The example discovery file and the API skeleton are unchanged by this page. See <a href="/discovery/">Discovery</a>.</p>
     <h3>What it is not</h3>
