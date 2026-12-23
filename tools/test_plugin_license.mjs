@@ -154,7 +154,7 @@ await check("expired certificate is unlicensed", async () => {
   assert.equal(body.reason, "unlicensed");
   assert.equal(body.domain, "expired.example");
   assert.equal(body.purchase_url, "https://standardagentcommerceprotocol.org/verification/");
-  assert.equal(body.price, "10 USD per domain per year");
+  assert.equal(body.price, "10 USD per domain per year plus VAT");
 });
 
 await check("unpaid or revoked certificate is unlicensed", async () => {
@@ -256,7 +256,7 @@ await check("unlicensed domain returns purchase details", async () => {
     domain: "unknown-shop.example",
     reason: "unlicensed",
     purchase_url: "https://standardagentcommerceprotocol.org/verification/",
-    price: "10 USD per domain per year",
+    price: "10 USD per domain per year plus VAT",
   });
 });
 

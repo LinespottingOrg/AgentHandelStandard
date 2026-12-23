@@ -175,7 +175,7 @@ a.btn{display:inline-block;background:#122a63;color:#fff;padding:.6rem 1rem;text
 <h2>Paid access</h2>
 <p>Sandbox access requires a paid license or a verified domain key. Discovery, JWKS and this page stay public so agents can see how to buy access. Mock merchant calls, the hosted mock agent, the webhook inspector and the conformance runner require <code>Authorization: Bearer &lt;key&gt;</code> or <code>X-SACP-Sandbox-Key</code>.</p>
 <p>A missing, invalid or expired key answers HTTP 402 <code>sandbox_access_required</code>.</p>
-<p><a class="btn" href="https://standardagentcommerceprotocol.org/#verify">Buy access — 10 USD/year Verification Mark</a></p>
+<p><a class="btn" href="https://standardagentcommerceprotocol.org/#verify">Buy access: 10 USD per domain per year plus VAT Verification Mark</a></p>
 <p>Canonical site: <a href="https://standardagentcommerceprotocol.org">https://standardagentcommerceprotocol.org</a>. Swedish: <a href="https://agenthandelstandard.se">https://agenthandelstandard.se</a>.</p>
 </div>
 <div class="card">
@@ -189,7 +189,7 @@ a.btn{display:inline-block;background:#122a63;color:#fff;padding:.6rem 1rem;text
 </div>
 <div class="card">
 <h2>Conformance runner</h2>
-<p><code>POST /conformance/run</code> with a paid key returns a pass/fail report and a link to the 10 USD/year Verification Mark.</p>
+<p><code>POST /conformance/run</code> with a paid key returns a pass/fail report and a link to the Verification Mark at 10 USD per domain per year plus VAT.</p>
 </div>
 </body></html>`;
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8" } });
@@ -562,7 +562,7 @@ async function runConformance(target, request, env, state) {
     pass,
     checks,
     verification_mark: "https://standardagentcommerceprotocol.org/#verify",
-    price: "10 USD per domain per year",
+    price: "10 USD per domain per year plus VAT",
     note: "SACP is an open draft. It is not an ISO standard. Sandbox access is paid.",
   };
 }

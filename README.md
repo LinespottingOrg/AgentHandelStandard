@@ -9,7 +9,7 @@ Author: David Radszuweit, LineSpotting AB / 2026-12-15.
 ## Status
 - Research complete: no existing ISO standard covers agentic commerce protocols.
 - LineSpotting AB remains the author. SACP has been proposed as a New Work Item to ISO/TC 321 via SIS. It is an open draft and not an ISO standard.
-- The ten shop plugins are closed software. They are not in this repository. Each one costs 10 USD per domain per year at https://standardagentcommerceprotocol.org/plugins/ .
+- The ten shop plugins are closed software. They are not in this repository. Each one costs 10 USD per domain per year plus VAT at https://standardagentcommerceprotocol.org/plugins/ .
 - This draft is licensed under the [Apache License 2.0](LICENSE). Version `1.5.0-draft`. Prepared by LineSpotting AB and proposed to ISO/TC 321 via SIS. Not an ISO standard. The plugins are not.
 
 ## Documents

@@ -35,8 +35,9 @@ import {
   PRICE_CURRENCY,
   PRICE_CURRENCY_LOWER,
   PRICE_EN,
+  PRICE_EN_COPY,
   PRICE_PERIOD,
-  PRICE_SV,
+  PRICE_SV_COPY,
   PRICE_VALUE,
   UPGRADE_CENTS,
   UPGRADE_VALUE,
@@ -220,7 +221,7 @@ function newCertificateId() {
 function page(title, description, main, path = "/verification/", label = "Verification mark", headExtra = "", options = {}) {
   const lang = options.lang === "sv" ? "sv" : "en";
   const sv = lang === "sv";
-  const price = options.price || (sv ? PRICE_SV : PRICE_EN);
+  const price = options.price || (sv ? PRICE_SV_COPY : PRICE_EN_COPY);
   const origin = sv ? "https://agenthandelstandard.se" : AUTHORITY;
   const home = sv ? "/sv/" : "/";
   const brand = sv ? "Agenthandelstandard" : "SACP";
@@ -344,8 +345,8 @@ ${headExtra}</head>
   });
 }
 
-// Price copy while VAT_ENABLED is off. The phrases come from pricing.mjs.
-// The VAT phrase is appended only when the flag is on.
+// Public price copy always states plus VAT. The phrases come from pricing.mjs.
+// VAT_ENABLED still gates Stripe Tax calculation and does not change this copy.
 
 // Keep these sentences identical to VISIBILITY_EN and VISIBILITY_SV in tools/sitelib.py.
 const VISIBILITY_EN = {
@@ -400,15 +401,14 @@ function vatEnabled(env) {
 }
 
 function pricePhrase(env, lang) {
-  const base = lang === "sv" ? PRICE_SV : PRICE_EN;
-  if (!vatEnabled(env)) return base;
-  return base + (lang === "sv" ? ", plus moms" : ", plus VAT");
+  void env;
+  return lang === "sv" ? PRICE_SV_COPY : PRICE_EN_COPY;
 }
 
 function priceWithVatNote(price, lang) {
-  const text = String(price || "");
-  if (/plus (VAT|moms)|no VAT|ingen moms/.test(text)) return text;
-  return text + (lang === "sv" ? ", ingen moms" : ", no VAT");
+  const text = String(price || "").replace(/,?\s*(no VAT|ingen moms)\s*$/i, "").trim();
+  if (/plus (VAT|moms)/.test(text)) return text;
+  return text + (lang === "sv" ? " plus moms" : " plus VAT");
 }
 
 async function partnerGuide(env, url) {
@@ -422,7 +422,7 @@ async function partnerGuide(env, url) {
       <li>Installera SACP-insticksprogrammet, eller implementera SACP-ändpunkterna själv: upptäckt på <code>/.well-known/sacp.json</code>, katalog, <code>prepare</code>, <code>confirm</code>, <code>capture</code> och <code>POST /sacp/v1/returns</code>.</li>
       <li>Skapa artikeln <code>SACP-TEST-USD-1</code> för 1.00 USD (100 minorenheter), återbetalningsbar, utan leverans.</li>
       <li>Lita på testagentens nyckel på <code>https://standardagentcommerceprotocol.org/.well-known/sacp-test-agent-jwks.json</code> och på registret <code>/api/registry/agents</code>. Agent-id är <code>agent:sacp-verifier</code>.</li>
-      <li>Betala ${esc(noted)} per år. PayPal är den första knappen. Stripe (kort) är den andra, ingen moms.</li>
+      <li>Betala ${esc(noted)} per år. PayPal är den första knappen. Stripe (kort) är den andra.</li>
       <li>Skicka butikens https-adress och testartikelns id. Upptäcktsadressen är som standard butiksadressen plus <code>/.well-known/sacp.json</code>.</li>
       <li>Den här webbplatsen kör det signerade köpet och återbetalningen. Butiken är sedan live i registret.</li>
     </ol>
@@ -432,7 +432,7 @@ async function partnerGuide(env, url) {
       <li>Install the SACP plugin, or implement the SACP endpoints yourself: discovery at <code>/.well-known/sacp.json</code>, catalog, <code>prepare</code>, <code>confirm</code>, <code>capture</code> and <code>POST /sacp/v1/returns</code>.</li>
       <li>Create the article <code>SACP-TEST-USD-1</code> at 1.00 USD (100 minor units), refundable, with no delivery.</li>
       <li>Trust the test agent key at <code>https://standardagentcommerceprotocol.org/.well-known/sacp-test-agent-jwks.json</code> and the registry at <code>/api/registry/agents</code>. The agent id is <code>agent:sacp-verifier</code>.</li>
-      <li>Pay ${esc(noted)} per year. PayPal is the first button. Stripe (card) is the second, no VAT.</li>
+      <li>Pay ${esc(noted)} per year. PayPal is the first button. Stripe (card) is the second.</li>
       <li>Submit the shop https URL and the test article id. The discovery URL defaults to the shop URL plus <code>/.well-known/sacp.json</code>.</li>
       <li>This site runs the signed buy and the refund. The shop is then live in the registry.</li>
     </ol>
@@ -463,8 +463,8 @@ async function partnerGuide(env, url) {
   return page(
     sv ? "Partnerguide — Agenthandelstandard" : "Partner guide — SACP",
     sv
-      ? "Så registrerar en butik eller en agent sig för SACP. 10 USD per domän och år, ingen moms. SACP är ett öppet utkast. Det är inte en ISO-standard."
-      : "How a shop or an agent registers for SACP. 10 USD per domain per year, no VAT. SACP is an open draft. It is not an ISO standard.",
+      ? "Så registrerar en butik eller en agent sig för SACP. 10 USD per domän och år plus moms. SACP är ett öppet utkast. Det är inte en ISO-standard."
+      : "How a shop or an agent registers for SACP. 10 USD per domain per year plus VAT. SACP is an open draft. It is not an ISO standard.",
     main,
     "/verification/guide/",
     sv ? "Verifieringsmärke" : "Verification mark",
@@ -504,7 +504,7 @@ async function verificationPage(env, url, error, certificateId) {
     <h1>Verifieringsmärke</h1>
     <p class="lede">${lede}</p>
     <p class="seal-preview">${markImg(240, 512)}</p>
-    <p>Det är inte en ISO-certifiering. Det öppna utkastet är fritt att läsa. Insticksprogrammen är slutna. Varje insticksprogram kostar ${esc(PRICE_SV)} på sidan för insticksprogram. Det här märket är ett separat betalt certifikat.</p>
+    <p>Det är inte en ISO-certifiering. Det öppna utkastet är fritt att läsa. Insticksprogrammen är slutna. Varje insticksprogram kostar ${esc(PRICE_SV_COPY)} på sidan för insticksprogram. Det här märket är ett separat betalt certifikat.</p>
     ${notice}
     ${existing}
     <form class="buy" method="post" action="/api/verification/checkout">
@@ -539,7 +539,7 @@ async function verificationPage(env, url, error, certificateId) {
     <h2>Så förblir ett certifikat giltigt</h2>
     <p>Efter betalningen ger den här webbplatsen butiken ett certifikat-id och en statussida. Den offentliga kontrollen är <code>${AUTHORITY}/verify/</code> plus det id:t. Märkesbilden hämtas från den här webbplatsen bara för ett giltigt id. Registreringen är klar när testköpet och återbetalningen båda lyckas. Det är inte en ISO-certifiering.</p>
     <h2>Uppgradering av det betalda märket</h2>
-    <p>Märket på ett certifikat är den spec-version som är betald. En årsförnyelse behåller den versionen och ändrar inte förnyelsedatumet. Att flytta märket till det aktuella utkastet kostar ${esc(upgradePrice)} per domän, en gång. Det öppna utkastet är fritt att läsa. Det är inte en ISO-certifiering.</p>
+    <p>Märket på ett certifikat är den spec-version som är betald. En årsförnyelse behåller den versionen och ändrar inte förnyelsedatumet. Att flytta märket till det aktuella utkastet kostar ${esc(upgradePrice)} per domän plus moms, en gång. Det öppna utkastet är fritt att läsa. Det är inte en ISO-certifiering.</p>
     <h2>Uppgradering av det annonserade utkastet</h2>
     <p>En butik behåller det utkast den redan annonserar tills den uppgraderar. Att annonsera det aktuella utkastet kräver det betalda märket för det utkastet och ett godkänt test av butiksflödet. Varje senare utkast kräver båda igen. En betalning eller ett godkänt test för ett äldre utkast täcker inte nästa utkast. Testet läser upptäcktsdata, söker i katalogen och kontrollerar att en osignerad varuretur nekas. Det lägger ingen order och signerar ingen kassa.</p>
     ${visibilityBlock(VISIBILITY_SV, "sv")}`
@@ -547,7 +547,7 @@ async function verificationPage(env, url, error, certificateId) {
     <h1>Verification mark</h1>
     <p class="lede">${lede}</p>
     <p class="seal-preview">${markImg(240, 512)}</p>
-    <p>It is not an ISO certification. The open draft stays free to read. The plugins stay closed. Each plugin costs ${esc(PRICE_EN)} on the plugins page. This mark is a separate paid certificate.</p>
+    <p>It is not an ISO certification. The open draft stays free to read. The plugins stay closed. Each plugin costs ${esc(PRICE_EN_COPY)} on the plugins page. This mark is a separate paid certificate.</p>
     ${notice}
     ${existing}
     <form class="buy" method="post" action="/api/verification/checkout">
@@ -582,7 +582,7 @@ async function verificationPage(env, url, error, certificateId) {
     <h2>How a certificate stays valid</h2>
     <p>After payment, this site gives the shop a certificate id and a status page. The public check is <code>${AUTHORITY}/verify/</code> plus that id. The badge image is served from this site for a valid id only. Registration is complete when the test purchase and the refund both succeed. It is not an ISO certification.</p>
     <h2>Upgrading the paid seal</h2>
-    <p>The seal on a certificate is the spec version that was paid for. A yearly renewal keeps that version and does not change the renewal date. Moving the seal to the current draft costs ${esc(upgradePrice)} per domain, once. The open draft stays free to read. This is not an ISO certification.</p>
+    <p>The seal on a certificate is the spec version that was paid for. A yearly renewal keeps that version and does not change the renewal date. Moving the seal to the current draft costs ${esc(upgradePrice)} per domain plus VAT, once. The open draft stays free to read. This is not an ISO certification.</p>
     <h2>Upgrading the advertised draft</h2>
     <p>A shop keeps the draft it already advertises until it upgrades. Advertising the current draft requires the paid seal for that draft and a passed test of the shop flow. Each later draft requires both again. A payment or a passed test for an older draft does not cover the next draft. The test reads discovery, searches the catalog, and checks that an unsigned goods-return is refused. It does not place an order and does not sign a checkout.</p>
     ${visibilityBlock(VISIBILITY_EN)}`;
@@ -2705,7 +2705,7 @@ function pluginMessage(title, text) {
 const PLUGIN_WHITELIST_KEY = "plugin_domain_whitelist";
 const BUILTIN_PLUGIN_WHITELIST = ["shop.linespotting.com"];
 const LICENSE_PURCHASE_URL = "https://standardagentcommerceprotocol.org/verification/";
-const LICENSE_PRICE = "10 USD per domain per year";
+const LICENSE_PRICE = PRICE_EN_COPY;
 
 const PLUGIN_LICENSE_HEADERS = {
   "content-type": "application/json; charset=utf-8",
@@ -2984,14 +2984,14 @@ async function handlePlugins(request, env, url) {
     const fileUrl = "/download/" + order.id + "/" + order.file.download;
     return page(
       order.file.name,
-      order.file.name + " costs " + PRICE_EN + " and is sold only on this site.",
+      order.file.name + " costs " + PRICE_EN_COPY + " and is sold only on this site.",
       `<p class="kicker">Paid</p>
       <h1>${esc(order.file.name)}</h1>
       <p class="lede">This order is valid. The download is issued only on this site.</p>
       <ul class="clean">
         <li>Order: <code>${esc(order.id)}</code></li>
         <li>Issued: ${esc(order.issued)}</li>
-        <li>Price paid: ${esc(PRICE_EN)}</li>
+        <li>Price paid: ${esc(PRICE_EN_COPY)}</li>
       </ul>
       <p><a href="${esc(fileUrl)}">Download ${esc(order.file.download)}</a></p>
       <p>The file is closed software. The open standard stays free to read. Keep this link. It is the download.</p>`,
