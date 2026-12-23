@@ -1,0 +1,16 @@
+{
+  "id": "shipping-quote-invalid-cost",
+  "layer": "shipping",
+  "level": 1,
+  "expect": "invalid",
+  "schema": "rest.schema.json",
+  "fragment": "/$defs/ShippingQuoteResponse",
+  "document": {
+    "options": [
+      {
+        "method": "home-delivery",
+        "cost": "59.00"
+      }
+    ]
+  }
+}

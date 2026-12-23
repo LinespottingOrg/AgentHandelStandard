@@ -1,0 +1,11 @@
+{
+  "id": "shipping-quote-invalid-missing-options",
+  "layer": "shipping",
+  "level": 1,
+  "expect": "invalid",
+  "schema": "rest.schema.json",
+  "fragment": "/$defs/ShippingQuoteResponse",
+  "document": {
+    "valid_until": "2026-12-04T09:15:00Z"
+  }
+}

@@ -1,0 +1,211 @@
+{
+  "sacp_version": "1.5.0-draft",
+  "license": "Apache-2.0",
+  "updated": "2026-12-23",
+  "note": "SACP is an open draft. It is not an ISO standard. International adoption is not yet established. This registry lists first-party LineSpotting AB reference implementations that are already named in this repository. It does not list any independent third-party implementation. None has been submitted.",
+  "status": {
+    "iso_proposal": "Proposed via SIS to ISO/TC 321. NWIP stage. Not an approved ISO standard.",
+    "independent_governance": "Open governance framework published. Recruiting independent TSC members and founding organizations.",
+    "international_adoption": "Not yet established. Seeking independent implementations and interop partners."
+  },
+  "first_party_reference": [
+    {
+      "id": "ciscomeraki-systems",
+      "name": "ciscomeraki.systems",
+      "kind": "shop",
+      "origin": "https://ciscomeraki.systems",
+      "label": "first-party reference implementation",
+      "advertised_version": "1.4.0-draft",
+      "source": "examples/test-shops.json",
+      "notes": "Listed live shop. Advertises draft 1.4.0. Not an independent third-party listing."
+    },
+    {
+      "id": "3dprints-se",
+      "name": "3D Prints",
+      "kind": "shop",
+      "origin": "https://3dprints.se",
+      "label": "first-party reference implementation",
+      "advertised_version": "1.4.0-draft",
+      "source": "examples/test-shops.json"
+    },
+    {
+      "id": "aiadwords",
+      "name": "AI Adwords",
+      "kind": "shop",
+      "origin": "https://aiadwords.com",
+      "label": "first-party reference implementation",
+      "advertised_version": "1.4.0-draft",
+      "source": "examples/test-shops.json"
+    },
+    {
+      "id": "clicktraining",
+      "name": "Click Training",
+      "kind": "shop",
+      "origin": "https://clicktraining.org",
+      "label": "first-party reference implementation",
+      "advertised_version": "1.4.0-draft",
+      "source": "examples/test-shops.json"
+    },
+    {
+      "id": "cure-mt",
+      "name": "CURE",
+      "kind": "shop",
+      "origin": "https://cure.mt",
+      "label": "first-party reference implementation",
+      "advertised_version": "1.4.0-draft",
+      "source": "examples/test-shops.json"
+    },
+    {
+      "id": "gallerihaga",
+      "name": "Galleri Haga",
+      "kind": "shop",
+      "origin": "https://gallerihaga.se",
+      "label": "first-party reference implementation",
+      "advertised_version": "1.4.0-draft",
+      "source": "examples/test-shops.json",
+      "notes": "The catalog can be empty."
+    },
+    {
+      "id": "knivslip",
+      "name": "knivslip.org",
+      "kind": "shop",
+      "origin": "https://www.knivslip.org",
+      "label": "first-party reference implementation",
+      "advertised_version": "1.4.0-draft",
+      "source": "examples/test-shops.json"
+    },
+    {
+      "id": "postboxping",
+      "name": "PostBoxPing",
+      "kind": "shop",
+      "origin": "https://postboxping.com",
+      "label": "first-party reference implementation",
+      "advertised_version": "1.4.0-draft",
+      "source": "examples/test-shops.json"
+    },
+    {
+      "id": "sacredvalley",
+      "name": "Sacred Valley Art",
+      "kind": "shop",
+      "origin": "https://www.sacredvalley.art",
+      "label": "first-party reference implementation",
+      "advertised_version": "1.4.0-draft",
+      "source": "examples/test-shops.json"
+    },
+    {
+      "id": "linespotting-shop",
+      "name": "LineSpotting shop",
+      "kind": "shop",
+      "origin": "https://shop.linespotting.com",
+      "label": "first-party reference implementation",
+      "advertised_version": "1.4.0-draft",
+      "source": "examples/test-shops.json"
+    },
+    {
+      "id": "plugin-wordpress",
+      "name": "WordPress / WooCommerce plugin",
+      "kind": "plugin",
+      "label": "first-party reference implementation",
+      "source": "zite_deployment/plugins/index.html",
+      "notes": "Closed software. Returns a checkout URL. Does not create an order and does not charge a card."
+    },
+    {
+      "id": "plugin-shopify",
+      "name": "Shopify plugin",
+      "kind": "plugin",
+      "label": "first-party reference implementation",
+      "source": "zite_deployment/plugins/index.html",
+      "notes": "Closed software. Returns a checkout URL. Does not create an order and does not charge a card."
+    },
+    {
+      "id": "plugin-wix",
+      "name": "Wix plugin",
+      "kind": "plugin",
+      "label": "first-party reference implementation",
+      "source": "zite_deployment/plugins/index.html",
+      "notes": "Closed software. Returns a checkout URL."
+    },
+    {
+      "id": "plugin-squarespace",
+      "name": "Squarespace plugin",
+      "kind": "plugin",
+      "label": "first-party reference implementation",
+      "source": "zite_deployment/plugins/index.html",
+      "notes": "Closed software. Returns a checkout URL."
+    },
+    {
+      "id": "plugin-prestashop",
+      "name": "PrestaShop plugin",
+      "kind": "plugin",
+      "label": "first-party reference implementation",
+      "source": "zite_deployment/plugins/index.html",
+      "notes": "Closed software. Returns a checkout URL."
+    },
+    {
+      "id": "plugin-bitrix",
+      "name": "1C-Bitrix plugin",
+      "kind": "plugin",
+      "label": "first-party reference implementation",
+      "source": "zite_deployment/plugins/index.html",
+      "notes": "Closed software. Returns a checkout URL."
+    },
+    {
+      "id": "plugin-magento",
+      "name": "Magento plugin",
+      "kind": "plugin",
+      "label": "first-party reference implementation",
+      "source": "zite_deployment/plugins/index.html",
+      "notes": "Closed software. Returns a checkout URL."
+    },
+    {
+      "id": "plugin-opencart",
+      "name": "OpenCart plugin",
+      "kind": "plugin",
+      "label": "first-party reference implementation",
+      "source": "zite_deployment/plugins/index.html",
+      "notes": "Closed software. Returns a checkout URL."
+    },
+    {
+      "id": "plugin-tiendanube",
+      "name": "Tiendanube plugin",
+      "kind": "plugin",
+      "label": "first-party reference implementation",
+      "source": "zite_deployment/plugins/index.html",
+      "notes": "Closed software. Returns a checkout URL."
+    },
+    {
+      "id": "plugin-bigcommerce",
+      "name": "BigCommerce plugin",
+      "kind": "plugin",
+      "label": "first-party reference implementation",
+      "source": "zite_deployment/plugins/index.html",
+      "notes": "Closed software. Returns a checkout URL."
+    },
+    {
+      "id": "mcp-adapter",
+      "name": "sacp-mcp-adapter",
+      "kind": "adapter",
+      "label": "first-party reference implementation",
+      "source": "packages/sacp-mcp-adapter",
+      "notes": "Open adapter in this repository. Maps a SACP store to MCP tools."
+    },
+    {
+      "id": "sandbox",
+      "name": "SACP sandbox",
+      "kind": "sandbox",
+      "origin": "https://sandbox.standardagentcommerceprotocol.org",
+      "label": "first-party reference implementation",
+      "source": "sandbox/README.md",
+      "notes": "Paid sandbox. Not a merchant catalog."
+    }
+  ],
+  "independent_third_party": [],
+  "interop_runs": [],
+  "call_for_submissions": {
+    "summary": "Independent implementations are invited. No external company is listed because none has submitted a listing.",
+    "issue_template": ".github/ISSUE_TEMPLATE/submit-implementation.yml",
+    "guide": "implementations/SUBMIT.md",
+    "conformance": "conformance/README.md",
+    "contact": "info@linespotting.com"
+  }
+}

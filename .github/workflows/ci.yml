@@ -34,3 +34,5 @@ jobs:
         run: python tools/check_site.py
       - name: SACP 1.5 sandbox QA simulation
         run: node tools/test_sacp_150_qa.mjs
+      - name: Conformance suite self-test
+        run: node --test conformance/test/selftest.mjs

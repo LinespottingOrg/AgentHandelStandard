@@ -3262,6 +3262,8 @@ const SHARED_PAGE = new Set([
   "/test-shops/",
   "/sacp-vs-acp/",
   "/swish-iban-agent-checkout/",
+  "/governance/",
+  "/implementations/",
   "/versions/1.0.0-draft/",
   "/versions/1.1.0-draft/",
   "/versions/1.2.0-draft/",

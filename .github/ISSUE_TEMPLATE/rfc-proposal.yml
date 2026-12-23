@@ -1,0 +1,55 @@
+name: RFC proposal
+description: Propose a SACP RFC. Follow rfcs/README.md and rfcs/0000-template.md.
+title: "RFC: "
+labels: ["rfc"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        SACP is an open draft (1.5.0-draft, Apache 2.0). It is not an ISO standard.
+        Copy rfcs/0000-template.md into the proposal. Minimum comment windows are in rfcs/README.md.
+  - type: input
+    id: title
+    attributes:
+      label: RFC title
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - editorial
+        - additive
+        - normative
+        - breaking
+        - governance
+        - conformance
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: Name schemas, OpenAPI operations, and required versus optional behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: compat
+    attributes:
+      label: Compatibility and conformance impact
+    validations:
+      required: true
+  - type: checkboxes
+    id: dco
+    attributes:
+      label: DCO
+      options:
+        - label: I certify this proposal under the Developer Certificate of Origin 1.1.
+          required: true

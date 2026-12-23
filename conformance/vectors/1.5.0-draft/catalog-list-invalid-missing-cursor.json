@@ -1,0 +1,23 @@
+{
+  "id": "catalog-list-invalid-missing-cursor",
+  "layer": "catalog",
+  "level": 1,
+  "expect": "invalid",
+  "schema": "rest.schema.json",
+  "fragment": "/$defs/ProductList",
+  "document": {
+    "items": [
+      {
+        "id": "sku-1042",
+        "name": "Trail running shoes, size 43",
+        "gtin": "7350012345678",
+        "price": {
+          "amount": "1290.00",
+          "currency": "SEK"
+        },
+        "availability": "in_stock",
+        "url": "https://shop.example.se/p/sku-1042"
+      }
+    ]
+  }
+}

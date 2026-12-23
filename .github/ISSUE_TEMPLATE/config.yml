@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security report
+    url: https://github.com/LinespottingOrg/AgentHandelStandard/security/advisories/new
+    about: Report a vulnerability privately. Do not open a public issue for an unfixed vulnerability.
+  - name: Email
+    url: mailto:info@linespotting.com
+    about: Contact the current steward at info@linespotting.com

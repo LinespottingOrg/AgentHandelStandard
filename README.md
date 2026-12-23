@@ -32,6 +32,12 @@ Author: David Radszuweit, LineSpotting AB / 2026-12-15.
 - [AEO](docs/aeo.md)
 - [Related standards](docs/related-standards/README.md)
 - [Test shops](docs/test-shops.md) — live shops that advertise draft 1.5.0. Not part of the normative draft. The current draft is 1.5.0.
+- [Governance](GOVERNANCE.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security](SECURITY.md)
+- [Standards alignment](STANDARDS_ALIGNMENT.md)
+- [Conformance suite](conformance/README.md)
+- [Implementations registry](implementations/registry.json)
 
 ## Hosted documentation
 

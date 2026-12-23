@@ -1,0 +1,12 @@
+{
+  "id": "discovery-invalid-missing-protocol",
+  "layer": "discovery",
+  "level": 1,
+  "expect": "invalid",
+  "schema": "discovery.schema.json",
+  "document": {
+    "version": "1.5.0-draft",
+    "capabilities": [],
+    "endpoints": {}
+  }
+}

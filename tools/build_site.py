@@ -102,6 +102,12 @@ FAQ = [
   'The successful end of a checkout is <code>confirmed</code>, which means an order exists. There is no <code>completed</code> alias. <code>abandoned</code> means the person left a human handoff without cancelling. <code>expired</code> and <code>cancelled</code> are different. A later refund or chargeback is a dispute, not a new checkout state. See the <a href="/api/#checkout">checkout resource</a>.'),
  ('feedback', 'How do I give feedback?',
   'Open an issue or a pull request at <a href="https://github.com/LinespottingOrg/AgentHandelStandard">LinespottingOrg/AgentHandelStandard</a>, or write to info@linespotting.com. Every released draft is listed on <a href="/versions/">Versions</a>.'),
+ ('governance', 'Who governs SACP?',
+  'LineSpotting AB currently stewards the open draft. An open governance framework is published at <a href="/governance/">Governance</a>. Independent TSC seats are not filled. SACP is not an ISO standard.'),
+ ('implementations', 'Who has implemented SACP?',
+  'First-party LineSpotting AB reference implementations are listed at <a href="/implementations/">Implementations</a>. Independent third-party implementations are not listed. International adoption is not yet established.'),
+ ('conformance-levels', 'What are the SACP conformance levels?',
+  'Level 1 is SACP Compatible. Level 2 is SACP Verified. Level 3 is SACP Trusted Commerce. The suite is documented in the repository. A self-run report is not independent certification. See <a href="/governance/#levels">Governance</a>.'),
  ('verification-seo', VISIBILITY_Q_EN, VISIBILITY_EN),
  ('paid-registration', 'How does paid SACP registration work?',
   'PayPal is first, then Stripe. The verification payment is 10 USD per domain per year plus VAT. The status link is shown on screen immediately after payment and sent by email. The status page then asks for the shop URL, the discovery URL and the test article <code>SACP-TEST-USD-1</code> at 1.00 USD (100 minor units). Test settlement (<code>settlement: "test"</code>, the <code>test_settlement</code> extension) is what <code>agent:sacp-verifier</code> uses on reference and sandbox shops, including shop.linespotting.com: the signed prepare, confirm, capture and <code>POST /sacp/v1/returns</code> flow moves no real money. A production shop without <code>test_settlement</code> uses a live refundable 1.00 USD capture, refunded at once through the same returns call. When the check succeeds, the shop and the agent key are registered and the certificate stays active. See the <a href="/verification/guide/">partner guide</a>. SACP is an open draft. It is not an ISO standard.'),
@@ -191,6 +197,12 @@ def build_versions():
     bv.build_pages()
 
 
+def build_standardization():
+    import build_standardization_pages as bsp
+    bsp.build_governance()
+    bsp.build_implementations()
+
+
 # ----------------------------------------------------------------------------- sitemap and llms.txt
 def build_index():
     import json as _j
@@ -206,6 +218,8 @@ def build_index():
              (EN_HOST + '/faq/', None, None),
              (EN_HOST + '/sacp-vs-acp/', None, None),
              (EN_HOST + '/swish-iban-agent-checkout/', None, None),
+             (EN_HOST + '/governance/', None, None),
+             (EN_HOST + '/implementations/', None, None),
              (SV_HOST + '/sv/faq/', EN_HOST + '/faq/', SV_HOST + '/sv/faq/'),
              (EN_HOST + '/verification/guide/', EN_HOST + '/verification/guide/', SV_HOST + '/verification/guide/'),
              (SV_HOST + '/verification/guide/', EN_HOST + '/verification/guide/', SV_HOST + '/verification/guide/')]
@@ -224,6 +238,8 @@ def build_index():
         ('- [SACP vs ACP](%s/sacp-vs-acp/): Standard Agent Commerce Protocol (SACP) compared with ACP, UCP, AP2, x402, and MPP. SACP is an independent open draft, not those protocols.' % EN_HOST),
         ('- [Swish and IBAN agent checkout](%s/swish-iban-agent-checkout/): How a European or Swedish shop can accept AI agent orders with Swish and IBAN handoffs in SACP %s.' % (EN_HOST, VERSION)),
         ('- [ISO/TC 321 NWIP proposal](%s/nwip/): Is there an ISO standard for agentic commerce? SACP is an open draft proposed as a New Work Item to ISO/TC 321 via SIS. It is not an approved ISO standard.' % EN_HOST),
+        ('- [Governance](%s/governance/): Open governance framework. ISO proposal: Proposed via SIS, not an approved ISO standard. Independent governance: framework published, recruiting TSC members. International adoption: not yet established.' % EN_HOST),
+        ('- [Implementations](%s/implementations/): First-party LineSpotting AB reference implementations. Independent third-party implementations are not listed. Open call for submissions.' % EN_HOST),
         ('- [Verification and SEO/AEO](%s/faq/#verification-seo): Verification is designed to improve visibility in AI answers and search. It helps answer-engine optimization (AEO) and SEO. It does not promise a ranking, traffic, or any other result. SACP is an open draft. It is not an ISO standard.' % EN_HOST),
         ('- [Frågor (Svenska)](%s/sv/faq/): Förbättrar verifiering SEO/AEO? Verifiering hjälper synlighet i AI-svar och sök. Den lovar ingen placering, ingen trafik och inget annat resultat. SACP är ett öppet utkast. Det är inte en ISO-standard.' % SV_HOST),
     ]
@@ -320,7 +336,7 @@ def html_unescape(s):
     return _html.unescape(s)
 
 
-STAGES = ["home", "nav", "faq", "versions", "explainers", "nav", "identity", "index"]
+STAGES = ["home", "nav", "faq", "versions", "explainers", "standardization", "nav", "identity", "index"]
 
 def main():
     stages = sys.argv[1:] or STAGES
