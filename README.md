@@ -47,6 +47,7 @@ The canonical hostname is https://standardagentcommerceprotocol.org. The Swedish
 - `/openapi.yaml`, `/openapi.json` and `/openapi/sacp-v1.yaml` — OpenAPI 3.1 (`application/yaml`, `application/json`)
 - `/schemas/*.schema.json` — JSON Schemas for the terms snapshot, checkout outcomes, mandate, approval (1.1.0), the agent lane (1.2.0), and REST bodies, problem details and discovery (1.3.0)
 - `/llms.txt` — short index for language models
+- `/llms-full.txt` — longer factual summary of draft 1.5.0-draft
 - `/sitemap.xml`, `/robots.txt`
 
 Swedish and English pages are published side by side (`/sv/…`) with `hreflang`.

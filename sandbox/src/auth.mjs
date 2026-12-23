@@ -21,7 +21,7 @@ export function paymentRequired() {
       checkout_url: CHECKOUT_URL,
       detail: "Sandbox access requires a paid license or verified domain key. Discovery, JWKS and the landing page stay public.",
     }),
-    { status: 402, headers: { "content-type": "application/problem+json", "cache-control": "no-store" } }
+    { status: 402, headers: { "content-type": "application/problem+json", "cache-control": "no-store", "SACP-Version": "1.5" } }
   );
 }
 

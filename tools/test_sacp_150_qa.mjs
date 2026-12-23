@@ -232,11 +232,13 @@ try {
     assert.equal(body.code, "sandbox_access_required");
     assert.equal(body.checkout_url, "https://standardagentcommerceprotocol.org/#verify");
     assert.match(r.headers.get("content-type"), /problem\+json/);
+    assert.equal(r.headers.get("SACP-Version"), "1.5");
   });
 
   await check("402 with invalid key", async () => {
     const r = await fetch(BASE + "/conformance/run", { method: "POST", headers: { "X-SACP-Sandbox-Key": "nope", "content-type": "application/json" }, body: "{}" });
     assert.equal(r.status, 402);
+    assert.equal(r.headers.get("SACP-Version"), "1.5");
   });
 
   await check("HMAC license token is accepted", async () => {
@@ -473,6 +475,7 @@ try {
     const state = createState();
     const res = await handleRequest(new Request("https://sandbox.example/sacp/v1/catalog/search", { method: "POST", body: "{}" }), { SACP_SANDBOX_ADMIN_KEY: ADMIN }, state);
     assert.equal(res.status, 402);
+    assert.equal(res.headers.get("SACP-Version"), "1.5");
   });
 
   await check("minted #verify sandbox token is accepted by sacp-sandbox", async () => {
