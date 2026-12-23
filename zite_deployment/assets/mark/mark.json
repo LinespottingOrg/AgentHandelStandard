@@ -1,7 +1,7 @@
 {
   "version": "1.5",
   "file": "sacp-verification-mark.png",
-  "sha256": "abd1898b5ece504951c69a400efd8683f01262f640bf301e4fd74c6080a652da",
+  "sha256": "b43191f0f44d400145a69ebe20b2141f1cf42bce3118b7e060dce77e3bb34d7c",
   "sizes": [
     512,
     256,
@@ -22,7 +22,7 @@
     {
       "version": "1.5",
       "file": "versions/1.5.png",
-      "sha256": "abd1898b5ece504951c69a400efd8683f01262f640bf301e4fd74c6080a652da"
+      "sha256": "b43191f0f44d400145a69ebe20b2141f1cf42bce3118b7e060dce77e3bb34d7c"
     }
   ]
 }
