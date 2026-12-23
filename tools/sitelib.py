@@ -10,8 +10,24 @@ GH = 'https://github.com/LinespottingOrg/AgentHandelStandard'
 VERSION = open(os.path.join(ROOT, 'VERSION'), encoding='utf-8').read().strip()
 SEMVER = VERSION.split('-')[0]          # 1.3.0
 TODAY = '2026-12-15'
+HOME_DATE_MODIFIED = '2026-12-23'
+# Query string so social crawlers fetch the live 1.5 white OG image instead of a cached copy.
+HOME_OG_IMAGE = EN_HOST + '/og.png?v=1.5.0-white'
 AUTHOR_EN = 'Author: David Radszuweit, LineSpotting AB / 2026-12-15'
 AUTHOR_SV = 'Författare: David Radszuweit, LineSpotting AB / 2026-12-15'
+
+# Official profiles for Organization JSON-LD sameAs. Frozen version pages keep the list they were published with.
+ORG_SAME_AS = [
+    "https://github.com/LinespottingOrg",
+    "https://github.com/LinespottingOrg/AgentHandelStandard",
+    "https://www.linkedin.com/company/agenthandelstandard/",
+    "https://www.youtube.com/@standardagentcommerceprotocol",
+    "https://dev.to/linespotting",
+    "https://www.reddit.com/user/LineSpotting",
+    "https://substack.com/@linespotting",
+]
+_ORG_SAME_AS_JSON = json.dumps(ORG_SAME_AS, ensure_ascii=False, separators=(',', ':'))
+_ORG_SAME_AS_RE = re.compile(r'"sameAs":\[[^\]]*\]')
 
 
 def rd(p):
@@ -261,6 +277,30 @@ def is_frozen_snapshot(path):
     return rel.startswith('versions/') and not rel.startswith('versions/index.html')
 
 
+def sync_org_same_as(s):
+    """Keep Organization JSON-LD sameAs on a living page aligned with ORG_SAME_AS."""
+    if '"@type":"Organization"' not in s or '"sameAs":' not in s:
+        return s
+    return _ORG_SAME_AS_RE.sub('"sameAs":' + _ORG_SAME_AS_JSON, s, count=1)
+
+
+def sync_home_date_modified(s):
+    """Homepage TechArticle dateModified. Other pages keep the dates they already publish."""
+    return re.sub(
+        r'("@type":"TechArticle".*?"dateModified":")[^"]*(")',
+        lambda m: m.group(1) + HOME_DATE_MODIFIED + m.group(2),
+        s, count=1, flags=re.S)
+
+
+def sync_home_og_image(s):
+    """Homepage Open Graph and Twitter image URLs. Other pages keep /og.png."""
+    s = re.sub(r'(<meta property="og:image" content=")[^"]*(")',
+               lambda m: m.group(1) + HOME_OG_IMAGE + m.group(2), s, count=1)
+    s = re.sub(r'(<meta name="twitter:image" content=")[^"]*(")',
+               lambda m: m.group(1) + HOME_OG_IMAGE + m.group(2), s, count=1)
+    return s
+
+
 def ensure_visible_badge(s, lang):
     """Put one seal in the header and one in the footer. Leave a page alone when the header shape differs."""
     header = re.search(r'<header class="top">.*?</header>', s, re.S)
@@ -300,7 +340,7 @@ def page(lang, path, title, desc, kicker, lede, body, *, h1=None, alt=None, faq=
         alts = '\n'.join('<link rel="alternate" hreflang="%s" href="%s">' % (k, v) for k, v in alt.items()) + '\n'
     org = {"@type": "Organization", "@id": "https://linespotting.com/#organization", "name": "LineSpotting AB",
            "url": "https://linespotting.com", "email": "info@linespotting.com", "logo": EN_HOST + "/apple-touch-icon.png",
-           "sameAs": ["https://github.com/LinespottingOrg"]}
+           "sameAs": list(ORG_SAME_AS)}
     site = {"@type": "WebSite", "@id": EN_HOST + "/#website", "name": "Standard Agent Commerce Protocol",
             "alternateName": ["SACP", "Agentic Trade Standard", "Agenthandelstandard"], "url": EN_HOST + "/",
             "inLanguage": ["en", "sv"], "publisher": {"@id": "https://linespotting.com/#organization"}}

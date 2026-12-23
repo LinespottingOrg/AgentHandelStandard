@@ -36,6 +36,9 @@ def build_home():
                   'content="Standard Agent Commerce Protocol (SACP). An open draft so an AI agent can buy on its own. No prices."')
     s = s.replace('The public host is https://standardagentcommerceprotocol.org.</p>',
                   'The main site is https://standardagentcommerceprotocol.org. The Swedish edition is at <a href="https://agenthandelstandard.se/sv/">agenthandelstandard.se/sv/</a>. Questions and answers are on the <a href="/faq/">FAQ</a>. Every version is listed on <a href="/versions/">Versions</a>.</p>')
+    s = sync_org_same_as(s)
+    s = sync_home_date_modified(s)
+    s = sync_home_og_image(s)
     wr(p, s)
 
     # Swedish home: plugin status as on the English page, footer note names the main site.
@@ -56,6 +59,9 @@ def build_home():
     s = s.replace('(AgentHandel Standard på svenska)', '(Agenthandelstandard på svenska)')
     s = s.replace('"headline":"AgentHandel Standard"', '"headline":"Agenthandelstandard"')
     s = s.replace('"name":"AgentHandel Standard"', '"name":"Agenthandelstandard"')
+    s = sync_org_same_as(s)
+    s = sync_home_date_modified(s)
+    s = sync_home_og_image(s)
     wr(p, s)
 
 
@@ -144,6 +150,7 @@ def build_nav():
             s = ensure_verify_ui(s, 'sv' if sv else 'en')
             s = ensure_visible_badge(s, 'sv' if sv else 'en')
             s = use_verification_mark(s)
+            s = sync_org_same_as(s)
         if s != o:
             wr(f, s)
 
