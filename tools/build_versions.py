@@ -171,7 +171,7 @@ def build_pages():
         body = '%s\n    <h2 id="verify">%s</h2>\n    <p>%s</p>\n    <h2 id="stamp-holders">%s</h2>\n    <p>%s</p>\n    <h2 id="machines">%s</h2>\n    <p>%s</p>' % (
             table, how_t, how, stamp_t, stamp, mach_t, mach)
         if lang == 'en':
-            out = page('en', '/versions/', 'Versions — Standard Agent Commerce Protocol (SACP)',
+            out = page('en', '/versions/', 'Standard Agent Commerce Protocol (SACP): Versions',
                        'All released drafts of the Standard Agent Commerce Protocol (SACP), also called Agentic Trade Standard: status, date, changelog, git tag and SHA-256 checksums of the frozen specification files.',
                        'Version history', intro, body, h1='Versions', graph_name='SACP versions', site_name='Standard Agent Commerce Protocol',
                        alt={'en': EN_HOST + '/versions/', 'sv': SV_HOST + '/sv/versioner/', 'x-default': EN_HOST + '/versions/'},

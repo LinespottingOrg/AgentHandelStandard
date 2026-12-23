@@ -3,28 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Architecture — Standard Agent Commerce Protocol</title>
-<meta name="description" content="SACP as a proposed umbrella: part names, external adapters for other protocols, and the written draft for discovery, catalog, shipping, and payment handoff.">
+<title>Standard Agent Commerce Protocol (SACP): Architecture</title>
+<meta name="description" content="Standard Agent Commerce Protocol (SACP). SACP as a proposed umbrella: part names, external adapters for other protocols, and the written draft for discovery, catalog, shipping, and payment handoff.">
 <meta name="author" content="David Radszuweit, LineSpotting AB">
 <link rel="canonical" href="https://standardagentcommerceprotocol.org/architecture/">
 <link rel="alternate" hreflang="en" href="https://standardagentcommerceprotocol.org/architecture/">
 <link rel="alternate" hreflang="sv" href="https://agenthandelstandard.se/sv/architecture/">
 <link rel="alternate" hreflang="x-default" href="https://standardagentcommerceprotocol.org/architecture/">
 <link rel="license" href="https://www.apache.org/licenses/LICENSE-2.0">
-<meta property="og:title" content="Architecture — Standard Agent Commerce Protocol">
-<meta property="og:description" content="SACP as a proposed umbrella: part names, external adapters for other protocols, and the written draft for discovery, catalog, shipping, and payment handoff.">
+<meta property="og:title" content="Standard Agent Commerce Protocol (SACP): Architecture">
+<meta property="og:description" content="Standard Agent Commerce Protocol (SACP). SACP as a proposed umbrella: part names, external adapters for other protocols, and the written draft for discovery, catalog, shipping, and payment handoff.">
 <meta property="og:image" content="https://standardagentcommerceprotocol.org/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Standard Agent Commerce Protocol (SACP). A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
 <meta property="og:url" content="https://standardagentcommerceprotocol.org/architecture/">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="Standard Agent Commerce Protocol">
+<meta property="og:site_name" content="Standard Agent Commerce Protocol (SACP)">
 <meta property="og:locale" content="en_GB">
 <meta property="og:locale:alternate" content="sv_SE">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Architecture — Standard Agent Commerce Protocol">
-<meta name="twitter:description" content="SACP as a proposed umbrella: part names, external adapters for other protocols, and the written draft for discovery, catalog, shipping, and payment handoff.">
+<meta name="twitter:title" content="Standard Agent Commerce Protocol (SACP): Architecture">
+<meta name="twitter:description" content="Standard Agent Commerce Protocol (SACP). SACP as a proposed umbrella: part names, external adapters for other protocols, and the written draft for discovery, catalog, shipping, and payment handoff.">
 <meta name="twitter:image" content="https://standardagentcommerceprotocol.org/og.png">
 <meta name="twitter:image:alt" content="Standard Agent Commerce Protocol (SACP). A LineSpotting AB draft. Catalog, shipping, and payment handoff. No prices.">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -34,7 +34,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#163A5F">
 <link rel="stylesheet" href="/css/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://standardagentcommerceprotocol.org/apple-touch-icon.png","sameAs":["https://github.com/LinespottingOrg","https://github.com/LinespottingOrg/AgentHandelStandard","https://www.linkedin.com/company/agenthandelstandard/","https://www.youtube.com/@standardagentcommerceprotocol","https://dev.to/linespotting","https://www.reddit.com/user/LineSpotting","https://substack.com/@linespotting"]},{"@type":"WebSite","@id":"https://standardagentcommerceprotocol.org/#website","name":"Standard Agent Commerce Protocol","alternateName":["SACP","Agenthandelstandard"],"url":"https://standardagentcommerceprotocol.org/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"}},{"@type":"TechArticle","@id":"https://standardagentcommerceprotocol.org/architecture/#article","headline":"20-year architecture","name":"SACP architecture","description":"SACP as a proposed umbrella: part names, external adapters for other protocols, and the written draft for discovery, catalog, shipping, and payment handoff.","url":"https://standardagentcommerceprotocol.org/architecture/","inLanguage":"en","datePublished":"2026-12-02","dateModified":"2026-12-09","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://standardagentcommerceprotocol.org/assets/mark/sacp-verification-mark.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://standardagentcommerceprotocol.org/#website"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://linespotting.com/#organization","name":"LineSpotting AB","url":"https://linespotting.com","email":"info@linespotting.com","logo":"https://standardagentcommerceprotocol.org/apple-touch-icon.png","sameAs":["https://standardagentcommerceprotocol.org/","https://github.com/LinespottingOrg","https://github.com/LinespottingOrg/AgentHandelStandard","https://www.linkedin.com/company/agenthandelstandard/","https://www.youtube.com/@standardagentcommerceprotocol","https://dev.to/linespotting","https://www.reddit.com/user/LineSpotting","https://substack.com/@linespotting"],"disambiguatingDescription":"LineSpotting AB publishes the Standard Agent Commerce Protocol (SACP), an independent open draft. It is not OpenAI, Stripe, Google, Shopify, Solana, or Telaro."},{"@type":"WebSite","@id":"https://standardagentcommerceprotocol.org/#website","name":"Standard Agent Commerce Protocol (SACP)","alternateName":["SACP","Agentic Trade Standard","Agenthandelstandard"],"url":"https://standardagentcommerceprotocol.org/","inLanguage":["en","sv"],"publisher":{"@id":"https://linespotting.com/#organization"},"disambiguatingDescription":"Standard Agent Commerce Protocol (SACP) is an independent open draft (1.5.0-draft, Apache 2.0) prepared by LineSpotting AB, separate from OpenAI and Stripe's Agentic Commerce Protocol (ACP), Google and Shopify's Universal Commerce Protocol (UCP), Google's Agent Payments Protocol (AP2), and Solana/Telaro's unrelated SACP project.","sameAs":["https://standardagentcommerceprotocol.org/","https://github.com/LinespottingOrg/AgentHandelStandard","https://www.linkedin.com/company/agenthandelstandard/"]},{"@type":"TechArticle","@id":"https://standardagentcommerceprotocol.org/architecture/#article","headline":"Standard Agent Commerce Protocol (SACP): Architecture","name":"SACP architecture","description":"SACP as a proposed umbrella: part names, external adapters for other protocols, and the written draft for discovery, catalog, shipping, and payment handoff.","url":"https://standardagentcommerceprotocol.org/architecture/","inLanguage":"en","datePublished":"2026-12-02","dateModified":"2026-12-09","isAccessibleForFree":true,"license":"https://www.apache.org/licenses/LICENSE-2.0","image":"https://standardagentcommerceprotocol.org/assets/mark/sacp-verification-mark.png","author":{"@id":"https://linespotting.com/#organization"},"publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://standardagentcommerceprotocol.org/#website"},"alternateName":["SACP","Agentic Trade Standard","Agenthandelstandard"],"about":{"@id":"https://standardagentcommerceprotocol.org/#sacp"},"disambiguatingDescription":"Standard Agent Commerce Protocol (SACP) is an independent open draft (1.5.0-draft, Apache 2.0) prepared by LineSpotting AB, separate from OpenAI and Stripe's Agentic Commerce Protocol (ACP), Google and Shopify's Universal Commerce Protocol (UCP), Google's Agent Payments Protocol (AP2), and Solana/Telaro's unrelated SACP project."},{"@type":"CreativeWork","@id":"https://standardagentcommerceprotocol.org/#sacp","name":"Standard Agent Commerce Protocol (SACP)","alternateName":["SACP","Agentic Trade Standard","Agenthandelstandard"],"disambiguatingDescription":"Standard Agent Commerce Protocol (SACP) is an independent open draft (1.5.0-draft, Apache 2.0) prepared by LineSpotting AB, separate from OpenAI and Stripe's Agentic Commerce Protocol (ACP), Google and Shopify's Universal Commerce Protocol (UCP), Google's Agent Payments Protocol (AP2), and Solana/Telaro's unrelated SACP project.","url":"https://standardagentcommerceprotocol.org/","sameAs":["https://standardagentcommerceprotocol.org/","https://github.com/LinespottingOrg/AgentHandelStandard","https://www.linkedin.com/company/agenthandelstandard/"],"license":"https://www.apache.org/licenses/LICENSE-2.0","version":"1.5.0-draft","inLanguage":"en","publisher":{"@id":"https://linespotting.com/#organization"},"isPartOf":{"@id":"https://standardagentcommerceprotocol.org/#website"}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -57,7 +57,7 @@
     <a href="/about/">About</a>
     <a class="get-verified" href="/verification/" data-get-verified aria-haspopup="dialog" aria-controls="get-verified" aria-expanded="false">Get Verified</a>
     <a href="/architecture/" aria-current="page">Architecture</a>
-    <a href="/nwip/">NWIP</a>
+    <a href="/nwip/">ISO proposal</a>
     <a href="/spec/">OpenAPI</a>
     <a href="/api/">REST profile</a>
     <a href="/discovery/">Discovery</a>
@@ -72,10 +72,12 @@
     <a href="/changelog/">Changelog</a>
     <a href="/versions/">Versions</a>
     <a href="/faq/">FAQ</a>
+    <a href="/sacp-vs-acp/">SACP vs ACP</a>
+    <a href="/swish-iban-agent-checkout/">Swish and IBAN</a>
   </nav>
   <main id="main">
     <p class="kicker">Document 02</p>
-    <h1>20-year architecture</h1>
+    <h1>Standard Agent Commerce Protocol (SACP): 20-year architecture</h1>
     <p class="lede">Designed for longevity (2026–2046+) with room for e-krona, new AI capabilities, regulatory changes, and future payment methods.</p>
     <h2>Core principles</h2>
     <ul class="clean">

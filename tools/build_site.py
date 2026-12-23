@@ -5,7 +5,7 @@
 
 It never needs the network. CI runs it and fails if it changes any committed file.
 """
-import re, sys
+import os, re, sys
 from sitelib import *
 import sync_version
 
@@ -17,8 +17,9 @@ def build_home():
     title = 'Standard Agent Commerce Protocol (SACP)'
     s = re.sub(r'<title>.*?</title>', '<title>%s</title>' % esc(title), s, count=1)
     s = re.sub(r'(<meta (?:property="og:title"|name="twitter:title") content=")[^"]*(")', lambda m: m.group(1) + esc(title) + m.group(2), s)
-    s = s.replace('<h1>Agentic Trade Standard</h1>', '<h1>Standard Agent Commerce Protocol</h1>')
-    s = s.replace('<h1>AgentHandel Standard</h1>', '<h1>Standard Agent Commerce Protocol</h1>')
+    s = s.replace('<h1>Agentic Trade Standard</h1>', '<h1>Standard Agent Commerce Protocol (SACP)</h1>')
+    s = s.replace('<h1>AgentHandel Standard</h1>', '<h1>Standard Agent Commerce Protocol (SACP)</h1>')
+    s = s.replace('<h1>Standard Agent Commerce Protocol</h1>', '<h1>Standard Agent Commerce Protocol (SACP)</h1>')
     s = s.replace('"name":"Agentic Trade Standard"', '"name":"Standard Agent Commerce Protocol"')
     s = s.replace('"name":"AgentHandel Standard"', '"name":"Standard Agent Commerce Protocol"')
     s = s.replace('"headline":"Agentic Trade Standard"', '"headline":"Standard Agent Commerce Protocol"')
@@ -26,9 +27,11 @@ def build_home():
     s = s.replace('"alternateName":["Standard Agent Commerce Protocol","SACP","AgentHandel Standard"]',
                   '"alternateName":["SACP","Agentic Trade Standard","Agenthandelstandard"]')
     s = s.replace('<meta property="og:site_name" content="Agentic Trade Standard">',
-                  '<meta property="og:site_name" content="Standard Agent Commerce Protocol">')
+                  '<meta property="og:site_name" content="Standard Agent Commerce Protocol (SACP)">')
     s = s.replace('<meta property="og:site_name" content="AgentHandel Standard">',
-                  '<meta property="og:site_name" content="Standard Agent Commerce Protocol">')
+                  '<meta property="og:site_name" content="Standard Agent Commerce Protocol (SACP)">')
+    s = s.replace('<meta property="og:site_name" content="Standard Agent Commerce Protocol">',
+                  '<meta property="og:site_name" content="Standard Agent Commerce Protocol (SACP)">')
     s = s.replace('The Swedish edition is called AgentHandel Standard.',
                   'The Swedish edition is called Agenthandelstandard.')
     s = s.replace('>AgentHandel</a>', '>SACP</a>')
@@ -36,7 +39,23 @@ def build_home():
                   'content="Standard Agent Commerce Protocol (SACP). An open draft so an AI agent can buy on its own. No prices."')
     s = s.replace('The public host is https://standardagentcommerceprotocol.org.</p>',
                   'The main site is https://standardagentcommerceprotocol.org. The Swedish edition is at <a href="https://agenthandelstandard.se/sv/">agenthandelstandard.se/sv/</a>. Questions and answers are on the <a href="/faq/">FAQ</a>. Every version is listed on <a href="/versions/">Versions</a>.</p>')
+    if 'class="disambiguation"' not in s:
+        s = s.replace('</h1>\n    <p class="lede">',
+                      '</h1>\n    <p class="disambiguation">%s</p>\n    <p class="lede">' % DISAMBIGUATING, 1)
+    s = s.replace('<li><a href="/nwip/"><small>01</small><strong>NWIP for SIS</strong><span>Proposed title, scope, and the path into ISO/TC 321.</span></a></li>',
+                  '<li><a href="/nwip/"><small>01</small><strong>ISO/TC 321 NWIP proposal</strong><span>Is there an ISO standard for agentic commerce? SACP is an open draft proposed to ISO/TC 321 via SIS. It is not an ISO standard.</span></a></li>')
+    if 'href="/sacp-vs-acp/"' not in s.split('<ul class="cards">', 1)[-1]:
+        s = s.replace(
+            '    <h2>Five layers</h2>',
+            '    <h2>Compare and implement</h2>\n'
+            '    <ul class="cards">\n'
+            '      <li><a href="/sacp-vs-acp/"><small>Compare</small><strong>SACP vs ACP, UCP, AP2, x402, and MPP</strong><span>Factual differences between Standard Agent Commerce Protocol (SACP) and the other named protocols.</span></a></li>\n'
+            '      <li><a href="/swish-iban-agent-checkout/"><small>Checkout</small><strong>Swish and IBAN agent checkout</strong><span>How a European or Swedish shop can accept AI agent orders with Swish and IBAN handoffs.</span></a></li>\n'
+            '      <li><a href="/nwip/"><small>ISO</small><strong>ISO/TC 321 NWIP proposal</strong><span>SACP is an open draft proposed as a New Work Item. It is not an approved ISO standard.</span></a></li>\n'
+            '    </ul>\n'
+            '    <h2>Five layers</h2>')
     s = sync_org_same_as(s)
+    s = sync_protocol_jsonld(s)
     s = sync_home_date_modified(s)
     s = sync_home_og_image(s)
     wr(p, s)
@@ -68,11 +87,13 @@ def build_home():
 # ----------------------------------------------------------------------------- FAQ
 FAQ = [
  ('what-is-sacp', 'What is the Standard Agent Commerce Protocol (SACP)?',
-  'SACP, also called the Agentic Trade Standard, is an open draft specification published by LineSpotting AB. An AI agent calls a shop\'s API to search a catalog, get a shipping quote, negotiate, collect items and start a purchase. The purchase is a checkout handoff for Swish, IBAN, card or crypto. The current draft is %s. The Swedish edition is called Agenthandelstandard.' % VERSION),
+  'Standard Agent Commerce Protocol (SACP) is an independent open draft specification (%s, Apache 2.0) published by LineSpotting AB. An AI agent calls a shop\'s API to search a catalog, get a shipping quote, negotiate, collect items and start a purchase. The purchase is a checkout handoff for Swish, IBAN, card or crypto. The Swedish edition is called Agenthandelstandard. An alternate English name is Agentic Trade Standard. %s' % (VERSION, DISAMBIGUATING)),
  ('acp-difference', 'How is SACP different from the Agentic Commerce Protocol (ACP) by Stripe and OpenAI?',
-  'They are separate protocols from different publishers, and SACP is not affiliated with Stripe or OpenAI. The <a href="https://github.com/agentic-commerce-protocol/agentic-commerce-protocol">Agentic Commerce Protocol (ACP)</a> is described by its maintainers as an open standard, maintained by OpenAI and Stripe, under the Apache 2.0 license; it powers Instant Checkout in ChatGPT and is built so that an agent passes a secure payment token to the business. In SACP the purchase is a checkout handoff: the API returns a checkout URL, carries no card number, creates no order, and a person confirms the payment unless a shop offers autonomous checkout under a signed mandate. See <a href="/related-standards/protocols/">related standards</a>.'),
- ('iso', 'Is SACP an ISO standard?',
-  'No. SACP is an open draft by LineSpotting AB. It has not been adopted by ISO. It is proposed as a New Work Item to ISO/TC 321 through the Swedish Institute for Standards (SIS); the proposal text is a draft in the <a href="/nwip/">NWIP page</a> and the repository.'),
+  'They are separate protocols from different publishers, and SACP is not affiliated with Stripe or OpenAI. The <a href="https://github.com/agentic-commerce-protocol/agentic-commerce-protocol">Agentic Commerce Protocol (ACP)</a> is described by its maintainers as an open standard, maintained by OpenAI and Stripe, under the Apache 2.0 license; it powers Instant Checkout in ChatGPT and is built so that an agent passes a secure payment token to the business. In SACP the purchase is a checkout handoff: the API returns a checkout URL, carries no card number, creates no order, and a person confirms the payment unless a shop offers autonomous checkout under a signed mandate. See the <a href="/sacp-vs-acp/">SACP vs ACP comparison</a> and <a href="/related-standards/protocols/">related standards</a>.'),
+ ('iso', 'Is there an ISO standard for agentic commerce?',
+  'No approved ISO standard currently covers agentic commerce protocols. Standard Agent Commerce Protocol (SACP) is an open Apache 2.0 draft (%s) proposed as a New Work Item Proposal (NWIP) to ISO/TC 321 via SIS, the Swedish Institute for Standards. It is not an approved ISO standard. Read the <a href="/nwip/">ISO/TC 321 NWIP proposal</a>.' % VERSION),
+ ('swish-iban', 'How can a European online shop accept orders from AI agents with Swish or IBAN?',
+  'A shop that implements Standard Agent Commerce Protocol (SACP) %s can advertise Swish and IBAN as checkout handoff names. The agent prepares a checkout, the shop returns a handoff URL, and a person completes Swish or an IBAN bank transfer with the merchant. The API does not carry a card number. See <a href="/swish-iban-agent-checkout/">Swish and IBAN agent checkout</a>.' % VERSION),
  ('license', 'What is the license?',
   'The specification, schemas and examples are licensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>. The ten shop plugins are closed software and are not part of the open draft.'),
  ('capability-is-not-authority', 'Can an agent that can call checkout commit the buyer?',
@@ -97,11 +118,11 @@ def build_faq():
     body = []
     for i, q, a in FAQ:
         body.append('    <h2 id="%s">%s</h2>\n    <p>%s</p>' % (i, esc(q), a))
-    desc = ('Answers about the Standard Agent Commerce Protocol (SACP), also called Agentic Trade Standard: what it is, how it differs '
-            'from the Agentic Commerce Protocol by Stripe and OpenAI, that it is not an ISO standard, its license and how to give feedback.')
-    out = page('en', '/faq/', 'FAQ — Standard Agent Commerce Protocol (SACP)', desc, 'Questions',
-               'Short answers about the Standard Agent Commerce Protocol (SACP), also called the Agentic Trade Standard. An open draft. Not an ISO standard.',
-               '\n'.join(body), h1='FAQ', faq=FAQ, graph_name='SACP FAQ', site_name='Standard Agent Commerce Protocol',
+    desc = ('Standard Agent Commerce Protocol (SACP) FAQ: what the independent open draft is, how it differs '
+            'from the Agentic Commerce Protocol by OpenAI and Stripe, that it is not an ISO standard, Swish and IBAN handoffs, license and feedback.')
+    out = page('en', '/faq/', 'Standard Agent Commerce Protocol (SACP): FAQ', desc, 'Questions',
+               'Short answers about Standard Agent Commerce Protocol (SACP). An alternate English name is Agentic Trade Standard. An open draft. Not an ISO standard.',
+               '\n'.join(body), h1='Standard Agent Commerce Protocol (SACP) FAQ', faq=FAQ, graph_name='Standard Agent Commerce Protocol (SACP) FAQ', site_name=LEAD_NAME,
                note='LineSpotting AB · %s. Open draft. Not an ISO standard.' % VERSION,
                alt={'en': EN_HOST + '/faq/', 'sv': SV_HOST + '/sv/faq/', 'x-default': EN_HOST + '/faq/'})
     wr(Z + '/faq/index.html', out)
@@ -145,6 +166,16 @@ def build_nav():
             if not re.search(r'<a href="/versions/">Versions</a>\n[ ]*<a href="/tos/">', s):
                 s = re.sub(r'(\n[ ]*)(<a href="/tos/">Terms</a>)', r'\1<a href="/versions/">Versions</a>\1\2', s, count=1)
             s = re.sub(r'<a href="(/sv/[^"]*)" lang="sv" hreflang="sv"', lambda m: '<a href="%s%s" lang="sv" hreflang="sv"' % (SV_HOST, m.group(1)), s)
+            if not is_frozen_snapshot(f):
+                s = s.replace('<a href="/nwip/">NWIP</a>', '<a href="/nwip/">ISO proposal</a>')
+                s = s.replace('<a href="/nwip/" aria-current="page">NWIP</a>', '<a href="/nwip/" aria-current="page">ISO proposal</a>')
+                if 'href="/sacp-vs-acp/"' not in s and 'aria-label="Documents"' in s:
+                    extra = '\n    <a href="/sacp-vs-acp/">SACP vs ACP</a>\n    <a href="/swish-iban-agent-checkout/">Swish and IBAN</a>'
+                    s2, n = re.subn(r'(<a href="/faq/"[^>]*>FAQ</a>)', r'\1' + extra, s, count=1)
+                    if n:
+                        s = s2
+                    else:
+                        s = s.replace('  </nav>', extra + '\n  </nav>', 1)
         # Frozen snapshots stay as published. Refreshing the dialog here rewrites them.
         if not is_frozen_snapshot(f):
             s = ensure_verify_ui(s, 'sv' if sv else 'en')
@@ -173,6 +204,8 @@ def build_index():
     pairs = [(EN_HOST + '/versions/', EN_HOST + '/versions/', SV_HOST + '/sv/versioner/'),
              (SV_HOST + '/sv/versioner/', EN_HOST + '/versions/', SV_HOST + '/sv/versioner/'),
              (EN_HOST + '/faq/', None, None),
+             (EN_HOST + '/sacp-vs-acp/', None, None),
+             (EN_HOST + '/swish-iban-agent-checkout/', None, None),
              (SV_HOST + '/sv/faq/', EN_HOST + '/faq/', SV_HOST + '/sv/faq/'),
              (EN_HOST + '/verification/guide/', EN_HOST + '/verification/guide/', SV_HOST + '/verification/guide/'),
              (SV_HOST + '/verification/guide/', EN_HOST + '/verification/guide/', SV_HOST + '/verification/guide/')]
@@ -187,7 +220,10 @@ def build_index():
     items = [
         ('- [Versions](%s/versions/): Every released draft with status, date, changelog, git tag and SHA-256 checksums. Frozen, permanent copies of the specification files. Machine-readable: %s/versions/versions.json.' % (EN_HOST, EN_HOST)),
         ('- [Versioner (Svenska)](%s/sv/versioner/): Alla utgivna utkast med status, datum, ändringslogg, git-tagg och SHA-256-kontrollsummor.' % SV_HOST),
-        ('- [FAQ](%s/faq/): What SACP (Agentic Trade Standard) is, how it differs from the Agentic Commerce Protocol by Stripe and OpenAI, that it is not an ISO standard, license and feedback.' % EN_HOST),
+        ('- [FAQ](%s/faq/): What Standard Agent Commerce Protocol (SACP) is, how it differs from the Agentic Commerce Protocol by OpenAI and Stripe, that it is not an ISO standard, license and feedback.' % EN_HOST),
+        ('- [SACP vs ACP](%s/sacp-vs-acp/): Standard Agent Commerce Protocol (SACP) compared with ACP, UCP, AP2, x402, and MPP. SACP is an independent open draft, not those protocols.' % EN_HOST),
+        ('- [Swish and IBAN agent checkout](%s/swish-iban-agent-checkout/): How a European or Swedish shop can accept AI agent orders with Swish and IBAN handoffs in SACP %s.' % (EN_HOST, VERSION)),
+        ('- [ISO/TC 321 NWIP proposal](%s/nwip/): Is there an ISO standard for agentic commerce? SACP is an open draft proposed as a New Work Item to ISO/TC 321 via SIS. It is not an approved ISO standard.' % EN_HOST),
         ('- [Verification and SEO/AEO](%s/faq/#verification-seo): Verification is designed to improve visibility in AI answers and search. It helps answer-engine optimization (AEO) and SEO. It does not promise a ranking, traffic, or any other result. SACP is an open draft. It is not an ISO standard.' % EN_HOST),
         ('- [Frågor (Svenska)](%s/sv/faq/): Förbättrar verifiering SEO/AEO? Verifiering hjälper synlighet i AI-svar och sök. Den lovar ingen placering, ingen trafik och inget annat resultat. SACP är ett öppet utkast. Det är inte en ISO-standard.' % SV_HOST),
     ]
@@ -195,10 +231,96 @@ def build_index():
     if miss:
         ll = ll.replace('## Docs\n\n', '## Docs\n\n' + '\n'.join(miss) + '\n', 1)
         wr(Z + '/llms.txt', ll)
+    ll = rd(Z + '/llms.txt')
+    ll = ll.replace('- [New Work Item Proposal for SIS](https://standardagentcommerceprotocol.org/nwip/)',
+                    '- [ISO/TC 321 NWIP proposal](https://standardagentcommerceprotocol.org/nwip/): Is there an ISO standard for agentic commerce? SACP is an open draft proposed as a New Work Item to ISO/TC 321 via SIS. It is not an approved ISO standard.')
+    wr(Z + '/llms.txt', ll)
     # robots: nothing to change
 
 
-STAGES = ["home", "nav", "faq", "versions", "nav", "index"]
+def build_explainers():
+    import explainers
+    explainers.build()
+
+
+def _lead_title(title):
+    t = title.replace(' — ', ': ').replace('—', ': ').strip()
+    if t.startswith(LEAD_NAME):
+        return t
+    for suffix in (': Standard Agent Commerce Protocol (SACP)', ': Standard Agent Commerce Protocol',
+                   ': SACP'):
+        if t.endswith(suffix):
+            t = t[:-len(suffix)].strip()
+            break
+    if t in (LEAD_NAME, 'Standard Agent Commerce Protocol'):
+        return LEAD_NAME
+    return LEAD_NAME + ': ' + t
+
+
+def _lead_h1(h1, path):
+    if path == '/':
+        return LEAD_NAME
+    if path == '/nwip/':
+        return 'Is There an ISO Standard for Agentic Commerce? (ISO/TC 321 NWIP Proposal)'
+    if LEAD_NAME in h1 or h1.startswith('Is There an ISO Standard'):
+        return h1
+    return LEAD_NAME + ': ' + h1
+
+
+def build_identity():
+    """Living English pages lead with Standard Agent Commerce Protocol (SACP). Frozen copies stay."""
+    for f in all_html():
+        if is_sv(f) or is_frozen_snapshot(f) or f.endswith('/privacypolicy/index.html'):
+            continue
+        rel = os.path.relpath(f, Z).replace(os.sep, '/')
+        path = '/' + (rel[:-len('index.html')] if rel.endswith('index.html') else rel)
+        s = rd(f)
+        o = s
+        title_m = re.search(r'<title>(.*?)</title>', s, re.S)
+        if path == '/nwip/':
+            new_title = 'Is There an ISO Standard for Agentic Commerce? (ISO/TC 321 NWIP Proposal)'
+        elif path == '/':
+            new_title = LEAD_NAME
+        elif title_m:
+            new_title = _lead_title(html_unescape(title_m.group(1)))
+        else:
+            new_title = None
+        if new_title:
+            s = re.sub(r'<title>.*?</title>', '<title>%s</title>' % esc(new_title), s, count=1)
+            s = re.sub(r'(<meta (?:property="og:title"|name="twitter:title") content=")[^"]*(")',
+                       lambda m: m.group(1) + esc(new_title) + m.group(2), s)
+        s = s.replace('<meta property="og:site_name" content="Standard Agent Commerce Protocol">',
+                      '<meta property="og:site_name" content="%s">' % LEAD_NAME)
+        def desc_fix(m):
+            content = html_unescape(m.group(2)).replace(' — ', ': ').replace('—', '-')
+            if path != '/nwip/' and not content.startswith(LEAD_NAME):
+                content = LEAD_NAME + '. ' + content
+            return m.group(1) + esc(content) + m.group(3)
+        s = re.sub(r'(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")([^"]*)(")',
+                   desc_fix, s)
+        if new_title:
+            s = re.sub(r'("headline":")[^"]*(")',
+                       lambda m: m.group(1) + new_title.replace('\\', '\\\\').replace('"', '\\"') + m.group(2), s)
+        h1_m = re.search(r'<h1>(.*?)</h1>', s, re.S)
+        if h1_m:
+            new_h1 = _lead_h1(html_unescape(re.sub(r'<[^>]+>', '', h1_m.group(1))), path)
+            s = s.replace(h1_m.group(0), '<h1>%s</h1>' % esc(new_h1), 1)
+        s = sync_org_same_as(s)
+        s = sync_protocol_jsonld(s)
+        s = s.replace(' — ', ': ').replace('—', '-')
+        if path == '/':
+            s = sync_home_date_modified(s)
+            s = sync_home_og_image(s)
+        if s != o:
+            wr(f, s)
+
+
+def html_unescape(s):
+    import html as _html
+    return _html.unescape(s)
+
+
+STAGES = ["home", "nav", "faq", "versions", "explainers", "nav", "identity", "index"]
 
 def main():
     stages = sys.argv[1:] or STAGES

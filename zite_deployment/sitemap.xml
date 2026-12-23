@@ -246,4 +246,12 @@
     <loc>https://standardagentcommerceprotocol.org/versions/1.4.0-draft/</loc>
     <lastmod>2026-12-15</lastmod>
   </url>
+  <url>
+    <loc>https://standardagentcommerceprotocol.org/sacp-vs-acp/</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://standardagentcommerceprotocol.org/swish-iban-agent-checkout/</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
 </urlset>

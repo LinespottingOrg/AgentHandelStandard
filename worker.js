@@ -302,6 +302,8 @@ ${headExtra}</head>
     <a href="/verification/"${path.startsWith("/verification") ? ' aria-current="page"' : ""}>${sv ? "Verifieringsmärke" : "Verification mark"}</a>
     <a href="/plugins/"${path.startsWith("/plugins") ? ' aria-current="page"' : ""}>${sv ? "Insticksprogram" : "Plugins"}</a>
     <a href="/aeo/">AEO</a>
+    <a href="/sacp-vs-acp/">${sv ? "SACP vs ACP" : "SACP vs ACP"}</a>
+    <a href="/swish-iban-agent-checkout/">${sv ? "Swish and IBAN" : "Swish and IBAN"}</a>
   </nav>
   <main id="main">
     ${main}
@@ -3258,6 +3260,8 @@ const SHARED_PAGE = new Set([
   "/related-standards/protocols/",
   "/related-standards/seo/",
   "/test-shops/",
+  "/sacp-vs-acp/",
+  "/swish-iban-agent-checkout/",
   "/versions/1.0.0-draft/",
   "/versions/1.1.0-draft/",
   "/versions/1.2.0-draft/",

@@ -18,6 +18,7 @@ AUTHOR_SV = 'Författare: David Radszuweit, LineSpotting AB / 2026-12-15'
 
 # Official profiles for Organization JSON-LD sameAs. Frozen version pages keep the list they were published with.
 ORG_SAME_AS = [
+    "https://standardagentcommerceprotocol.org/",
     "https://github.com/LinespottingOrg",
     "https://github.com/LinespottingOrg/AgentHandelStandard",
     "https://www.linkedin.com/company/agenthandelstandard/",
@@ -26,6 +27,19 @@ ORG_SAME_AS = [
     "https://www.reddit.com/user/LineSpotting",
     "https://substack.com/@linespotting",
 ]
+PROTOCOL_SAME_AS = [
+    "https://standardagentcommerceprotocol.org/",
+    "https://github.com/LinespottingOrg/AgentHandelStandard",
+    "https://www.linkedin.com/company/agenthandelstandard/",
+]
+LEAD_NAME = "Standard Agent Commerce Protocol (SACP)"
+SITE_ALTERNATE_NAMES = ["SACP", "Agentic Trade Standard", "Agenthandelstandard"]
+DISAMBIGUATING = (
+    "Standard Agent Commerce Protocol (SACP) is an independent open draft (1.5.0-draft, Apache 2.0) "
+    "prepared by LineSpotting AB, separate from OpenAI and Stripe's Agentic Commerce Protocol (ACP), "
+    "Google and Shopify's Universal Commerce Protocol (UCP), Google's Agent Payments Protocol (AP2), "
+    "and Solana/Telaro's unrelated SACP project."
+)
 _ORG_SAME_AS_JSON = json.dumps(ORG_SAME_AS, ensure_ascii=False, separators=(',', ':'))
 _ORG_SAME_AS_RE = re.compile(r'"sameAs":\[[^\]]*\]')
 
@@ -287,6 +301,82 @@ def sync_org_same_as(s):
     return _ORG_SAME_AS_RE.sub('"sameAs":' + _ORG_SAME_AS_JSON, s, count=1)
 
 
+def protocol_node():
+    """JSON-LD CreativeWork for the protocol itself, so engines can separate SACP from ACP."""
+    return {
+        "@type": "CreativeWork",
+        "@id": EN_HOST + "/#sacp",
+        "name": LEAD_NAME,
+        "alternateName": list(SITE_ALTERNATE_NAMES),
+        "disambiguatingDescription": DISAMBIGUATING,
+        "url": EN_HOST + "/",
+        "sameAs": list(PROTOCOL_SAME_AS),
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "version": VERSION,
+        "inLanguage": "en",
+        "publisher": {"@id": "https://linespotting.com/#organization"},
+        "isPartOf": {"@id": EN_HOST + "/#website"},
+    }
+
+
+def enrich_jsonld(data):
+    """Add sameAs, alternateName and disambiguatingDescription on living English JSON-LD."""
+    if not isinstance(data, dict):
+        return data
+    graph = data.get("@graph")
+    nodes = graph if isinstance(graph, list) else [data]
+    has_protocol = False
+    for node in nodes:
+        if not isinstance(node, dict):
+            continue
+        types = node.get("@type")
+        types = types if isinstance(types, list) else [types]
+        if "Organization" in types:
+            node["sameAs"] = list(ORG_SAME_AS)
+            node["disambiguatingDescription"] = (
+                "LineSpotting AB publishes the Standard Agent Commerce Protocol (SACP), "
+                "an independent open draft. It is not OpenAI, Stripe, Google, Shopify, Solana, or Telaro."
+            )
+        if "WebSite" in types:
+            node["name"] = LEAD_NAME
+            node["alternateName"] = list(SITE_ALTERNATE_NAMES)
+            node["disambiguatingDescription"] = DISAMBIGUATING
+            node["sameAs"] = list(PROTOCOL_SAME_AS)
+        if "TechArticle" in types or "CreativeWork" in types:
+            node.setdefault("alternateName", list(SITE_ALTERNATE_NAMES))
+            if node.get("@id") == EN_HOST + "/#sacp" or node.get("name") == LEAD_NAME and "CreativeWork" in types and "TechArticle" not in types:
+                has_protocol = True
+            if "TechArticle" in types:
+                node["about"] = {"@id": EN_HOST + "/#sacp"}
+                node["disambiguatingDescription"] = DISAMBIGUATING
+        if node.get("@id") == EN_HOST + "/#sacp":
+            has_protocol = True
+    if isinstance(graph, list) and not has_protocol:
+        graph.append(protocol_node())
+    elif graph is None and data.get("@type") in ("TechArticle", "FAQPage"):
+        data.setdefault("about", {"@id": EN_HOST + "/#sacp"})
+        if data.get("@type") == "TechArticle":
+            data["disambiguatingDescription"] = DISAMBIGUATING
+            data["sameAs"] = list(PROTOCOL_SAME_AS)
+            data["alternateName"] = list(SITE_ALTERNATE_NAMES)
+    return data
+
+
+_LD_RE = re.compile(r'(<script type="application/ld\+json">)(.*?)(</script>)', re.S)
+
+
+def sync_protocol_jsonld(s):
+    """Rewrite living-page JSON-LD so SACP is named and disambiguated."""
+    def repl(match):
+        try:
+            data = json.loads(match.group(2))
+        except Exception:
+            return match.group(0)
+        data = enrich_jsonld(data)
+        return match.group(1) + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + match.group(3)
+    return _LD_RE.sub(repl, s)
+
+
 def sync_home_date_modified(s):
     """Homepage TechArticle dateModified. Other pages keep the dates they already publish."""
     return re.sub(
@@ -333,7 +423,7 @@ def page(lang, path, title, desc, kicker, lede, body, *, h1=None, alt=None, faq=
     home = '/sv/' if lang == 'sv' else '/'
     brand = 'Agenthandelstandard' if lang == 'sv' else 'SACP'
     if site_name is None:
-        site_name = 'Agenthandelstandard' if lang == 'sv' else 'Standard Agent Commerce Protocol'
+        site_name = 'Agenthandelstandard' if lang == 'sv' else LEAD_NAME
     t = og_title or title
     og_alt = ('Agenthandelstandard. En online-API-handelsstandard så att en AI-agent kan köpa på egen hand. Utkast. Inga priser.'
               if lang == 'sv' else
@@ -343,16 +433,21 @@ def page(lang, path, title, desc, kicker, lede, body, *, h1=None, alt=None, faq=
         alts = '\n'.join('<link rel="alternate" hreflang="%s" href="%s">' % (k, v) for k, v in alt.items()) + '\n'
     org = {"@type": "Organization", "@id": "https://linespotting.com/#organization", "name": "LineSpotting AB",
            "url": "https://linespotting.com", "email": "info@linespotting.com", "logo": EN_HOST + "/apple-touch-icon.png",
-           "sameAs": list(ORG_SAME_AS)}
-    site = {"@type": "WebSite", "@id": EN_HOST + "/#website", "name": "Standard Agent Commerce Protocol",
-            "alternateName": ["SACP", "Agentic Trade Standard", "Agenthandelstandard"], "url": EN_HOST + "/",
+           "sameAs": list(ORG_SAME_AS),
+           "disambiguatingDescription": (
+               "LineSpotting AB publishes the Standard Agent Commerce Protocol (SACP), "
+               "an independent open draft. It is not OpenAI, Stripe, Google, Shopify, Solana, or Telaro.")}
+    site = {"@type": "WebSite", "@id": EN_HOST + "/#website", "name": LEAD_NAME if lang == "en" else "Agenthandelstandard",
+            "alternateName": list(SITE_ALTERNATE_NAMES), "url": EN_HOST + "/",
+            "disambiguatingDescription": DISAMBIGUATING, "sameAs": list(PROTOCOL_SAME_AS),
             "inLanguage": ["en", "sv"], "publisher": {"@id": "https://linespotting.com/#organization"}}
     art = {"@type": "TechArticle", "@id": canon + "#article", "headline": title, "name": graph_name or title, "description": desc,
            "url": canon, "inLanguage": lang, "datePublished": TODAY, "dateModified": TODAY, "isAccessibleForFree": True,
            "license": "https://www.apache.org/licenses/LICENSE-2.0", "image": EN_HOST + MARK_PATH,
            "author": {"@id": "https://linespotting.com/#organization"}, "publisher": {"@id": "https://linespotting.com/#organization"},
-           "isPartOf": {"@id": EN_HOST + "/#website"}}
-    lds = [{"@context": "https://schema.org", "@graph": [org, site, art]}]
+           "isPartOf": {"@id": EN_HOST + "/#website"}, "about": {"@id": EN_HOST + "/#sacp"},
+           "disambiguatingDescription": DISAMBIGUATING}
+    lds = [{"@context": "https://schema.org", "@graph": [org, site, art, protocol_node()]}]
     if faq:
         lds.append({"@context": "https://schema.org", "@type": "FAQPage",
                     "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub(r'<[^>]+>', '', a)}}
@@ -433,5 +528,5 @@ def page(lang, path, title, desc, kicker, lede, body, *, h1=None, alt=None, faq=
 ''' % dict(lang=lang, t_esc=esc(t), d_esc=esc(desc), canon=canon, alts=alts, en=EN_HOST, og_alt=og_alt, site_name=site_name, brand=brand,
            locale=locale, loc_alt=loc_alt, ld=ld, skip=skip, home=home, version=VERSION, lang_label=lang_label, langs=langs,
            author=AUTHOR_SV if lang == 'sv' else AUTHOR_EN,
-           nav=nav, kicker=kicker, h1=html.escape(h1 or title.split(' — ')[0]), lede=lede, body=body, note_html=note_html,
+           nav=nav, kicker=kicker, h1=html.escape(h1 or re.split(r' — |: ', title, maxsplit=1)[0]), lede=lede, body=body, note_html=note_html,
            header_badge=verify_badge(lang, False), footer=footer_block(lang), modal=verify_modal(lang))
