@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sacp-sdk"
+version = "1.5.0"
+description = "Python client and merchant helpers for the Standard Agent Commerce Protocol open draft 1.5.0-draft. Apache-2.0. Not an ISO standard."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+authors = [{ name = "LineSpotting AB", email = "info@linespotting.com" }]
+dependencies = []
+
+[project.optional-dependencies]
+httpx = ["httpx>=0.27"]
+sign = ["cryptography>=41"]
+dev = ["cryptography>=41", "pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["sacp_sdk*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
