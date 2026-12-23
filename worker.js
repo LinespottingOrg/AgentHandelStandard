@@ -341,6 +341,7 @@ ${headExtra}</head>
       "x-frame-options": "DENY",
       "referrer-policy": "strict-origin-when-cross-origin",
       "content-security-policy": "default-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; script-src 'self'; base-uri 'self'; form-action 'self' https://checkout.stripe.com https://www.sandbox.paypal.com https://www.paypal.com; frame-ancestors 'none'",
+      "content-signal": "search=yes, ai-input=yes",
     },
   });
 }
@@ -3157,6 +3158,10 @@ async function handleShop(request, env, url) {
   return null;
 }
 
+const CONTENT_SIGNAL = "search=yes, ai-input=yes";
+const INDEXNOW_KEY = "e276152fcf53398de9c23d19c2e17b43";
+const INDEXNOW_PATH = "/" + INDEXNOW_KEY + ".txt";
+
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
   "access-control-allow-origin": "*",
@@ -3166,7 +3171,31 @@ const JSON_HEADERS = {
   "x-frame-options": "DENY",
   "referrer-policy": "strict-origin-when-cross-origin",
   "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "content-signal": CONTENT_SIGNAL,
 };
+
+function withContentSignal(response) {
+  if (response.status >= 300 && response.status < 400) return response;
+  const headers = new Headers(response.headers);
+  if (!headers.has("Content-Signal")) headers.set("Content-Signal", CONTENT_SIGNAL);
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
+function indexNowKeyResponse(request) {
+  return new Response(request.method === "HEAD" ? null : INDEXNOW_KEY, {
+    status: 200,
+    headers: {
+      "content-type": "text/plain; charset=utf-8",
+      "cache-control": "public, max-age=300, must-revalidate",
+      "x-content-type-options": "nosniff",
+      "content-signal": CONTENT_SIGNAL,
+    },
+  });
+}
 
 // Alias domains: 301 to the same path and query on the canonical home.
 // standardagentcommerceprotocol.org itself is not an alias; it serves the site.
@@ -3273,8 +3302,19 @@ function redirectTo(url, hostname) {
 
 export default {
   async fetch(request, env) {
+    return withContentSignal(await handleSiteRequest(request, env));
+  },
+};
+
+async function handleSiteRequest(request, env) {
     const url = new URL(request.url);
     const readOnly = request.method === "GET" || request.method === "HEAD";
+
+    // IndexNow key verification must be HTTP 200 on every host this Worker
+    // serves. Alias and www redirects would hide the key file from engines.
+    if (readOnly && url.pathname === INDEXNOW_PATH) {
+      return indexNowKeyResponse(request);
+    }
 
     // Plain HTTP on the canonical host must 301 to HTTPS even when zone
     // Always Use HTTPS is off. One hop, same path and query.
@@ -3346,10 +3386,12 @@ export default {
     if (!headers.has("Link")) {
       headers.set("Link", '</llms.txt>; rel="describedby"');
     }
+    if (!headers.has("Content-Signal")) {
+      headers.set("Content-Signal", CONTENT_SIGNAL);
+    }
     return new Response(response.body, {
       status: response.status,
       statusText: response.statusText,
       headers,
     });
-  },
-};
+}

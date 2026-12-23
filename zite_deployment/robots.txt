@@ -1,30 +1,47 @@
 # Standard Agent Commerce Protocol (SACP)
 # Canonical host is https://standardagentcommerceprotocol.org. Swedish pages live on https://agenthandelstandard.se/sv/. sacp.linespotting.com redirects. Do not disallow those hosts.
 User-agent: *
+Content-Signal: search=yes, ai-input=yes
 Allow: /
 
 User-agent: GPTBot
+Content-Signal: search=yes, ai-input=yes
 Allow: /
 
 User-agent: OAI-SearchBot
+Content-Signal: search=yes, ai-input=yes
 Allow: /
 
 User-agent: ChatGPT-User
+Content-Signal: search=yes, ai-input=yes
 Allow: /
 
 User-agent: PerplexityBot
+Content-Signal: search=yes, ai-input=yes
 Allow: /
 
 User-agent: ClaudeBot
+Content-Signal: search=yes, ai-input=yes
+Allow: /
+
+User-agent: Claude-SearchBot
+Content-Signal: search=yes, ai-input=yes
 Allow: /
 
 User-agent: anthropic-ai
+Content-Signal: search=yes, ai-input=yes
 Allow: /
 
 User-agent: Google-Extended
+Content-Signal: search=yes, ai-input=yes
 Allow: /
 
 User-agent: Applebot-Extended
+Content-Signal: search=yes, ai-input=yes
+Allow: /
+
+User-agent: Bingbot
+Content-Signal: search=yes, ai-input=yes
 Allow: /
 
 Sitemap: https://standardagentcommerceprotocol.org/sitemap.xml
