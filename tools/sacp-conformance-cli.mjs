@@ -37,7 +37,7 @@ const report = {
   pass: checks.every((c) => c.pass),
   checks,
   verification_mark: "https://standardagentcommerceprotocol.org/#verify",
-  price: "10 USD per domain per year",
+  price: "10 USD per domain per year plus VAT",
   note: "SACP is an open draft. It is not an ISO standard.",
 };
 console.log(JSON.stringify(report, null, 2));

@@ -46,7 +46,7 @@ Writing a newer version into discovery without both is not an upgrade. The open 
 
 ## The 1.00 USD registration article
 
-`SACP-TEST-USD-1` costs 1.00 USD (100 minor units) and has no delivery. The yearly verification payment is separate: 10 USD per domain per year, no VAT. PayPal is the first checkout button. Stripe (card) is the second.
+`SACP-TEST-USD-1` costs 1.00 USD (100 minor units) and has no delivery. The yearly verification payment is separate: 10 USD per domain per year plus VAT. PayPal is the first checkout button. Stripe (card) is the second.
 
 Two settlement modes apply, and only the one the shop supports is used:
 
@@ -77,7 +77,7 @@ A certificate shows the seal of the spec version it paid for. A yearly renewal k
 
 The verify JSON adds `spec_version`, `current_version`, and `upgrade_available`. Plugins read the paid version from that JSON. They do not hardcode a seal version.
 
-`POST /api/upgrade/checkout` with `{ "certificate_id", "provider" }` starts the one-time upgrade. `provider` is `paypal` or `stripe`. PayPal is the first button on the certificate page. The price is 10 USD per domain, from `UPGRADE_CENTS` in `pricing.mjs`. Stripe Checkout uses `mode=payment` and `allow_promotion_codes=true`. A confirmed payment sets `spec_version` to the current draft and leaves `paid_until` unchanged. The same payment id is a no-op the second time.
+`POST /api/upgrade/checkout` with `{ "certificate_id", "provider" }` starts the one-time upgrade. `provider` is `paypal` or `stripe`. PayPal is the first button on the certificate page. The price is 10 USD per domain plus VAT, from `UPGRADE_CENTS` in `pricing.mjs`. Stripe Checkout uses `mode=payment` and `allow_promotion_codes=true`. A confirmed payment sets `spec_version` to the current draft and leaves `paid_until` unchanged. The same payment id is a no-op the second time.
 
 ```html
 <a href="https://standardagentcommerceprotocol.org/verify/AH-0123456789abcdef">

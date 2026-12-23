@@ -25,7 +25,7 @@ Paid key required (`Authorization: Bearer <key>` or `X-SACP-Sandbox-Key: <key>`)
 
 A missing, invalid or expired key answers HTTP 402 `application/problem+json` with code `sandbox_access_required` and `checkout_url` `https://standardagentcommerceprotocol.org/#verify`.
 
-Keys are issued after payment at https://standardagentcommerceprotocol.org, bundled with the 10 USD/year Verification Mark. After Stripe or PayPal checkout completes, the status page and its JSON show a 1-year `sacp_sbx.<payload>.<sig>` token. The worker accepts:
+Keys are issued after payment at https://standardagentcommerceprotocol.org, bundled with the Verification Mark at 10 USD per domain per year plus VAT. After Stripe or PayPal checkout completes, the status page and its JSON show a 1-year `sacp_sbx.<payload>.<sig>` token. The worker accepts:
 
 - `SACP_SANDBOX_ADMIN_KEY` (test/admin path for QA)
 - HMAC license tokens `sacp_sbx.<payload>.<sig>` signed with `SACP_SANDBOX_LICENSE_SECRET`

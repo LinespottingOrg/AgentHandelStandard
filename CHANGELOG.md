@@ -2,6 +2,12 @@
 
 What changed in each version of the Standard Agent Commerce Protocol (SACP).
 
+## Site note · 2026-12-23
+
+Not a new version number. The living draft stays 1.5.0-draft. Frozen snapshots are not rewritten.
+
+- Living Verification Mark and shop plugin pricing copy now states 10 USD per domain per year plus VAT. The Swedish edition states 10 USD per domän och år plus moms. Stripe and PayPal charge amounts are unchanged. SACP is an open Apache License 2.0 draft prepared by LineSpotting AB and proposed to ISO/TC 321 via SIS. It is not an ISO standard.
+
 ## Site note · 2026-12-22
 
 Not a new version number. The living draft stays 1.5.0-draft. Frozen snapshots are not rewritten.

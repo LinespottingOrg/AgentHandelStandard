@@ -4,7 +4,7 @@
  * The private test-agent key is the Worker secret SACP_TEST_AGENT_PRIVATE_JWK. It is never written here.
  */
 
-import { PRICE_EN, PRICE_SV } from "./pricing.mjs";
+import { PRICE_EN_COPY, PRICE_SV_COPY } from "./pricing.mjs";
 import { mintSandboxLicense, sandboxLicenseExpiry } from "./sandbox/src/license.mjs";
 
 const AUTHORITY = "https://standardagentcommerceprotocol.org";
@@ -951,7 +951,7 @@ function statusHtml(row, sv, token, banner, price, sandboxLicense) {
       + "<button type=\"submit\">" + runLabel + "</button></form>"
     : "";
   const title = sv ? "Registreringsstatus" : "Registration status";
-  const yearly = price || (sv ? PRICE_SV : PRICE_EN);
+  const yearly = price || (sv ? PRICE_SV_COPY : PRICE_EN_COPY);
   return "<p class=\"kicker\">" + (sv ? "Registrering" : "Registration") + "</p><h1>" + title + "</h1>"
     + "<p class=\"lede\">" + (sv
       ? "Fem steg. Betalningen är " + esc(yearly) + ". Testköpet är 1.00 USD och ska återbetalas. SACP är ett öppet utkast. Det är inte en ISO-standard."

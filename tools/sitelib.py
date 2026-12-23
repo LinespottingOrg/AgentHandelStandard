@@ -40,7 +40,8 @@ def price_config():
     r = subprocess.run(
         ['node', '--input-type=module', '-e',
          'import * as p from "./pricing.mjs";'
-         'process.stdout.write(JSON.stringify({en:p.PRICE_EN,sv:p.PRICE_SV,label:p.PRICE_LABEL,'
+         'process.stdout.write(JSON.stringify({en:p.PRICE_EN,sv:p.PRICE_SV,en_copy:p.PRICE_EN_COPY,'
+         'sv_copy:p.PRICE_SV_COPY,label:p.PRICE_LABEL,'
          'cents:p.PRICE_CENTS,currency:p.PRICE_CURRENCY,period:p.PRICE_PERIOD,amount:p.PRICE_AMOUNT,'
          'value:p.PRICE_VALUE}))'],
         cwd=ROOT, capture_output=True, text=True)
@@ -52,6 +53,8 @@ def price_config():
 PRICE = price_config()
 PRICE_EN = PRICE['en']
 PRICE_SV = PRICE['sv']
+PRICE_EN_COPY = PRICE['en_copy']
+PRICE_SV_COPY = PRICE['sv_copy']
 PRICE_LABEL = PRICE['label']
 
 # The seal on the mark is this open draft. Alt text is the same on both hosts.
@@ -140,18 +143,18 @@ def verify_nav_link(lang):
 def verify_modal(lang):
     """Accessible dialog. The image is the SACP Verification Mark for this open draft.
 
-    VAT is off. The price sentence has no VAT. The steps say what to type and which button to use.
+    The price sentence states plus VAT. The steps say what to type and which button to use.
     The visibility line and link stay.
     """
     seal = mark_img('200', 512, 'verify-seal')
     if lang == 'sv':
         title, close = 'Bli verifierad', 'Stäng'
-        body = ('Verifieringsmärket kostar %s, ingen moms. '
-                'SACP är ett öppet utkast. Det är inte en ISO-standard.' % PRICE_SV)
+        body = ('Verifieringsmärket kostar %s. '
+                'SACP är ett öppet utkast. Det är inte en ISO-standard.' % PRICE_SV_COPY)
         lead = 'Fem steg. Du betalar på den här webbplatsen. Sedan kör webbplatsen det signerade testköpet och återbetalningen.'
         heading = 'Det här gör du'
         steps = (
-            ('Betala.', 'Betala %s, ingen moms. PayPal kommer först, Stripe (kort) som andra. Tryck på Betala med PayPal. Det är den första knappen. Du godkänner betalningen på nästa sida. Ingenting dras förrän du godkänner den. Knappen under den betalar med Stripe (kort).' % PRICE_SV),
+            ('Betala.', 'Betala %s. PayPal kommer först, Stripe (kort) som andra. Tryck på Betala med PayPal. Det är den första knappen. Du godkänner betalningen på nästa sida. Ingenting dras förrän du godkänner den. Knappen under den betalar med Stripe (kort).' % PRICE_SV_COPY),
             ('Ange uppgifterna.', 'Ange butikens adress, SACP-upptäcktsadressen och testartikelns id SACP-TEST-USD-1. Agent-id, JWKS-adress och kid är valfria.'),
             ('Testköp.', 'Webbplatsen kör ett automatiskt signerat testköp på 1 USD: prepare, sedan confirm, sedan capture.'),
             ('Återbetalning.', 'Webbplatsen kör en automatisk återbetalning på 1 USD med POST /sacp/v1/returns.'),
@@ -162,12 +165,12 @@ def verify_modal(lang):
         cta = 'Gå till formuläret'
     else:
         title, close = 'Get Verified', 'Close'
-        body = ('The Verification Mark costs %s, no VAT. '
-                'SACP is an open draft. It is not an ISO standard.' % PRICE_EN)
+        body = ('The Verification Mark costs %s. '
+                'SACP is an open draft. It is not an ISO standard.' % PRICE_EN_COPY)
         lead = 'Five steps. Pay on this site, then this site runs the signed test buy and the refund.'
         heading = 'What you do'
         steps = (
-            ('Pay.', 'Pay %s, no VAT. PayPal is first, Stripe (card) is second. Press Pay with PayPal. That is the first button. You approve the payment on the next page. Nothing is charged until you approve it. The button under it pays with Stripe (card).' % PRICE_EN),
+            ('Pay.', 'Pay %s. PayPal is first, Stripe (card) is second. Press Pay with PayPal. That is the first button. You approve the payment on the next page. Nothing is charged until you approve it. The button under it pays with Stripe (card).' % PRICE_EN_COPY),
             ('Enter the shop details.', 'Enter the shop URL, the SACP discovery URL, and the test article id SACP-TEST-USD-1. Agent id, JWKS URL and kid are optional.'),
             ('Test buy.', 'This site runs an automated signed 1 USD test buy: prepare, then confirm, then capture.'),
             ('Refund.', 'This site runs an automated 1 USD refund with POST /sacp/v1/returns.'),

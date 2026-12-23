@@ -23,6 +23,7 @@ import {
   PRICE_CURRENCY,
   PRICE_CURRENCY_LOWER,
   PRICE_EN,
+  PRICE_EN_COPY,
   PRICE_PERIOD,
   PRICE_VALUE,
 } from "../pricing.mjs";
@@ -462,8 +463,8 @@ await check("subscription row shows 10.00 USD per year and is valid", async () =
   assert.equal(page.status, 200);
   const html = await page.text();
   assert.match(html, /Price paid: 10\.00 USD per year/);
-  assert.doesNotMatch(html, /plus VAT/);
-  assert.match(html, /no VAT/);
+  assert.match(html, /plus VAT/);
+  assert.doesNotMatch(html, /no VAT/);
   assert.match(html, /Valid until: 2099-01-01/);
   const api = await worker.fetch(new Request(CANON + "/api/verify/" + subId), env);
   const body = await api.json();
@@ -707,20 +708,21 @@ await check("shop plugin checkout uses the same 10 USD price", async () => {
   }
 });
 
-await check("public verification copy has no VAT while the flag is off", async () => {
+await check("public verification copy states plus VAT", async () => {
   const response = await worker.fetch(new Request(CANON + "/verification/"), envFor(memoryDb([])));
   const html = await response.text();
-  assert.match(html, /Pay with Stripe \(card\) — 10 USD per domain per year, no VAT/);
+  assert.match(html, /Pay with Stripe \(card\) — 10 USD per domain per year plus VAT/);
   assert.match(html, /Press Pay with Stripe \(card\)\./);
-  assert.match(html, /The SACP Verification Mark costs 10 USD per domain per year, no VAT\./);
+  assert.match(html, /The SACP Verification Mark costs 10 USD per domain per year plus VAT\./);
   assert.match(html, /Five steps\./);
   assert.doesNotMatch(html, /Four steps/);
-  assert.doesNotMatch(html, /plus VAT/);
+  assert.match(html, /plus VAT/);
+  assert.doesNotMatch(html, /no VAT/);
   assert.doesNotMatch(html, /Pay with PayPal/);
   assert.doesNotMatch(html, /PayPal/);
-  assert.match(html, new RegExp("Each plugin costs " + PRICE_EN + " on the plugins page"));
+  assert.match(html, new RegExp("Each plugin costs " + PRICE_EN_COPY + " on the plugins page"));
   assert.match(html, /It is not an ISO certification/);
-  assert.match(html, /The Verification Mark costs 10 USD per domain per year, no VAT\. SACP is an open draft\. It is not an ISO standard\./);
+  assert.match(html, /The Verification Mark costs 10 USD per domain per year plus VAT\. SACP is an open draft\. It is not an ISO standard\./);
   assert.match(html, /id="visibility"/);
   assert.match(html, /Better visibility in AI answers and search/);
   assert.doesNotMatch(html, /id="synlighet"/);
@@ -754,7 +756,8 @@ await check("public verification copy has no VAT while the flag is off", async (
   const swedish = await worker.fetch(new Request("https://agenthandelstandard.se/verification/"), envFor(memoryDb([])));
   const swedishHtml = await swedish.text();
   assert.match(swedishHtml, /lang="sv"/);
-  assert.match(swedishHtml, /ingen moms/);
+  assert.match(swedishHtml, /plus moms/);
+  assert.doesNotMatch(swedishHtml, /ingen moms/);
   assert.match(swedishHtml, /Fem steg\./);
   assert.doesNotMatch(swedishHtml, /PayPal/);
   assert.doesNotMatch(swedishHtml, /Better visibility in AI answers and search/);
@@ -812,8 +815,8 @@ await check("a subscription session issues one certificate and a repeat is idemp
     const page = await worker.fetch(new Request(CANON + "/verify/" + row.id), env);
     const text = await page.text();
     assert.match(text, /Price paid: 10\.00 USD per year/);
-    assert.doesNotMatch(text, /plus VAT/);
-    assert.match(text, /no VAT/);
+    assert.match(text, /plus VAT/);
+    assert.doesNotMatch(text, /no VAT/);
   } finally {
     stripe.restore();
   }
@@ -964,13 +967,13 @@ await check("an unfinished subscription session issues nothing", async () => {
   assert.equal(db.rows.length, 0);
 });
 
-await check("VAT_ENABLED turns Stripe Tax and the price sentence back on", async () => {
+await check("VAT_ENABLED turns Stripe Tax on and copy still states plus VAT", async () => {
   const env = envFor(memoryDb([]));
   env.VAT_ENABLED = "on";
   const stripe = installFetch(() => jsonResponse({ id: "cs_vat", url: "https://checkout.stripe.com/c/pay/cs_vat" }));
   try {
     const page = await worker.fetch(new Request(CANON + "/verification/"), env);
-    assert.match(await page.text(), /10 USD per domain per year, plus VAT/);
+    assert.match(await page.text(), /10 USD per domain per year plus VAT/);
     const fresh = await postForm(env, "/api/verification/checkout", {
       shop_name: "Vat Shop",
       shop_url: "https://vat.example",
@@ -1659,12 +1662,13 @@ await check("Swedish verification page matches the price and puts PayPal first",
   const html = await page.text();
   assert.match(html, /lang="sv"/);
   assert.match(html, /Betala med PayPal/);
-  assert.match(html, /Betala med Stripe \(kort\) — 10 USD per domän och år, ingen moms/);
+  assert.match(html, /Betala med Stripe \(kort\) — 10 USD per domän och år plus moms/);
   assert.match(html, /Knappen under den betalar med Stripe \(kort\)/);
   assert.match(html, /Fem steg\./);
-  assert.doesNotMatch(html, /plus moms/);
+  assert.match(html, /plus moms/);
+  assert.doesNotMatch(html, /ingen moms/);
   assert.match(html, /Det är inte en ISO-certifiering/);
-  assert.match(html, /Varje insticksprogram kostar 10 USD per domän och år/);
+  assert.match(html, /Varje insticksprogram kostar 10 USD per domän och år plus moms/);
   assert.doesNotMatch(html, /5 USD/);
   assert.match(html, /Bättre synlighet i AI-svar och sök/);
   assert.match(html, /id="synlighet"/);
@@ -1675,7 +1679,7 @@ await check("Swedish verification page matches the price and puts PayPal first",
   assert.ok(html.indexOf("Betala med PayPal") < html.indexOf("Betala med Stripe (kort)"));
   const english = await worker.fetch(new Request(CANON + "/verification/"), env);
   const en = await english.text();
-  assert.match(en, /Pay with Stripe \(card\) — 10 USD per domain per year, no VAT/);
+  assert.match(en, /Pay with Stripe \(card\) — 10 USD per domain per year plus VAT/);
   assert.match(en, /The button under it pays with Stripe \(card\)/);
   assert.doesNotMatch(en, /id="synlighet"/);
   assert.doesNotMatch(en, /Bättre synlighet i AI-svar och sök/);

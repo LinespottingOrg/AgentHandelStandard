@@ -760,7 +760,8 @@ await check("verification pages explain the five steps in English and Swedish", 
   assert.match(enHtml, /id="test-article"/);
   assert.match(enHtml, /SACP-TEST-USD-1/);
   assert.match(enHtml, /Five steps/);
-  assert.match(enHtml, /no VAT/);
+  assert.match(enHtml, /plus VAT/);
+  assert.doesNotMatch(enHtml, /no VAT/);
   assert.match(enHtml, /test_settlement/);
   assert.match(enHtml, /Live refundable 1\.00 USD/);
   assert.match(enHtml, /shown on this screen immediately after payment/);
@@ -790,7 +791,8 @@ await check("verification pages explain the five steps in English and Swedish", 
   assert.match(svHtml, /id="betald-registrering"/);
   assert.match(svHtml, /SACP-TEST-USD-1/);
   assert.match(svHtml, /Fem steg/);
-  assert.match(svHtml, /ingen moms/);
+  assert.match(svHtml, /plus moms/);
+  assert.doesNotMatch(svHtml, /ingen moms/);
   assert.match(svHtml, /test_settlement/);
   assert.match(svHtml, /visas på den här skärmen direkt efter betalningen/);
   assert.doesNotMatch(svHtml, /Better visibility in AI answers and search/);
@@ -813,7 +815,8 @@ await check("verification pages explain the five steps in English and Swedish", 
   assert.match(enGuideHtml, /tag="sacp-1"/);
   assert.match(enGuideHtml, /open draft 1\.5/);
   assert.match(enGuideHtml, /info@linespotting\.com/);
-  assert.match(enGuideHtml, /no VAT/);
+  assert.match(enGuideHtml, /plus VAT/);
+  assert.doesNotMatch(enGuideHtml, /no VAT/);
   assert.match(enGuideHtml, /It is not an ISO standard/);
   assert.doesNotMatch(enGuideHtml, /För butikspartner/);
   assert.doesNotMatch(enGuideHtml, /\+\d{6,}/);
@@ -823,7 +826,8 @@ await check("verification pages explain the five steps in English and Swedish", 
   assert.match(svGuideHtml, /lang="sv"/);
   assert.match(svGuideHtml, /För butikspartner/);
   assert.match(svGuideHtml, /För agentpartner/);
-  assert.match(svGuideHtml, /ingen moms/);
+  assert.match(svGuideHtml, /plus moms/);
+  assert.doesNotMatch(svGuideHtml, /ingen moms/);
   assert.match(svGuideHtml, /Det är inte en ISO-standard/);
   assert.doesNotMatch(svGuideHtml, /For shop partners/);
   const statusEnv = { ASSETS: { fetch: assetsFetch }, CERTIFICATES: memoryDb() };

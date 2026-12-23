@@ -46,7 +46,7 @@ Standing mandates are optional. A person entitled to bind the buyer can approve 
 ## Verification and paid sandbox
 
 Verification Mark: https://standardagentcommerceprotocol.org/verification/
-The mark costs 10 USD per domain per year. A certificate is valid only while https://standardagentcommerceprotocol.org/verify/{id} lists that id. It is not an ISO certification.
+The mark costs 10 USD per domain per year plus VAT. A certificate is valid only while https://standardagentcommerceprotocol.org/verify/{id} lists that id. It is not an ISO certification.
 
 Paid sandbox: https://sandbox.standardagentcommerceprotocol.org/
 Discovery and JWKS on the sandbox stay public. Merchant, agent, webhook, and conformance calls require a paid Sandbox Access API Key. A missing key is HTTP 402 sandbox_access_required. Paid verification checkout issues a 1-year sacp_sbx key on the registration status page. Sandbox access is paid. There is no free sandbox access.

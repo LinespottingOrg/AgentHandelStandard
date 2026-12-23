@@ -298,7 +298,8 @@ await check("English /verification/ has homepage Open Graph and Twitter tags", a
   assert.match(html, /property="og:image" content="https:\/\/standardagentcommerceprotocol\.org\/og\.png\?v=1\.5\.0-white"/);
   assert.match(html, /name="twitter:card" content="summary_large_image"/);
   assert.match(html, /name="twitter:image" content="https:\/\/standardagentcommerceprotocol\.org\/og\.png\?v=1\.5\.0-white"/);
-  assert.match(html, /no VAT/);
+  assert.match(html, /plus VAT/);
+  assert.doesNotMatch(html, /no VAT/);
 });
 
 await check("Swedish /verification/ is the real Swedish page", async () => {

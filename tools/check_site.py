@@ -202,10 +202,10 @@ for phrase, where in (
     (VISIBILITY_Q_SV, Z + '/sv/faq/index.html'),
     (MODAL_LINE_EN, Z + '/index.html'),
     (VISIBILITY_HEADING_EN, Z + '/index.html'),
-    ('The Verification Mark costs %s, no VAT.' % PRICE_EN, Z + '/index.html'),
+    ('The Verification Mark costs %s.' % PRICE_EN_COPY, Z + '/index.html'),
     (MODAL_LINE_SV, Z + '/sv/index.html'),
     (VISIBILITY_HEADING_SV, Z + '/sv/index.html'),
-    ('Verifieringsmärket kostar %s, ingen moms.' % PRICE_SV, Z + '/sv/index.html'),
+    ('Verifieringsmärket kostar %s.' % PRICE_SV_COPY, Z + '/sv/index.html'),
 ):
     if phrase not in rd(where):
         fail('missing visibility copy in %s' % os.path.relpath(where, ROOT))
@@ -232,23 +232,40 @@ if 'guaranteed' in worker_txt.lower() or 'higher ranking' in worker_txt.lower():
 if copy_ok:
     ok('verification visibility copy')
 
-# VAT is off. Living pages state the yearly price without VAT. Frozen version copies stay as published.
+# Living pages state the yearly price plus VAT. Frozen version copies stay as published.
 vat_bad = 0
-for f in all_html() + [Z + '/llms.txt', Z + '/llms-full.txt', ROOT + '/docs/aeo.md', ROOT + '/docs/related-standards/seo.md']:
+living_price_files = all_html() + [Z + '/llms.txt', Z + '/llms-full.txt', ROOT + '/README.md'] + glob.glob(ROOT + '/docs/**/*.md', recursive=True)
+for f in living_price_files:
     if is_frozen_snapshot(f):
         continue
     text = rd(f)
-    if ", plus " + "VAT" in text or ", plus " + "moms" in text:
-        fail('VAT copy still present in %s' % os.path.relpath(f, ROOT))
+    rel = os.path.relpath(f, ROOT)
+    if 'no VAT' in text or 'ingen moms' in text or 'utan moms' in text:
+        fail('stale no-VAT copy in %s' % rel)
+        vat_bad += 1
+    if PRICE_EN in text and PRICE_EN_COPY not in text and 'changelog' not in rel.replace('\\', '/'):
+        fail('yearly English price is missing plus VAT in %s' % rel)
+        vat_bad += 1
+    if PRICE_SV in text and PRICE_SV_COPY not in text and 'changelog' not in rel.replace('\\', '/'):
+        fail('yearly Swedish price is missing plus moms in %s' % rel)
         vat_bad += 1
 if 'VAT_ENABLED' not in worker_txt or 'PAYPAL_MODE' not in worker_txt:
     fail('worker.js is missing VAT_ENABLED or PAYPAL_MODE')
+    vat_bad += 1
+if ', no VAT' in worker_txt or ', ingen moms' in worker_txt:
+    fail('worker.js still has no-VAT copy')
+    vat_bad += 1
+if PRICE_EN_COPY not in worker_txt or PRICE_SV_COPY not in worker_txt:
+    fail('worker.js is missing the plus VAT price copy')
     vat_bad += 1
 if PRICE['cents'] != 1000 or PRICE['currency'] != 'USD' or PRICE['period'] != 'year':
     fail('pricing.mjs is not 10 USD per domain per year')
     vat_bad += 1
 if PRICE_EN != '10 USD per domain per year' or PRICE_SV != '10 USD per domän och år' or PRICE_LABEL != '10 USD':
     fail('price phrases drifted from 10 USD per domain per year')
+    vat_bad += 1
+if PRICE_EN_COPY != '10 USD per domain per year plus VAT' or PRICE_SV_COPY != '10 USD per domän och år plus moms':
+    fail('public price copy drifted from 10 USD per domain per year plus VAT')
     vat_bad += 1
 if 'unit_amount"], "500"' in worker_txt or 'unit_amount"], "1000"' in worker_txt or '5 USD' in worker_txt:
     fail('worker.js still has a hardcoded checkout amount')
@@ -263,14 +280,14 @@ sv_stripe = worker_txt.find('Betala med Stripe (kort)')
 if paypal_at < 0 or stripe_at < 0 or paypal_at > stripe_at or sv_paypal < 0 or sv_stripe < 0 or sv_paypal > sv_stripe:
     fail('PayPal is not the primary checkout button')
     vat_bad += 1
-for f in all_html() + [Z + '/llms.txt', Z + '/llms-full.txt', ROOT + '/README.md'] + glob.glob(ROOT + '/docs/**/*.md', recursive=True):
+for f in living_price_files:
     if is_frozen_snapshot(f):
         continue
     if '5 USD' in rd(f):
         fail('stale 5 USD price in %s' % os.path.relpath(f, ROOT))
         vat_bad += 1
 plugins_html = rd(Z + '/plugins/index.html')
-plugin_button = '>Pay ' + PRICE_EN + '<'
+plugin_button = '>Pay ' + PRICE_EN_COPY + '<'
 if plugins_html.count(plugin_button) != 10:
     fail('plugins page buttons are missing the shared yearly price')
     vat_bad += 1
@@ -278,7 +295,7 @@ if '5 USD' in plugins_html:
     fail('plugins page still says 5 USD')
     vat_bad += 1
 if not vat_bad:
-    ok('verification price has no VAT, PayPal is live, and the shared price is 10 USD')
+    ok('verification price is 10 USD per domain per year plus VAT, PayPal is live')
 
 # ---- the seal version matches the spec major.minor
 r = subprocess.run([sys.executable, ROOT + '/tools/check_mark.py'], capture_output=True, text=True)

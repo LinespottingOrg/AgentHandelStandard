@@ -77,6 +77,11 @@
     <p class="kicker">Dokument 11</p>
     <h1>Ändringslogg</h1>
     <p class="lede">Vad som ändrats i varje version.</p>
+    <h2 id="site-2026-12-23">Sajtnotering · 2026-12-23</h2>
+    <p>Inget nytt versionsnummer. Det levande utkastet är fortfarande 1.5.0-draft. Frysta ögonblicksbilder skrivs inte om.</p>
+    <ul class="clean">
+      <li>Levande pristext för verifieringsmärket och butikstilläggen säger nu 10 USD per domän och år plus moms. Stripe- och PayPal-beloppen är oförändrade. SACP är ett öppet utkast under Apache License 2.0, förberett av LineSpotting AB och föreslaget till ISO/TC 321 via SIS. Det är inte en ISO-standard.</li>
+    </ul>
     <h2 id="site-2026-12-22">Sajtnotering · 2026-12-22</h2>
     <p>Inget nytt versionsnummer. Det levande utkastet är fortfarande 1.5.0-draft. Frysta ögonblicksbilder skrivs inte om.</p>
     <ul class="clean">
@@ -189,10 +194,10 @@
     <button type="button" class="verify-close" data-close aria-label="Stäng">×</button>
     <picture><source type="image/webp" srcset="/assets/mark/sacp-verification-mark-512.webp"><img class="verify-seal" src="/assets/mark/sacp-verification-mark-512.png" width="200" height="200" alt="SACP Verification Mark – Agentic Shopping Verification, open draft 1.5"></picture>
     <h2 id="get-verified-title">Bli verifierad</h2>
-    <p>Verifieringsmärket kostar 10 USD per domän och år, ingen moms. SACP är ett öppet utkast. Det är inte en ISO-standard.</p>
+    <p>Verifieringsmärket kostar 10 USD per domän och år plus moms. SACP är ett öppet utkast. Det är inte en ISO-standard.</p>
     <p class="verify-lead">Fem steg. Du betalar på den här webbplatsen. Sedan kör webbplatsen det signerade testköpet och återbetalningen.</p>
     <h3>Det här gör du</h3>
-    <ol class="verify-steps"><li><strong>Betala.</strong> Betala 10 USD per domän och år, ingen moms. PayPal kommer först, Stripe (kort) som andra. Tryck på Betala med PayPal. Det är den första knappen. Du godkänner betalningen på nästa sida. Ingenting dras förrän du godkänner den. Knappen under den betalar med Stripe (kort).</li><li><strong>Ange uppgifterna.</strong> Ange butikens adress, SACP-upptäcktsadressen och testartikelns id SACP-TEST-USD-1. Agent-id, JWKS-adress och kid är valfria.</li><li><strong>Testköp.</strong> Webbplatsen kör ett automatiskt signerat testköp på 1 USD: prepare, sedan confirm, sedan capture.</li><li><strong>Återbetalning.</strong> Webbplatsen kör en automatisk återbetalning på 1 USD med POST /sacp/v1/returns.</li><li><strong>Registrerad.</strong> Butiken och agentnyckeln är aktiva i registret, och certifikatet är utfärdat.</li></ol>
+    <ol class="verify-steps"><li><strong>Betala.</strong> Betala 10 USD per domän och år plus moms. PayPal kommer först, Stripe (kort) som andra. Tryck på Betala med PayPal. Det är den första knappen. Du godkänner betalningen på nästa sida. Ingenting dras förrän du godkänner den. Knappen under den betalar med Stripe (kort).</li><li><strong>Ange uppgifterna.</strong> Ange butikens adress, SACP-upptäcktsadressen och testartikelns id SACP-TEST-USD-1. Agent-id, JWKS-adress och kid är valfria.</li><li><strong>Testköp.</strong> Webbplatsen kör ett automatiskt signerat testköp på 1 USD: prepare, sedan confirm, sedan capture.</li><li><strong>Återbetalning.</strong> Webbplatsen kör en automatisk återbetalning på 1 USD med POST /sacp/v1/returns.</li><li><strong>Registrerad.</strong> Butiken och agentnyckeln är aktiva i registret, och certifikatet är utfärdat.</li></ol>
     <p>Verifiering hjälper AI-assistenter och sökmotorer att kontrollera att ett certifikat hör till din domän.</p>
     <p><a href="/verification/#synlighet">Bättre synlighet i AI-svar och sök</a></p>
     <a class="verify-cta" href="/verification/">Gå till formuläret</a>
