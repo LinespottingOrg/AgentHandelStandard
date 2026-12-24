@@ -38,6 +38,7 @@ Author: David Radszuweit, LineSpotting AB / 2026-12-15.
 - [Standards alignment](STANDARDS_ALIGNMENT.md)
 - [Conformance suite](conformance/README.md)
 - [Implementations registry](implementations/registry.json)
+- [x402delivery Interop Test #1 report](implementations/interop/x402delivery-interop-test-1.md)
 
 ## Hosted documentation
 

@@ -113,8 +113,9 @@ def build_implementations():
     </div>
     <p>The ten shop plugins are closed software. Each returns a checkout URL. They do not create an order and they do not charge a card. They do not complete the full order, cancellation, and refund lifecycle directly.</p>
     <h2 id="independent">Independent third-party implementations</h2>
-    <p>These listings are independent of LineSpotting AB. A listing is not a conformance pass and not an endorsement. Status is recorded only from checks that were actually run.</p>
+    <p>These listings are independent of LineSpotting AB. Status is recorded only from checks that were actually run. A listing is not an endorsement. Independent shop listings remain in validation or live discovery unless a shop conformance check passed.</p>
     INDEPENDENT_TABLE
+    INTEROP_DETAIL
     <p>Open call: submit an independent implementation and a conformance report. See the submission guide in the repository and the GitHub issue form.</p>
     <ul class="clean">
       <li><a href="%s/blob/main/implementations/SUBMIT.md">Submission guide</a></li>
@@ -123,13 +124,14 @@ def build_implementations():
       <li><a href="%s/blob/main/conformance/interop-test-template.md">Interop Test #1 protocol template</a></li>
     </ul>
     <h2 id="interop">Interoperability matrix</h2>
-    <p>No independent interop run is published. First-party reference shops and independent listings are above. A verified two-party run uses the Interop Test #1 template: discovery, JWKS, catalog, shipping, and handoff, with pass, fail, skip, or warn per step.</p>
+    INTEROP_MATRIX
     <p>Contact: info@linespotting.com</p>
     """.replace("%s", "\n        ".join(rows), 1).replace("%s", GH)
     independent_rows = []
     for item in reg.get("independent_third_party") or []:
         origin = item.get("origin") or ""
         cli = item.get("conformance_cli") or {}
+        interop = item.get("interop_test_1") or {}
         cli_text = "pending"
         if cli:
             cli_text = "%s; pass %s, fail %s, skip %s, warn %s" % (
@@ -138,6 +140,11 @@ def build_implementations():
                 (cli.get("counts") or {}).get("fail", ""),
                 (cli.get("counts") or {}).get("skip", ""),
                 (cli.get("counts") or {}).get("warn", ""),
+            )
+        elif interop:
+            cli_text = "Interop Test #1 %s; checkout_id %s" % (
+                interop.get("verdict") or "recorded",
+                interop.get("checkout_id") or "",
             )
         independent_rows.append(
             "<tr><td>%s</td><td>%s</td><td><a href=\"%s\">%s</a></td><td>%s</td><td>%s</td></tr>"
@@ -153,16 +160,96 @@ def build_implementations():
     if independent_rows:
         independent_html = (
             '<div class="table-wrap">\n    <table>\n'
-            "      <thead><tr><th>Organization</th><th>Role</th><th>Origin</th><th>Status</th><th>Conformance CLI</th></tr></thead>\n"
+            "      <thead><tr><th>Organization</th><th>Role</th><th>Origin</th><th>Status</th><th>Checked result</th></tr></thead>\n"
             "      <tbody>\n        %s\n      </tbody>\n    </table>\n    </div>"
             % "\n        ".join(independent_rows)
         )
     else:
         independent_html = "<p>None. This section is empty on purpose. No external company is listed as an implementer or endorser.</p>"
-    body = body.replace("INDEPENDENT_TABLE", independent_html)
+    detail_html = ""
+    matrix_html = (
+        "<p>No independent interop run is published. First-party reference shops and independent listings are above. "
+        "A verified two-party run uses the Interop Test #1 template: discovery, JWKS, catalog, shipping, and handoff, with pass, fail, skip, or warn per step.</p>"
+    )
+    runs = reg.get("interop_runs") or []
+    if runs:
+        run_rows = []
+        details = []
+        for run in runs:
+            shops = ", ".join(
+                "%s (%s)" % (shop.get("origin"), shop.get("role"))
+                for shop in (run.get("shops") or [])
+            )
+            run_rows.append(
+                "<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>"
+                % (
+                    esc(run.get("name") or ""),
+                    esc(run.get("client") or ""),
+                    esc(shops),
+                    esc(run.get("date") or ""),
+                    esc(run.get("verdict") or ""),
+                    esc(run.get("checkout_id") or ""),
+                )
+            )
+            json_href = run.get("published_json") or ""
+            md_href = run.get("published_markdown") or ""
+            details.append(
+                "<p><strong>%s: %s</strong> on %s. Client %s, agent identity <code>%s</code>. "
+                "Shops tested: %s. checkout_id <code>%s</code>. "
+                "Reports: <a href=\"%s\">JSON</a> and <a href=\"%s\">Markdown</a>. %s</p>"
+                % (
+                    esc(run.get("name") or "Interop run"),
+                    esc(run.get("verdict") or ""),
+                    esc(run.get("date") or ""),
+                    esc(run.get("client") or ""),
+                    esc(run.get("agent_id") or ""),
+                    esc(shops),
+                    esc(run.get("checkout_id") or ""),
+                    esc(json_href),
+                    esc(md_href),
+                    esc(run.get("notes") or ""),
+                )
+            )
+        matrix_html = (
+            "<p>A verified two-party run uses the Interop Test #1 template. "
+            "The published run below used an independent client and first-party reference shops. "
+            "International adoption is not yet established.</p>\n"
+            '    <div class="table-wrap">\n    <table>\n'
+            "      <thead><tr><th>Run</th><th>Client</th><th>Shops</th><th>Date</th><th>Verdict</th><th>checkout_id</th></tr></thead>\n"
+            "      <tbody>\n        %s\n      </tbody>\n    </table>\n    </div>\n    %s"
+            % ("\n        ".join(run_rows), "\n    ".join(details))
+        )
+        client = next((item for item in (reg.get("independent_third_party") or []) if item.get("id") == "x402delivery"), None)
+        if client and client.get("interop_test_1"):
+            interop = client["interop_test_1"]
+            steps = "".join("<li>%s</li>" % esc(step) for step in (interop.get("steps") or []))
+            detail_html = (
+                '<h3 id="x402delivery">x402delivery Interop Test #1 PASS</h3>\n'
+                "    <p>Independent agent client <code>x402delivery</code> (Script Master Labs, Timothy Walton) recorded Interop Test #1 PASS on %s. "
+                "Agent identity <code>%s</code>. JWKS <a href=\"%s\">%s</a>. Ed25519 kid <code>%s</code>. "
+                "Primary shop <a href=\"%s\">%s</a>. Discovery shop <a href=\"%s\">%s</a>. "
+                "Timothy Walton granted permission on 2026-12-24 to publish the signed report.</p>\n"
+                "    <ul class=\"clean\">%s</ul>\n"
+                "    <p>Signed prepare returned checkout_id <code>%s</code> with status awaiting_human. Signed cancel returned cancelled. "
+                "No confirm or capture. No order placed. USD 0.00 spent. The shops tested are first-party LineSpotting AB reference shops.</p>"
+                % (
+                    esc(interop.get("date") or ""),
+                    esc(client.get("agent_id") or ""),
+                    esc(client.get("jwks_url") or ""),
+                    esc(client.get("jwks_url") or ""),
+                    esc((client.get("key") or {}).get("kid") or ""),
+                    esc(interop.get("primary_shop") or ""),
+                    esc(interop.get("primary_shop") or ""),
+                    esc(interop.get("discovery_shop") or ""),
+                    esc(interop.get("discovery_shop") or ""),
+                    steps,
+                    esc(interop.get("checkout_id") or ""),
+                )
+            )
+    body = body.replace("INDEPENDENT_TABLE", independent_html).replace("INTEROP_DETAIL", detail_html).replace("INTEROP_MATRIX", matrix_html)
     desc = (
         "SACP implementations registry. First-party LineSpotting AB reference implementations are labeled as such. "
-        "Independent third-party listings record in-validation or live-discovery status. A listing is not a conformance pass."
+        "x402delivery recorded Interop Test #1 PASS on 2026-12-24. Other independent shop listings record in-validation or live-discovery status."
     )
     html = page(
         "en",
@@ -170,7 +257,7 @@ def build_implementations():
         "Implementations: Standard Agent Commerce Protocol (SACP)",
         desc,
         "Implementations",
-        "Honest registry of SACP implementations. First-party reference implementations are labeled. Independent listings record checked status and are not marked passed unless a conformance check passed.",
+        "Honest registry of SACP implementations. First-party reference implementations are labeled. x402delivery recorded Interop Test #1 PASS. Other independent listings record checked status.",
         body,
         h1="Implementations",
         note="LineSpotting AB · 1.5.0-draft. Open draft. Not an ISO standard.",
@@ -178,6 +265,14 @@ def build_implementations():
     wr(Z + "/implementations/index.html", html)
     os.makedirs(Z + "/files", exist_ok=True)
     shutil.copyfile(os.path.join(ROOT, "implementations", "registry.json"), Z + "/files/implementations.json")
+    src_dir = os.path.join(ROOT, "implementations", "interop")
+    dst_dir = os.path.join(Z, "files", "interop")
+    os.makedirs(dst_dir, exist_ok=True)
+    if os.path.isdir(src_dir):
+        for name in sorted(os.listdir(src_dir)):
+            src = os.path.join(src_dir, name)
+            if os.path.isfile(src):
+                shutil.copyfile(src, os.path.join(dst_dir, name))
 
 
 if __name__ == "__main__":

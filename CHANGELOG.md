@@ -2,6 +2,12 @@
 
 What changed in each version of the Standard Agent Commerce Protocol (SACP).
 
+## Site note · 2026-12-24
+
+Not a new version number. The living draft stays 1.5.0-draft. Frozen snapshots are not rewritten.
+
+- Independent agent client x402delivery (Script Master Labs, Timothy Walton) is listed with Interop Test #1 PASS on 2026-12-24. checkout_id co_n594c43ej4. The shops tested are first-party LineSpotting AB reference shops. SACP is an open Apache License 2.0 draft. It is not an ISO standard. International adoption is not yet established.
+
 ## Site note · 2026-12-23
 
 Not a new version number. The living draft stays 1.5.0-draft. Frozen snapshots are not rewritten.

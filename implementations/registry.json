@@ -2,7 +2,7 @@
   "sacp_version": "1.5.0-draft",
   "license": "Apache-2.0",
   "updated": "2026-12-24",
-  "note": "SACP is an open draft. It is not an ISO standard. International adoption is not yet established. First-party LineSpotting AB reference implementations are labeled as such. Independent third-party entries are listed only with the status that was actually checked. A listing is not a conformance pass.",
+  "note": "SACP is an open draft. It is not an ISO standard. International adoption is not yet established. First-party LineSpotting AB reference implementations are labeled as such. Independent third-party entries are listed only with the status that was actually checked. x402delivery recorded Interop Test #1 PASS on 2026-12-24. Other listed independent shops are not a conformance pass.",
   "status": {
     "iso_proposal": "Proposed via SIS to ISO/TC 321. NWIP stage. Not an approved ISO standard.",
     "independent_governance": "Open governance framework published. Recruiting independent TSC members and founding organizations.",
@@ -353,11 +353,103 @@
         ]
       },
       "notes": "Live discovery is published. The conformance CLI did not pass. Catalog search returned an unexpected total field. This listing is not a conformance pass."
+    },
+    {
+      "id": "x402delivery",
+      "name": "x402delivery",
+      "organization": "Script Master Labs",
+      "contact_name": "Timothy Walton",
+      "kind": "client",
+      "origin": "https://x402delivery.pages.dev/.well-known/jwks.json",
+      "label": "independent third-party implementation",
+      "role": "Independent third-party agent client",
+      "status": "interop-pass",
+      "checked": "2026-12-24",
+      "advertised_version": "1.5.0-draft",
+      "agent_id": "agent:x402delivery",
+      "jwks_url": "https://x402delivery.pages.dev/.well-known/jwks.json",
+      "key": {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "alg": "EdDSA",
+        "use": "sig",
+        "kid": "xg1r79HDtQAzikzZyMnW08--pd1GVj0j-4_1RtC11cE",
+        "kid_method": "RFC 7638 thumbprint"
+      },
+      "publication_permission": "Timothy Walton granted permission on 2026-12-24 to publish the signed Interop Test #1 report.",
+      "interop_test_1": {
+        "name": "Interop Test #1",
+        "verdict": "PASS",
+        "complete": true,
+        "date": "2026-12-24",
+        "window": "2026-12-23 20:09-20:54 ET / 2026-12-24 02:09-02:54 CET",
+        "spec": "1.5.0-draft",
+        "openapi": "3.1.0",
+        "primary_shop": "https://shop.linespotting.com",
+        "discovery_shop": "https://ciscomeraki.systems",
+        "shop_label": "first-party reference implementation",
+        "checkout_id": "co_n594c43ej4",
+        "checkout_status_after_prepare": "awaiting_human",
+        "checkout_status_after_cancel": "cancelled",
+        "total": "USD 1.00",
+        "test_item": "SACP-TEST-USD-1",
+        "confirm_or_capture": false,
+        "order_placed": false,
+        "amount_spent": "USD 0.00",
+        "report_json": "/files/interop/x402delivery-interop-test-1.json",
+        "report_markdown": "/files/interop/x402delivery-interop-test-1.md",
+        "steps": [
+          "1. Discovery + validation: GET /.well-known/sacp.json -> 200 / 200 (2.81s / 2.07s)",
+          "2a. Catalog search: POST /sacp/v1/catalog/search -> 200 (5.93s)",
+          "2b. Product fetch: GET /sacp/v1/catalog/product/SACP-TEST-USD-1 -> 200 (1.65s)",
+          "3. Shipping quote: POST /sacp/v1/shipping/quote -> 200 (1.82s; digital not_required, 0.00 USD)",
+          "4a. Checkout prepare (unsigned): POST /sacp/v1/checkout/prepare -> 401 signature_required (1.86s, RFC 9421 problem+json)",
+          "4b-4c. Checkout prepare (signed, pre-registration): -> 401 agent_key_unknown (2.97s / 1.83s, confirming registry trust gate)",
+          "4d. Checkout prepare (signed, post-registration): -> 201 (checkout_id: co_n594c43ej4, status: awaiting_human, total USD 1.00, test item SACP-TEST-USD-1, handoff issued, 4.20s)",
+          "4e. Checkout status read-back (signed): -> 200 (status: awaiting_human, totals match prepare, 2.30s)",
+          "4f. Checkout cancel (signed): -> 200 (status: cancelled, 2.27s; no confirm/capture, no order placed, $0 spent)"
+        ]
+      },
+      "notes": "Independent agent client. Interop Test #1 PASS on 2026-12-24 against first-party shops shop.linespotting.com (primary end-to-end) and ciscomeraki.systems (discovery). Signed checkout prepare returned checkout_id co_n594c43ej4 with status awaiting_human, then signed cancel returned cancelled. No confirm or capture. No order placed. USD 0.00 spent. This is an independent client interop pass, not independent shop adoption, and not an ISO certification."
     }
   ],
-  "interop_runs": [],
+  "interop_runs": [
+    {
+      "id": "x402delivery-interop-test-1",
+      "name": "Interop Test #1",
+      "verdict": "PASS",
+      "complete": true,
+      "date": "2026-12-24",
+      "window": "2026-12-23 20:09-20:54 ET / 2026-12-24 02:09-02:54 CET",
+      "spec": "1.5.0-draft",
+      "client_id": "x402delivery",
+      "client": "x402delivery (Script Master Labs, Timothy Walton)",
+      "client_label": "independent third-party agent client",
+      "agent_id": "agent:x402delivery",
+      "jwks_url": "https://x402delivery.pages.dev/.well-known/jwks.json",
+      "kid": "xg1r79HDtQAzikzZyMnW08--pd1GVj0j-4_1RtC11cE",
+      "shops": [
+        {
+          "origin": "https://shop.linespotting.com",
+          "role": "primary end-to-end",
+          "label": "first-party reference implementation"
+        },
+        {
+          "origin": "https://ciscomeraki.systems",
+          "role": "discovery",
+          "label": "first-party reference implementation"
+        }
+      ],
+      "checkout_id": "co_n594c43ej4",
+      "report_json": "implementations/interop/x402delivery-interop-test-1.json",
+      "report_markdown": "implementations/interop/x402delivery-interop-test-1.md",
+      "published_json": "/files/interop/x402delivery-interop-test-1.json",
+      "published_markdown": "/files/interop/x402delivery-interop-test-1.md",
+      "notes": "First independent third-party end-to-end signed checkout handoff conformance pass on SACP 1.5.0-draft. The client is independent. The shops tested are first-party LineSpotting AB reference shops. International adoption is not yet established."
+    }
+  ],
   "call_for_submissions": {
-    "summary": "Independent implementations are invited. Listed independent shops are in validation or live discovery only. None is recorded as a conformance CLI pass.",
+    "summary": "Independent implementations are invited. x402delivery recorded Interop Test #1 PASS on 2026-12-24 against first-party shops. Listed independent shops are in validation or live discovery only. None of those shops is recorded as a conformance CLI pass.",
     "issue_template": ".github/ISSUE_TEMPLATE/submit-implementation.yml",
     "guide": "implementations/SUBMIT.md",
     "conformance": "conformance/README.md",

@@ -12,7 +12,7 @@ Answer-engine support is a draft extension: /llms.txt, quotable answers, FAQPage
 
 ## Docs
 
-- [Implementations](https://standardagentcommerceprotocol.org/implementations/): First-party LineSpotting AB reference implementations and checked independent listings. A listing is not a conformance pass. Open call for submissions.
+- [Implementations](https://standardagentcommerceprotocol.org/implementations/): First-party LineSpotting AB reference implementations and checked independent listings. x402delivery recorded Interop Test #1 PASS on 2026-12-24. Other listed independent shops are not a conformance pass. Open call for submissions.
 - [SACP vs ACP](https://standardagentcommerceprotocol.org/sacp-vs-acp/): Standard Agent Commerce Protocol (SACP) compared with ACP, UCP, AP2, x402, and MPP. SACP is an independent open draft, not those protocols.
 - [Swish and IBAN agent checkout](https://standardagentcommerceprotocol.org/swish-iban-agent-checkout/): How a European or Swedish shop can accept AI agent orders with Swish and IBAN handoffs in SACP 1.5.0-draft.
 - [ISO/TC 321 NWIP proposal](https://standardagentcommerceprotocol.org/nwip/): Is there an ISO standard for agentic commerce? SACP is an open draft proposed as a New Work Item to ISO/TC 321 via SIS. It is not an approved ISO standard.
