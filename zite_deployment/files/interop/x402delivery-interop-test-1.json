@@ -1,0 +1,225 @@
+{
+  "sacp_version": "1.5.0-draft",
+  "license": "Apache-2.0",
+  "report": "Interop Test #1",
+  "verdict": "PASS",
+  "complete": true,
+  "date": "2026-12-24",
+  "window": {
+    "eastern": "2026-12-23 20:09-20:54 ET",
+    "central_european": "2026-12-24 02:09-02:54 CET"
+  },
+  "publication_permission": {
+    "granted_by": "Timothy Walton",
+    "date": "2026-12-24",
+    "source": "signed 2-page Interop Test #1 report"
+  },
+  "note": "SACP is an open draft, version 1.5.0-draft, under the Apache License 2.0. It is not an ISO standard. International adoption is not yet established. The client is independent. The shops tested are first-party LineSpotting AB reference shops.",
+  "parties": {
+    "client": {
+      "implementation": "x402delivery",
+      "organization": "Script Master Labs",
+      "contact_name": "Timothy Walton",
+      "label": "independent third-party agent client",
+      "agent_id": "agent:x402delivery",
+      "jwks_url": "https://x402delivery.pages.dev/.well-known/jwks.json",
+      "key": {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "alg": "EdDSA",
+        "use": "sig",
+        "kid": "xg1r79HDtQAzikzZyMnW08--pd1GVj0j-4_1RtC11cE",
+        "kid_method": "RFC 7638 thumbprint"
+      }
+    },
+    "shops": [
+      {
+        "origin": "https://shop.linespotting.com",
+        "role": "primary end-to-end",
+        "organization": "LineSpotting AB",
+        "label": "first-party reference implementation"
+      },
+      {
+        "origin": "https://ciscomeraki.systems",
+        "role": "discovery",
+        "organization": "LineSpotting AB",
+        "label": "first-party reference implementation"
+      }
+    ],
+    "spec": {
+      "sacp": "1.5.0-draft",
+      "openapi": "3.1.0",
+      "canonical": "https://standardagentcommerceprotocol.org"
+    }
+  },
+  "steps": [
+    {
+      "step": "1",
+      "name": "discovery_and_validation",
+      "request": {
+        "method": "GET",
+        "path": "/.well-known/sacp.json"
+      },
+      "shops": [
+        {
+          "origin": "https://shop.linespotting.com",
+          "status": 200,
+          "duration_s": 2.81
+        },
+        {
+          "origin": "https://ciscomeraki.systems",
+          "status": 200,
+          "duration_s": 2.07
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "step": "2a",
+      "name": "catalog_search",
+      "shop": "https://shop.linespotting.com",
+      "request": {
+        "method": "POST",
+        "path": "/sacp/v1/catalog/search"
+      },
+      "response": {
+        "status": 200,
+        "duration_s": 5.93
+      },
+      "result": "pass"
+    },
+    {
+      "step": "2b",
+      "name": "catalog_product",
+      "shop": "https://shop.linespotting.com",
+      "request": {
+        "method": "GET",
+        "path": "/sacp/v1/catalog/product/SACP-TEST-USD-1"
+      },
+      "response": {
+        "status": 200,
+        "duration_s": 1.65
+      },
+      "result": "pass"
+    },
+    {
+      "step": "3",
+      "name": "shipping_quote",
+      "shop": "https://shop.linespotting.com",
+      "request": {
+        "method": "POST",
+        "path": "/sacp/v1/shipping/quote"
+      },
+      "response": {
+        "status": 200,
+        "duration_s": 1.82,
+        "digital": "not_required",
+        "amount": "0.00",
+        "currency": "USD"
+      },
+      "result": "pass"
+    },
+    {
+      "step": "4a",
+      "name": "checkout_prepare_unsigned",
+      "shop": "https://shop.linespotting.com",
+      "request": {
+        "method": "POST",
+        "path": "/sacp/v1/checkout/prepare",
+        "signed": false
+      },
+      "response": {
+        "status": 401,
+        "error": "signature_required",
+        "content_type": "application/problem+json",
+        "signature_profile": "RFC 9421",
+        "duration_s": 1.86
+      },
+      "result": "pass"
+    },
+    {
+      "step": "4b-4c",
+      "name": "checkout_prepare_signed_pre_registration",
+      "shop": "https://shop.linespotting.com",
+      "request": {
+        "method": "POST",
+        "path": "/sacp/v1/checkout/prepare",
+        "signed": true,
+        "registration": "pre-registration"
+      },
+      "response": {
+        "status": 401,
+        "error": "agent_key_unknown",
+        "durations_s": [2.97, 1.83],
+        "trust_gate": "registry"
+      },
+      "result": "pass"
+    },
+    {
+      "step": "4d",
+      "name": "checkout_prepare_signed_post_registration",
+      "shop": "https://shop.linespotting.com",
+      "request": {
+        "method": "POST",
+        "path": "/sacp/v1/checkout/prepare",
+        "signed": true,
+        "registration": "post-registration"
+      },
+      "response": {
+        "status": 201,
+        "checkout_id": "co_n594c43ej4",
+        "status_value": "awaiting_human",
+        "total": "USD 1.00",
+        "item": "SACP-TEST-USD-1",
+        "handoff_issued": true,
+        "duration_s": 4.20
+      },
+      "result": "pass"
+    },
+    {
+      "step": "4e",
+      "name": "checkout_status_signed",
+      "shop": "https://shop.linespotting.com",
+      "request": {
+        "method": "GET",
+        "signed": true,
+        "checkout_id": "co_n594c43ej4"
+      },
+      "response": {
+        "status": 200,
+        "status_value": "awaiting_human",
+        "totals_match_prepare": true,
+        "duration_s": 2.30
+      },
+      "result": "pass"
+    },
+    {
+      "step": "4f",
+      "name": "checkout_cancel_signed",
+      "shop": "https://shop.linespotting.com",
+      "request": {
+        "method": "POST",
+        "signed": true,
+        "checkout_id": "co_n594c43ej4"
+      },
+      "response": {
+        "status": 200,
+        "status_value": "cancelled",
+        "duration_s": 2.27,
+        "confirm_or_capture": false,
+        "order_placed": false,
+        "amount_spent": "USD 0.00"
+      },
+      "result": "pass"
+    }
+  ],
+  "limits": [
+    "No confirm or capture was run.",
+    "No order was placed.",
+    "USD 0.00 was spent.",
+    "The shops tested are first-party LineSpotting AB reference shops.",
+    "This run is not independent shop adoption.",
+    "This run is not independent certification and not an ISO certification."
+  ],
+  "summary": "Interop Test #1: PASS (complete). First independent third-party end-to-end signed checkout handoff conformance pass on SACP 1.5.0-draft."
+}

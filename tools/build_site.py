@@ -105,7 +105,7 @@ FAQ = [
  ('governance', 'Who governs SACP?',
   'LineSpotting AB currently stewards the open draft. An open governance framework is published at <a href="/governance/">Governance</a>. Independent TSC seats are not filled. SACP is not an ISO standard.'),
  ('implementations', 'Who has implemented SACP?',
-  'First-party LineSpotting AB reference implementations and checked independent listings are at <a href="/implementations/">Implementations</a>. A listing is not a conformance pass. International adoption is not yet established.'),
+  'First-party LineSpotting AB reference implementations and checked independent listings are at <a href="/implementations/">Implementations</a>. x402delivery recorded Interop Test #1 PASS on 2026-12-24. Other listed independent shops are not a conformance pass. International adoption is not yet established.'),
  ('conformance-levels', 'What are the SACP conformance levels?',
   'Level 1 is SACP Compatible. Level 2 is SACP Verified. Level 3 is SACP Trusted Commerce. The suite is documented in the repository. A self-run report is not independent certification. See <a href="/governance/#levels">Governance</a>.'),
  ('verification-seo', VISIBILITY_Q_EN, VISIBILITY_EN),
@@ -239,17 +239,19 @@ def build_index():
         ('- [Swish and IBAN agent checkout](%s/swish-iban-agent-checkout/): How a European or Swedish shop can accept AI agent orders with Swish and IBAN handoffs in SACP %s.' % (EN_HOST, VERSION)),
         ('- [ISO/TC 321 NWIP proposal](%s/nwip/): Is there an ISO standard for agentic commerce? SACP is an open draft proposed as a New Work Item to ISO/TC 321 via SIS. It is not an approved ISO standard.' % EN_HOST),
         ('- [Governance](%s/governance/): Open governance framework. ISO proposal: Proposed via SIS, not an approved ISO standard. Independent governance: framework published, recruiting TSC members. International adoption: not yet established.' % EN_HOST),
-        ('- [Implementations](%s/implementations/): First-party LineSpotting AB reference implementations and checked independent listings. A listing is not a conformance pass. Open call for submissions.' % EN_HOST),
+        ('- [Implementations](%s/implementations/): First-party LineSpotting AB reference implementations and checked independent listings. x402delivery recorded Interop Test #1 PASS on 2026-12-24. Other listed independent shops are not a conformance pass. Open call for submissions.' % EN_HOST),
         ('- [Verification and SEO/AEO](%s/faq/#verification-seo): Verification is designed to improve visibility in AI answers and search. It helps answer-engine optimization (AEO) and SEO. It does not promise a ranking, traffic, or any other result. SACP is an open draft. It is not an ISO standard.' % EN_HOST),
         ('- [Frågor (Svenska)](%s/sv/faq/): Förbättrar verifiering SEO/AEO? Verifiering hjälper synlighet i AI-svar och sök. Den lovar ingen placering, ingen trafik och inget annat resultat. SACP är ett öppet utkast. Det är inte en ISO-standard.' % SV_HOST),
     ]
+    ll = ll.replace('- [New Work Item Proposal for SIS](https://standardagentcommerceprotocol.org/nwip/)',
+                    '- [ISO/TC 321 NWIP proposal](https://standardagentcommerceprotocol.org/nwip/): Is there an ISO standard for agentic commerce? SACP is an open draft proposed as a New Work Item to ISO/TC 321 via SIS. It is not an approved ISO standard.')
+    ll = ll.replace(
+        '- [Implementations](https://standardagentcommerceprotocol.org/implementations/): First-party LineSpotting AB reference implementations and checked independent listings. A listing is not a conformance pass. Open call for submissions.',
+        '- [Implementations](https://standardagentcommerceprotocol.org/implementations/): First-party LineSpotting AB reference implementations and checked independent listings. x402delivery recorded Interop Test #1 PASS on 2026-12-24. Other listed independent shops are not a conformance pass. Open call for submissions.',
+    )
     miss = [i for i in items if i not in ll]
     if miss:
         ll = ll.replace('## Docs\n\n', '## Docs\n\n' + '\n'.join(miss) + '\n', 1)
-        wr(Z + '/llms.txt', ll)
-    ll = rd(Z + '/llms.txt')
-    ll = ll.replace('- [New Work Item Proposal for SIS](https://standardagentcommerceprotocol.org/nwip/)',
-                    '- [ISO/TC 321 NWIP proposal](https://standardagentcommerceprotocol.org/nwip/): Is there an ISO standard for agentic commerce? SACP is an open draft proposed as a New Work Item to ISO/TC 321 via SIS. It is not an approved ISO standard.')
     wr(Z + '/llms.txt', ll)
     # robots: nothing to change
 
