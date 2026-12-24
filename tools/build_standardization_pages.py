@@ -84,6 +84,7 @@ def build_governance():
         body,
         h1="Governance",
         note="LineSpotting AB · 1.5.0-draft. Open draft. Not an ISO standard.",
+        alt={"en": "https://standardagentcommerceprotocol.org/governance/", "x-default": "https://standardagentcommerceprotocol.org/governance/"},
     )
     wr(Z + "/governance/index.html", html)
 
@@ -289,6 +290,7 @@ def build_implementations():
         body,
         h1="Implementations",
         note="LineSpotting AB · 1.5.0-draft. Open draft. Not an ISO standard.",
+        alt={"en": "https://standardagentcommerceprotocol.org/implementations/", "x-default": "https://standardagentcommerceprotocol.org/implementations/"},
     )
     wr(Z + "/implementations/index.html", html)
     os.makedirs(Z + "/files", exist_ok=True)
@@ -303,6 +305,111 @@ def build_implementations():
                 shutil.copyfile(src, os.path.join(dst_dir, name))
 
 
+def _en_alt(path):
+    url = "https://standardagentcommerceprotocol.org" + path
+    return {"en": url, "x-default": url}
+
+
+def build_security():
+    body = """
+    <p>SACP is an open draft, version 1.5.0-draft, under the Apache License 2.0. It is not an ISO standard.</p>
+    <p>The merchant stays merchant of record. A SACP handoff does not move that role to the protocol publisher, the agent, or this site. The buyer pays the merchant. The merchant issues the receipt.</p>
+    <p>When the REST profile is advertised, checkout calls are signed with HTTP Message Signatures as specified in RFC 9421. A valid signature identifies a key. It is not authority to buy. Authority stays in the signed mandate.</p>
+    <h2 id="disclosure">Responsible disclosure</h2>
+    <p>Report suspected vulnerabilities privately to <a href="mailto:info@linespotting.com">info@linespotting.com</a>. Do not open a public issue for an unfixed vulnerability. This policy does not publish a phone contact.</p>
+    <h2 id="docs">Repository documents</h2>
+    <ul class="clean">
+      <li><a href="https://github.com/LinespottingOrg/AgentHandelStandard/blob/main/SECURITY.md">SECURITY.md</a></li>
+      <li><a href="https://github.com/LinespottingOrg/AgentHandelStandard/blob/main/docs/security-consumer-protection.md">Security and consumer protection checklist</a></li>
+    </ul>
+    <p>A passed checklist is not a certificate. Contact: info@linespotting.com</p>
+    """
+    desc = (
+        "Security and consumer protection for the Standard Agent Commerce Protocol (SACP) open draft 1.5.0-draft. "
+        "The merchant stays merchant of record. REST checkout calls use RFC 9421 signed handoff. "
+        "Responsible disclosure: info@linespotting.com."
+    )
+    html = page(
+        "en",
+        "/security/",
+        "Security: Standard Agent Commerce Protocol (SACP)",
+        desc,
+        "Security",
+        "SACP security and consumer protection for the open draft. The merchant stays merchant of record. Not an ISO standard.",
+        body,
+        h1="Security",
+        note="LineSpotting AB · 1.5.0-draft. Open draft. Not an ISO standard.",
+        alt=_en_alt("/security/"),
+    )
+    wr(Z + "/security/index.html", html)
+
+
+def build_conformance():
+    body = """
+    <p>SACP is an open draft, version 1.5.0-draft, under the Apache License 2.0. It is not an ISO standard.</p>
+    <p>The conformance CLI is <code>conformance/cli.mjs</code>. It is a zero-dependency Node.js runner. It checks a shop against the schemas and OpenAPI profile in this repository, or it validates the versioned test vectors.</p>
+    <p>Versioned vectors live in <code>conformance/vectors/1.5.0-draft/</code>. Each file names a layer, a schema, a document, and whether the document must be valid or invalid.</p>
+    <p>Interop Test #1 is the published two-party template: discovery, JWKS (JSON Web Key Set), catalog, shipping, and handoff, with pass, fail, skip, or warn per step. A self-run report is not independent certification.</p>
+    <h2 id="docs">Repository documents</h2>
+    <ul class="clean">
+      <li><a href="https://github.com/LinespottingOrg/AgentHandelStandard/blob/main/conformance/README.md">Conformance suite</a></li>
+      <li><a href="https://github.com/LinespottingOrg/AgentHandelStandard/blob/main/conformance/interop-test-template.md">Interop Test #1 protocol template</a></li>
+      <li><a href="/implementations/">Implementations</a></li>
+    </ul>
+    <p>Contact: info@linespotting.com</p>
+    """
+    desc = (
+        "Conformance suite for the Standard Agent Commerce Protocol (SACP) open draft 1.5.0-draft. "
+        "CLI conformance/cli.mjs, versioned test vectors, and the Interop Test #1 template."
+    )
+    html = page(
+        "en",
+        "/conformance/",
+        "Conformance: Standard Agent Commerce Protocol (SACP)",
+        desc,
+        "Conformance",
+        "How to run the SACP conformance CLI, test vectors, and Interop Test #1. A self-run report is not a certificate. Not an ISO standard.",
+        body,
+        h1="Conformance",
+        note="LineSpotting AB · 1.5.0-draft. Open draft. Not an ISO standard.",
+        alt=_en_alt("/conformance/"),
+    )
+    wr(Z + "/conformance/index.html", html)
+
+
+def build_current_draft():
+    body = """
+    <p>SACP is an open draft, version 1.5.0-draft, under the Apache License 2.0. It is not an ISO standard.</p>
+    <p>This page is the current open draft snapshot. It is not a frozen checksum copy. Frozen copies of earlier drafts stay on <a href="/versions/">Versions</a>.</p>
+    <ul class="clean">
+      <li>Living specification: <a href="/spec/">OpenAPI</a></li>
+      <li>Implementations registry: <a href="/files/implementations.json">implementations.json</a></li>
+      <li>Source repository: <a href="https://github.com/LinespottingOrg/AgentHandelStandard">LinespottingOrg/AgentHandelStandard</a></li>
+    </ul>
+    <p>Contact: info@linespotting.com</p>
+    """
+    desc = (
+        "Current open draft snapshot of the Standard Agent Commerce Protocol (SACP) 1.5.0-draft. "
+        "OpenAPI, implementations registry, and the source repository. Not an ISO standard."
+    )
+    html = page(
+        "en",
+        "/versions/1.5.0-draft/",
+        "1.5.0-draft: Standard Agent Commerce Protocol (SACP)",
+        desc,
+        "Current draft",
+        "Current open draft snapshot of SACP 1.5.0-draft. Open draft. Not an ISO standard.",
+        body,
+        h1="1.5.0-draft",
+        note="LineSpotting AB · 1.5.0-draft. Open draft. Not an ISO standard.",
+        alt=_en_alt("/versions/1.5.0-draft/"),
+    )
+    wr(Z + "/versions/1.5.0-draft/index.html", html)
+
+
 if __name__ == "__main__":
     build_governance()
     build_implementations()
+    build_security()
+    build_conformance()
+    build_current_draft()

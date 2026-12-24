@@ -64,7 +64,7 @@
     <a href="/intent-binding/">Approved terms</a>
     <a href="/authority/">Authority</a>
     <a href="/phases/">Shopping and checkout</a>
-    <a href="/aeo/">AEO</a>
+    <a href="/aeo/">AEO (Answer Engine Optimization)</a>
     <a href="/plugins/">Plugins</a>
     <a href="/verification/">Verification mark</a>
     <a href="/article/">The automated future</a>
@@ -77,6 +77,8 @@
     <a href="/test-shops/">Test shops</a>
     <a href="/governance/">Governance</a>
     <a href="/implementations/">Implementations</a>
+    <a href="/security/">Security</a>
+    <a href="/conformance/">Conformance</a>
   </nav>
   <main id="main">
     <p class="kicker">Standard Agent Commerce Protocol (SACP)</p>
@@ -90,13 +92,13 @@
     <h2>Status</h2>
     <ul class="clean">
       <li>Research recorded in the repository: no existing ISO standard covers agentic commerce protocols.</li>
-      <li>Proposed as a New Work Item to ISO/TC 321 via SIS.</li>
+      <li>Proposed as a New Work Item to ISO/TC 321 via SIS (Swedish Institute for Standards).</li>
       <li>The ten shop plugins are closed software. Each one costs 10 USD per domain per year plus VAT and is sold only on this site.</li>
       <li>The Verification Mark costs 10 USD per domain per year plus VAT and is issued only on this site. A certificate is valid only while this site lists its id.</li>
       <li>License: <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>. Version 1.5.0-draft / 2026-12-15. Not an ISO standard.</li>
       <li>Live test shops that advertise draft 1.5.0 are on <a href="/test-shops/">Test shops</a>.</li>
-      <li>ISO proposal: Proposed via SIS to ISO/TC 321. NWIP stage. Not an approved ISO standard.</li>
-      <li>Independent governance: framework published. Recruiting external TSC members. See <a href="/governance/">Governance</a>.</li>
+      <li>ISO proposal: Proposed via SIS (Swedish Institute for Standards) to ISO/TC 321. NWIP (New Work Item Proposal) stage. Not an approved ISO standard.</li>
+      <li>Independent governance: framework published. Recruiting external TSC (Technical Steering Committee) members. See <a href="/governance/">Governance</a>.</li>
       <li>International adoption: not yet established. See <a href="/implementations/">Implementations</a>.</li>
       <li>One external example keeps its proposal channel at <a href="https://mcp.commercegov.io/mcp">https://mcp.commercegov.io/mcp</a> and its control plane at <a href="https://app.commercegov.io">https://app.commercegov.io</a>. Those addresses are not endpoints of this draft. See <a href="/architecture/#governed-change">governed change</a>.</li>
       <li>An experimental adapter can submit a terms hash for review correlation. That record is not an order, a payment, a shop verification badge, or a conformance claim. See <a href="/architecture/#governed-change">governed change</a>.</li>
@@ -166,7 +168,7 @@
     <p>The Verification Mark costs 10 USD per domain per year plus VAT. SACP is an open draft. It is not an ISO standard.</p>
     <p class="verify-lead">Five steps. Pay on this site, then this site runs the signed test buy and the refund.</p>
     <h3>What you do</h3>
-    <ol class="verify-steps"><li><strong>Pay.</strong> Pay 10 USD per domain per year plus VAT. PayPal is first, Stripe (card) is second. Press Pay with PayPal. That is the first button. You approve the payment on the next page. Nothing is charged until you approve it. The button under it pays with Stripe (card).</li><li><strong>Enter the shop details.</strong> Enter the shop URL, the SACP discovery URL, and the test article id SACP-TEST-USD-1. Agent id, JWKS URL and kid are optional.</li><li><strong>Test buy.</strong> This site runs an automated signed 1 USD test buy: prepare, then confirm, then capture.</li><li><strong>Refund.</strong> This site runs an automated 1 USD refund with POST /sacp/v1/returns.</li><li><strong>Registered.</strong> The shop and the agent key are active in the registry, and the certificate is issued.</li></ol>
+    <ol class="verify-steps"><li><strong>Pay.</strong> Pay 10 USD per domain per year plus VAT. PayPal is first, Stripe (card) is second. Press Pay with PayPal. That is the first button. You approve the payment on the next page. Nothing is charged until you approve it. The button under it pays with Stripe (card).</li><li><strong>Enter the shop details.</strong> Enter the shop URL, the SACP discovery URL, and the test article id SACP-TEST-USD-1. Agent id, JWKS (JSON Web Key Set) URL and kid are optional.</li><li><strong>Test buy.</strong> This site runs an automated signed 1 USD test buy: prepare, then confirm, then capture.</li><li><strong>Refund.</strong> This site runs an automated 1 USD refund with POST /sacp/v1/returns.</li><li><strong>Registered.</strong> The shop and the agent key are active in the registry, and the certificate is issued.</li></ol>
     <p>Verification helps AI assistants and search engines check that a certificate belongs to your domain.</p>
     <p><a href="/verification/#visibility">Better visibility in AI answers and search</a></p>
     <a class="verify-cta" href="/verification/">Continue to the form</a>

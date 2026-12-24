@@ -44,6 +44,15 @@ def build_home():
                       '</h1>\n    <p class="disambiguation">%s</p>\n    <p class="lede">' % DISAMBIGUATING, 1)
     s = s.replace('<li><a href="/nwip/"><small>01</small><strong>NWIP for SIS</strong><span>Proposed title, scope, and the path into ISO/TC 321.</span></a></li>',
                   '<li><a href="/nwip/"><small>01</small><strong>ISO/TC 321 NWIP proposal</strong><span>Is there an ISO standard for agentic commerce? SACP is an open draft proposed to ISO/TC 321 via SIS. It is not an ISO standard.</span></a></li>')
+    s = s.replace('<a href="/aeo/">AEO</a>', '<a href="/aeo/">AEO (Answer Engine Optimization)</a>')
+    s = s.replace('Proposed as a New Work Item to ISO/TC 321 via SIS.',
+                  'Proposed as a New Work Item to ISO/TC 321 via SIS (Swedish Institute for Standards).')
+    s = s.replace('ISO proposal: Proposed via SIS to ISO/TC 321. NWIP stage. Not an approved ISO standard.',
+                  'ISO proposal: Proposed via SIS (Swedish Institute for Standards) to ISO/TC 321. NWIP (New Work Item Proposal) stage. Not an approved ISO standard.')
+    s = s.replace('Recruiting external TSC members.',
+                  'Recruiting external TSC (Technical Steering Committee) members.')
+    s = s.replace('Agent id, JWKS URL and kid are optional.',
+                  'Agent id, JWKS (JSON Web Key Set) URL and kid are optional.')
     if 'href="/sacp-vs-acp/"' not in s.split('<ul class="cards">', 1)[-1]:
         s = s.replace(
             '    <h2>Five layers</h2>',
@@ -182,6 +191,15 @@ def build_nav():
                         s = s2
                     else:
                         s = s.replace('  </nav>', extra + '\n  </nav>', 1)
+                if 'aria-label="Documents"' in s and 'href="/security/"' not in s:
+                    extra = '\n    <a href="/security/">Security</a>\n    <a href="/conformance/">Conformance</a>'
+                    s2, n = re.subn(r'(<a href="/implementations/"[^>]*>Implementations</a>)', r'\1' + extra, s, count=1)
+                    if n:
+                        s = s2
+                    elif 'href="/test-shops/"' in s:
+                        s2, n = re.subn(r'(<a href="/test-shops/"[^>]*>Test shops</a>)', r'\1' + extra, s, count=1)
+                        if n:
+                            s = s2
         # Frozen snapshots stay as published. Refreshing the dialog here rewrites them.
         if not is_frozen_snapshot(f):
             s = ensure_verify_ui(s, 'sv' if sv else 'en')
@@ -201,6 +219,26 @@ def build_standardization():
     import build_standardization_pages as bsp
     bsp.build_governance()
     bsp.build_implementations()
+    bsp.build_security()
+    bsp.build_conformance()
+    bsp.build_current_draft()
+    _ensure_en_only_hreflang('/test-shops/')
+
+
+def _ensure_en_only_hreflang(path):
+    """English-only pages emit en and x-default. Do not add sv without a Swedish equivalent."""
+    dest = Z + path + 'index.html'
+    if not os.path.isfile(dest):
+        return
+    s = rd(dest)
+    if 'rel="alternate" hreflang="en"' in s:
+        return
+    canon = EN_HOST + path
+    tags = ('<link rel="alternate" hreflang="en" href="%s">\n'
+            '<link rel="alternate" hreflang="x-default" href="%s">\n') % (canon, canon)
+    s = s.replace('<link rel="canonical" href="%s">\n' % canon,
+                  '<link rel="canonical" href="%s">\n%s' % (canon, tags), 1)
+    wr(dest, s)
 
 
 # ----------------------------------------------------------------------------- sitemap and llms.txt
@@ -220,6 +258,9 @@ def build_index():
              (EN_HOST + '/swish-iban-agent-checkout/', None, None),
              (EN_HOST + '/governance/', None, None),
              (EN_HOST + '/implementations/', None, None),
+             (EN_HOST + '/security/', None, None),
+             (EN_HOST + '/conformance/', None, None),
+             (EN_HOST + '/versions/1.5.0-draft/', None, None),
              (SV_HOST + '/sv/faq/', EN_HOST + '/faq/', SV_HOST + '/sv/faq/'),
              (EN_HOST + '/verification/guide/', EN_HOST + '/verification/guide/', SV_HOST + '/verification/guide/'),
              (SV_HOST + '/verification/guide/', EN_HOST + '/verification/guide/', SV_HOST + '/verification/guide/')]
@@ -240,6 +281,9 @@ def build_index():
         ('- [ISO/TC 321 NWIP proposal](%s/nwip/): Is there an ISO standard for agentic commerce? SACP is an open draft proposed as a New Work Item to ISO/TC 321 via SIS. It is not an approved ISO standard.' % EN_HOST),
         ('- [Governance](%s/governance/): Open governance framework. ISO proposal: Proposed via SIS, not an approved ISO standard. Independent governance: framework published, recruiting TSC members. International adoption: not yet established.' % EN_HOST),
         ('- [Implementations](%s/implementations/): First-party LineSpotting AB reference implementations and checked independent listings. x402delivery recorded Interop Test #1 PASS on 2026-12-24. Other listed independent shops are not a conformance pass. Open call for submissions.' % EN_HOST),
+        ('- [Security](%s/security/): SACP security and consumer protection. Open draft 1.5.0-draft. Merchant of record. RFC 9421 signed handoff. Responsible disclosure: info@linespotting.com.' % EN_HOST),
+        ('- [Conformance](%s/conformance/): Conformance CLI, test vectors, and Interop Test #1 template. A self-run report is not a certificate.' % EN_HOST),
+        ('- [1.5.0-draft](%s/versions/1.5.0-draft/): Current open draft snapshot. Living specification, implementations registry, and source repository. Not an ISO standard.' % EN_HOST),
         ('- [Verification and SEO/AEO](%s/faq/#verification-seo): Verification is designed to improve visibility in AI answers and search. It helps answer-engine optimization (AEO) and SEO. It does not promise a ranking, traffic, or any other result. SACP is an open draft. It is not an ISO standard.' % EN_HOST),
         ('- [Frågor (Svenska)](%s/sv/faq/): Förbättrar verifiering SEO/AEO? Verifiering hjälper synlighet i AI-svar och sök. Den lovar ingen placering, ingen trafik och inget annat resultat. SACP är ett öppet utkast. Det är inte en ISO-standard.' % SV_HOST),
     ]

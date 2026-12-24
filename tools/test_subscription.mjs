@@ -2181,16 +2181,20 @@ await check("admin ensure-plan rejects a created plan that is not 10 USD yearly"
   }
 });
 
-await check("checkout rejects a JSON body with 400", async () => {
+await check("checkout rejects a JSON body with 4xx", async () => {
   const env = envFor(memoryDb([]));
-  for (const path of ["/api/verification/checkout", "/api/verification/paypal/checkout"]) {
+  for (const path of ["/api/verification/checkout", "/api/verification/paypal/checkout", "/api/plugins/checkout"]) {
     const response = await worker.fetch(new Request(CANON + path, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ shop_name: "Json Shop", shop_url: "https://json.example" }),
+      body: JSON.stringify({ shop_name: "Json Shop", shop_url: "https://json.example", product: "wordpress" }),
     }), env);
-    assert.equal(response.status, 400, path);
-    assert.match(await response.text(), /form/);
+    assert.ok(response.status === 400 || response.status === 415, path + " status " + response.status);
+    assert.notEqual(response.status, 500, path);
+    const type = response.headers.get("content-type") || "";
+    assert.match(type, /json/);
+    const body = await response.json();
+    assert.match(String(body.detail || body.error || body.title || ""), /form/i);
   }
 });
 

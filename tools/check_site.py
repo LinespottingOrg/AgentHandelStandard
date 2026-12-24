@@ -167,8 +167,9 @@ SITEMAP_WORKER = {
 sm_bad = 0
 sitemap = rd(Z + '/sitemap.xml')
 if 'https://standardagentcommerceprotocol.org/versions/1.5.0-draft/' in sitemap:
-    fail('sitemap.xml lists /versions/1.5.0-draft/, which is the living draft and has no frozen snapshot page')
-    sm_bad += 1
+    if not os.path.isfile(Z + '/versions/1.5.0-draft/index.html'):
+        fail('sitemap.xml lists /versions/1.5.0-draft/, but that page is missing')
+        sm_bad += 1
 for loc in re.findall(r'<loc>(.*?)</loc>', sitemap):
     host = re.match(r'https://([^/]+)(/.*)?$', loc)
     if not host:
@@ -423,6 +424,36 @@ if r.returncode != 0:
     fail('plugin zip: ' + (r.stdout + r.stderr).strip().replace('\n', ' | ')[-800:])
 else:
     ok('plugin zip: ' + [ln for ln in r.stdout.splitlines() if 'passed' in ln][-1])
+
+r = subprocess.run(['node', ROOT + '/tools/test_checkout_json.mjs'], capture_output=True, text=True)
+if r.returncode != 0:
+    fail('checkout json: ' + (r.stdout + r.stderr).strip().replace('\n', ' | ')[-800:])
+else:
+    ok('checkout json: ' + [ln for ln in r.stdout.splitlines() if 'passed' in ln][-1])
+
+# ---- English-only living pages emit hreflang en and x-default, and sv only with a Swedish equivalent
+href_bad = 0
+for path in ('/governance/', '/implementations/', '/test-shops/', '/security/', '/conformance/', '/versions/1.5.0-draft/'):
+    html = rd(Z + path + 'index.html')
+    if 'hreflang="en"' not in html or 'hreflang="x-default"' not in html:
+        fail('%s is missing hreflang en or x-default' % path)
+        href_bad += 1
+    if 'hreflang="sv"' in html.split('<body>', 1)[0]:
+        fail('%s emits hreflang sv without a Swedish equivalent page' % path)
+        href_bad += 1
+home = rd(Z + '/index.html')
+for phrase in (
+    'NWIP (New Work Item Proposal)',
+    'TSC (Technical Steering Committee)',
+    'JWKS (JSON Web Key Set)',
+    'SIS (Swedish Institute for Standards)',
+    'AEO (Answer Engine Optimization)',
+):
+    if phrase not in home:
+        fail('home page is missing first-use expansion: %s' % phrase)
+        href_bad += 1
+if not href_bad:
+    ok('hreflang on English-only pages and home acronym expansions')
 
 print('\n%d problem(s)' % len(errors))
 sys.exit(1 if errors else 0)
