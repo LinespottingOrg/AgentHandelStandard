@@ -102,7 +102,7 @@ def build_implementations():
     <p>SACP is an open draft, version 1.5.0-draft, under the Apache License 2.0. It is not an ISO standard. International adoption is not yet established.</p>
     <p>Machine-readable registry: <a href="/files/implementations.json">implementations.json</a>.</p>
     <h2 id="first-party">First-party reference implementations</h2>
-    <p>These listings are LineSpotting AB reference implementations already named in this repository. They are not independent third-party adoption. Live shops on the test-shops list currently advertise draft 1.4.0.</p>
+    <p>These listings are LineSpotting AB reference implementations already named in this repository. They are not independent third-party adoption. Live shops on the test-shops list currently advertise draft 1.5.0.</p>
     <div class="table-wrap">
     <table>
       <thead><tr><th>Name</th><th>Kind</th><th>Origin</th><th>Advertised version</th></tr></thead>

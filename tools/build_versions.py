@@ -5,7 +5,7 @@ A frozen copy is written once (from the git commit named in tools/versions.json)
 rewritten: files that exist are kept, so the published checksums cannot change by accident.
 `check_frozen()` verifies every stored file against the git blob at that commit and against SHA256SUMS.
 """
-import gzip, hashlib, io, json, os, subprocess, sys, tarfile
+import gzip, hashlib, io, json, os, re, subprocess, sys, tarfile
 from sitelib import *
 
 SPEC_PREFIXES = ('openapi/', 'schemas/', 'discovery/', 'examples/')
@@ -114,6 +114,33 @@ def bundle_sha(ver):
     return dict((p, h) for h, p in read_sums(ver))['sacp-%s.tar.gz' % ver]
 
 
+def archive_seal_src(ver):
+    """Archive seal for a frozen draft. 1.4 uses the sized 1.4-256.png asset."""
+    mm = '.'.join(ver.split('.')[:2])
+    if mm == '1.4':
+        return '/assets/mark/versions/1.4-256.png', mm
+    return '/assets/mark/versions/%s.png' % mm, mm
+
+
+def apply_archive_seal(html, ver):
+    """Superseded frozen landing pages show that draft's archive seal, not the living 1.5 mark."""
+    src, mm = archive_seal_src(ver)
+    alt = 'SACP Verification Mark – Agentic Shopping Verification, open draft %s' % mm
+    header = '<a class="verify-badge" href="/verification/"><img src="%s" width="64" height="64" alt="%s"></a>' % (src, alt)
+    footer = '<a class="verify-badge verify-badge-footer" href="/verification/"><img src="%s" width="96" height="96" alt="%s"></a>' % (src, alt)
+    modal = '<img class="verify-seal" src="%s" width="96" height="96" alt="%s">' % (src, alt)
+    html = re.sub(
+        r'<a class="verify-badge" href="/verification/">(?:<picture>.*?</picture>|<img\b[^>]*>)</a>',
+        header, html, count=1, flags=re.S)
+    html = re.sub(
+        r'<a class="verify-badge verify-badge-footer" href="/verification/">(?:<picture>.*?</picture>|<img\b[^>]*>)</a>',
+        footer, html, count=1, flags=re.S)
+    html = re.sub(
+        r'(?:<picture><source type="image/webp" srcset="[^"]+"><img class="verify-seal"[^>]*></picture>|<img class="verify-seal"[^>]*>)',
+        modal, html, count=1)
+    return html
+
+
 def build_pages():
     d = load()
     cur = d['current']
@@ -215,8 +242,16 @@ def build_pages():
         dest = '%s/%s/index.html' % (VDIR, ver)
         # A published frozen landing page stays as it was, including its seal.
         # A version that does not have a page yet still gets one.
+        # 1.4.0-draft is superseded: keep the 1.4 archive seal on that landing page.
+        if ver != cur:
+            out = apply_archive_seal(out, ver)
         if not os.path.isfile(dest):
             wr(dest, out)
+        elif ver == '1.4.0-draft':
+            published = rd(dest)
+            sealed = apply_archive_seal(published, ver)
+            if sealed != published:
+                wr(dest, sealed)
 
 
 if __name__ == '__main__':

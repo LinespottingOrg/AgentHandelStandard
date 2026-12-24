@@ -15,9 +15,9 @@
       "kind": "shop",
       "origin": "https://ciscomeraki.systems",
       "label": "first-party reference implementation",
-      "advertised_version": "1.4.0-draft",
+      "advertised_version": "1.5.0-draft",
       "source": "examples/test-shops.json",
-      "notes": "Listed live shop. Advertises draft 1.4.0. Not an independent third-party listing."
+      "notes": "Listed live shop. Advertises draft 1.5.0. Not an independent third-party listing."
     },
     {
       "id": "3dprints-se",
@@ -25,7 +25,7 @@
       "kind": "shop",
       "origin": "https://3dprints.se",
       "label": "first-party reference implementation",
-      "advertised_version": "1.4.0-draft",
+      "advertised_version": "1.5.0-draft",
       "source": "examples/test-shops.json"
     },
     {
@@ -34,7 +34,7 @@
       "kind": "shop",
       "origin": "https://aiadwords.com",
       "label": "first-party reference implementation",
-      "advertised_version": "1.4.0-draft",
+      "advertised_version": "1.5.0-draft",
       "source": "examples/test-shops.json"
     },
     {
@@ -43,7 +43,7 @@
       "kind": "shop",
       "origin": "https://clicktraining.org",
       "label": "first-party reference implementation",
-      "advertised_version": "1.4.0-draft",
+      "advertised_version": "1.5.0-draft",
       "source": "examples/test-shops.json"
     },
     {
@@ -52,7 +52,7 @@
       "kind": "shop",
       "origin": "https://cure.mt",
       "label": "first-party reference implementation",
-      "advertised_version": "1.4.0-draft",
+      "advertised_version": "1.5.0-draft",
       "source": "examples/test-shops.json"
     },
     {
@@ -61,7 +61,7 @@
       "kind": "shop",
       "origin": "https://gallerihaga.se",
       "label": "first-party reference implementation",
-      "advertised_version": "1.4.0-draft",
+      "advertised_version": "1.5.0-draft",
       "source": "examples/test-shops.json",
       "notes": "The catalog can be empty."
     },
@@ -71,7 +71,7 @@
       "kind": "shop",
       "origin": "https://www.knivslip.org",
       "label": "first-party reference implementation",
-      "advertised_version": "1.4.0-draft",
+      "advertised_version": "1.5.0-draft",
       "source": "examples/test-shops.json"
     },
     {
@@ -80,7 +80,7 @@
       "kind": "shop",
       "origin": "https://postboxping.com",
       "label": "first-party reference implementation",
-      "advertised_version": "1.4.0-draft",
+      "advertised_version": "1.5.0-draft",
       "source": "examples/test-shops.json"
     },
     {
@@ -89,7 +89,7 @@
       "kind": "shop",
       "origin": "https://www.sacredvalley.art",
       "label": "first-party reference implementation",
-      "advertised_version": "1.4.0-draft",
+      "advertised_version": "1.5.0-draft",
       "source": "examples/test-shops.json"
     },
     {
@@ -98,7 +98,7 @@
       "kind": "shop",
       "origin": "https://shop.linespotting.com",
       "label": "first-party reference implementation",
-      "advertised_version": "1.4.0-draft",
+      "advertised_version": "1.5.0-draft",
       "source": "examples/test-shops.json"
     },
     {
