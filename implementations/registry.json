@@ -1,8 +1,8 @@
 {
   "sacp_version": "1.5.0-draft",
   "license": "Apache-2.0",
-  "updated": "2026-12-23",
-  "note": "SACP is an open draft. It is not an ISO standard. International adoption is not yet established. This registry lists first-party LineSpotting AB reference implementations that are already named in this repository. It does not list any independent third-party implementation. None has been submitted.",
+  "updated": "2026-12-24",
+  "note": "SACP is an open draft. It is not an ISO standard. International adoption is not yet established. First-party LineSpotting AB reference implementations are labeled as such. Independent third-party entries are listed only with the status that was actually checked. A listing is not a conformance pass.",
   "status": {
     "iso_proposal": "Proposed via SIS to ISO/TC 321. NWIP stage. Not an approved ISO standard.",
     "independent_governance": "Open governance framework published. Recruiting independent TSC members and founding organizations.",
@@ -199,10 +199,165 @@
       "notes": "Paid sandbox. Not a merchant catalog."
     }
   ],
-  "independent_third_party": [],
+  "independent_third_party": [
+    {
+      "id": "infocus-store-demo",
+      "name": "Infocus Software Solutions staging store",
+      "organization": "Infocus Software Solutions",
+      "contact_name": "Amit Sharma",
+      "kind": "shop",
+      "origin": "https://store-demo.infocus-solution.com/",
+      "label": "independent third-party implementation",
+      "role": "Independent third-party Magento 2 / Hyva Themes staging store",
+      "status": "in-validation",
+      "whitelist": "Whitelisted on 2026-12-24 via /api/plugins/license.",
+      "checked": "2026-12-24",
+      "root_http_status": 200,
+      "discovery_url": "https://store-demo.infocus-solution.com/.well-known/sacp.json",
+      "discovery_http_status": 404,
+      "conformance_cli": {
+        "command": "node conformance/cli.mjs --url https://store-demo.infocus-solution.com",
+        "result": "fail",
+        "pass": false,
+        "level_reached": "none",
+        "counts": { "pass": 0, "fail": 4, "skip": 7, "warn": 0 },
+        "failed_checks": [
+          "discovery.document: HTTP 404 or non-JSON",
+          "catalog.search: discovery.endpoints.catalog_search missing",
+          "catalog.product: discovery.endpoints.catalog_product missing",
+          "shipping.quote: discovery.endpoints.shipping_quote missing"
+        ]
+      },
+      "prior_validation_note": "A prior Magento v1.4.4 validation spreadsheet reported 28 scenarios: 17 passed, 4 failed, 7 blocked without trusted signing key. That spreadsheet is not a current conformance CLI pass.",
+      "notes": "Root storefront returns HTTP 200. Plugin discovery is not yet active publicly. Status is in-validation, not passed."
+    },
+    {
+      "id": "miljosvampen-se",
+      "name": "Miljösvampen",
+      "organization": "Roger Olssons miljöprodukter AB",
+      "organization_number": "559590-0647",
+      "kind": "shop",
+      "origin": "https://miljosvampen.se/",
+      "label": "independent third-party implementation",
+      "role": "Independent third-party Swedish merchant shop",
+      "status": "live-discovery",
+      "whitelist": "Whitelisted on 2026-12-24 via /api/plugins/license, with written confirmation from Roger Olsson on 2026-12-23.",
+      "checked": "2026-12-24",
+      "advertised_version": "1.5.0-draft",
+      "environment": "production",
+      "discovery_url": "https://miljosvampen.se/.well-known/sacp.json",
+      "discovery_http_status": 200,
+      "discovery_content_type": "application/json",
+      "capabilities": [
+        "catalog.search",
+        "catalog.product",
+        "shipping.quote",
+        "checkout.handoff",
+        "checkout.status",
+        "terms.binding",
+        "agent.lane",
+        "rest.profile",
+        "returns.create",
+        "returns.read"
+      ],
+      "conformance_cli": {
+        "command": "node conformance/cli.mjs --url https://miljosvampen.se",
+        "result": "fail",
+        "pass": false,
+        "level_reached": "none",
+        "counts": { "pass": 9, "fail": 1, "skip": 6, "warn": 0 },
+        "failed_checks": [
+          "catalog.search: $: unexpected total"
+        ]
+      },
+      "notes": "Live discovery is published. The conformance CLI did not pass. Catalog search returned an unexpected total field. This listing is not a conformance pass."
+    },
+    {
+      "id": "liqva-se",
+      "name": "Liqva",
+      "organization": "Roger Olssons miljöprodukter AB",
+      "organization_number": "559590-0647",
+      "kind": "shop",
+      "origin": "https://liqva.se/",
+      "label": "independent third-party implementation",
+      "role": "Independent third-party Swedish merchant shop",
+      "status": "live-discovery",
+      "whitelist": "Whitelisted on 2026-12-24 via /api/plugins/license, with written confirmation from Roger Olsson on 2026-12-23.",
+      "checked": "2026-12-24",
+      "advertised_version": "1.5.0-draft",
+      "environment": "production",
+      "discovery_url": "https://liqva.se/.well-known/sacp.json",
+      "discovery_http_status": 200,
+      "discovery_content_type": "application/json",
+      "capabilities": [
+        "catalog.search",
+        "catalog.product",
+        "shipping.quote",
+        "checkout.handoff",
+        "checkout.status",
+        "terms.binding",
+        "agent.lane",
+        "rest.profile",
+        "returns.create",
+        "returns.read"
+      ],
+      "conformance_cli": {
+        "command": "node conformance/cli.mjs --url https://liqva.se",
+        "result": "fail",
+        "pass": false,
+        "level_reached": "none",
+        "counts": { "pass": 9, "fail": 1, "skip": 6, "warn": 0 },
+        "failed_checks": [
+          "catalog.search: $: unexpected total"
+        ]
+      },
+      "notes": "Live discovery is published. The conformance CLI did not pass. Catalog search returned an unexpected total field. This listing is not a conformance pass."
+    },
+    {
+      "id": "helskydd-se",
+      "name": "Helskydd",
+      "organization": "Roger Olssons miljöprodukter AB",
+      "organization_number": "559590-0647",
+      "kind": "shop",
+      "origin": "https://helskydd.se/",
+      "label": "independent third-party implementation",
+      "role": "Independent third-party Swedish merchant shop",
+      "status": "live-discovery",
+      "whitelist": "Whitelisted on 2026-12-24 via /api/plugins/license, with written confirmation from Roger Olsson on 2026-12-23.",
+      "checked": "2026-12-24",
+      "advertised_version": "1.5.0-draft",
+      "environment": "production",
+      "discovery_url": "https://helskydd.se/.well-known/sacp.json",
+      "discovery_http_status": 200,
+      "discovery_content_type": "application/json",
+      "capabilities": [
+        "catalog.search",
+        "catalog.product",
+        "shipping.quote",
+        "checkout.handoff",
+        "checkout.status",
+        "terms.binding",
+        "agent.lane",
+        "rest.profile",
+        "returns.create",
+        "returns.read"
+      ],
+      "conformance_cli": {
+        "command": "node conformance/cli.mjs --url https://helskydd.se",
+        "result": "fail",
+        "pass": false,
+        "level_reached": "none",
+        "counts": { "pass": 9, "fail": 1, "skip": 6, "warn": 0 },
+        "failed_checks": [
+          "catalog.search: $: unexpected total"
+        ]
+      },
+      "notes": "Live discovery is published. The conformance CLI did not pass. Catalog search returned an unexpected total field. This listing is not a conformance pass."
+    }
+  ],
   "interop_runs": [],
   "call_for_submissions": {
-    "summary": "Independent implementations are invited. No external company is listed because none has submitted a listing.",
+    "summary": "Independent implementations are invited. Listed independent shops are in validation or live discovery only. None is recorded as a conformance CLI pass.",
     "issue_template": ".github/ISSUE_TEMPLATE/submit-implementation.yml",
     "guide": "implementations/SUBMIT.md",
     "conformance": "conformance/README.md",

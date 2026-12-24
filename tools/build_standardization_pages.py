@@ -113,7 +113,8 @@ def build_implementations():
     </div>
     <p>The ten shop plugins are closed software. Each returns a checkout URL. They do not create an order and they do not charge a card. They do not complete the full order, cancellation, and refund lifecycle directly.</p>
     <h2 id="independent">Independent third-party implementations</h2>
-    <p>None. This section is empty on purpose. No external company is listed as an implementer or endorser.</p>
+    <p>These listings are independent of LineSpotting AB. A listing is not a conformance pass and not an endorsement. Status is recorded only from checks that were actually run.</p>
+    INDEPENDENT_TABLE
     <p>Open call: submit an independent implementation and a conformance report. See the submission guide in the repository and the GitHub issue form.</p>
     <ul class="clean">
       <li><a href="%s/blob/main/implementations/SUBMIT.md">Submission guide</a></li>
@@ -122,12 +123,46 @@ def build_implementations():
       <li><a href="%s/blob/main/conformance/interop-test-template.md">Interop Test #1 protocol template</a></li>
     </ul>
     <h2 id="interop">Interoperability matrix</h2>
-    <p>No independent interop run is published. First-party reference shops are listed above. A verified two-party run uses the Interop Test #1 template: discovery, JWKS, catalog, shipping, and handoff, with pass, fail, skip, or warn per step.</p>
+    <p>No independent interop run is published. First-party reference shops and independent listings are above. A verified two-party run uses the Interop Test #1 template: discovery, JWKS, catalog, shipping, and handoff, with pass, fail, skip, or warn per step.</p>
     <p>Contact: info@linespotting.com</p>
     """.replace("%s", "\n        ".join(rows), 1).replace("%s", GH)
+    independent_rows = []
+    for item in reg.get("independent_third_party") or []:
+        origin = item.get("origin") or ""
+        cli = item.get("conformance_cli") or {}
+        cli_text = "pending"
+        if cli:
+            cli_text = "%s; pass %s, fail %s, skip %s, warn %s" % (
+                cli.get("result") or "unknown",
+                (cli.get("counts") or {}).get("pass", ""),
+                (cli.get("counts") or {}).get("fail", ""),
+                (cli.get("counts") or {}).get("skip", ""),
+                (cli.get("counts") or {}).get("warn", ""),
+            )
+        independent_rows.append(
+            "<tr><td>%s</td><td>%s</td><td><a href=\"%s\">%s</a></td><td>%s</td><td>%s</td></tr>"
+            % (
+                esc(item.get("organization") or item.get("name") or ""),
+                esc(item.get("role") or item.get("kind") or ""),
+                esc(origin),
+                esc(origin),
+                esc(item.get("status") or ""),
+                esc(cli_text),
+            )
+        )
+    if independent_rows:
+        independent_html = (
+            '<div class="table-wrap">\n    <table>\n'
+            "      <thead><tr><th>Organization</th><th>Role</th><th>Origin</th><th>Status</th><th>Conformance CLI</th></tr></thead>\n"
+            "      <tbody>\n        %s\n      </tbody>\n    </table>\n    </div>"
+            % "\n        ".join(independent_rows)
+        )
+    else:
+        independent_html = "<p>None. This section is empty on purpose. No external company is listed as an implementer or endorser.</p>"
+    body = body.replace("INDEPENDENT_TABLE", independent_html)
     desc = (
         "SACP implementations registry. First-party LineSpotting AB reference implementations are labeled as such. "
-        "Independent third-party implementations: none listed. Open call for submissions."
+        "Independent third-party listings record in-validation or live-discovery status. A listing is not a conformance pass."
     )
     html = page(
         "en",
@@ -135,7 +170,7 @@ def build_implementations():
         "Implementations: Standard Agent Commerce Protocol (SACP)",
         desc,
         "Implementations",
-        "Honest registry of SACP implementations. First-party reference implementations are labeled. Independent third-party implementations are not yet listed.",
+        "Honest registry of SACP implementations. First-party reference implementations are labeled. Independent listings record checked status and are not marked passed unless a conformance check passed.",
         body,
         h1="Implementations",
         note="LineSpotting AB · 1.5.0-draft. Open draft. Not an ISO standard.",
