@@ -2628,8 +2628,8 @@ async function handleVerification(request, env, url) {
 // Newest objects in R2 bucket 2026-12-02-agenthandel-plugins.
 // Bump a version here. The object key and the download filename both follow it.
 const PLUGIN_ZIP_VERSION = {
-  wordpress: "1.4.6",
-  default: "1.4.5",
+  wordpress: "1.5.0",
+  default: "1.5.0",
 };
 
 function pluginZip(id, name) {

@@ -418,5 +418,11 @@ if r.returncode != 0:
 else:
     ok('plugin license: ' + [ln for ln in r.stdout.splitlines() if 'passed' in ln][-1])
 
+r = subprocess.run(['node', ROOT + '/tools/test_plugin_zip.mjs'], capture_output=True, text=True)
+if r.returncode != 0:
+    fail('plugin zip: ' + (r.stdout + r.stderr).strip().replace('\n', ' | ')[-800:])
+else:
+    ok('plugin zip: ' + [ln for ln in r.stdout.splitlines() if 'passed' in ln][-1])
+
 print('\n%d problem(s)' % len(errors))
 sys.exit(1 if errors else 0)
