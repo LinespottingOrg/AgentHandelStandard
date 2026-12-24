@@ -61,3 +61,12 @@ Current draft: 1.5.0-draft
 Version list: https://standardagentcommerceprotocol.org/versions/
 Changelog: https://standardagentcommerceprotocol.org/changelog/
 Source: https://github.com/LinespottingOrg/AgentHandelStandard
+
+## Governance and adoption
+
+Governance: https://standardagentcommerceprotocol.org/governance/
+Implementations: https://standardagentcommerceprotocol.org/implementations/
+ISO proposal: Proposed via SIS to ISO/TC 321. NWIP stage. Not an approved ISO standard.
+Independent governance: framework published. Recruiting independent TSC members and founding organizations.
+International adoption: not yet established. Seeking independent implementations and interop partners.
+SACP is an open draft, version 1.5.0-draft, Apache License 2.0.

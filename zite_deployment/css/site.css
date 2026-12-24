@@ -268,6 +268,10 @@ pre code { background: none; padding: 0; color: inherit; }
 }
 .path { font-family: var(--mono); font-size: 0.95rem; }
 
+.table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
 table {
   width: 100%;
   border-collapse: collapse;

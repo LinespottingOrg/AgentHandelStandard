@@ -1,0 +1,15 @@
+{
+  "id": "discovery-jwks-invalid-empty",
+  "layer": "discovery",
+  "level": 2,
+  "expect": "invalid",
+  "schema": "rest.schema.json",
+  "fragment": "/$defs/Jwks",
+  "document": {
+    "keys": [
+      {
+        "kty": "OKP"
+      }
+    ]
+  }
+}

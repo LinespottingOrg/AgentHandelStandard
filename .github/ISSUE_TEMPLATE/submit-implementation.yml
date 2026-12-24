@@ -1,0 +1,90 @@
+name: Submit an implementation
+description: Register a SACP implementation and attach a conformance report. Do not list an organization that has not implemented the draft.
+title: "Implementation: "
+labels: ["implementation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        SACP is an open draft (1.5.0-draft, Apache 2.0). It is not an ISO standard.
+        International adoption is not yet established. Independent listings stay empty until a real submission arrives.
+  - type: input
+    id: name
+    attributes:
+      label: Implementation name
+    validations:
+      required: true
+  - type: input
+    id: organization
+    attributes:
+      label: Organization
+      description: Use the legal or public name of the implementer. Do not invent an organization.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - shop
+        - client
+        - adapter
+        - other
+    validations:
+      required: true
+  - type: input
+    id: origin
+    attributes:
+      label: Public origin or repository URL
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: SACP draft version advertised
+      placeholder: 1.5.0-draft
+    validations:
+      required: true
+  - type: dropdown
+    id: party
+    attributes:
+      label: Party
+      options:
+        - independent third-party
+        - first-party LineSpotting AB reference
+    validations:
+      required: true
+  - type: dropdown
+    id: level
+    attributes:
+      label: Highest conformance level claimed
+      options:
+        - Level 1 SACP Compatible
+        - Level 2 SACP Verified
+        - Level 3 SACP Trusted Commerce
+        - not claimed
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Conformance report
+      description: Paste or link the JSON report and Markdown summary from node conformance/cli.mjs.
+    validations:
+      required: true
+  - type: textarea
+    id: limits
+    attributes:
+      label: Known limits
+      description: Example: checkout returns a URL and does not complete order, cancellation, and refund.
+    validations:
+      required: true
+  - type: checkboxes
+    id: honesty
+    attributes:
+      label: Honesty
+      options:
+        - label: This listing describes an implementation that exists. I have not named an organization that did not implement SACP.
+          required: true
+        - label: I understand a self-run report is not independent certification.
+          required: true

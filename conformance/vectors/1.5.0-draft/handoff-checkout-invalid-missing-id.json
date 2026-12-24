@@ -1,0 +1,11 @@
+{
+  "id": "handoff-checkout-invalid-missing-id",
+  "layer": "handoff",
+  "level": 1,
+  "expect": "invalid",
+  "schema": "rest.schema.json",
+  "fragment": "/$defs/Checkout",
+  "document": {
+    "status": "awaiting_human"
+  }
+}

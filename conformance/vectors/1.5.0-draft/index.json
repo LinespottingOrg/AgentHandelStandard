@@ -1,0 +1,24 @@
+{
+  "sacp_version": "1.5.0-draft",
+  "vectors": [
+    "discovery-valid-example",
+    "discovery-invalid-missing-protocol",
+    "discovery-invalid-protocol-name",
+    "discovery-invalid-capability",
+    "discovery-jwks-valid",
+    "discovery-jwks-invalid-empty",
+    "catalog-product-valid",
+    "catalog-product-invalid-price-number",
+    "catalog-list-valid",
+    "catalog-list-invalid-missing-cursor",
+    "shipping-quote-valid",
+    "shipping-quote-invalid-missing-options",
+    "shipping-quote-invalid-cost",
+    "handoff-checkout-valid-swish",
+    "handoff-checkout-valid-prepared",
+    "handoff-checkout-invalid-missing-id",
+    "handoff-iban-valid",
+    "extensions-valid-rest-level",
+    "extensions-invalid-rest-level"
+  ]
+}
