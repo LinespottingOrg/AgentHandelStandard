@@ -411,6 +411,29 @@
         ]
       },
       "notes": "Independent agent client. Interop Test #1 PASS on 2026-12-24 against first-party shops shop.linespotting.com (primary end-to-end) and ciscomeraki.systems (discovery). Signed checkout prepare returned checkout_id co_n594c43ej4 with status awaiting_human, then signed cancel returned cancelled. No confirm or capture. No order placed. USD 0.00 spent. This is an independent client interop pass, not independent shop adoption, and not an ISO certification."
+    },
+    {
+      "id": "commercegov-sacp",
+      "name": "CommerceGov SACP adapter",
+      "repository": "vermanthegreat/commercegov-sacp",
+      "contact_name": "Nikola Milic",
+      "kind": "adapter",
+      "origin": "https://github.com/vermanthegreat/commercegov-sacp",
+      "label": "independent third-party experimental adapter",
+      "role": "Independent third-party experimental adapter",
+      "status": "experimental",
+      "listing": "listed",
+      "license": "Apache-2.0",
+      "description": "Experimental SACP integration for CommerceGov - governed terms-hash proposals and machine-readable authority evidence.",
+      "listed": "2026-12-24",
+      "checked": "2026-12-24",
+      "github_http_status": 200,
+      "default_branch": "main",
+      "archived": false,
+      "last_pushed": "2026-12-15",
+      "publication_permission": "Nikola Milic granted permission on 2026-12-24 to list the repository.",
+      "checked_result": "experimental adapter (not yet tested for conformance/interop)",
+      "notes": "Listed experimental adapter. Public GitHub repository exists (HTTP 200), license Apache-2.0, default branch main, not archived. Last pushed 2026-12-15. No live SACP shop endpoint or conformance CLI run has been verified. This listing is not a conformance pass, not an Interop Test #1 pass, and not an ISO standard."
     }
   ],
   "interop_runs": [
