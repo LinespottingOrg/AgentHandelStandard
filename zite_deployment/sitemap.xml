@@ -262,4 +262,16 @@
     <loc>https://standardagentcommerceprotocol.org/implementations/</loc>
     <lastmod>2026-12-15</lastmod>
   </url>
+  <url>
+    <loc>https://standardagentcommerceprotocol.org/security/</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://standardagentcommerceprotocol.org/conformance/</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://standardagentcommerceprotocol.org/versions/1.5.0-draft/</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
 </urlset>

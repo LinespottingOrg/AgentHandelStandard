@@ -12,6 +12,9 @@ Answer-engine support is a draft extension: /llms.txt, quotable answers, FAQPage
 
 ## Docs
 
+- [Security](https://standardagentcommerceprotocol.org/security/): SACP security and consumer protection. Open draft 1.5.0-draft. Merchant of record. RFC 9421 signed handoff. Responsible disclosure: info@linespotting.com.
+- [Conformance](https://standardagentcommerceprotocol.org/conformance/): Conformance CLI, test vectors, and Interop Test #1 template. A self-run report is not a certificate.
+- [1.5.0-draft](https://standardagentcommerceprotocol.org/versions/1.5.0-draft/): Current open draft snapshot. Living specification, implementations registry, and source repository. Not an ISO standard.
 - [Implementations](https://standardagentcommerceprotocol.org/implementations/): First-party LineSpotting AB reference implementations and checked independent listings. x402delivery recorded Interop Test #1 PASS on 2026-12-24. Other listed independent shops are not a conformance pass. Open call for submissions.
 - [SACP vs ACP](https://standardagentcommerceprotocol.org/sacp-vs-acp/): Standard Agent Commerce Protocol (SACP) compared with ACP, UCP, AP2, x402, and MPP. SACP is an independent open draft, not those protocols.
 - [Swish and IBAN agent checkout](https://standardagentcommerceprotocol.org/swish-iban-agent-checkout/): How a European or Swedish shop can accept AI agent orders with Swish and IBAN handoffs in SACP 1.5.0-draft.

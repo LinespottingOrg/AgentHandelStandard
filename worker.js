@@ -255,7 +255,7 @@ function page(title, description, main, path = "/verification/", label = "Verifi
       ]
     : [
         ["Pay.", payStep],
-        ["Enter the shop details.", "Enter the shop URL, the SACP discovery URL, and the test article id SACP-TEST-USD-1. Agent id, JWKS URL and kid are optional."],
+        ["Enter the shop details.", "Enter the shop URL, the SACP discovery URL, and the test article id SACP-TEST-USD-1. Agent id, JWKS (JSON Web Key Set) URL and kid are optional."],
         ["Test buy.", "This site runs an automated signed 1 USD test buy: prepare, then confirm, then capture."],
         ["Refund.", "This site runs an automated 1 USD refund with POST /sacp/v1/returns."],
         ["Registered.", "The shop and the agent key are active in the registry, and the certificate is issued."],
@@ -1385,6 +1385,43 @@ function adminJson(body, status = 200) {
   });
 }
 
+function checkoutFormProblem(status, detail) {
+  return new Response(JSON.stringify({
+    type: "about:blank",
+    title: status === 415 ? "Unsupported Media Type" : "Bad Request",
+    status,
+    detail,
+  }), {
+    status,
+    headers: {
+      "content-type": "application/problem+json; charset=utf-8",
+      "cache-control": "no-store",
+      "x-content-type-options": "nosniff",
+    },
+  });
+}
+
+function checkoutFormContentTypeOk(request) {
+  const type = String(request.headers.get("content-type") || "").toLowerCase();
+  return !type || type.includes("application/x-www-form-urlencoded") || type.includes("multipart/form-data");
+}
+
+async function readCheckoutForm(request) {
+  if (!checkoutFormContentTypeOk(request)) {
+    return {
+      error: checkoutFormProblem(
+        415,
+        "Send the checkout fields as a form. Use application/x-www-form-urlencoded or multipart/form-data."
+      ),
+    };
+  }
+  try {
+    return { form: await request.formData() };
+  } catch {
+    return { error: checkoutFormProblem(400, "Send the checkout fields as a form.") };
+  }
+}
+
 async function paypalCall(cfg, path, body, token) {
   let response;
   try {
@@ -2204,22 +2241,9 @@ async function handleVerification(request, env, url) {
   }
   if ((path === "/api/verification/checkout" || path === "/api/verification/paypal/checkout") && request.method === "POST") {
     const paypal = path.endsWith("/paypal/checkout");
-    const type = String(request.headers.get("content-type") || "").toLowerCase();
-    if (type && !type.includes("application/x-www-form-urlencoded") && !type.includes("multipart/form-data")) {
-      return new Response("Send the shop fields as a form.", {
-        status: 400,
-        headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" },
-      });
-    }
-    let form;
-    try {
-      form = await request.formData();
-    } catch {
-      return new Response("Send the shop fields as a form.", {
-        status: 400,
-        headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" },
-      });
-    }
+    const parsed = await readCheckoutForm(request);
+    if (parsed.error) return parsed.error;
+    const form = parsed.form;
     const name = shopName(form.get("shop_name"));
     const site = shopUrl(form.get("shop_url"));
     const email = buyerEmail(form.get("email"));
@@ -2950,7 +2974,9 @@ async function handlePluginWhitelistAdmin(request, env, url) {
 async function handlePlugins(request, env, url) {
   const path = url.pathname;
   if (path === "/api/plugins/checkout" && request.method === "POST") {
-    const form = await request.formData();
+    const parsed = await readCheckoutForm(request);
+    if (parsed.error) return parsed.error;
+    const form = parsed.form;
     const product = pluginProduct(form.get("product"));
     const email = String(form.get("email") || "").trim();
     if (!product) return pluginMessage("Plugin", "Choose one of the ten shop plugins on this site.");
@@ -3264,11 +3290,14 @@ const SHARED_PAGE = new Set([
   "/swish-iban-agent-checkout/",
   "/governance/",
   "/implementations/",
+  "/security/",
+  "/conformance/",
   "/versions/1.0.0-draft/",
   "/versions/1.1.0-draft/",
   "/versions/1.2.0-draft/",
   "/versions/1.3.0-draft/",
   "/versions/1.4.0-draft/",
+  "/versions/1.5.0-draft/",
 ]);
 
 // Worker routes that are real pages and have no static /sv/ file.

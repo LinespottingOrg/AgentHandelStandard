@@ -185,7 +185,7 @@ def verify_modal(lang):
         heading = 'What you do'
         steps = (
             ('Pay.', 'Pay %s. PayPal is first, Stripe (card) is second. Press Pay with PayPal. That is the first button. You approve the payment on the next page. Nothing is charged until you approve it. The button under it pays with Stripe (card).' % PRICE_EN_COPY),
-            ('Enter the shop details.', 'Enter the shop URL, the SACP discovery URL, and the test article id SACP-TEST-USD-1. Agent id, JWKS URL and kid are optional.'),
+            ('Enter the shop details.', 'Enter the shop URL, the SACP discovery URL, and the test article id SACP-TEST-USD-1. Agent id, JWKS (JSON Web Key Set) URL and kid are optional.'),
             ('Test buy.', 'This site runs an automated signed 1 USD test buy: prepare, then confirm, then capture.'),
             ('Refund.', 'This site runs an automated 1 USD refund with POST /sacp/v1/returns.'),
             ('Registered.', 'The shop and the agent key are active in the registry, and the certificate is issued.'),
@@ -291,6 +291,8 @@ def verify_badge(lang, footer=False):
 def is_frozen_snapshot(path):
     """Version snapshots stay as published. The living pages are the ones that show the seal."""
     rel = os.path.relpath(path, Z).replace(os.sep, '/')
+    if rel.startswith('versions/%s/' % VERSION):
+        return False
     return rel.startswith('versions/') and not rel.startswith('versions/index.html')
 
 
