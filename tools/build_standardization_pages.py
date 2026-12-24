@@ -113,7 +113,7 @@ def build_implementations():
     </div>
     <p>The ten shop plugins are closed software. Each returns a checkout URL. They do not create an order and they do not charge a card. They do not complete the full order, cancellation, and refund lifecycle directly.</p>
     <h2 id="independent">Independent third-party implementations</h2>
-    <p>These listings are independent of LineSpotting AB. Status is recorded only from checks that were actually run. A listing is not an endorsement. Independent shop listings remain in validation or live discovery unless a shop conformance check passed.</p>
+    <p>These listings are independent of LineSpotting AB. Status is recorded only from checks that were actually run. A listing is not an endorsement. Independent shop listings remain in validation or live discovery unless a shop conformance check passed. An experimental adapter listing is not a conformance pass and not an interop pass.</p>
     INDEPENDENT_TABLE
     INTEROP_DETAIL
     <p>Open call: submit an independent implementation and a conformance report. See the submission guide in the repository and the GitHub issue form.</p>
@@ -146,6 +146,10 @@ def build_implementations():
                 interop.get("verdict") or "recorded",
                 interop.get("checkout_id") or "",
             )
+        elif item.get("checked_result"):
+            cli_text = item.get("checked_result")
+        elif item.get("status") == "experimental":
+            cli_text = "experimental adapter (not yet tested for conformance/interop)"
         independent_rows.append(
             "<tr><td>%s</td><td>%s</td><td><a href=\"%s\">%s</a></td><td>%s</td><td>%s</td></tr>"
             % (
@@ -246,10 +250,34 @@ def build_implementations():
                     esc(interop.get("checkout_id") or ""),
                 )
             )
+    adapter = next((item for item in (reg.get("independent_third_party") or []) if item.get("id") == "commercegov-sacp"), None)
+    if adapter:
+        origin = adapter.get("origin") or ""
+        adapter_html = (
+            '<h3 id="commercegov-sacp">CommerceGov SACP adapter</h3>\n'
+            "    <p>Independent third-party experimental adapter <code>CommerceGov SACP adapter</code> "
+            "(<code>vermanthegreat/commercegov-sacp</code>, Nikola Milic). "
+            "Repository <a href=\"%s\">%s</a>. License Apache-2.0. "
+            "Listed on %s with permission from Nikola Milic. "
+            "Public GitHub repository checked on %s: HTTP %s, default branch %s, not archived, last pushed %s. "
+            "This listing is an experimental adapter (not yet tested for conformance/interop). "
+            "No live SACP shop endpoint or conformance CLI run has been verified. "
+            "It is not a conformance pass, not an Interop Test #1 pass, and not an ISO standard.</p>"
+            % (
+                esc(origin),
+                esc(origin),
+                esc(adapter.get("listed") or ""),
+                esc(adapter.get("checked") or ""),
+                esc(str(adapter.get("github_http_status") or "")),
+                esc(adapter.get("default_branch") or ""),
+                esc(adapter.get("last_pushed") or ""),
+            )
+        )
+        detail_html = (detail_html + "\n    " + adapter_html) if detail_html else adapter_html
     body = body.replace("INDEPENDENT_TABLE", independent_html).replace("INTEROP_DETAIL", detail_html).replace("INTEROP_MATRIX", matrix_html)
     desc = (
         "SACP implementations registry. First-party LineSpotting AB reference implementations are labeled as such. "
-        "x402delivery recorded Interop Test #1 PASS on 2026-12-24. Other independent shop listings record in-validation or live-discovery status."
+        "x402delivery recorded Interop Test #1 PASS on 2026-12-24. CommerceGov SACP adapter is listed as an experimental adapter and is not yet tested for conformance or interop. Other independent shop listings record in-validation or live-discovery status."
     )
     html = page(
         "en",
@@ -257,7 +285,7 @@ def build_implementations():
         "Implementations: Standard Agent Commerce Protocol (SACP)",
         desc,
         "Implementations",
-        "Honest registry of SACP implementations. First-party reference implementations are labeled. x402delivery recorded Interop Test #1 PASS. Other independent listings record checked status.",
+        "Honest registry of SACP implementations. First-party reference implementations are labeled. x402delivery recorded Interop Test #1 PASS. CommerceGov SACP adapter is listed as an experimental adapter. Other independent listings record checked status.",
         body,
         h1="Implementations",
         note="LineSpotting AB · 1.5.0-draft. Open draft. Not an ISO standard.",
