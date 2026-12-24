@@ -1,0 +1,12 @@
+{
+  "name": "sacp-independent-agent-client",
+  "version": "1.5.0-draft",
+  "private": true,
+  "type": "module",
+  "description": "Standalone independent agent demo against a mock SACP 1.5.0-draft merchant. Open draft. Not an ISO standard.",
+  "license": "Apache-2.0",
+  "scripts": {
+    "start": "node run.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}
