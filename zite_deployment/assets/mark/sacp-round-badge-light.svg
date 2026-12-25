@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="whiteBg" cx="38%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="75%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
+    </radialGradient>
+    <linearGradient id="navyRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E3A5F"/>
+      <stop offset="100%" stop-color="#0B1F3A"/>
+    </linearGradient>
+    <linearGradient id="greenGradB" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#22C55E"/>
+      <stop offset="100%" stop-color="#15803D"/>
+    </linearGradient>
+    <path id="topArcB" d="M 80,256 A 176,176 0 1,1 432,256"/>
+    <path id="botArcB" d="M 90,268 A 170,170 0 0,0 422,268"/>
+  </defs>
+
+  <!-- Solid navy outer ring + emerald inner accent + crisp white face -->
+  <circle cx="256" cy="256" r="244" fill="url(#navyRing)"/>
+  <circle cx="256" cy="256" r="230" fill="url(#whiteBg)"/>
+  <circle cx="256" cy="256" r="220" fill="none" stroke="#16A34A" stroke-width="5"/>
+  <circle cx="256" cy="256" r="146" fill="none" stroke="#CBD5E1" stroke-width="2"/>
+
+  <!-- Top curved text -->
+  <text fill="#0B1F3A" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="31" font-weight="800" letter-spacing="4.2">
+    <textPath href="#topArcB" startOffset="50%" text-anchor="middle">AGENTIC SHOPPING</textPath>
+  </text>
+
+  <!-- Bottom curved text -->
+  <text fill="#15803D" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="27" font-weight="800" letter-spacing="4">
+    <textPath href="#botArcB" startOffset="50%" text-anchor="middle">VERIFIED • DEC 2026</textPath>
+  </text>
+
+  <!-- Side dots -->
+  <circle cx="76" cy="256" r="4.5" fill="#16A34A"/>
+  <circle cx="436" cy="256" r="4.5" fill="#16A34A"/>
+
+  <!-- Center Shield + Check Emblem -->
+  <g transform="translate(256, 178)">
+    <path d="M 0,-42 L 34,-28 L 34,4 C 34,26 18,41 0,48 C -18,41 -34,26 -34,4 L -34,-28 Z" fill="url(#greenGradB)"/>
+    <path d="M -14,2 L -4,12 L 16,-10" fill="none" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Bold 1.5 -->
+  <text x="256" y="294" text-anchor="middle" fill="#0B1F3A" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="76" font-weight="900" letter-spacing="-1">1.5</text>
+
+  <!-- Clean SACP pill -->
+  <rect x="196" y="314" width="120" height="34" rx="17" fill="#0B1F3A"/>
+  <text x="256" y="337" text-anchor="middle" fill="#FFFFFF" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="800" letter-spacing="3">SACP</text>
+</svg>
