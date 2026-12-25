@@ -332,6 +332,7 @@ ${headExtra}</head>
   </div>
 </div>
 <script src="/js/get-verified.js"></script>
+<script src="/js/badge-picker.js"></script>
 </body>
 </html>`;
   return new Response(html, {
@@ -476,6 +477,58 @@ async function partnerGuide(env, url) {
   );
 }
 
+function badgePicker() {
+  const host = "https://standardagentcommerceprotocol.org";
+  const alt = "SACP Verification Mark, open draft 1.5";
+  const options = [
+    { key: "b", variant: "light", option: "B", name: "White &amp; Navy Trust Seal", note: "Default" },
+    { key: "a", variant: "dark", option: "A", name: "Navy &amp; Emerald Medallion", note: "Dark style" },
+  ];
+  const preview = (o) => `<figure class="badge-card">
+      <figcaption><strong>Option ${o.option}</strong>: ${o.name} <span class="badge-note">${o.note}</span></figcaption>
+      <div class="badge-swatches">
+        <div class="badge-swatch badge-swatch-light"><img src="/assets/mark/sacp-round-badge-${o.variant}-256.png" width="128" height="128" alt="Option ${o.option}, ${o.name}, on a light background" loading="lazy"><span>Light background</span></div>
+        <div class="badge-swatch badge-swatch-dark"><img src="/assets/mark/sacp-round-badge-${o.variant}-256.png" width="128" height="128" alt="Option ${o.option}, ${o.name}, on a dark background" loading="lazy"><span>Dark background</span></div>
+      </div>
+    </figure>`;
+  const output = (o) => {
+    const base = `${host}/assets/mark/sacp-round-badge-${o.variant}`;
+    const snippet = `<a href="${host}/verification/">\n  <img src="${base}-256.png"\n       width="128" height="128"\n       alt="${alt}">\n</a>`;
+    const urls = [
+      ["SVG", `${base}.svg`],
+      ["PNG 512", `${base}.png`],
+      ["PNG 256", `${base}-256.png`],
+      ["PNG 128", `${base}-128.png`],
+      ["PNG 64", `${base}-64.png`],
+      ["WebP 256", `${base}-256.webp`],
+    ].map(([label, url]) => `<li>${label}: <a href="${url.replace(host, "")}"><code>${url}</code></a></li>`).join("\n        ");
+    return `<div class="badge-output badge-output-${o.key}" data-badge-option="${o.option}">
+      <h3>Option ${o.option} embed snippet: ${o.name}</h3>
+      <pre><code>${esc(snippet)}</code></pre>
+      <p>Direct asset URLs for Option ${o.option}:</p>
+      <ul class="clean badge-urls">
+        ${urls}
+      </ul>
+    </div>`;
+  };
+  return `<section class="badge-picker" id="badge-style" aria-labelledby="badge-style-title">
+    <h2 id="badge-style-title">Choose your badge style</h2>
+    <p>The SACP 1.5 verification badge is now a round seal with a transparent background, so it no longer shows a white square box on your site. Two styles are available. Option B, the White &amp; Navy Trust Seal, is the default and is served at the existing <code>/assets/mark/sacp-verification-mark-256.png</code> address. Option A is the Navy &amp; Emerald Medallion. Both are shown below on a light and a dark background.</p>
+    <div class="badge-cards">
+    ${options.map(preview).join("\n    ")}
+    </div>
+    <fieldset class="badge-choice">
+      <legend>Pick Option A or Option B</legend>
+      <input class="badge-radio" type="radio" name="badge-style" id="badge-option-b" value="light" checked>
+      <label for="badge-option-b">Option B: White &amp; Navy Trust Seal (default)</label>
+      <input class="badge-radio" type="radio" name="badge-style" id="badge-option-a" value="dark">
+      <label for="badge-option-a">Option A: Navy &amp; Emerald Medallion</label>
+    </fieldset>
+    ${options.map(output).join("\n    ")}
+    <p>Both styles are listed with their SHA-256 hashes in <a href="/assets/mark/mark.json"><code>/assets/mark/mark.json</code></a>. A copied badge image is not a certificate. The public check is <code>${host}/verify/</code> plus your certificate id. SACP is an open draft, ${esc(SPEC_DISCOVERY.version)}, Apache License 2.0.</p>
+  </section>`;
+}
+
 async function verificationPage(env, url, error, certificateId) {
   const lang = pageLang(url);
   const sv = lang === "sv";
@@ -507,6 +560,7 @@ async function verificationPage(env, url, error, certificateId) {
     <h1>Verifieringsmärke</h1>
     <p class="lede">${lede}</p>
     <p class="seal-preview">${markImg(240, 512)}</p>
+    ${badgePicker()}
     <p>Det är inte en ISO-certifiering. Det öppna utkastet är fritt att läsa. Insticksprogrammen är slutna. Varje insticksprogram kostar ${esc(PRICE_SV_COPY)} på sidan för insticksprogram. Det här märket är ett separat betalt certifikat.</p>
     ${notice}
     ${existing}
@@ -550,6 +604,7 @@ async function verificationPage(env, url, error, certificateId) {
     <h1>Verification mark</h1>
     <p class="lede">${lede}</p>
     <p class="seal-preview">${markImg(240, 512)}</p>
+    ${badgePicker()}
     <p>It is not an ISO certification. The open draft stays free to read. The plugins stay closed. Each plugin costs ${esc(PRICE_EN_COPY)} on the plugins page. This mark is a separate paid certificate.</p>
     ${notice}
     ${existing}

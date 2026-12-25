@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="navyBg" cx="38%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#1A3B68"/>
+      <stop offset="65%" stop-color="#0D2240"/>
+      <stop offset="100%" stop-color="#071529"/>
+    </radialGradient>
+    <linearGradient id="emeraldRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="50%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="silverRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#CBD5E1" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#94A3B8" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <path id="topArcA" d="M 78,256 A 178,178 0 1,1 434,256"/>
+    <path id="botArcA" d="M 88,268 A 172,172 0 0,0 424,268"/>
+  </defs>
+
+  <!-- Crisp outer metallic rim so it separates cleanly on both dark and light headers -->
+  <circle cx="256" cy="256" r="244" fill="url(#silverRim)"/>
+  <circle cx="256" cy="256" r="236" fill="url(#navyBg)"/>
+
+  <!-- Emerald accent ring -->
+  <circle cx="256" cy="256" r="222" fill="none" stroke="url(#emeraldRing)" stroke-width="5"/>
+  <!-- Inner subtle divider ring -->
+  <circle cx="256" cy="256" r="148" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.16)" stroke-width="2"/>
+
+  <!-- Top curved text -->
+  <text fill="#F8FAFC" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="31" font-weight="800" letter-spacing="4.5">
+    <textPath href="#topArcA" startOffset="50%" text-anchor="middle">AGENTIC SHOPPING</textPath>
+  </text>
+
+  <!-- Bottom curved text -->
+  <text fill="#6EE7B7" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="27" font-weight="800" letter-spacing="4">
+    <textPath href="#botArcA" startOffset="50%" text-anchor="middle">VERIFIED • DEC 2026</textPath>
+  </text>
+
+  <!-- Side separator dots -->
+  <circle cx="74" cy="256" r="4.5" fill="#34D399"/>
+  <circle cx="438" cy="256" r="4.5" fill="#34D399"/>
+
+  <!-- Center Shield + Check Emblem -->
+  <g transform="translate(256, 178)">
+    <path d="M 0,-42 L 34,-28 L 34,4 C 34,26 18,41 0,48 C -18,41 -34,26 -34,4 L -34,-28 Z" fill="url(#shieldGrad)"/>
+    <path d="M -14,2 L -4,12 L 16,-10" fill="none" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Bold SACP 1.5 -->
+  <text x="256" y="294" text-anchor="middle" fill="#FFFFFF" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="76" font-weight="900" letter-spacing="-1">1.5</text>
+
+  <!-- Clean SACP pill -->
+  <rect x="196" y="314" width="120" height="34" rx="17" fill="rgba(16,185,129,0.2)" stroke="#34D399" stroke-width="2"/>
+  <text x="256" y="337" text-anchor="middle" fill="#A7F3D0" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="800" letter-spacing="3">SACP</text>
+</svg>

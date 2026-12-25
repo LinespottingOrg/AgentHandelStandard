@@ -1,7 +1,7 @@
 {
   "version": "1.5",
   "file": "sacp-verification-mark.png",
-  "sha256": "b43191f0f44d400145a69ebe20b2141f1cf42bce3118b7e060dce77e3bb34d7c",
+  "sha256": "888ff036f6648fb66dc6deddfbcf85241b39c0b5454c52cc000bd5db18416a58",
   "sizes": [
     512,
     256,
@@ -22,7 +22,93 @@
     {
       "version": "1.5",
       "file": "versions/1.5.png",
-      "sha256": "b43191f0f44d400145a69ebe20b2141f1cf42bce3118b7e060dce77e3bb34d7c"
+      "sha256": "888ff036f6648fb66dc6deddfbcf85241b39c0b5454c52cc000bd5db18416a58"
     }
-  ]
+  ],
+  "default_variant": "light",
+  "variants": {
+    "light": {
+      "option": "B",
+      "name": "White & Navy Trust Seal",
+      "style": "light",
+      "default": true,
+      "background": "transparent",
+      "svg": "sacp-round-badge-light.svg",
+      "svg_sha256": "82de23ec1b1414e655426d89cb3564f24f452da903d0ccf32a366e464e672409",
+      "svg_url": "https://standardagentcommerceprotocol.org/assets/mark/sacp-round-badge-light.svg",
+      "png": "sacp-round-badge-light.png",
+      "png_sha256": "7dcc30d803ca1f959f75ced376f17945f4c6a54c5215b8b94f945f31fdcd6c6b",
+      "png_url": "https://standardagentcommerceprotocol.org/assets/mark/sacp-round-badge-light.png",
+      "width": 512,
+      "height": 512,
+      "sizes": {
+        "512": {
+          "png": "sacp-round-badge-light.png",
+          "png_sha256": "7dcc30d803ca1f959f75ced376f17945f4c6a54c5215b8b94f945f31fdcd6c6b",
+          "webp": "sacp-round-badge-light-512.webp",
+          "webp_sha256": "0d2dde6e623854ccc69ba0f720c4928fcaac2edcc1993b250ed9a55d01d88790"
+        },
+        "256": {
+          "png": "sacp-round-badge-light-256.png",
+          "png_sha256": "a4d94abc9b82e437fd45b48abea296b72d17091081303b8cf3185b67f5e43f17",
+          "webp": "sacp-round-badge-light-256.webp",
+          "webp_sha256": "28d395f7683a8efeb4765c59c7588a050c6d88b6440a6a51a07a4b58339e35f0"
+        },
+        "128": {
+          "png": "sacp-round-badge-light-128.png",
+          "png_sha256": "ccc03efd89d80803d39c957fcf627dfe1b70d49f33dbff8a80191bb2f30ae295",
+          "webp": "sacp-round-badge-light-128.webp",
+          "webp_sha256": "143f1a39dfdadc20b9648b413dd0732d86c2d189919c2bbf8c125fd1704099b0"
+        },
+        "64": {
+          "png": "sacp-round-badge-light-64.png",
+          "png_sha256": "45aaef21eeedf36a55f2bed0ad1b728a1f81eb732098a7ea3e55751d8f222e83",
+          "webp": "sacp-round-badge-light-64.webp",
+          "webp_sha256": "578de96ab5d8e7361f01d9d7e55e3c04bb182ca9fa821df969651b1a0db8179b"
+        }
+      }
+    },
+    "dark": {
+      "option": "A",
+      "name": "Navy & Emerald Medallion",
+      "style": "dark",
+      "default": false,
+      "background": "transparent",
+      "svg": "sacp-round-badge-dark.svg",
+      "svg_sha256": "81effd5249f649cd0c0e415033f2a6510c169f0f5d1b917460ee066ba2960434",
+      "svg_url": "https://standardagentcommerceprotocol.org/assets/mark/sacp-round-badge-dark.svg",
+      "png": "sacp-round-badge-dark.png",
+      "png_sha256": "89b9dc24060197631b7e3c7e3ff70ce47268aa9124a0a68daa146105ccf01940",
+      "png_url": "https://standardagentcommerceprotocol.org/assets/mark/sacp-round-badge-dark.png",
+      "width": 512,
+      "height": 512,
+      "sizes": {
+        "512": {
+          "png": "sacp-round-badge-dark.png",
+          "png_sha256": "89b9dc24060197631b7e3c7e3ff70ce47268aa9124a0a68daa146105ccf01940",
+          "webp": "sacp-round-badge-dark-512.webp",
+          "webp_sha256": "02ebff01781afecfa9d2bc4e2a1cb1671106562fb6f2c7abd330ecbd6682a80f"
+        },
+        "256": {
+          "png": "sacp-round-badge-dark-256.png",
+          "png_sha256": "5236e16d7a327b5601638ed370922bb7e1a2203b88feb4c48d1a22bfe24499ce",
+          "webp": "sacp-round-badge-dark-256.webp",
+          "webp_sha256": "0b65559995abb79d26bbe5a3f9d1b9cc9502410a603103e553cd49afdb6d7512"
+        },
+        "128": {
+          "png": "sacp-round-badge-dark-128.png",
+          "png_sha256": "4972a16f197b9aad20e27559aa0743dd3543643f1b03c59cfc85da4697abf9ac",
+          "webp": "sacp-round-badge-dark-128.webp",
+          "webp_sha256": "95af7aca61be7c4576ca770df9eef452661ecca24cea324208940991026eb72d"
+        },
+        "64": {
+          "png": "sacp-round-badge-dark-64.png",
+          "png_sha256": "0bf26b6c007640dae81a885ee8ce3dc7e8b0997b84a4b19eeb597d9255f1f2cc",
+          "webp": "sacp-round-badge-dark-64.webp",
+          "webp_sha256": "0d11990013a6130a5287c66e7556578ed120de0aa2f7e98efa883936634598f0"
+        }
+      }
+    }
+  },
+  "picker": "https://standardagentcommerceprotocol.org/verification/#badge-style"
 }

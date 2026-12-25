@@ -63,7 +63,9 @@ Contact: info@linespotting.com
 
 ## Verification mark
 
-The mark is [`assets/mark/sacp-verification-mark.png`](assets/mark/sacp-verification-mark.png). [`assets/mark/mark.json`](assets/mark/mark.json) records its version and SHA-256. The version on the seal is the spec version's major.minor (`VERSION` is `1.5.0-draft`, so the seal is 1.5). Every spec version bump needs a new seal and an updated `mark.json`. `python tools/check_mark.py` fails when they differ. Alt text: SACP Verification Mark – Agentic Shopping Verification, open draft 1.5. SACP is an open draft. It is not an ISO standard.
+The mark is [`assets/mark/sacp-verification-mark.png`](assets/mark/sacp-verification-mark.png). [`assets/mark/mark.json`](assets/mark/mark.json) records its version and SHA-256. The version on the seal is the spec version's major.minor (`VERSION` is `1.5.0-draft`, so the seal is 1.5). Every spec version bump needs a new seal and an updated `mark.json`. `python tools/check_mark.py` fails when they differ. Alt text: SACP Verification Mark – Agentic Shopping Verification, open draft 1.5.
+
+Since 2026-12-25 the 1.5 mark is a round badge with a transparent background. Two styles are published: Option B, the White & Navy Trust Seal (`assets/mark/sacp-round-badge-light*`, the default, also served under the `sacp-verification-mark*` names), and Option A, the Navy & Emerald Medallion (`assets/mark/sacp-round-badge-dark*`). `mark.json` lists both under `variants`, and customers pick a style at `/verification/#badge-style`. SACP is an open draft, 1.5.0-draft, Apache License 2.0.
 
 ## Tools and CI
 
