@@ -307,4 +307,32 @@ await check("legacy paid certificate with no paid_until stays verified", async (
   assert.equal(body.valid_until, null);
 });
 
+await check("verification page names the shop domain from the mark link", async () => {
+  const env = envFor(memoryDb([]));
+  const cisco = await worker.fetch(new Request(CANON + "/verification/?domain=ciscomeraki.systems"), env);
+  const ciscoHtml = await cisco.text();
+  assert.equal(cisco.status, 200);
+  assert.match(ciscoHtml, /id="domain-status"/);
+  assert.match(ciscoHtml, /ciscomeraki\.systems/);
+  assert.match(ciscoHtml, /OK\. Active\./);
+  const referred = await worker.fetch(new Request(CANON + "/verification/", {
+    headers: { referer: "https://www.knivslip.org/shop/" },
+  }), env);
+  const referredHtml = await referred.text();
+  assert.match(referredHtml, /www\.knivslip\.org/);
+  assert.match(referredHtml, /OK\. Active\./);
+  const paid = await worker.fetch(new Request(CANON + "/verification/?domain=licensed.example"), envFor(memoryDb([
+    cert({ domain: "licensed.example", shop_url: "https://licensed.example", id: "AH-0123456789abcdef" }),
+  ])));
+  const paidHtml = await paid.text();
+  assert.match(paidHtml, /OK\. Active\./);
+  assert.match(paidHtml, /AH-0123456789abcdef/);
+  const missing = await worker.fetch(new Request(CANON + "/verification/?domain=unknown-shop.example"), env);
+  const missingHtml = await missing.text();
+  assert.match(missingHtml, /unknown-shop\.example/);
+  assert.match(missingHtml, /Not active\./);
+  const plain = await worker.fetch(new Request(CANON + "/verification/"), env);
+  assert.equal((await plain.text()).includes('id="domain-status"'), false);
+});
+
 console.log("\n" + passed + " plugin license checks passed");

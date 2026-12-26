@@ -493,7 +493,7 @@ function badgePicker() {
     </figure>`;
   const output = (o) => {
     const base = `${host}/assets/mark/sacp-round-badge-${o.variant}`;
-    const snippet = `<a href="${host}/verification/">\n  <img src="${base}-256.png"\n       width="128" height="128"\n       alt="${alt}">\n</a>`;
+    const snippet = `<a href="${host}/verification/?domain=your-shop.example">\n  <img src="${base}-256.png"\n       width="128" height="128"\n       alt="${alt}">\n</a>`;
     const urls = [
       ["SVG", `${base}.svg`],
       ["PNG 512", `${base}.png`],
@@ -529,9 +529,83 @@ function badgePicker() {
   </section>`;
 }
 
-async function verificationPage(env, url, error, certificateId) {
+const REFERENCE_MARK_DOMAINS = [
+  "3dprints.se",
+  "aiadwords.com",
+  "ciscomeraki.systems",
+  "clicktraining.org",
+  "cure.mt",
+  "gallerihaga.se",
+  "knivslip.org",
+  "postboxping.com",
+  "sacredvalley.art",
+  "shop.linespotting.com",
+];
+
+const MARK_SITE_HOSTS = [
+  "standardagentcommerceprotocol.org",
+  "standardagentcommerceprotocol.com",
+  "agenthandelstandard.se",
+  "agentictradestandard.org",
+  "agentictradestandard.com",
+  "agenttradestandard.org",
+  "sacp.linespotting.com",
+];
+
+function clickedShopDomain(request, url) {
+  const queried = normalizePluginDomain(url.searchParams.get("domain") || "");
+  if (queried) return queried;
+  if (!request) return "";
+  let host = "";
+  try {
+    host = new URL(request.headers.get("referer") || "").hostname;
+  } catch {
+    return "";
+  }
+  const domain = normalizePluginDomain(host);
+  if (!domain) return "";
+  if (MARK_SITE_HOSTS.some((item) => pluginHostsMatch(domain, item))) return "";
+  return domain;
+}
+
+async function markStatusForDomain(env, domain) {
+  const certificate = await findLicensedCertificate(env, domain);
+  if (certificate) {
+    const until = isoValidUntil(certificate.paid_until);
+    return {
+      domain,
+      active: true,
+      id: certificate.id,
+      until: until ? String(until).slice(0, 10) : "",
+    };
+  }
+  const listed = domainOnPluginList(domain, REFERENCE_MARK_DOMAINS);
+  return { domain, active: listed, id: "", until: "" };
+}
+
+function domainStatusBlock(status, sv) {
+  const host = esc(status.domain);
+  if (status.active) {
+    const cert = status.id
+      ? (sv
+        ? `<p>Certifikat <a href="${AUTHORITY}/verify/${esc(status.id)}"><code>${esc(status.id)}</code></a>${status.until ? `. Giltigt till ${esc(status.until)}.` : "."}</p>`
+        : `<p>Certificate <a href="${AUTHORITY}/verify/${esc(status.id)}"><code>${esc(status.id)}</code></a>${status.until ? `. Valid until ${esc(status.until)}.` : "."}</p>`)
+      : "";
+    return sv
+      ? `<section id="domain-status"><p class="kicker">Den här domänen</p><h2>${host}</h2><p class="lede">OK. Aktiv.</p>${cert}</section>`
+      : `<section id="domain-status"><p class="kicker">This domain</p><h2>${host}</h2><p class="lede">OK. Active.</p>${cert}</section>`;
+  }
+  return sv
+    ? `<section id="domain-status"><p class="kicker">Den här domänen</p><h2>${host}</h2><p class="lede">Inte aktiv.</p><p>Den här webbplatsen listar inte den här domänen som aktiv.</p></section>`
+    : `<section id="domain-status"><p class="kicker">This domain</p><h2>${host}</h2><p class="lede">Not active.</p><p>This site does not list this domain as active.</p></section>`;
+}
+
+async function verificationPage(env, url, error, certificateId, request) {
   const lang = pageLang(url);
   const sv = lang === "sv";
+  const clicked = clickedShopDomain(request, url);
+  const markStatus = clicked ? await markStatusForDomain(env, clicked) : null;
+  const statusBlock = markStatus ? domainStatusBlock(markStatus, sv) : "";
   const price = pricePhrase(env, lang);
   const noted = priceWithVatNote(price, lang);
   const paypalOn = (await paypalConfig(env)) !== null;
@@ -556,7 +630,7 @@ async function verificationPage(env, url, error, certificateId) {
     ? `Statuslänken visas på den här skärmen direkt efter betalningen, och samma länk skickas med e-post.${paypalOn ? " Betalningsreferensen är PayPal-prenumerationens eller orderns id, eller Stripe-sessionens eller betalningens id." : ""} Öppna <a href="/verification/status/">statussidan</a> igen med registrerings-id (RG-...) och betalningsreferensen. Statussidan visar också den ettåriga Sandbox Access API-nyckeln för <a href="https://sandbox.standardagentcommerceprotocol.org/">sandbox.standardagentcommerceprotocol.org</a>.`
     : `The status link is shown on this screen immediately after payment, and the same link is sent by email.${paypalOn ? " The payment reference is the PayPal subscription or order id, or the Stripe session or payment id." : ""} Open the <a href="/verification/status/">status page</a> again with the registration id (RG-...) and the payment reference. The status page also shows the 1-year Sandbox Access API Key for <a href="https://sandbox.standardagentcommerceprotocol.org/">sandbox.standardagentcommerceprotocol.org</a>.`;
   const main = sv
-    ? `<p class="kicker">Certifikat</p>
+    ? `${statusBlock}<p class="kicker">Certifikat</p>
     <h1>Verifieringsmärke</h1>
     <p class="lede">${lede}</p>
     <p class="seal-preview">${markImg(240, 512)}</p>
@@ -600,7 +674,7 @@ async function verificationPage(env, url, error, certificateId) {
     <h2>Uppgradering av det annonserade utkastet</h2>
     <p>En butik behåller det utkast den redan annonserar tills den uppgraderar. Att annonsera det aktuella utkastet kräver det betalda märket för det utkastet och ett godkänt test av butiksflödet. Varje senare utkast kräver båda igen. En betalning eller ett godkänt test för ett äldre utkast täcker inte nästa utkast. Testet läser upptäcktsdata, söker i katalogen och kontrollerar att en osignerad varuretur nekas. Det lägger ingen order och signerar ingen kassa.</p>
     ${visibilityBlock(VISIBILITY_SV, "sv")}`
-    : `<p class="kicker">Certificate</p>
+    : `${statusBlock}<p class="kicker">Certificate</p>
     <h1>Verification mark</h1>
     <p class="lede">${lede}</p>
     <p class="seal-preview">${markImg(240, 512)}</p>
@@ -2255,7 +2329,7 @@ async function handleVerification(request, env, url) {
     return partnerGuide(env, url);
   }
   if (path === "/verification" || path === "/verification/") {
-    return verificationPage(env, url, "");
+    return verificationPage(env, url, "", "", request);
   }
   if (path === "/verify" || path === "/verify/") {
     return page(
