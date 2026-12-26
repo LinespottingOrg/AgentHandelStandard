@@ -315,6 +315,7 @@ await check("verification page names the shop domain from the mark link", async 
   assert.match(ciscoHtml, /id="domain-status"/);
   assert.match(ciscoHtml, /ciscomeraki\.systems/);
   assert.match(ciscoHtml, /OK\. Active\./);
+  assert.match(ciscoHtml, /class="lede status-ok"/);
   const referred = await worker.fetch(new Request(CANON + "/verification/", {
     headers: { referer: "https://www.knivslip.org/shop/" },
   }), env);
@@ -331,6 +332,7 @@ await check("verification page names the shop domain from the mark link", async 
   const missingHtml = await missing.text();
   assert.match(missingHtml, /unknown-shop\.example/);
   assert.match(missingHtml, /Not active\./);
+  assert.equal(missingHtml.includes("status-ok"), false);
   const plain = await worker.fetch(new Request(CANON + "/verification/"), env);
   assert.equal((await plain.text()).includes('id="domain-status"'), false);
 });

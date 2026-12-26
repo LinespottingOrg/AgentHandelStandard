@@ -592,8 +592,8 @@ function domainStatusBlock(status, sv) {
         : `<p>Certificate <a href="${AUTHORITY}/verify/${esc(status.id)}"><code>${esc(status.id)}</code></a>${status.until ? `. Valid until ${esc(status.until)}.` : "."}</p>`)
       : "";
     return sv
-      ? `<section id="domain-status"><p class="kicker">Den här domänen</p><h2>${host}</h2><p class="lede">OK. Aktiv.</p>${cert}</section>`
-      : `<section id="domain-status"><p class="kicker">This domain</p><h2>${host}</h2><p class="lede">OK. Active.</p>${cert}</section>`;
+      ? `<section id="domain-status"><p class="kicker">Den här domänen</p><h2>${host}</h2><p class="lede status-ok">OK. Aktiv.</p>${cert}</section>`
+      : `<section id="domain-status"><p class="kicker">This domain</p><h2>${host}</h2><p class="lede status-ok">OK. Active.</p>${cert}</section>`;
   }
   return sv
     ? `<section id="domain-status"><p class="kicker">Den här domänen</p><h2>${host}</h2><p class="lede">Inte aktiv.</p><p>Den här webbplatsen listar inte den här domänen som aktiv.</p></section>`
