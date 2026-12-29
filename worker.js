@@ -18,8 +18,8 @@
  * match an asset, including the www hostname redirect.
  * Moderated notes use a separate D1 binding REVIEWS. Public reads return
  * approved notes only. Photos stay in that database, never in PLUGINS,
- * and notes are never written into CERTIFICATES. The binding is absent
- * until that database exists; the routes then answer storage_unavailable.
+ * and notes are never written into CERTIFICATES. A missing binding
+ * answers storage_unavailable.
  * Certificates live in D1 binding CERTIFICATES. A mark is valid only
  * while that database lists the id. A legacy one-time row has no
  * paid_until and stays valid. A subscription row is valid through paid_until.

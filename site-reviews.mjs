@@ -6,7 +6,7 @@
  * Photos stay in the REVIEWS D1 database. Never write them to PLUGINS
  * and never write a note into CERTIFICATES.
  *
- * REVIEWS is a separate D1 binding. It is not created in wrangler.jsonc.
+ * REVIEWS is a separate D1 binding named in wrangler.jsonc.
  * When the binding is missing, these routes answer storage_unavailable
  * and do not touch any other binding.
  */

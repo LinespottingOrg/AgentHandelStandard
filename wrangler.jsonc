@@ -25,10 +25,15 @@
       "binding": "CERTIFICATES",
       "database_name": "2026-12-02-agenthandel-certificates",
       "database_id": "cb706b68-91a4-4503-96d7-3821bb88721b"
+    },
+    // REVIEWS is a separate D1 database for moderated notes.
+    // Do not point it at CERTIFICATES. Do not store note photos in PLUGINS.
+    // Schema: schema/reviews.sql.
+    {
+      "binding": "REVIEWS",
+      "database_name": "2026-12-29-sacp-reviews",
+      "database_id": "a6f0a717-4597-4387-a088-e70069e4fce0"
     }
-    // REVIEWS is a separate D1 database for moderated notes. It is not
-    // bound yet. Do not point it at CERTIFICATES. Do not store note
-    // photos in PLUGINS. Schema: schema/reviews.sql.
   ],
   // PayPal client ids and webhook ids are public vars. PAYPAL_MODE is "live".
   // Secrets are not in this file:
