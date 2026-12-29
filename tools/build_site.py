@@ -67,6 +67,15 @@ def build_home():
     s = sync_protocol_jsonld(s)
     s = sync_home_date_modified(s)
     s = sync_home_og_image(s)
+    guide_cards = (
+        '      <li><a href="/ai-agent-catalog-search/"><small>Catalog</small><strong>How an AI agent searches a shop catalog</strong><span>Discovery and catalog search before any checkout.</span></a></li>\n'
+        '      <li><a href="/signed-agent-request/"><small>Signature</small><strong>What a shop checks on a signed agent request</strong><span>Checkout calls are signed. An unsigned return is refused.</span></a></li>\n'
+        '      <li><a href="/woocommerce-ai-agent-checkout/"><small>Shop</small><strong>WooCommerce checkout for an AI agent</strong><span>The shop advertises the REST profile and returns a checkout handoff.</span></a></li>\n'
+        '      <li><a href="/reviews/"><small>Notes</small><strong>Notes from shops and implementers</strong><span>A note is shown only after it is approved.</span></a></li>\n'
+    )
+    needle = '      <li><a href="/nwip/"><small>ISO</small>'
+    if 'href="/ai-agent-catalog-search/"' not in s and needle in s:
+        s = s.replace(needle, guide_cards + needle, 1)
     wr(p, s)
 
     # Swedish home: plugin status as on the English page, footer note names the main site.
@@ -200,6 +209,20 @@ def build_nav():
                         s2, n = re.subn(r'(<a href="/test-shops/"[^>]*>Test shops</a>)', r'\1' + extra, s, count=1)
                         if n:
                             s = s2
+                nav_m = re.search(r'<nav aria-label="Documents">.*?</nav>', s, re.S)
+                if nav_m and 'href="/reviews/"' not in nav_m.group(0):
+                    current = ' aria-current="page"' if f.endswith('/reviews/index.html') else ''
+                    link = '<a href="/reviews/"%s>Reviews</a>' % current
+                    nav = nav_m.group(0)
+                    for swish in (
+                        '<a href="/swish-iban-agent-checkout/" aria-current="page">Swish and IBAN</a>',
+                        '<a href="/swish-iban-agent-checkout/">Swish and IBAN</a>',
+                    ):
+                        if swish in nav:
+                            nav = nav.replace(swish, swish + '\n    ' + link, 1)
+                            break
+                    if nav != nav_m.group(0):
+                        s = s[:nav_m.start()] + nav + s[nav_m.end():]
         # Frozen snapshots stay as published. Refreshing the dialog here rewrites them.
         if not is_frozen_snapshot(f):
             s = ensure_verify_ui(s, 'sv' if sv else 'en')
@@ -261,6 +284,10 @@ def build_index():
              (EN_HOST + '/security/', None, None),
              (EN_HOST + '/conformance/', None, None),
              (EN_HOST + '/versions/1.5.0-draft/', None, None),
+             (EN_HOST + '/ai-agent-catalog-search/', None, None),
+             (EN_HOST + '/signed-agent-request/', None, None),
+             (EN_HOST + '/woocommerce-ai-agent-checkout/', None, None),
+             (EN_HOST + '/reviews/', None, None),
              (SV_HOST + '/sv/faq/', EN_HOST + '/faq/', SV_HOST + '/sv/faq/'),
              (EN_HOST + '/verification/guide/', EN_HOST + '/verification/guide/', SV_HOST + '/verification/guide/'),
              (SV_HOST + '/verification/guide/', EN_HOST + '/verification/guide/', SV_HOST + '/verification/guide/')]
@@ -283,6 +310,10 @@ def build_index():
         ('- [Implementations](%s/implementations/): First-party LineSpotting AB reference implementations and checked independent listings. x402delivery recorded Interop Test #1 PASS on 2026-12-24. Other listed independent shops are not a conformance pass. Open call for submissions.' % EN_HOST),
         ('- [Security](%s/security/): SACP security and consumer protection. Open draft 1.5.0-draft. Merchant of record. RFC 9421 signed handoff. Responsible disclosure: info@linespotting.com.' % EN_HOST),
         ('- [Conformance](%s/conformance/): Conformance CLI, test vectors, and Interop Test #1 template. A self-run report is not a certificate.' % EN_HOST),
+        ('- [AI agent catalog search](%s/ai-agent-catalog-search/): How an agent reads discovery and searches a shop catalog in SACP %s before any checkout.' % (EN_HOST, VERSION)),
+        ('- [Signed agent request](%s/signed-agent-request/): What a shop checks on a signed checkout call. An unsigned return is refused. Open draft %s, Apache 2.0.' % (EN_HOST, VERSION)),
+        ('- [WooCommerce AI agent checkout](%s/woocommerce-ai-agent-checkout/): How a WooCommerce shop can expose the SACP REST profile and a checkout handoff.' % EN_HOST),
+        ('- [Reviews](%s/reviews/): Notes from shops and implementers. A note is shown only after it is approved.' % EN_HOST),
         ('- [1.5.0-draft](%s/versions/1.5.0-draft/): Current open draft snapshot. Living specification, implementations registry, and source repository. Not an ISO standard.' % EN_HOST),
         ('- [Verification and SEO/AEO](%s/faq/#verification-seo): Verification is designed to improve visibility in AI answers and search. It helps answer-engine optimization (AEO) and SEO. It does not promise a ranking, traffic, or any other result. SACP is an open draft. It is not an ISO standard.' % EN_HOST),
         ('- [Frågor (Svenska)](%s/sv/faq/): Förbättrar verifiering SEO/AEO? Verifiering hjälper synlighet i AI-svar och sök. Den lovar ingen placering, ingen trafik och inget annat resultat. SACP är ett öppet utkast. Det är inte en ISO-standard.' % SV_HOST),
@@ -303,6 +334,11 @@ def build_index():
 def build_explainers():
     import explainers
     explainers.build()
+
+
+def build_search():
+    import search_pages
+    search_pages.build()
 
 
 def _lead_title(title):
@@ -382,7 +418,7 @@ def html_unescape(s):
     return _html.unescape(s)
 
 
-STAGES = ["home", "nav", "faq", "versions", "explainers", "standardization", "nav", "identity", "index"]
+STAGES = ["home", "nav", "faq", "versions", "explainers", "search", "standardization", "nav", "identity", "index"]
 
 def main():
     stages = sys.argv[1:] or STAGES

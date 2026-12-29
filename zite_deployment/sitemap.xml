@@ -274,4 +274,20 @@
     <loc>https://standardagentcommerceprotocol.org/versions/1.5.0-draft/</loc>
     <lastmod>2026-12-15</lastmod>
   </url>
+  <url>
+    <loc>https://standardagentcommerceprotocol.org/ai-agent-catalog-search/</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://standardagentcommerceprotocol.org/signed-agent-request/</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://standardagentcommerceprotocol.org/woocommerce-ai-agent-checkout/</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://standardagentcommerceprotocol.org/reviews/</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
 </urlset>

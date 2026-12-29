@@ -351,6 +351,37 @@ form.buy input {
   font: inherit;
   background: #fff;
 }
+form.review { display: grid; gap: 0.85rem; max-width: 36rem; margin: 1.2rem 0 1.6rem; }
+form.review label, form.review fieldset { display: grid; gap: 0.3rem; font-weight: 650; border: 0; margin: 0; padding: 0; }
+form.review input, form.review textarea, form.review select {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.45rem 0.7rem;
+  font: inherit;
+  background: #fff;
+}
+form.review textarea { min-height: 8rem; resize: vertical; }
+form.review .choice { display: flex; gap: 0.8rem; flex-wrap: wrap; font-weight: 500; }
+form.review .choice label { display: flex; align-items: center; gap: 0.35rem; font-weight: 500; min-height: 44px; }
+form.review .check { display: flex; gap: 0.55rem; align-items: flex-start; font-weight: 500; }
+form.review button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--blue);
+  color: #fff;
+  font: inherit;
+  padding: 0.4rem 1rem;
+  justify-self: start;
+}
+form.review .hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.review-status { min-height: 1.5em; font-weight: 650; }
+.review-card { border-top: 1px solid var(--line); padding: 0.9rem 0; }
+.review-card h3 { margin: 0 0 0.2rem; font-size: 1.05rem; }
+.review-meta { color: var(--muted); margin: 0 0 0.4rem; }
+.review-card img { max-width: min(100%, 320px); height: auto; border-radius: 8px; }
+
 form.buy button {
   min-height: 44px;
   border: 0;

@@ -326,6 +326,12 @@ if r.returncode != 0:
 else:
     ok('registration: ' + [ln for ln in r.stdout.splitlines() if 'passed' in ln][-1])
 
+r = subprocess.run(['node', ROOT + '/tools/test_reviews.mjs'], capture_output=True, text=True)
+if r.returncode != 0:
+    fail('reviews: ' + (r.stdout + r.stderr).strip().replace('\n', ' | ')[-800:])
+else:
+    ok('reviews: ' + [ln for ln in r.stdout.splitlines() if 'passed' in ln][-1])
+
 r = subprocess.run(['node', ROOT + '/tools/test_versions.mjs'], capture_output=True, text=True)
 if r.returncode != 0:
     fail('versions: ' + (r.stdout + r.stderr).strip().replace('\n', ' | ')[-800:])
@@ -433,7 +439,8 @@ else:
 
 # ---- English-only living pages emit hreflang en and x-default, and sv only with a Swedish equivalent
 href_bad = 0
-for path in ('/governance/', '/implementations/', '/test-shops/', '/security/', '/conformance/', '/versions/1.5.0-draft/'):
+for path in ('/governance/', '/implementations/', '/test-shops/', '/security/', '/conformance/', '/versions/1.5.0-draft/',
+             '/ai-agent-catalog-search/', '/signed-agent-request/', '/woocommerce-ai-agent-checkout/', '/reviews/'):
     html = rd(Z + path + 'index.html')
     if 'hreflang="en"' not in html or 'hreflang="x-default"' not in html:
         fail('%s is missing hreflang en or x-default' % path)

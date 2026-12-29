@@ -16,6 +16,10 @@
  * headers from zite_deployment/_headers. The Worker runs first for
  * /.well-known/*, the verification routes, and requests that do not
  * match an asset, including the www hostname redirect.
+ * Moderated notes use a separate D1 binding REVIEWS. Public reads return
+ * approved notes only. Photos stay in that database, never in PLUGINS,
+ * and notes are never written into CERTIFICATES. The binding is absent
+ * until that database exists; the routes then answer storage_unavailable.
  * Certificates live in D1 binding CERTIFICATES. A mark is valid only
  * while that database lists the id. A legacy one-time row has no
  * paid_until and stays valid. A subscription row is valid through paid_until.
@@ -51,6 +55,7 @@ import {
   statusUrlForCertificate,
 } from "./sacp_registration.mjs";
 import { mintSandboxLicense, sandboxLicenseExpiry } from "./sandbox/src/license.mjs";
+import { handleReviews } from "./site-reviews.mjs";
 
 const MARK_PNG = "/assets/mark/sacp-verification-mark-256.png";
 
@@ -3421,6 +3426,10 @@ const SHARED_PAGE = new Set([
   "/implementations/",
   "/security/",
   "/conformance/",
+  "/ai-agent-catalog-search/",
+  "/signed-agent-request/",
+  "/woocommerce-ai-agent-checkout/",
+  "/reviews/",
   "/versions/1.0.0-draft/",
   "/versions/1.1.0-draft/",
   "/versions/1.2.0-draft/",
@@ -3455,6 +3464,7 @@ function isServerToServer(request, url) {
   // Shop plugins call the license check from their own origin. Admin whitelist
   // writes must keep the Authorization header, so neither path is 301'd.
   if (url.pathname === "/api/plugins/license" || url.pathname === "/api/admin/plugins/whitelist") return true;
+  if (url.pathname === "/api/reviews" || url.pathname.startsWith("/api/admin/reviews")) return true;
   return url.pathname.startsWith("/api/shop/");
 }
 
@@ -3516,6 +3526,9 @@ async function handleSiteRequest(request, env) {
     if (url.pathname === "/api/registry/agents") {
       return handleAgentRegistry(request, env);
     }
+    const reviews = await handleReviews(request, env, url);
+    if (reviews) return reviews;
+
     if (WELL_KNOWN.has(url.pathname)) {
       if (request.method === "OPTIONS") {
         return new Response(null, { status: 204, headers: JSON_HEADERS });

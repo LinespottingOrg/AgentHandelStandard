@@ -12,6 +12,10 @@ Answer-engine support is a draft extension: /llms.txt, quotable answers, FAQPage
 
 ## Docs
 
+- [AI agent catalog search](https://standardagentcommerceprotocol.org/ai-agent-catalog-search/): How an agent reads discovery and searches a shop catalog in SACP 1.5.0-draft before any checkout.
+- [Signed agent request](https://standardagentcommerceprotocol.org/signed-agent-request/): What a shop checks on a signed checkout call. An unsigned return is refused. Open draft 1.5.0-draft, Apache 2.0.
+- [WooCommerce AI agent checkout](https://standardagentcommerceprotocol.org/woocommerce-ai-agent-checkout/): How a WooCommerce shop can expose the SACP REST profile and a checkout handoff.
+- [Reviews](https://standardagentcommerceprotocol.org/reviews/): Notes from shops and implementers. A note is shown only after it is approved.
 - [Security](https://standardagentcommerceprotocol.org/security/): SACP security and consumer protection. Open draft 1.5.0-draft. Merchant of record. RFC 9421 signed handoff. Responsible disclosure: info@linespotting.com.
 - [Conformance](https://standardagentcommerceprotocol.org/conformance/): Conformance CLI, test vectors, and Interop Test #1 template. A self-run report is not a certificate.
 - [1.5.0-draft](https://standardagentcommerceprotocol.org/versions/1.5.0-draft/): Current open draft snapshot. Living specification, implementations registry, and source repository. Not an ISO standard.
