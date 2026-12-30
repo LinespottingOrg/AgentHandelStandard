@@ -9,7 +9,8 @@
  * on any host, so a webhook configured on sacp.linespotting.com or
  * agentictradestandard.org still arrives.
  * Swedish /sv/ paths on the canonical host 301 to agenthandelstandard.se
- * when that page exists. /sv/verification 301s to /verification/ on that host.
+ * when that page exists. /sv/verification, /sv/verification/guide, and
+ * /sv/verification/status 301 to those pages without /sv/.
  * There is no /sv/verification/ page.
  *
  * Static page views are served from Assets (free and unlimited) with
@@ -3439,13 +3440,15 @@ const SHARED_PAGE = new Set([
 ]);
 
 // Worker routes that are real pages and have no static /sv/ file.
-const WORKER_PAGE = new Set(["/verification/", "/verify/"]);
+const WORKER_PAGE = new Set(["/verification/", "/verification/guide/", "/verification/status/", "/verify/"]);
 
 // Path on agenthandelstandard.se for a /sv request, or null when that
 // request must not be redirected onto a missing /sv/ path.
 function swedishEditionPath(pathname) {
   if (pathname === "/sv") return "/sv/";
   if (Object.prototype.hasOwnProperty.call(SWEDISH_ALIAS, pathname)) return SWEDISH_ALIAS[pathname];
+  const statusId = pathname.match(/^\/sv\/verification\/status\/(RG-[0-9a-f]{16}|AH-[0-9a-f]{16})(\/?)$/);
+  if (statusId) return "/verification/status/" + statusId[1] + statusId[2];
   const slashed = pathname.endsWith("/") ? pathname : pathname + "/";
   if (SWEDISH_PAGE.has(slashed)) return slashed;
   if (pathname.startsWith("/sv/")) {

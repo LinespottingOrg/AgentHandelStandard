@@ -193,7 +193,7 @@ const SV_ALIAS = {
   "/sv/versions": "/sv/versioner/",
   "/sv/versions/": "/sv/versioner/",
 };
-const WORKER_PAGES = new Set(["/verification/", "/verify/"]);
+const WORKER_PAGES = new Set(["/verification/", "/verification/guide/", "/verification/status/", "/verify/"]);
 
 function walkHtml(dir, prefix) {
   const pages = new Set();
@@ -220,6 +220,8 @@ function publishedPages() {
 function expectedSwedishPath(pathname, pages) {
   if (pathname === "/sv") return "/sv/";
   if (Object.prototype.hasOwnProperty.call(SV_ALIAS, pathname)) return SV_ALIAS[pathname];
+  const statusId = pathname.match(/^\/sv\/verification\/status\/(RG-[0-9a-f]{16}|AH-[0-9a-f]{16})(\/?)$/);
+  if (statusId) return "/verification/status/" + statusId[1] + statusId[2];
   const slashed = pathname.endsWith("/") ? pathname : pathname + "/";
   if (pages.has(slashed) && (slashed === "/sv/" || slashed.startsWith("/sv/"))) return slashed;
   if (pathname.startsWith("/sv/")) {
@@ -231,6 +233,7 @@ function expectedSwedishPath(pathname, pages) {
 
 function pageFileExists(pathname) {
   if (WORKER_PAGES.has(pathname)) return true;
+  if (/^\/verification\/status\/(RG-[0-9a-f]{16}|AH-[0-9a-f]{16})\/?$/.test(pathname)) return true;
   const rel = pathname.endsWith("/") ? pathname.slice(1) + "index.html" : pathname.slice(1);
   return existsSync(join(SITE, rel));
 }
@@ -248,7 +251,7 @@ for (const page of pages) {
   }
 }
 for (const path of Object.keys(SV_ALIAS)) requests.add(path);
-for (const path of ["/sv/verify", "/sv/verify/", "/sv/privacy", "/sv/privacy/", "/sv/privacypolicy", "/sv/privacypolicy/", "/sv/does-not-exist/"]) {
+for (const path of ["/sv/verify", "/sv/verify/", "/sv/privacy", "/sv/privacy/", "/sv/privacypolicy", "/sv/privacypolicy/", "/sv/does-not-exist/", "/sv/verification/guide", "/sv/verification/guide/", "/sv/verification/status", "/sv/verification/status/", "/sv/verification/status/RG-0123456789abcdef", "/sv/verification/status/RG-0123456789abcdef/", "/sv/verification/status/AH-0123456789abcdef"]) {
   requests.add(path);
 }
 
@@ -321,6 +324,24 @@ await check("/sv/verification does not redirect to a /sv/verification 404", asyn
       assert.equal(response.status, 301);
       assert.equal(where, `${SV_HOST}/verification/`);
       assert.ok(!where.includes("/sv/verification"));
+    }
+  }
+});
+
+await check("/sv/verification/guide and /sv/verification/status 301 to the real pages", async () => {
+  const cases = [
+    ["/sv/verification/guide", "/verification/guide/"],
+    ["/sv/verification/guide/", "/verification/guide/"],
+    ["/sv/verification/status", "/verification/status/"],
+    ["/sv/verification/status/", "/verification/status/"],
+    ["/sv/verification/status/RG-0123456789abcdef", "/verification/status/RG-0123456789abcdef"],
+    ["/sv/verification/status/AH-0123456789abcdef/", "/verification/status/AH-0123456789abcdef/"],
+  ];
+  for (const [path, target] of cases) {
+    for (const host of [CANON, "www.agenthandelstandard.se", "agenthandelstandard.se"]) {
+      const response = await worker.fetch(new Request(`https://${host}${path}?x=1`), env);
+      assert.equal(response.status, 301, host + path);
+      assert.equal(location(response), `${SV_HOST}${target}?x=1`, host + path);
     }
   }
 });
