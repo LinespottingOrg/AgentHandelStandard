@@ -244,12 +244,14 @@ ul.clean li, ol.clean li { margin: 0.35rem 0; }
   color: var(--ink-soft);
 }
 
-pre, code { font-family: var(--mono); }
+pre, code { font-family: var(--mono); overflow-wrap: anywhere; }
 pre {
   background: var(--blue-deep);
   color: #f3efe6;
   padding: 1rem 1.1rem;
   overflow: auto;
+  max-width: 100%;
+  white-space: pre-wrap;
   font-size: 0.86rem;
   line-height: 1.5;
 }
@@ -334,7 +336,7 @@ footer a { color: var(--ink-soft); }
   .langs a { min-height: 44px; display: inline-flex; align-items: center; }
   main { padding: 1.3rem 1.05rem 1.8rem; }
   .cards, .layers { grid-template-columns: 1fr; }
-  .top { padding-left: 0.9rem; padding-right: 0.9rem; }
+  .top { flex-wrap: wrap; row-gap: 0.35rem; padding-left: 0.9rem; padding-right: 0.9rem; }
   footer { padding-left: 0.9rem; }
 }
 
